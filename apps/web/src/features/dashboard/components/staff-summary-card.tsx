@@ -1,14 +1,4 @@
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@core/ui';
-import { LogOutIcon } from 'lucide-react';
+import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@core/ui';
 
 import { roleLabels } from '../dashboard.constants';
 
@@ -16,13 +6,11 @@ import type { StaffProfile } from '@/types/entities';
 
 interface StaffSummaryCardProps {
   profile: StaffProfile;
-  onSignOut: () => void;
-  isSigningOut: boolean;
 }
 
-export function StaffSummaryCard({ profile, onSignOut, isSigningOut }: StaffSummaryCardProps) {
+export function StaffSummaryCard({ profile }: StaffSummaryCardProps) {
   return (
-    <Card className="w-full max-w-md">
+    <Card>
       <CardHeader>
         <CardDescription>{profile.shop.name}</CardDescription>
         <CardTitle>Hola, {profile.user.name}</CardTitle>
@@ -41,12 +29,6 @@ export function StaffSummaryCard({ profile, onSignOut, isSigningOut }: StaffSumm
           <span>{profile.shop.currency}</span>
         </div>
       </CardContent>
-      <CardFooter>
-        <Button variant="outline" onClick={onSignOut} disabled={isSigningOut}>
-          <LogOutIcon />
-          Cerrar sesión
-        </Button>
-      </CardFooter>
     </Card>
   );
 }

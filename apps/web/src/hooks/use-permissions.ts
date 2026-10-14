@@ -1,0 +1,14 @@
+'use client';
+
+import { useStaffSession } from './use-staff-session';
+
+/** What the signed-in role may do; mirrors the API's requireRole checks. */
+export function usePermissions() {
+  const { profile } = useStaffSession();
+  const isOwner = profile.role === 'owner';
+
+  return {
+    canWriteRecords: isOwner || profile.role === 'front_desk',
+    canDeleteRecords: isOwner,
+  };
+}

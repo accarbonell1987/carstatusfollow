@@ -30,6 +30,8 @@ model Shop {
   updatedAt    DateTime     @updatedAt @map("updated_at")
   memberships  Membership[]
   sessions     Session[]
+  customers    Customer[]
+  vehicles     Vehicle[]
 
   @@map("shops")
 }
@@ -77,4 +79,76 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+enum CustomerKind {
+  person
+  company
+}
+
+enum VehicleType {
+  car
+  motorcycle
+  truck
+  van
+  bus
+  machinery
+  other
+}
+
+// What the odometer counts: machinery is serviced by engine hours, not distance.
+enum UsageUnit {
+  km
+  mi
+  hours
+}
+
+model Customer {
+  id             String       @id @default(cuid())
+  shopId         String       @map("shop_id")
+  kind           CustomerKind @default(person)
+  name           String
+  documentId     String?      @map("document_id")
+  phone          String?
+  email          String?
+  address        String?
+  notes          String?
+  // Consent is stored from day one: reminders and promotions need it before they can be sent.
+  notifyOptIn    Boolean      @default(true) @map("notify_opt_in")
+  marketingOptIn Boolean      @default(false) @map("marketing_opt_in")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  shop           Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  vehicles       Vehicle[]
+
+  @@index([shopId, name])
+  @@map("customers")
+}
+
+model Vehicle {
+  id              String      @id @default(cuid())
+  shopId          String      @map("shop_id")
+  customerId      String      @map("customer_id")
+  type            VehicleType @default(car)
+  make            String
+  model           String
+  year            Int?
+  // Stored normalized (uppercase, no spaces or dashes) so "ab 123 cd" and "AB-123-CD" match.
+  plate           String?
+  vin             String?
+  color           String?
+  usageUnit       UsageUnit   @default(km) @map("usage_unit")
+  currentOdometer Int         @default(0) @map("current_odometer")
+  notes           String?
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+  shop            Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  // Restrict: a customer with vehicles cannot be deleted by accident and take the history along.
+  customer        Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  // Postgres treats NULLs as distinct, so vehicles without plate or VIN never collide.
+  @@unique([shopId, plate])
+  @@unique([shopId, vin])
+  @@index([shopId, customerId])
+  @@map("vehicles")
 }

@@ -43,13 +43,4 @@ export const LogoutResponseSchema = z
   .object({ success: z.literal(true), data: z.object({ loggedOut: z.literal(true) }) })
   .openapi('LogoutResponse');
 
-export const ErrorResponseSchema = z
-  .object({
-    success: z.literal(false),
-    error: z.object({
-      code: z.string().openapi({ example: 'INVALID_CREDENTIALS' }),
-      message: z.string(),
-      details: z.unknown().optional(),
-    }),
-  })
-  .openapi('ErrorResponse');
+export { ErrorResponseSchema } from '../../lib/shared-schemas.js';

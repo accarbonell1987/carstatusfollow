@@ -1,0 +1,115 @@
+import type { Page, PageQuery } from '../../domain/pagination.js';
+import {
+  normalizePlate,
+  type Vehicle,
+  type VehicleInput,
+  type VehicleOwner,
+  type VehicleQuery,
+} from '../../domain/vehicle.js';
+
+import type { VehicleRepository } from './vehicle.repository.js';
+
+interface StoredVehicle extends Vehicle {
+  shopId: string;
+}
+
+/**
+ * In-memory implementation for tests. Owners are looked up through `findOwner` so a vehicle
+ * shows its customer's current name, as the database join does.
+ */
+export class VehicleInMemoryRepository implements VehicleRepository {
+  vehicles: StoredVehicle[] = [];
+  private nextId = 1;
+
+  constructor(
+    private readonly findOwner: (shopId: string, customerId: string) => VehicleOwner | undefined
+  ) {}
+
+  list(
+    shopId: string,
+    { page, pageSize, search, customerId }: PageQuery & VehicleQuery
+  ): Promise<Page<Vehicle>> {
+    const needle = search?.toLowerCase();
+    const plateNeedle = search ? normalizePlate(search) : undefined;
+    const matches = this.vehicles
+      .filter((vehicle) => vehicle.shopId === shopId)
+      .filter((vehicle) => !customerId || vehicle.customerId === customerId)
+      .map((vehicle) => this.withOwner(vehicle))
+      .filter(
+        (vehicle) =>
+          !needle ||
+          (plateNeedle !== undefined && vehicle.plate?.includes(plateNeedle) === true) ||
+          [vehicle.vin, vehicle.make, vehicle.model, vehicle.customer.name].some((value) =>
+            value?.toLowerCase().includes(needle)
+          )
+      );
+    const data = matches.slice((page - 1) * pageSize, page * pageSize).map(toVehicle);
+    return Promise.resolve({ data, total: matches.length, page, pageSize });
+  }
+
+  findById(shopId: string, id: string): Promise<Vehicle | null> {
+    const found = this.find(shopId, id);
+    return Promise.resolve(found ? toVehicle(this.withOwner(found)) : null);
+  }
+
+  findTakenIdentifier(
+    shopId: string,
+    { plate, vin }: { plate: string | null; vin: string | null },
+    exceptId?: string
+  ): Promise<'plate' | 'vin' | null> {
+    const others = this.vehicles.filter(
+      (vehicle) => vehicle.shopId === shopId && vehicle.id !== exceptId
+    );
+    if (plate && others.some((vehicle) => vehicle.plate === plate)) {
+      return Promise.resolve('plate');
+    }
+    if (vin && others.some((vehicle) => vehicle.vin === vin)) {
+      return Promise.resolve('vin');
+    }
+    return Promise.resolve(null);
+  }
+
+  create(shopId: string, input: VehicleInput): Promise<Vehicle> {
+    const now = new Date();
+    const vehicle: StoredVehicle = {
+      ...input,
+      id: `vehicle-${String(this.nextId++)}`,
+      shopId,
+      customer: { id: input.customerId, name: '', phone: null },
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.vehicles.push(vehicle);
+    return Promise.resolve(toVehicle(this.withOwner(vehicle)));
+  }
+
+  update(shopId: string, id: string, input: VehicleInput): Promise<Vehicle | null> {
+    const found = this.find(shopId, id);
+    if (!found) {
+      return Promise.resolve(null);
+    }
+    Object.assign(found, input, { updatedAt: new Date() });
+    return Promise.resolve(toVehicle(this.withOwner(found)));
+  }
+
+  delete(shopId: string, id: string): Promise<boolean> {
+    const before = this.vehicles.length;
+    this.vehicles = this.vehicles.filter(
+      (vehicle) => !(vehicle.shopId === shopId && vehicle.id === id)
+    );
+    return Promise.resolve(this.vehicles.length < before);
+  }
+
+  private find(shopId: string, id: string): StoredVehicle | undefined {
+    return this.vehicles.find((vehicle) => vehicle.shopId === shopId && vehicle.id === id);
+  }
+
+  private withOwner(vehicle: StoredVehicle): StoredVehicle {
+    const owner = this.findOwner(vehicle.shopId, vehicle.customerId);
+    return owner ? { ...vehicle, customer: owner } : vehicle;
+  }
+}
+
+function toVehicle({ shopId: _shopId, ...vehicle }: StoredVehicle): Vehicle {
+  return { ...vehicle };
+}

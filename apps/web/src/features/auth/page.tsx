@@ -25,7 +25,11 @@ export function SignInPage() {
           <CardDescription>Ingresá con tu cuenta del taller.</CardDescription>
         </CardHeader>
         <CardContent>
-          <SignInForm onSubmit={handleSubmit} isSubmitting={isSigningIn} errorMessage={errorMessage} />
+          <SignInForm
+            onSubmit={handleSubmit}
+            isSubmitting={isSigningIn}
+            errorMessage={errorMessage}
+          />
         </CardContent>
       </Card>
     </main>

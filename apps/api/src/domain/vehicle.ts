@@ -1,0 +1,51 @@
+export type VehicleType = 'car' | 'motorcycle' | 'truck' | 'van' | 'bus' | 'machinery' | 'other';
+
+export type UsageUnit = 'km' | 'mi' | 'hours';
+
+export interface VehicleOwner {
+  id: string;
+  name: string;
+  phone: string | null;
+}
+
+export interface Vehicle {
+  id: string;
+  customerId: string;
+  customer: VehicleOwner;
+  type: VehicleType;
+  make: string;
+  model: string;
+  year: number | null;
+  plate: string | null;
+  vin: string | null;
+  color: string | null;
+  usageUnit: UsageUnit;
+  currentOdometer: number;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/** Writable fields, already normalized by VehicleService. */
+export interface VehicleInput {
+  customerId: string;
+  type: VehicleType;
+  make: string;
+  model: string;
+  year: number | null;
+  plate: string | null;
+  vin: string | null;
+  color: string | null;
+  usageUnit: UsageUnit;
+  currentOdometer: number;
+  notes: string | null;
+}
+
+export interface VehicleQuery {
+  customerId?: string | undefined;
+}
+
+/** "ab 123-cd" → "AB123CD": the form people type differs, the plate does not. */
+export function normalizePlate(plate: string): string {
+  return plate.replace(/[\s.-]/g, '').toUpperCase();
+}

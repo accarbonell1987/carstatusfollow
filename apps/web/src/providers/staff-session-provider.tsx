@@ -2,29 +2,29 @@
 
 import { ServiceError } from '@core/core/errors';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { coreServices } from '@/lib/services';
 import { getErrorMessage, routes } from '@/shared';
 import type { StaffProfile } from '@/types/entities';
 
-interface UseStaffSessionReturn {
-  profile: StaffProfile | null;
-  isLoading: boolean;
-  errorMessage: string | null;
+export interface StaffSessionValue {
+  profile: StaffProfile;
   signOut: () => Promise<void>;
   isSigningOut: boolean;
 }
 
+export const StaffSessionContext = createContext<StaffSessionValue | null>(null);
+
 /**
- * Loads who is signed in. Without a valid session it sends the person to the sign-in screen.
+ * Loads who is signed in before rendering the shop screens, and sends the person to the
+ * sign-in screen when there is no valid session. Renders nothing until it knows.
  */
-export function useStaffSession(): UseStaffSessionReturn {
+export function StaffSessionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { session } = useDomainServices();
   const [profile, setProfile] = useState<StaffProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -47,10 +47,6 @@ export function useStaffSession(): UseStaffSessionReturn {
           return;
         }
         setErrorMessage(getErrorMessage(error));
-      } finally {
-        if (isCurrent) {
-          setIsLoading(false);
-        }
       }
     };
 
@@ -61,7 +57,7 @@ export function useStaffSession(): UseStaffSessionReturn {
     };
   }, [router, session]);
 
-  const signOut = async (): Promise<void> => {
+  const signOut = useCallback(async (): Promise<void> => {
     setIsSigningOut(true);
 
     try {
@@ -72,7 +68,20 @@ export function useStaffSession(): UseStaffSessionReturn {
       coreServices.tokenProvider.clear();
       router.replace(routes.signIn);
     }
-  };
+  }, [router, session]);
 
-  return { profile, isLoading, errorMessage, signOut, isSigningOut };
+  const value = useMemo(
+    () => (profile ? { profile, signOut, isSigningOut } : null),
+    [profile, signOut, isSigningOut]
+  );
+
+  if (errorMessage) {
+    return <p className="text-destructive p-8 text-center text-sm">{errorMessage}</p>;
+  }
+
+  if (!value) {
+    return null;
+  }
+
+  return <StaffSessionContext.Provider value={value}>{children}</StaffSessionContext.Provider>;
 }

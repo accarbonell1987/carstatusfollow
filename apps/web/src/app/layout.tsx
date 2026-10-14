@@ -41,9 +41,7 @@ export default function RootLayout({
           defaultColorTheme="zinc"
         >
           <TooltipProvider>
-            <ServicesProvider>
-              {children}
-            </ServicesProvider>
+            <ServicesProvider>{children}</ServicesProvider>
             <Toaster />
           </TooltipProvider>
         </ThemeProvider>

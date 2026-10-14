@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
 import { hashPassword } from '../../lib/password.js';
 import { AuthInMemoryRepository } from '../../repositories/auth/index.js';
+import { CustomerInMemoryRepository } from '../../repositories/customers/index.js';
+import { VehicleInMemoryRepository } from '../../repositories/vehicles/index.js';
 import { AuthService } from '../../services/auth.service.js';
+import { CustomerService } from '../../services/customer.service.js';
+import { VehicleService } from '../../services/vehicle.service.js';
 
 // Drives the real HTTP layer: validation hook, middleware, envelope and error handler.
 
@@ -53,7 +57,17 @@ describe('auth routes', () => {
       accessTokenTtlSeconds: 900,
       refreshTokenTtlDays: 30,
     });
-    app = createApp({ authService, corsOrigin: '*', isLoggingEnabled: false });
+    const customerRepository = new CustomerInMemoryRepository();
+    app = createApp({
+      authService,
+      customerService: new CustomerService(customerRepository),
+      vehicleService: new VehicleService(
+        new VehicleInMemoryRepository(() => undefined),
+        customerRepository
+      ),
+      corsOrigin: '*',
+      isLoggingEnabled: false,
+    });
   });
 
   it('signs in and returns the token pair in the envelope', async () => {

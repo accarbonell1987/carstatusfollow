@@ -1,0 +1,17 @@
+import type { Page, PageQuery } from '../../domain/pagination.js';
+import type { Vehicle, VehicleInput, VehicleQuery } from '../../domain/vehicle.js';
+
+/** Every method takes the shop first: no query exists without it. */
+export interface VehicleRepository {
+  list(shopId: string, query: PageQuery & VehicleQuery): Promise<Page<Vehicle>>;
+  findById(shopId: string, id: string): Promise<Vehicle | null>;
+  /** Which identifier another vehicle of the shop already uses, if any. */
+  findTakenIdentifier(
+    shopId: string,
+    identifiers: { plate: string | null; vin: string | null },
+    exceptId?: string
+  ): Promise<'plate' | 'vin' | null>;
+  create(shopId: string, input: VehicleInput): Promise<Vehicle>;
+  update(shopId: string, id: string, input: VehicleInput): Promise<Vehicle | null>;
+  delete(shopId: string, id: string): Promise<boolean>;
+}

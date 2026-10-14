@@ -11,7 +11,15 @@ import { createSessionExtensions, type SessionExtensions } from './extensions';
 import type { DomainServices } from './types';
 
 import { coreServices } from '@/lib/services';
-import type { Session } from '@/types/entities';
+import type {
+  Customer,
+  CustomerCreate,
+  CustomerUpdate,
+  Session,
+  Vehicle,
+  VehicleCreate,
+  VehicleUpdate,
+} from '@/types/entities';
 
 // ─── Singleton Instance ────────────────────────────────
 
@@ -30,8 +38,10 @@ export function getDomainServices(): DomainServices {
     _services = {
       session: createService<Session, never, never, SessionExtensions>(
         '/auth',
-        createSessionExtensions,
+        createSessionExtensions
       ),
+      customers: createService<Customer, CustomerCreate, CustomerUpdate>('/customers'),
+      vehicles: createService<Vehicle, VehicleCreate, VehicleUpdate>('/vehicles'),
     };
   }
 
