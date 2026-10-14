@@ -1,31 +1,26 @@
-# Core Monorepo Template
+# CarStatus
 
-Base de monorepo TypeScript: packages compartidos, CLI generador y un contrato de
-arquitectura que el CI verifica. `apps/` viene vacío — ahí va tu proyecto.
+Historial de mantenimiento y turnos para talleres de autos, motos y camiones. El
+taller registra cada servicio con fotos y repuestos; el cliente ve el historial de
+su vehículo, recibe recordatorios y reserva turnos.
 
-## Qué trae
+Arranca para un solo taller y está pensado para muchos: cada tabla de negocio
+lleva `shop_id` desde el primer día.
 
-| Paquete | Qué es |
-| --- | --- |
-| `@core/core` | HTTP client (Axios + interceptores), `CrudService<T>`, `ServiceExtender`, auth de cliente, mock adapter, store Zustand |
-| `@core/ui` | Design system — atomic design sobre shadcn/ui + Radix + CVA |
-| `@core/shared` | `ThemeProvider` (dark/light + color themes ortogonales), tipos y utilidades |
-| `@core/database` | Prisma (PostgreSQL) con cliente singleton |
-| `@core/config` | ESLint, TypeScript, Tailwind y design tokens (Style Dictionary) |
-| `@core/cli` | `pnpm core` — scaffolding de APIs y webapps |
+## Estado
 
-Más `internal/api-example`, `internal/webapp-example` (el patrón canónico que
-valida el CI) e `internal/docs` (portal de documentación).
+**Fase 0 — base.** Login del personal del taller (dueño, recepción, mecánico) con
+sesión por token, y la pantalla de inicio que muestra quién entró y en qué taller.
+Las fases siguientes están en el documento de diseño.
 
-## Empezar un proyecto
+## Apps
 
-> **[docs/CREATING-A-PROJECT.md](docs/CREATING-A-PROJECT.md)** — la guía completa:
-> qué renombrar, qué escribís vos, cómo bajar mejoras del template y el checklist
-> de entrega. Empezá por ahí.
+| App | Qué es | Puerto |
+| --- | --- | --- |
+| `apps/api` (`@app/api`) | API Hono + zod-openapi, Prisma 7, base propia `carstatus_app` | 3011 |
+| `apps/web` (`@app/web`) | Web Next.js 15 para el personal del taller | 3021 |
 
-```bash
-gh repo create mi-proyecto --private --template accarbonell1987/core-template --clone
-```
+Docs de la API en http://localhost:3011/docs.
 
 ## Arranque
 
@@ -38,64 +33,22 @@ pnpm infra:up
 ```
 
 ```bash
-cp packages/database/.env.example packages/database/.env && pnpm db:generate && pnpm db:push
+cp apps/api/.env.example apps/api/.env && cp apps/web/.env.example apps/web/.env.local
+```
+
+```bash
+pnpm --filter @app/api db:generate && pnpm --filter @app/api db:deploy && pnpm --filter @app/api db:seed
 ```
 
 ```bash
 pnpm dev
 ```
 
-| Servicio | URL |
-| --- | --- |
-| webapp-example | http://localhost:3004 |
-| api-example | http://localhost:3005 |
-| docs | http://localhost:3002 |
-| Adminer | http://localhost:8081 |
-| MailDev | http://localhost:1080 |
+Entrá a http://localhost:3021 con el dueño que crea el seed
+(`owner@example.com` / `change-me-please`, configurable en `apps/api/.env`).
 
-## Generar una app
-
-```bash
-pnpm core
-```
-
-Genera APIs (Hono + zod-openapi) y webapps (Next.js 15) en `apps/`, o productos
-completos en `products/{name}/{api,web}`, a partir de `templates/`.
-
-## Contrato de arquitectura
-
-Toda webapp bajo `apps/**` debe seguir el patrón de `internal/webapp-example`.
-Se verifica mecánicamente:
-
-```bash
-pnpm check:architecture
-```
-
-Las divergencias legítimas se declaran en `.atl/webapp-architecture-exemptions.json`
-con `reason` y `reviewBy`. El gate corre en cada PR.
-
-## Actualizaciones del template
-
-Este repo es la **fuente de verdad de `packages/`**. Para bajar mejoras a un
-proyecto derivado:
-
-```bash
-git remote add template git@github.com:<tu-usuario>/core-template.git
-```
-
-```bash
-git fetch template && git merge template/main --allow-unrelated-histories
-```
-
-Un fix en `@core/ui` se hace acá primero. Si lo hacés en un proyecto derivado,
-portalo de vuelta el mismo día — si no, el template queda muerto y en seis meses
-tenés tres versiones distintas del mismo package.
-
-## Lo que NO trae
-
-Decisiones conscientes: **auth de servidor** (emisión de JWT, sesiones, refresh),
-**multi-tenancy**, **deployment** y **suite E2E**. Cada una es per-proyecto. La
-auth de cliente sí está en `@core/core`.
+Si tu volumen de Postgres es anterior a la base `carstatus_app`, corré
+`pnpm infra:reset` para que `docker/init-db.sql` la cree.
 
 ## Scripts
 
@@ -105,9 +58,23 @@ auth de cliente sí está en `@core/core`.
 | `pnpm build` / `test` / `lint` / `type-check` | Pipeline completo |
 | `pnpm check:architecture` | Gate de arquitectura de webapps |
 | `pnpm infra:up` / `infra:down` / `infra:reset` | Postgres, Adminer, MailDev |
-| `pnpm db:generate` / `db:push` / `db:studio` | Prisma |
-| `pnpm ui:add <componente>` | Añadir un componente shadcn a `@core/ui` |
-| `pnpm core` | CLI generador |
+| `pnpm --filter @app/api db:migrate` | Nueva migración de la base de la app |
+| `pnpm --filter @app/api db:deploy` / `db:status` | Aplicar / revisar migraciones |
+| `pnpm --filter @app/api db:seed` | Crear el primer taller y su dueño |
+
+## Base del monorepo
+
+El repo nace de [core-template](https://github.com/accarbonell1987/core-template):
+`packages/` (`@core/core`, `@core/ui`, `@core/shared`, `@core/config`, …) viene de
+ahí y **no se modifica acá**. Las mejoras se hacen en el template y se bajan:
+
+```bash
+git remote add template git@github.com:accarbonell1987/core-template.git
+```
+
+```bash
+git fetch template && git merge template/main --allow-unrelated-histories
+```
 
 ## Licencia
 
