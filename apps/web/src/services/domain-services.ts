@@ -7,7 +7,11 @@
  * To add custom methods beyond CRUD, use the extension pattern:
  * @see ./extensions/ for examples
  */
+import { createSessionExtensions, type SessionExtensions } from './extensions';
 import type { DomainServices } from './types';
+
+import { coreServices } from '@/lib/services';
+import type { Session } from '@/types/entities';
 
 // ─── Singleton Instance ────────────────────────────────
 
@@ -18,36 +22,18 @@ let _services: DomainServices | null = null;
 /**
  * Get or create the domain services singleton.
  * Call this after coreServices is initialized.
- *
- * Empty by design: this app has no domain resources yet. Register your first
- * one by uncommenting the imports below and adding it to the object.
- *
- * @example
- * ```ts
- * import { coreServices } from '@/lib/services';
- * import type { User, UserCreate, UserUpdate } from '@/types/entities';
- *
- * export function getDomainServices(): DomainServices {
- *   if (!_services) {
- *     const { createService } = coreServices;
- *
- *     _services = {
- *       users: createService<User, UserCreate, UserUpdate>('/users'),
- *
- *       // With custom methods — see ./extensions/
- *       // users: createService<User, UserCreate, UserUpdate, UserExtensions>(
- *       //   '/users',
- *       //   createUserExtensions,
- *       // ),
- *     };
- *   }
- *
- *   return _services;
- * }
- * ```
  */
 export function getDomainServices(): DomainServices {
-  _services ??= {};
+  if (!_services) {
+    const { createService } = coreServices;
+
+    _services = {
+      session: createService<Session, never, never, SessionExtensions>(
+        '/auth',
+        createSessionExtensions,
+      ),
+    };
+  }
 
   return _services;
 }

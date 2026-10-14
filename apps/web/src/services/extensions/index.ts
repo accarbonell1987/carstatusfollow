@@ -49,5 +49,4 @@
  * ```
  */
 
-// Example extension exports (uncomment when created):
-// export { createUserExtensions, type UserExtensions } from './user.extensions';
+export { createSessionExtensions, type SessionExtensions } from './session.extensions';

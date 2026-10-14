@@ -21,8 +21,8 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: 'Web',
-  description: 'web webapp',
+  title: 'CarStatus',
+  description: 'Historial de mantenimiento y turnos para talleres',
 };
 
 export default function RootLayout({
@@ -31,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <body className={`${inter.variable} ${sora.variable} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"

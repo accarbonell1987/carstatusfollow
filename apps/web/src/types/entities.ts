@@ -2,30 +2,27 @@
  * Domain Entity Types
  *
  * TypeScript types that mirror the API schemas. Domain services use these for
- * type-safe CRUD operations.
- *
- * Empty by design — declare your entities as you build them, mirroring the
- * shapes your API actually returns.
- *
- * @example
- * ```ts
- * export interface User {
- *   id: string;
- *   email: string;
- *   name?: string | undefined;
- *   createdAt: string;
- *   updatedAt: string;
- * }
- *
- * export interface UserCreate {
- *   email: string;
- *   name?: string | undefined;
- * }
- *
- * export type UserUpdate = Partial<UserCreate>;
- * ```
- *
- * Note the `?: T | undefined` shape — `exactOptionalPropertyTypes` is on.
+ * type-safe calls. Note the `?: T | undefined` shape: `exactOptionalPropertyTypes` is on.
  */
 
-export {};
+// ─── Session ───────────────────────────────────────────
+
+export type StaffRole = 'owner' | 'front_desk' | 'mechanic';
+
+/**
+ * The signed-in staff member, the shop they are working in and their role there.
+ * Mirrors `GET /auth/me`.
+ */
+export interface StaffProfile {
+  user: { id: string; email: string; name: string };
+  shop: { id: string; name: string; slug: string; currency: string };
+  role: StaffRole;
+}
+
+/**
+ * The session resource behind `/auth`. It has no CRUD of its own: `createService` needs an
+ * entity with an id, and every real call lives in `createSessionExtensions`.
+ */
+export interface Session {
+  id: string;
+}
