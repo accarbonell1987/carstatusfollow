@@ -10,5 +10,7 @@ export function usePermissions() {
   return {
     canWriteRecords: isOwner || profile.role === 'front_desk',
     canDeleteRecords: isOwner,
+    /** Prices are the owner's call. */
+    canEditCatalog: isOwner,
   };
 }

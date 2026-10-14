@@ -17,6 +17,8 @@ const messagesByCode: Record<string, string> = {
     'El cliente todavía tiene vehículos. Borralos o pasáselos a otro cliente primero.',
   PLATE_TAKEN: 'Ya hay otro vehículo con esa patente.',
   VIN_TAKEN: 'Ya hay otro vehículo con ese VIN.',
+  SERVICE_TYPE_NAME_TAKEN: 'Ya hay un servicio con ese nombre.',
+  PART_SKU_TAKEN: 'Ya hay otro repuesto con ese código.',
 };
 
 const fallbackMessage = 'Algo salió mal. Probá de nuevo en un momento.';

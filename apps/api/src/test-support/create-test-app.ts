@@ -3,9 +3,13 @@ import type { MembershipRole } from '../domain/auth.js';
 import { hashPassword } from '../lib/password.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
+import { PartInMemoryRepository } from '../repositories/parts/index.js';
+import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
 import { AuthService } from '../services/auth.service.js';
 import { CustomerService } from '../services/customer.service.js';
+import { PartService } from '../services/part.service.js';
+import { ServiceTypeService } from '../services/service-type.service.js';
 import { VehicleService } from '../services/vehicle.service.js';
 
 const PASSWORD = 'secret-password';
@@ -49,6 +53,8 @@ export async function createTestApp() {
     authService,
     customerService: new CustomerService(customerRepository),
     vehicleService: new VehicleService(vehicleRepository, customerRepository),
+    serviceTypeService: new ServiceTypeService(new ServiceTypeInMemoryRepository()),
+    partService: new PartService(new PartInMemoryRepository()),
     corsOrigin: '*',
     isLoggingEnabled: false,
   });

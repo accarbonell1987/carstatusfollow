@@ -7,15 +7,21 @@ import { errorHandler } from './middleware/error-handler.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
 import { createHealthRoutes } from './routes/health/health.routes.js';
+import { createPartRoutes } from './routes/parts/parts.routes.js';
+import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
 import type { AuthService } from './services/auth.service.js';
 import type { CustomerService } from './services/customer.service.js';
+import type { PartService } from './services/part.service.js';
+import type { ServiceTypeService } from './services/service-type.service.js';
 import type { VehicleService } from './services/vehicle.service.js';
 
 export interface AppDependencies {
   authService: AuthService;
   customerService: CustomerService;
   vehicleService: VehicleService;
+  serviceTypeService: ServiceTypeService;
+  partService: PartService;
   corsOrigin: string;
   /** Request logging is noise in tests. */
   isLoggingEnabled?: boolean | undefined;
@@ -29,6 +35,8 @@ export function createApp({
   authService,
   customerService,
   vehicleService,
+  serviceTypeService,
+  partService,
   corsOrigin,
   isLoggingEnabled = true,
 }: AppDependencies): OpenAPIHono {
@@ -43,6 +51,8 @@ export function createApp({
   app.route('/api/auth', createAuthRoutes(authService));
   app.route('/api/customers', createCustomerRoutes(customerService, authService));
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));
+  app.route('/api/service-types', createServiceTypeRoutes(serviceTypeService, authService));
+  app.route('/api/parts', createPartRoutes(partService, authService));
 
   app.get('/', (c) => c.json({ name: 'carstatusfollow-api', version: '0.0.0', docs: '/docs' }));
 

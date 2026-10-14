@@ -44,3 +44,20 @@ export function pageSchema<T extends z.ZodTypeAny>(item: T) {
 export function errorResponse(description: string) {
   return { content: { 'application/json': { schema: ErrorResponseSchema } }, description };
 }
+
+/** A price in the shop's currency, kept to cents. */
+export const PriceSchema = z
+  .number()
+  .min(0)
+  .max(9_999_999_999)
+  .transform((value) => Math.round(value * 100) / 100)
+  .openapi({ example: 45000 });
+
+/** Keeps only the fields the body actually carried, so a partial update leaves the rest. */
+export function toChanges<T extends object>(
+  body: T
+): { [K in keyof T]?: Exclude<T[K], undefined> } {
+  return Object.fromEntries(Object.entries(body).filter(([, value]) => value !== undefined)) as {
+    [K in keyof T]?: Exclude<T[K], undefined>;
+  };
+}

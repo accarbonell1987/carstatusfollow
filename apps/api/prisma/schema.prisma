@@ -32,6 +32,8 @@ model Shop {
   sessions     Session[]
   customers    Customer[]
   vehicles     Vehicle[]
+  serviceTypes ServiceType[]
+  parts        Part[]
 
   @@map("shops")
 }
@@ -151,4 +153,37 @@ model Vehicle {
   @@unique([shopId, vin])
   @@index([shopId, customerId])
   @@map("vehicles")
+}
+
+// Catalog prices are references: order items copy them, so a price change never rewrites
+// past orders.
+model ServiceType {
+  id                String   @id @default(cuid())
+  shopId            String   @map("shop_id")
+  name              String
+  description       String?
+  defaultLaborPrice Decimal  @default(0) @map("default_labor_price") @db.Decimal(12, 2)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+  shop              Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, name])
+  @@map("service_types")
+}
+
+model Part {
+  id        String   @id @default(cuid())
+  shopId    String   @map("shop_id")
+  // Stored uppercase so "fo-123" and "FO-123" are the same code.
+  sku       String?
+  name      String
+  brand     String?
+  unitPrice Decimal  @default(0) @map("unit_price") @db.Decimal(12, 2)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, sku])
+  @@index([shopId, name])
+  @@map("parts")
 }

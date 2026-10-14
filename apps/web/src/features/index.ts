@@ -3,9 +3,13 @@
 export { SignInPage, useSignIn } from './auth';
 export { CustomersPage, useCustomers } from './customers';
 export { DashboardPage } from './dashboard';
+export { PartsPage, useParts } from './parts';
+export { ServiceTypesPage, useServiceTypes } from './service-types';
 export { ShopLayout } from './shell';
 export { VehiclesPage, useVehicles } from './vehicles';
 
 export type { SignInCredentials } from './auth';
 export type { Customer, CustomerFormData } from './customers';
+export type { Part, PartFormData } from './parts';
+export type { ServiceType, ServiceTypeFormData } from './service-types';
 export type { Vehicle, VehicleFormData } from './vehicles';

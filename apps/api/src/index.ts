@@ -5,9 +5,13 @@ import { config } from './config.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
+import { PartPrismaRepository } from './repositories/parts/index.js';
+import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerService } from './services/customer.service.js';
+import { PartService } from './services/part.service.js';
+import { ServiceTypeService } from './services/service-type.service.js';
 import { VehicleService } from './services/vehicle.service.js';
 
 // Composition root: the only place that knows which implementations are wired together.
@@ -26,6 +30,8 @@ const app = createApp({
   authService,
   customerService,
   vehicleService,
+  serviceTypeService: new ServiceTypeService(new ServiceTypePrismaRepository(prisma)),
+  partService: new PartService(new PartPrismaRepository(prisma)),
   corsOrigin: config.CORS_ORIGIN,
 });
 

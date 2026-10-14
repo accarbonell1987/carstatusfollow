@@ -32,14 +32,12 @@ describe('createSessionAuthStrategy', () => {
   });
 
   it('throws a ServiceError carrying the API error code', async () => {
-    const fetchFunction = vi
-      .fn()
-      .mockResolvedValue(
-        createJsonResponse(401, {
-          success: false,
-          error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' },
-        })
-      );
+    const fetchFunction = vi.fn().mockResolvedValue(
+      createJsonResponse(401, {
+        success: false,
+        error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' },
+      })
+    );
     const strategy = createSessionAuthStrategy({ baseUrl: 'http://api.test/api', fetchFunction });
 
     const failure = strategy.login({ email: 'owner@shop.test', password: 'wrong' });
