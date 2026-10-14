@@ -1,0 +1,92 @@
+'use client';
+
+import { PackageIcon } from 'lucide-react';
+
+import { PartFormDialog, PartsTable } from './components';
+import { useParts } from './hooks';
+
+import { usePermissions } from '@/hooks/use-permissions';
+import { useStaffSession } from '@/hooks/use-staff-session';
+import {
+  CrudPageLayout,
+  DeleteConfirmationDialog,
+  Pagination,
+  SearchInput,
+} from '@/shared/components';
+
+export function PartsPage() {
+  const { state, loadError, actions, save, remove, isSaving } = useParts();
+  const { canEditCatalog } = usePermissions();
+  const { profile } = useStaffSession();
+
+  const handleSave = () => {
+    void save();
+  };
+
+  const handleDelete = () => {
+    void remove();
+  };
+
+  return (
+    <>
+      <CrudPageLayout
+        icon={<PackageIcon className="h-8 w-8" />}
+        title="Repuestos"
+        description="Los repuestos que usa el taller, con su precio de referencia."
+        total={state.total}
+        countLabel={state.total === 1 ? 'repuesto' : 'repuestos'}
+        createLabel="Nuevo repuesto"
+        onCreateClick={canEditCatalog ? actions.openCreate : undefined}
+        error={loadError}
+        onClearError={actions.clearError}
+        searchInput={
+          <SearchInput
+            value={state.search}
+            onChange={actions.setSearch}
+            placeholder="Nombre, código o marca"
+            label="Buscar repuestos"
+          />
+        }
+        pagination={
+          <Pagination
+            page={state.page}
+            totalPages={state.totalPages}
+            onPrevious={actions.previousPage}
+            onNext={actions.nextPage}
+          />
+        }
+      >
+        <PartsTable
+          parts={state.items}
+          currency={profile.shop.currency}
+          isLoading={state.loading}
+          onEdit={canEditCatalog ? actions.openEdit : undefined}
+          onDelete={canEditCatalog ? actions.openDelete : undefined}
+        />
+      </CrudPageLayout>
+
+      <PartFormDialog
+        open={state.createOpen || state.editOpen}
+        isEditing={state.editOpen}
+        formData={state.formData}
+        isSaving={isSaving}
+        onFormChange={actions.setFormData}
+        onSubmit={handleSave}
+        onClose={actions.closeDialogs}
+      />
+
+      <DeleteConfirmationDialog
+        open={state.deleteOpen}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            actions.closeDialogs();
+          }
+        }}
+        entityType="repuesto"
+        itemName={state.selectedItem?.name ?? ''}
+        onConfirm={handleDelete}
+        loading={isSaving}
+      />
+    </>
+  );
+}

@@ -102,3 +102,43 @@ export interface VehicleCreate {
 }
 
 export type VehicleUpdate = Partial<VehicleCreate>;
+
+// ─── Catalog ───────────────────────────────────────────
+
+/** Mirrors the API's ServiceType schema (`/service-types`). */
+export interface ServiceType {
+  id: string;
+  name: string;
+  description: string | null;
+  defaultLaborPrice: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ServiceTypeCreate {
+  name: string;
+  description: string | null;
+  defaultLaborPrice: number;
+}
+
+export type ServiceTypeUpdate = Partial<ServiceTypeCreate>;
+
+/** Mirrors the API's Part schema (`/parts`). */
+export interface Part {
+  id: string;
+  sku: string | null;
+  name: string;
+  brand: string | null;
+  unitPrice: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PartCreate {
+  sku: string | null;
+  name: string;
+  brand: string | null;
+  unitPrice: number;
+}
+
+export type PartUpdate = Partial<PartCreate>;

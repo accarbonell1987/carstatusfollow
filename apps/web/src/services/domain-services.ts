@@ -15,6 +15,12 @@ import type {
   Customer,
   CustomerCreate,
   CustomerUpdate,
+  Part,
+  PartCreate,
+  PartUpdate,
+  ServiceType,
+  ServiceTypeCreate,
+  ServiceTypeUpdate,
   Session,
   Vehicle,
   VehicleCreate,
@@ -42,6 +48,10 @@ export function getDomainServices(): DomainServices {
       ),
       customers: createService<Customer, CustomerCreate, CustomerUpdate>('/customers'),
       vehicles: createService<Vehicle, VehicleCreate, VehicleUpdate>('/vehicles'),
+      serviceTypes: createService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>(
+        '/service-types'
+      ),
+      parts: createService<Part, PartCreate, PartUpdate>('/parts'),
     };
   }
 

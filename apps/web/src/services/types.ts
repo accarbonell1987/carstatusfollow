@@ -11,6 +11,12 @@ import type {
   Customer,
   CustomerCreate,
   CustomerUpdate,
+  Part,
+  PartCreate,
+  PartUpdate,
+  ServiceType,
+  ServiceTypeCreate,
+  ServiceTypeUpdate,
   Session,
   Vehicle,
   VehicleCreate,
@@ -29,4 +35,6 @@ export interface DomainServices {
   session: CrudService<Session, never, never> & SessionExtensions;
   customers: CrudService<Customer, CustomerCreate, CustomerUpdate>;
   vehicles: CrudService<Vehicle, VehicleCreate, VehicleUpdate>;
+  serviceTypes: CrudService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>;
+  parts: CrudService<Part, PartCreate, PartUpdate>;
 }
