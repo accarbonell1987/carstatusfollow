@@ -66,3 +66,23 @@ export class NoShopAccessError extends AppError {
     super(403, 'NO_SHOP_ACCESS', 'User is not a member of any shop');
   }
 }
+
+// ─── Customers and vehicles ────────────────────────────
+
+export class CustomerHasVehiclesError extends AppError {
+  constructor() {
+    super(409, 'CUSTOMER_HAS_VEHICLES', 'Customer still has vehicles; move or delete them first');
+  }
+}
+
+export class PlateTakenError extends AppError {
+  constructor(plate: string) {
+    super(409, 'PLATE_TAKEN', `Another vehicle already has plate ${plate}`);
+  }
+}
+
+export class VinTakenError extends AppError {
+  constructor(vin: string) {
+    super(409, 'VIN_TAKEN', `Another vehicle already has VIN ${vin}`);
+  }
+}
