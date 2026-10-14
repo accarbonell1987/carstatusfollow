@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 import type { Customer, CustomerInput } from '../../domain/customer.js';
-import { optionalText, pageSchema } from '../../lib/shared-schemas.js';
+import { optionalText, pageSchema, toChanges } from '../../lib/shared-schemas.js';
 
 const CustomerKindSchema = z.enum(['person', 'company']);
 
@@ -71,9 +71,8 @@ export function toCustomerInput(body: CreateCustomerBody): CustomerInput {
   };
 }
 
-/** Keeps only the fields the body actually carried, so a partial update leaves the rest. */
 export function toCustomerChanges(
   body: z.infer<typeof UpdateCustomerSchema>
 ): Partial<CustomerInput> {
-  return Object.fromEntries(Object.entries(body).filter(([, value]) => value !== undefined));
+  return toChanges(body);
 }

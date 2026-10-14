@@ -86,3 +86,17 @@ export class VinTakenError extends AppError {
     super(409, 'VIN_TAKEN', `Another vehicle already has VIN ${vin}`);
   }
 }
+
+// ─── Catalog ───────────────────────────────────────────
+
+export class ServiceTypeNameTakenError extends AppError {
+  constructor(name: string) {
+    super(409, 'SERVICE_TYPE_NAME_TAKEN', `Another service type is already called ${name}`);
+  }
+}
+
+export class PartSkuTakenError extends AppError {
+  constructor(sku: string) {
+    super(409, 'PART_SKU_TAKEN', `Another part already has code ${sku}`);
+  }
+}

@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 import type { Vehicle, VehicleInput } from '../../domain/vehicle.js';
-import { optionalText, PageQuerySchema, pageSchema } from '../../lib/shared-schemas.js';
+import { optionalText, PageQuerySchema, pageSchema, toChanges } from '../../lib/shared-schemas.js';
 
 const VehicleTypeSchema = z.enum([
   'car',
@@ -96,7 +96,6 @@ export function toVehicleInput(body: z.infer<typeof CreateVehicleSchema>): Vehic
   };
 }
 
-/** Keeps only the fields the body actually carried, so a partial update leaves the rest. */
 export function toVehicleChanges(body: z.infer<typeof UpdateVehicleSchema>): Partial<VehicleInput> {
-  return Object.fromEntries(Object.entries(body).filter(([, value]) => value !== undefined));
+  return toChanges(body);
 }
