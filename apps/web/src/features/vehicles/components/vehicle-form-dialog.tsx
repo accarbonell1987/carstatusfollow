@@ -1,0 +1,230 @@
+'use client';
+
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@core/ui';
+import type { ReactNode, SyntheticEvent } from 'react';
+
+import { usageUnitLabels, vehicleTypeLabels } from '../vehicles.constants';
+import { isVehicleFormComplete, type VehicleFormData } from '../vehicles.types';
+
+interface VehicleFormDialogProps {
+  open: boolean;
+  isEditing: boolean;
+  formData: VehicleFormData;
+  isSaving: boolean;
+  /** The owner picker, already wired by the page. */
+  ownerPicker: ReactNode;
+  onFormChange: (formData: VehicleFormData) => void;
+  onSubmit: () => void;
+  onClose: () => void;
+}
+
+export function VehicleFormDialog({
+  open,
+  isEditing,
+  formData,
+  isSaving,
+  ownerPicker,
+  onFormChange,
+  onSubmit,
+  onClose,
+}: VehicleFormDialogProps) {
+  const setField = <K extends keyof VehicleFormData>(key: K, value: VehicleFormData[K]) => {
+    onFormChange({ ...formData, [key]: value });
+  };
+
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSubmit();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onClose();
+        }
+      }}
+    >
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <form onSubmit={handleSubmit}>
+          <DialogHeader>
+            <DialogTitle>{isEditing ? 'Editar vehículo' : 'Nuevo vehículo'}</DialogTitle>
+            <DialogDescription>
+              Dueño, marca y modelo son obligatorios. La patente se guarda sin espacios ni guiones.
+            </DialogDescription>
+          </DialogHeader>
+          <FieldGroup className="py-4">
+            <Field>
+              <FieldLabel htmlFor="vehicle-owner">Dueño</FieldLabel>
+              {ownerPicker}
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field>
+                <FieldLabel htmlFor="vehicle-type">Tipo</FieldLabel>
+                <Select
+                  value={formData.type}
+                  onValueChange={(value) => {
+                    setField('type', value as VehicleFormData['type']);
+                  }}
+                >
+                  <SelectTrigger id="vehicle-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(vehicleTypeLabels).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="vehicle-make">Marca</FieldLabel>
+                <Input
+                  id="vehicle-make"
+                  value={formData.make}
+                  onChange={(event) => {
+                    setField('make', event.target.value);
+                  }}
+                  required
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="vehicle-model">Modelo</FieldLabel>
+                <Input
+                  id="vehicle-model"
+                  value={formData.model}
+                  onChange={(event) => {
+                    setField('model', event.target.value);
+                  }}
+                  required
+                />
+              </Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field>
+                <FieldLabel htmlFor="vehicle-plate">Patente</FieldLabel>
+                <Input
+                  id="vehicle-plate"
+                  className="uppercase"
+                  value={formData.plate}
+                  onChange={(event) => {
+                    setField('plate', event.target.value);
+                  }}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="vehicle-year">Año</FieldLabel>
+                <Input
+                  id="vehicle-year"
+                  type="number"
+                  inputMode="numeric"
+                  value={formData.year}
+                  onChange={(event) => {
+                    setField('year', event.target.value);
+                  }}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="vehicle-color">Color</FieldLabel>
+                <Input
+                  id="vehicle-color"
+                  value={formData.color}
+                  onChange={(event) => {
+                    setField('color', event.target.value);
+                  }}
+                />
+              </Field>
+            </div>
+            <Field>
+              <FieldLabel htmlFor="vehicle-vin">VIN / número de chasis</FieldLabel>
+              <Input
+                id="vehicle-vin"
+                className="uppercase"
+                maxLength={17}
+                value={formData.vin}
+                onChange={(event) => {
+                  setField('vin', event.target.value);
+                }}
+              />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="vehicle-odometer">Uso actual</FieldLabel>
+                <Input
+                  id="vehicle-odometer"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={formData.currentOdometer}
+                  onChange={(event) => {
+                    setField('currentOdometer', event.target.value);
+                  }}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="vehicle-unit">Se mide en</FieldLabel>
+                <Select
+                  value={formData.usageUnit}
+                  onValueChange={(value) => {
+                    setField('usageUnit', value as VehicleFormData['usageUnit']);
+                  }}
+                >
+                  <SelectTrigger id="vehicle-unit">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(usageUnitLabels).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            </div>
+            <Field>
+              <FieldLabel htmlFor="vehicle-notes">Notas</FieldLabel>
+              <Textarea
+                id="vehicle-notes"
+                rows={3}
+                value={formData.notes}
+                onChange={(event) => {
+                  setField('notes', event.target.value);
+                }}
+              />
+            </Field>
+          </FieldGroup>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={isSaving || !isVehicleFormComplete(formData)}>
+              {isSaving ? 'Guardando…' : 'Guardar'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -26,3 +26,79 @@ export interface StaffProfile {
 export interface Session {
   id: string;
 }
+
+// ─── Customers ─────────────────────────────────────────
+
+export type CustomerKind = 'person' | 'company';
+
+/** Mirrors the API's Customer schema (`/customers`). */
+export interface Customer {
+  id: string;
+  kind: CustomerKind;
+  name: string;
+  documentId: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  notes: string | null;
+  notifyOptIn: boolean;
+  marketingOptIn: boolean;
+  vehicleCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomerCreate {
+  kind: CustomerKind;
+  name: string;
+  documentId: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  notes: string | null;
+  notifyOptIn: boolean;
+  marketingOptIn: boolean;
+}
+
+export type CustomerUpdate = Partial<CustomerCreate>;
+
+// ─── Vehicles ──────────────────────────────────────────
+
+export type VehicleType = 'car' | 'motorcycle' | 'truck' | 'van' | 'bus' | 'machinery' | 'other';
+
+export type UsageUnit = 'km' | 'mi' | 'hours';
+
+/** Mirrors the API's Vehicle schema (`/vehicles`). */
+export interface Vehicle {
+  id: string;
+  customerId: string;
+  customer: { id: string; name: string; phone: string | null };
+  type: VehicleType;
+  make: string;
+  model: string;
+  year: number | null;
+  plate: string | null;
+  vin: string | null;
+  color: string | null;
+  usageUnit: UsageUnit;
+  currentOdometer: number;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VehicleCreate {
+  customerId: string;
+  type: VehicleType;
+  make: string;
+  model: string;
+  year: number | null;
+  plate: string | null;
+  vin: string | null;
+  color: string | null;
+  usageUnit: UsageUnit;
+  currentOdometer: number;
+  notes: string | null;
+}
+
+export type VehicleUpdate = Partial<VehicleCreate>;

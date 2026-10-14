@@ -1,0 +1,113 @@
+'use client';
+
+import { CarIcon } from 'lucide-react';
+import { useState } from 'react';
+
+import { OwnerPicker, VehicleFormDialog, VehiclesTable } from './components';
+import { useOwnerOptions, useVehicles } from './hooks';
+
+import { usePermissions } from '@/hooks/use-permissions';
+import {
+  CrudPageLayout,
+  DeleteConfirmationDialog,
+  Pagination,
+  SearchInput,
+} from '@/shared/components';
+
+export function VehiclesPage() {
+  const { state, loadError, actions, save, remove, isSaving } = useVehicles();
+  const { canWriteRecords, canDeleteRecords } = usePermissions();
+  const [isOwnerPickerOpen, setIsOwnerPickerOpen] = useState(false);
+  const ownerOptions = useOwnerOptions(isOwnerPickerOpen);
+
+  const handleSave = () => {
+    void save();
+  };
+
+  const handleDelete = () => {
+    void remove();
+  };
+
+  const selected = state.selectedItem;
+  const deleteLabel = selected
+    ? `${selected.make} ${selected.model}${selected.plate ? ` (${selected.plate})` : ''}`
+    : '';
+
+  return (
+    <>
+      <CrudPageLayout
+        icon={<CarIcon className="h-8 w-8" />}
+        title="Vehículos"
+        description="Autos, motos, camiones y maquinaria de los clientes del taller."
+        total={state.total}
+        countLabel={state.total === 1 ? 'vehículo' : 'vehículos'}
+        createLabel="Nuevo vehículo"
+        onCreateClick={canWriteRecords ? actions.openCreate : undefined}
+        error={loadError}
+        onClearError={actions.clearError}
+        searchInput={
+          <SearchInput
+            value={state.search}
+            onChange={actions.setSearch}
+            placeholder="Patente, VIN, marca, modelo o dueño"
+            label="Buscar vehículos"
+          />
+        }
+        pagination={
+          <Pagination
+            page={state.page}
+            totalPages={state.totalPages}
+            onPrevious={actions.previousPage}
+            onNext={actions.nextPage}
+          />
+        }
+      >
+        <VehiclesTable
+          vehicles={state.items}
+          isLoading={state.loading}
+          onEdit={canWriteRecords ? actions.openEdit : undefined}
+          onDelete={canDeleteRecords ? actions.openDelete : undefined}
+        />
+      </CrudPageLayout>
+
+      <VehicleFormDialog
+        open={state.createOpen || state.editOpen}
+        isEditing={state.editOpen}
+        formData={state.formData}
+        isSaving={isSaving}
+        onFormChange={actions.setFormData}
+        onSubmit={handleSave}
+        onClose={actions.closeDialogs}
+        ownerPicker={
+          <OwnerPicker
+            id="vehicle-owner"
+            selected={state.formData.owner}
+            options={ownerOptions.options}
+            search={ownerOptions.search}
+            isOpen={isOwnerPickerOpen}
+            isLoading={ownerOptions.isLoading}
+            onOpenChange={setIsOwnerPickerOpen}
+            onSearchChange={ownerOptions.setSearch}
+            onSelect={(owner) => {
+              actions.setFormData({ ...state.formData, owner });
+              setIsOwnerPickerOpen(false);
+            }}
+          />
+        }
+      />
+
+      <DeleteConfirmationDialog
+        open={state.deleteOpen}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            actions.closeDialogs();
+          }
+        }}
+        entityType="vehículo"
+        itemName={deleteLabel}
+        onConfirm={handleDelete}
+        loading={isSaving}
+      />
+    </>
+  );
+}

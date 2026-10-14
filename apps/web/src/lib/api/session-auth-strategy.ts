@@ -37,8 +37,7 @@ interface SessionAuthStrategyOptions {
 }
 
 type Envelope<T> =
-  | { success: true; data: T }
-  | { success: false; error: { code: string; message: string } };
+  { success: true; data: T } | { success: false; error: { code: string; message: string } };
 
 // ─── Factory ───────────────────────────────────────────
 
@@ -58,7 +57,12 @@ export function createSessionAuthStrategy({
     const envelope = (await response.json()) as Envelope<TokenResponse>;
 
     if (!envelope.success) {
-      throw new ServiceError(envelope.error.message, response.status, envelope.error.code, endpoint);
+      throw new ServiceError(
+        envelope.error.message,
+        response.status,
+        envelope.error.code,
+        endpoint
+      );
     }
 
     return envelope.data;

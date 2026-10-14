@@ -7,7 +7,15 @@ import type { CrudService } from '@core/core/services';
 
 import type { SessionExtensions } from './extensions';
 
-import type { Session } from '@/types/entities';
+import type {
+  Customer,
+  CustomerCreate,
+  CustomerUpdate,
+  Session,
+  Vehicle,
+  VehicleCreate,
+  VehicleUpdate,
+} from '@/types/entities';
 
 // ─── Domain Services Interface ─────────────────────────
 
@@ -19,4 +27,6 @@ import type { Session } from '@/types/entities';
  */
 export interface DomainServices {
   session: CrudService<Session, never, never> & SessionExtensions;
+  customers: CrudService<Customer, CustomerCreate, CustomerUpdate>;
+  vehicles: CrudService<Vehicle, VehicleCreate, VehicleUpdate>;
 }

@@ -10,7 +10,13 @@ const messagesByCode: Record<string, string> = {
   INVALID_REFRESH_TOKEN: 'Tu sesión terminó. Iniciá sesión de nuevo.',
   SESSION_REQUIRED: 'Iniciá sesión para continuar.',
   UNAUTHORIZED: 'Tu sesión terminó. Iniciá sesión de nuevo.',
+  FORBIDDEN: 'Tu rol no permite hacer esto. Pedíselo al dueño del taller.',
+  NOT_FOUND: 'No encontramos lo que buscabas. Puede que alguien lo haya borrado.',
   VALIDATION_ERROR: 'Revisá los datos ingresados.',
+  CUSTOMER_HAS_VEHICLES:
+    'El cliente todavía tiene vehículos. Borralos o pasáselos a otro cliente primero.',
+  PLATE_TAKEN: 'Ya hay otro vehículo con esa patente.',
+  VIN_TAKEN: 'Ya hay otro vehículo con ese VIN.',
 };
 
 const fallbackMessage = 'Algo salió mal. Probá de nuevo en un momento.';
@@ -22,8 +28,9 @@ export function getErrorMessage(error: unknown): string {
     return fallbackMessage;
   }
 
-  if (error.code !== null && error.code in messagesByCode) {
-    return messagesByCode[error.code] ?? fallbackMessage;
+  const code = getApiErrorCode(error) ?? error.code;
+  if (code !== null && code in messagesByCode) {
+    return messagesByCode[code] ?? fallbackMessage;
   }
 
   if (error.isUnauthorized) {
@@ -35,4 +42,26 @@ export function getErrorMessage(error: unknown): string {
   }
 
   return fallbackMessage;
+}
+
+/**
+ * The API's own code from the `{ success: false, error: { code } }` envelope. Errors that come
+ * through the shared Axios client keep it on the response; `ServiceError.code` holds Axios's.
+ */
+function getApiErrorCode(error: ServiceError): string | null {
+  const { originalError } = error;
+  if (
+    typeof originalError !== 'object' ||
+    originalError === null ||
+    !('response' in originalError)
+  ) {
+    return null;
+  }
+  const { response } = originalError as { response?: { data?: unknown } };
+  const data = response?.data;
+  if (typeof data !== 'object' || data === null || !('error' in data)) {
+    return null;
+  }
+  const { error: apiError } = data as { error?: { code?: unknown } };
+  return typeof apiError?.code === 'string' ? apiError.code : null;
 }
