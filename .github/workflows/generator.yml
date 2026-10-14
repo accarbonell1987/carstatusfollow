@@ -1,0 +1,83 @@
+name: Generator Smoke Test
+
+# Reading a template does not prove it works. Four separate bugs — a package
+# scope pointing at packages that do not exist, missing eslint/prettier configs,
+# an ignore list that skipped *.config.cjs, and a generated next-env.d.ts our own
+# rules reject — were all invisible in review and only surfaced in an app the
+# generator actually produced. This job produces one.
+
+on:
+  pull_request:
+    paths:
+      - 'templates/**'
+      - 'packages/cli/**'
+      - 'packages/config/**'
+      - 'scripts/verify-generator.mjs'
+      - 'scripts/check-webapp-architecture.mjs'
+      - '.github/workflows/generator.yml'
+  push:
+    branches: [main, develop]
+    paths:
+      - 'templates/**'
+      - 'packages/cli/**'
+      - 'packages/config/**'
+      - 'scripts/verify-generator.mjs'
+      - 'scripts/check-webapp-architecture.mjs'
+  workflow_dispatch:
+
+concurrency:
+  group: generator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    name: Generate an app from every template and gate it
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Generated apps import @core/ui, whose styles come from the token build.
+      - name: Build design tokens
+        run: pnpm tokens:build
+
+      - name: Generate and verify
+        id: generate
+        run: pnpm verify:generator
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Generator Smoke Test"
+            echo ""
+            if [ "${{ steps.generate.outcome }}" = "success" ]; then
+              echo "✅ Every template generates an app that installs, complies with"
+              echo "\`.atl/webapp-architecture.md\`, type-checks and lints."
+            else
+              echo "❌ At least one template produces a broken app."
+              echo ""
+              echo "Reproduce locally with:"
+              echo ""
+              echo '```bash'
+              echo "pnpm verify:generator"
+              echo '```'
+              echo ""
+              echo "The script cleans up after itself — it leaves no apps and no"
+              echo "lockfile diff, whether it passes or fails."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

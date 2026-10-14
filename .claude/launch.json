@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "webapp-example",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@internal/webapp-example", "dev"],
+      "port": 3004
+    },
+    {
+      "name": "api-example",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@internal/api-example", "dev"],
+      "port": 3005
+    },
+    {
+      "name": "docs",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@internal/docs", "dev"],
+      "port": 3002
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+/**
+ * Docs App - Theme
+ *
+ * App-level tokens, imported after the base design system.
+ */
+
+:root {
+  /**
+   * Surface behind code blocks.
+   *
+   * It has to match the highlight.js theme this app loads, so it is a pairing this app chose
+   * rather than a token every project shares — which is why it lives here and not in
+   * @core/config. Change the syntax theme and this changes with it.
+   */
+  --code-surface: #0d1117;
+}

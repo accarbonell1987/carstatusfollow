@@ -1,0 +1,4 @@
+{
+  "$schema": "./webapp-architecture-exemptions.schema.json",
+  "exemptions": []
+}

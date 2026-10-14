@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://core-template/.atl/webapp-architecture-exemptions.schema.json",
+  "title": "Webapp architecture exemptions",
+  "description": "Legitimate divergences from .atl/webapp-architecture.md. Read by scripts/check-webapp-architecture.mjs: an exemption for a rule group (e.g. \"§1\") also covers its sub-rules (\"§1.1\", \"§1.2\").",
+  "type": "object",
+  "required": ["exemptions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "exemptions": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/exemption" }
+    }
+  },
+  "definitions": {
+    "exemption": {
+      "type": "object",
+      "required": ["app", "rules", "reason", "reviewBy"],
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "type": "string",
+          "description": "Target id as reported by the checker, e.g. \"apps/hub\" or \"products/billing/web\".",
+          "pattern": "^(apps|products|internal)/[^/]+(/web)?$"
+        },
+        "rules": {
+          "type": "array",
+          "description": "Rule IDs from .atl/webapp-architecture.md. A group id exempts its sub-rules.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^§[0-9]+(\\.[0-9]+)*$"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why this app legitimately diverges. \"Legacy\" is not a reason.",
+          "minLength": 20
+        },
+        "reviewBy": {
+          "type": "string",
+          "description": "ISO date (YYYY-MM-DD) after which this exemption must be re-justified or removed.",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    }
+  }
+}

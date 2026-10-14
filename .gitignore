@@ -1,0 +1,73 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+coverage/
+
+# next.js
+.next/
+out/
+
+# production
+build/
+dist/
+
+# turbo
+.turbo/
+
+# prisma generated client — derived, run `pnpm db:generate`
+packages/database/src/generated/
+
+# env files
+.env*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+Thumbs.db
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# editors
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.mcp.json
+.agentsroom/
+
+# Local AI runtime state.
+# The architecture contract under .atl/ IS tracked — the CI gate reads it.
+# The skill registry is machine-specific (absolute paths to the local skill
+# dirs): regenerate it with `gentle-ai skill-registry refresh --force`.
+.atl/.skill-registry.cache.json
+.atl/skill-registry.md
+.claude/settings.local.json
+.claude/agent-memory/
+.claude/worktrees/
+
+# Transient output of scripts/verify-generator.mjs, removed on exit.
+apps/generator-check-*
+pnpm-lock.yaml.generator-check-backup

@@ -1,0 +1,86 @@
+// Payments owns its own schema and its own generated client.
+//
+// There is no foreign key into the application's schema, and there never will be:
+// `externalReference` is an opaque string the application fills in and the module never
+// parses. That single absence is what lets this package be dropped into a course platform or
+// a booking system without a line changing.
+//
+// Its connection string is deliberately a different variable from the application's, so the
+// boundary is physical rather than merely nominal.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// One intention to move money. The module's entire unit of work.
+model PaymentIntent {
+  id String @id @default(cuid())
+
+  /// Whatever the caller reconciles against — an order id, a booking code. Opaque here.
+  externalReference String
+
+  /// Integer in the currency's minor unit. BigInt because a float64 must never touch money,
+  /// and because the guaraní's minor unit is 1, not 0.01.
+  amount   BigInt
+  currency String
+
+  /// Held as text rather than a database enum: the state machine lives in the module, and
+  /// declaring the states twice invites the two copies to drift.
+  status   String
+  provider String
+
+  /// The identifier on the provider's side. Unique so a callback resolves to exactly one intent.
+  providerReference String? @unique
+
+  /// Supplied by the caller. The unique index — not a prior lookup — is what stops a double
+  /// charge when two requests race.
+  idempotencyKey String @unique
+
+  expiresAt DateTime?
+  metadata  Json      @default("{}")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  events PaymentEvent[]
+
+  @@index([externalReference])
+  @@index([status])
+}
+
+/// Append-only log. Never updated, never deleted.
+///
+/// Not decorative auditing: it is what makes it possible to reconstruct what happened when an
+/// intent ends up somewhere strange, and what makes reconciliation possible at all.
+model PaymentEvent {
+  id       String @id @default(cuid())
+  intentId String
+
+  /// Not every row is a state change — a redelivered or out-of-order callback records that it
+  /// arrived and was discarded.
+  kind       String
+  fromStatus String
+  toStatus   String
+  source     String
+
+  /// The provider's own event id, when it supplies one. Unique per intent, which is how a
+  /// redelivery is recognised by the database instead of by looking first.
+  ///
+  /// PostgreSQL treats NULLs as distinct, so the rows this module writes itself — api,
+  /// manual, reconciliation — are unconstrained, which is exactly right.
+  providerEventId String?
+
+  /// The provider payload exactly as received, stored before the intent moves.
+  rawPayload Json
+  occurredAt DateTime
+  createdAt  DateTime @default(now())
+
+  intent PaymentIntent @relation(fields: [intentId], references: [id], onDelete: Cascade)
+
+  @@unique([intentId, providerEventId])
+  @@index([intentId])
+}

@@ -1,0 +1,12 @@
+-- Runs once, the first time the postgres volume is initialized.
+--
+-- POSTGRES_DB creates app_development and nothing else. Every additional
+-- database this monorepo needs must be created here, or the package that owns
+-- it fails with "database does not exist" on its first migration.
+--
+-- Editing this file after the volume exists has no effect — the entrypoint only
+-- runs it on an empty data directory. Use `pnpm infra:reset` to start over.
+
+-- @core/payments keeps its own database on purpose: payments is a bounded
+-- context, and the boundary should be physical, not nominal.
+CREATE DATABASE app_payments;

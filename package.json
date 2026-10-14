@@ -1,0 +1,66 @@
+{
+  "name": "core-template",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "///// INFRA (DOCKER) /////": "",
+    "infra:up": "bash dev.sh up",
+    "infra:down": "bash dev.sh down",
+    "infra:reset": "bash dev.sh reset",
+    "infra:logs": "bash dev.sh logs",
+    "infra:status": "bash dev.sh ps",
+    "///// DEVELOPMENT /////": "",
+    "dev": "turbo dev",
+    "dev:apps": "turbo dev --filter=./apps/*",
+    "dev:internal": "turbo dev --filter=./internal/*",
+    "dev:webapp": "turbo dev --filter=@internal/webapp-example",
+    "dev:api": "turbo dev --filter=@internal/api-example",
+    "dev:docs": "turbo dev --filter=@internal/docs",
+    "///// BUILD /////": "",
+    "build": "turbo build",
+    "build:apps": "turbo build --filter=./apps/*",
+    "build:internal": "turbo build --filter=./internal/*",
+    "///// TESTING /////": "",
+    "test": "turbo test",
+    "test:coverage": "turbo test:coverage",
+    "///// LINTING & FORMATTING /////": "",
+    "lint": "turbo lint",
+    "lint:fix": "turbo lint -- --fix",
+    "type-check": "turbo type-check",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,md,json}\"",
+    "///// ARCHITECTURE COMPLIANCE /////": "",
+    "check:architecture": "node scripts/check-webapp-architecture.mjs",
+    "verify:generator": "node scripts/verify-generator.mjs",
+    "///// DATABASE /////": "",
+    "db:generate": "turbo db:generate",
+    "db:migrate": "pnpm -r --workspace-concurrency=1 db:migrate",
+    "db:deploy": "turbo db:deploy",
+    "db:status": "turbo db:status",
+    "db:push": "turbo db:push",
+    "db:studio": "pnpm --filter=@core/database exec prisma studio",
+    "///// CLI GENERATOR /////": "",
+    "core": "turbo build --filter=@core/cli && pnpm --filter=@core/cli start",
+    "///// UTILITIES /////": "",
+    "ui:add": "pnpm --filter=@core/ui exec shadcn add",
+    "tokens:build": "turbo tokens:build",
+    "clean": "turbo daemon stop && rm -rf node_modules .turbo",
+    "clean-absolute": "find . -name 'node_modules' -type d -prune -exec rm -rf {} + && find . -name 'dist' -type d -prune -exec rm -rf {} + && find . -name '.turbo' -type d -prune -exec rm -rf {} +"
+  },
+  "devDependencies": {
+    "@core/config": "workspace:*",
+    "prettier": "^3.4.2",
+    "prettier-plugin-tailwindcss": "^0.6.11",
+    "turbo": "^2.3.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.2.4",
+      "react-dom": "19.2.4"
+    }
+  }
+}

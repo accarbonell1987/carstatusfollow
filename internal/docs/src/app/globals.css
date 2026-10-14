@@ -1,0 +1,14 @@
+/**
+ * Docs App - Global Styles
+ *
+ * Pattern: Base Design System (no custom overrides needed)
+ *
+ * 1. Tailwind CSS
+ * 2. Base design system from @core/config (shadcn defaults)
+ *
+ * 3. App-level theme (src/styles/theme.css)
+ */
+
+@import "tailwindcss";
+@import "@core/config/styles/globals.css";
+@import "../styles/theme.css";

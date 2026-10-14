@@ -1,0 +1,74 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["packages/**"],
+  "globalPassThroughEnv": ["DATABASE_URL", "PAYMENTS_DATABASE_URL"],
+  "tasks": {
+    "tokens:build": {
+      "inputs": ["tokens/**/*.tokens.json", "tokens/build.js"],
+      "outputs": ["styles/generated/**"],
+      "cache": true
+    },
+    "build": {
+      "dependsOn": ["^build", "tokens:build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "src/**"],
+      "outputs": [".next/**", "dist/**", "!.next/cache/**"],
+      "cache": true
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "src/**", "*.config.*"],
+      "cache": true
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "src/**",
+        "test/**",
+        "__tests__/**",
+        "**/*.test.*",
+        "**/*.spec.*"
+      ],
+      "outputs": ["coverage/**", "test-results/**"],
+      "cache": true
+    },
+    "test:coverage": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "src/**",
+        "test/**",
+        "__tests__/**",
+        "**/*.test.*",
+        "**/*.spec.*"
+      ],
+      "outputs": ["coverage/**"],
+      "cache": true
+    },
+    "type-check": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "src/**", "tsconfig.json"],
+      "cache": true
+    },
+    "db:generate": {
+      "inputs": ["prisma/schema.prisma"],
+      "outputs": ["node_modules/.prisma/**"],
+      "cache": false
+    },
+    "db:push": {
+      "dependsOn": ["db:generate"],
+      "cache": false
+    },
+    "db:deploy": {
+      "dependsOn": ["db:generate"],
+      "cache": false
+    },
+    "db:status": {
+      "cache": false
+    }
+  }
+}

@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Type-check, lint & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app_dev_password
+          POSTGRES_DB: app_development
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    # Prisma resolves env("DATABASE_URL") when loading prisma.config.ts —
+    # even `prisma generate` fails without it. A single URL serves every package.
+    # Payments carries its own schema and its own database, because one schema per service
+    # means a bounded context rather than a slice of a shared one. Pointing both variables at
+    # the same database would erase that boundary on the first migration, so they differ here
+    # exactly as they should differ in a deployment.
+    env:
+      DATABASE_URL: postgresql://app:app_dev_password@localhost:5432/app_development
+      PAYMENTS_DATABASE_URL: postgresql://app:app_dev_password@localhost:5432/app_payments
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The service container creates only the application database. Payments owns a separate
+      # one, so it has to exist before its migrations can be deployed into it.
+      - name: Create the payments database
+        run: PGPASSWORD=app_dev_password psql -h localhost -U app -d app_development -c 'CREATE DATABASE app_payments;'
+
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
+      # Applies committed migrations and nothing else. `db:push` is deliberately not used
+      # here: it would reshape the database to match the schema without a migration, hiding
+      # exactly the drift this step exists to catch.
+      - name: Apply migrations
+        run: pnpm db:deploy
+
+      # Confirms every committed migration applied and none is in a failed state. It compares
+      # the database against the migrations table, so it does NOT catch a schema.prisma edited
+      # without a matching migration — that one is caught in review.
+      - name: Verify migration state
+        run: pnpm db:status
+
+      - name: Type-check
+        run: pnpm type-check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
