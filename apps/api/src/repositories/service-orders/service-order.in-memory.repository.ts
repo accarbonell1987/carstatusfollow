@@ -1,0 +1,163 @@
+import type { Page, PageQuery } from '../../domain/pagination.js';
+import type {
+  NewServiceOrder,
+  ServiceOrder,
+  ServiceOrderChanges,
+  ServiceOrderItem,
+  ServiceOrderItemInput,
+  ServiceOrderQuery,
+  ServiceOrderSummary,
+} from '../../domain/service-order.js';
+import { normalizePlate } from '../../domain/vehicle.js';
+
+import type { ServiceOrderRepository } from './service-order.repository.js';
+
+type Parties = Pick<ServiceOrder, 'vehicle' | 'customer'>;
+
+interface StoredOrder extends ServiceOrder {
+  shopId: string;
+}
+
+/**
+ * In-memory implementation for tests. Vehicle and customer summaries come from the callback,
+ * the way the Prisma implementation joins them.
+ */
+export class ServiceOrderInMemoryRepository implements ServiceOrderRepository {
+  private orders: StoredOrder[] = [];
+  private readonly counters = new Map<string, number>();
+  private nextId = 1;
+
+  constructor(private readonly findParties: (shopId: string, input: NewServiceOrder) => Parties) {}
+
+  list(
+    shopId: string,
+    { page, pageSize, search, status, vehicleId, customerId }: PageQuery & ServiceOrderQuery
+  ): Promise<Page<ServiceOrderSummary>> {
+    const needle = search?.toLowerCase();
+    const matches = this.orders
+      .filter((order) => order.shopId === shopId)
+      .filter((order) => !status || order.status === status)
+      .filter((order) => !vehicleId || order.vehicle.id === vehicleId)
+      .filter((order) => !customerId || order.customer.id === customerId)
+      .filter(
+        (order) =>
+          !needle ||
+          String(order.number) === needle.replace(/^#/, '') ||
+          (order.vehicle.plate?.includes(normalizePlate(needle)) ?? false) ||
+          [order.vehicle.make, order.vehicle.model, order.customer.name, order.complaint].some(
+            (value) => value?.toLowerCase().includes(needle)
+          )
+      )
+      .sort((first, second) => second.number - first.number);
+    const data = matches.slice((page - 1) * pageSize, page * pageSize).map(toSummary);
+    return Promise.resolve({ data, total: matches.length, page, pageSize });
+  }
+
+  findById(shopId: string, id: string): Promise<ServiceOrder | null> {
+    const found = this.find(shopId, id);
+    return Promise.resolve(found ? toServiceOrder(found) : null);
+  }
+
+  create(shopId: string, input: NewServiceOrder): Promise<ServiceOrder> {
+    const number = (this.counters.get(shopId) ?? 0) + 1;
+    this.counters.set(shopId, number);
+    const now = new Date();
+    const order: StoredOrder = {
+      ...this.findParties(shopId, input),
+      id: `order-${String(this.nextId++)}`,
+      shopId,
+      number,
+      status: 'received',
+      odometerIn: input.odometerIn,
+      complaint: input.complaint,
+      diagnosis: null,
+      notes: input.notes,
+      subtotal: 0,
+      tax: 0,
+      total: 0,
+      openedAt: now,
+      finishedAt: null,
+      deliveredAt: null,
+      createdAt: now,
+      updatedAt: now,
+      items: [],
+    };
+    this.orders.push(order);
+    return Promise.resolve(toServiceOrder(order));
+  }
+
+  update(shopId: string, id: string, changes: ServiceOrderChanges): Promise<ServiceOrder | null> {
+    const found = this.find(shopId, id);
+    if (!found) {
+      return Promise.resolve(null);
+    }
+    Object.assign(found, changes, { updatedAt: new Date() });
+    return Promise.resolve(toServiceOrder(found));
+  }
+
+  delete(shopId: string, id: string): Promise<boolean> {
+    const before = this.orders.length;
+    this.orders = this.orders.filter((order) => !(order.shopId === shopId && order.id === id));
+    return Promise.resolve(this.orders.length < before);
+  }
+
+  addItem(
+    shopId: string,
+    orderId: string,
+    item: ServiceOrderItemInput & { lineTotal: number }
+  ): Promise<boolean> {
+    const order = this.find(shopId, orderId);
+    order?.items.push({ ...item, id: `item-${String(this.nextId++)}` });
+    return Promise.resolve(order !== undefined);
+  }
+
+  updateItem(
+    shopId: string,
+    orderId: string,
+    itemId: string,
+    item: ServiceOrderItemInput & { lineTotal: number }
+  ): Promise<boolean> {
+    const found = this.find(shopId, orderId)?.items.find((existing) => existing.id === itemId);
+    if (found) {
+      Object.assign(found, item);
+    }
+    return Promise.resolve(found !== undefined);
+  }
+
+  deleteItem(shopId: string, orderId: string, itemId: string): Promise<boolean> {
+    const order = this.find(shopId, orderId);
+    const before = order?.items.length ?? 0;
+    if (order) {
+      order.items = order.items.filter((item) => item.id !== itemId);
+    }
+    return Promise.resolve((order?.items.length ?? 0) < before);
+  }
+
+  hasOrdersFor(
+    shopId: string,
+    owner: { vehicleId: string } | { customerId: string }
+  ): Promise<boolean> {
+    return Promise.resolve(
+      this.orders.some(
+        (order) =>
+          order.shopId === shopId &&
+          ('vehicleId' in owner
+            ? order.vehicle.id === owner.vehicleId
+            : order.customer.id === owner.customerId)
+      )
+    );
+  }
+
+  private find(shopId: string, id: string): StoredOrder | undefined {
+    return this.orders.find((order) => order.shopId === shopId && order.id === id);
+  }
+}
+
+function toSummary(order: StoredOrder): ServiceOrderSummary {
+  const { id, number, status, vehicle, customer, complaint, total, openedAt, updatedAt } = order;
+  return { id, number, status, vehicle, customer, complaint, total, openedAt, updatedAt };
+}
+
+function toServiceOrder({ shopId: _shopId, items, ...order }: StoredOrder): ServiceOrder {
+  return { ...order, items: items.map((item: ServiceOrderItem) => ({ ...item })) };
+}

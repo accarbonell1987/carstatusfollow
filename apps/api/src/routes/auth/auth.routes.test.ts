@@ -3,15 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
 import { hashPassword } from '../../lib/password.js';
 import { AuthInMemoryRepository } from '../../repositories/auth/index.js';
-import { CustomerInMemoryRepository } from '../../repositories/customers/index.js';
-import { PartInMemoryRepository } from '../../repositories/parts/index.js';
-import { ServiceTypeInMemoryRepository } from '../../repositories/service-types/index.js';
-import { VehicleInMemoryRepository } from '../../repositories/vehicles/index.js';
 import { AuthService } from '../../services/auth.service.js';
-import { CustomerService } from '../../services/customer.service.js';
-import { PartService } from '../../services/part.service.js';
-import { ServiceTypeService } from '../../services/service-type.service.js';
-import { VehicleService } from '../../services/vehicle.service.js';
+import { createInMemoryServices } from '../../test-support/create-in-memory-services.js';
 
 // Drives the real HTTP layer: validation hook, middleware, envelope and error handler.
 
@@ -61,16 +54,10 @@ describe('auth routes', () => {
       accessTokenTtlSeconds: 900,
       refreshTokenTtlDays: 30,
     });
-    const customerRepository = new CustomerInMemoryRepository();
+    const { repositories: _repositories, ...services } = createInMemoryServices();
     app = createApp({
       authService,
-      customerService: new CustomerService(customerRepository),
-      vehicleService: new VehicleService(
-        new VehicleInMemoryRepository(() => undefined),
-        customerRepository
-      ),
-      serviceTypeService: new ServiceTypeService(new ServiceTypeInMemoryRepository()),
-      partService: new PartService(new PartInMemoryRepository()),
+      ...services,
       corsOrigin: '*',
       isLoggingEnabled: false,
     });

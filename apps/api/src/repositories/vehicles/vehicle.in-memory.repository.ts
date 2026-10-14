@@ -99,6 +99,13 @@ export class VehicleInMemoryRepository implements VehicleRepository {
     );
     return Promise.resolve(this.vehicles.length < before);
   }
+  recordOdometer(shopId: string, id: string, reading: number): Promise<void> {
+    const found = this.vehicles.find((vehicle) => vehicle.shopId === shopId && vehicle.id === id);
+    if (found && found.currentOdometer < reading) {
+      found.currentOdometer = reading;
+    }
+    return Promise.resolve();
+  }
 
   private find(shopId: string, id: string): StoredVehicle | undefined {
     return this.vehicles.find((vehicle) => vehicle.shopId === shopId && vehicle.id === id);

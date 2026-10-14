@@ -20,20 +20,23 @@ enum MembershipRole {
 }
 
 model Shop {
-  id           String       @id @default(cuid())
-  name         String
-  slug         String       @unique
-  currency     String       @default("ARS")
-  timezone     String       @default("America/Argentina/Buenos_Aires")
-  distanceUnit String       @default("km") @map("distance_unit")
-  createdAt    DateTime     @default(now()) @map("created_at")
-  updatedAt    DateTime     @updatedAt @map("updated_at")
-  memberships  Membership[]
-  sessions     Session[]
-  customers    Customer[]
-  vehicles     Vehicle[]
-  serviceTypes ServiceType[]
-  parts        Part[]
+  id            String         @id @default(cuid())
+  name          String
+  slug          String         @unique
+  currency      String         @default("ARS")
+  timezone      String         @default("America/Argentina/Buenos_Aires")
+  distanceUnit  String         @default("km") @map("distance_unit")
+  // Last service order number handed out; incremented atomically when an order opens.
+  orderCounter  Int            @default(0) @map("order_counter")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  memberships   Membership[]
+  sessions      Session[]
+  customers     Customer[]
+  vehicles      Vehicle[]
+  serviceTypes  ServiceType[]
+  parts         Part[]
+  serviceOrders ServiceOrder[]
 
   @@map("shops")
 }
@@ -106,32 +109,33 @@ enum UsageUnit {
 }
 
 model Customer {
-  id             String       @id @default(cuid())
-  shopId         String       @map("shop_id")
-  kind           CustomerKind @default(person)
+  id             String         @id @default(cuid())
+  shopId         String         @map("shop_id")
+  kind           CustomerKind   @default(person)
   name           String
-  documentId     String?      @map("document_id")
+  documentId     String?        @map("document_id")
   phone          String?
   email          String?
   address        String?
   notes          String?
   // Consent is stored from day one: reminders and promotions need it before they can be sent.
-  notifyOptIn    Boolean      @default(true) @map("notify_opt_in")
-  marketingOptIn Boolean      @default(false) @map("marketing_opt_in")
-  createdAt      DateTime     @default(now()) @map("created_at")
-  updatedAt      DateTime     @updatedAt @map("updated_at")
-  shop           Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  notifyOptIn    Boolean        @default(true) @map("notify_opt_in")
+  marketingOptIn Boolean        @default(false) @map("marketing_opt_in")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  shop           Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
   vehicles       Vehicle[]
+  serviceOrders  ServiceOrder[]
 
   @@index([shopId, name])
   @@map("customers")
 }
 
 model Vehicle {
-  id              String      @id @default(cuid())
-  shopId          String      @map("shop_id")
-  customerId      String      @map("customer_id")
-  type            VehicleType @default(car)
+  id              String         @id @default(cuid())
+  shopId          String         @map("shop_id")
+  customerId      String         @map("customer_id")
+  type            VehicleType    @default(car)
   make            String
   model           String
   year            Int?
@@ -139,14 +143,15 @@ model Vehicle {
   plate           String?
   vin             String?
   color           String?
-  usageUnit       UsageUnit   @default(km) @map("usage_unit")
-  currentOdometer Int         @default(0) @map("current_odometer")
+  usageUnit       UsageUnit      @default(km) @map("usage_unit")
+  currentOdometer Int            @default(0) @map("current_odometer")
   notes           String?
-  createdAt       DateTime    @default(now()) @map("created_at")
-  updatedAt       DateTime    @updatedAt @map("updated_at")
-  shop            Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  shop            Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
   // Restrict: a customer with vehicles cannot be deleted by accident and take the history along.
-  customer        Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  customer        Customer       @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  serviceOrders   ServiceOrder[]
 
   // Postgres treats NULLs as distinct, so vehicles without plate or VIN never collide.
   @@unique([shopId, plate])
@@ -158,32 +163,102 @@ model Vehicle {
 // Catalog prices are references: order items copy them, so a price change never rewrites
 // past orders.
 model ServiceType {
-  id                String   @id @default(cuid())
-  shopId            String   @map("shop_id")
+  id                String             @id @default(cuid())
+  shopId            String             @map("shop_id")
   name              String
   description       String?
-  defaultLaborPrice Decimal  @default(0) @map("default_labor_price") @db.Decimal(12, 2)
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
-  shop              Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  defaultLaborPrice Decimal            @default(0) @map("default_labor_price") @db.Decimal(12, 2)
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  shop              Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  orderItems        ServiceOrderItem[]
 
   @@unique([shopId, name])
   @@map("service_types")
 }
 
 model Part {
-  id        String   @id @default(cuid())
-  shopId    String   @map("shop_id")
+  id         String             @id @default(cuid())
+  shopId     String             @map("shop_id")
   // Stored uppercase so "fo-123" and "FO-123" are the same code.
-  sku       String?
-  name      String
-  brand     String?
-  unitPrice Decimal  @default(0) @map("unit_price") @db.Decimal(12, 2)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  sku        String?
+  name       String
+  brand      String?
+  unitPrice  Decimal            @default(0) @map("unit_price") @db.Decimal(12, 2)
+  createdAt  DateTime           @default(now()) @map("created_at")
+  updatedAt  DateTime           @updatedAt @map("updated_at")
+  shop       Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  orderItems ServiceOrderItem[]
 
   @@unique([shopId, sku])
   @@index([shopId, name])
   @@map("parts")
+}
+
+enum ServiceOrderStatus {
+  received
+  in_progress
+  waiting_parts
+  finished
+  delivered
+  cancelled
+}
+
+enum ServiceOrderItemKind {
+  labor
+  part
+}
+
+/// One visit of a vehicle to the shop.
+model ServiceOrder {
+  id          String             @id @default(cuid())
+  shopId      String             @map("shop_id")
+  // Correlative per shop, what people say out loud: "la orden 128".
+  number      Int
+  vehicleId   String             @map("vehicle_id")
+  // Copied from the vehicle when the order opens, so a later change of owner keeps history.
+  customerId  String             @map("customer_id")
+  status      ServiceOrderStatus @default(received)
+  odometerIn  Int?               @map("odometer_in")
+  complaint   String?
+  diagnosis   String?
+  notes       String?
+  subtotal    Decimal            @default(0) @db.Decimal(12, 2)
+  tax         Decimal            @default(0) @db.Decimal(12, 2)
+  total       Decimal            @default(0) @db.Decimal(12, 2)
+  openedAt    DateTime           @default(now()) @map("opened_at")
+  finishedAt  DateTime?          @map("finished_at")
+  deliveredAt DateTime?          @map("delivered_at")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  shop        Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  vehicle     Vehicle            @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  customer    Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items       ServiceOrderItem[]
+
+  @@unique([shopId, number])
+  @@index([shopId, status])
+  @@index([shopId, vehicleId, openedAt(sort: Desc)])
+  @@map("service_orders")
+}
+
+/// A line of an order. Description and price are copies, never live links to the catalog.
+model ServiceOrderItem {
+  id             String               @id @default(cuid())
+  shopId         String               @map("shop_id")
+  serviceOrderId String               @map("service_order_id")
+  kind           ServiceOrderItemKind
+  serviceTypeId  String?              @map("service_type_id")
+  partId         String?              @map("part_id")
+  description    String
+  quantity       Decimal              @default(1) @db.Decimal(10, 2)
+  unitPrice      Decimal              @default(0) @map("unit_price") @db.Decimal(12, 2)
+  lineTotal      Decimal              @default(0) @map("line_total") @db.Decimal(12, 2)
+  createdAt      DateTime             @default(now()) @map("created_at")
+  serviceOrder   ServiceOrder         @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  serviceType    ServiceType?         @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
+  part           Part?                @relation(fields: [partId], references: [id], onDelete: SetNull)
+
+  @@index([serviceOrderId])
+  @@map("service_order_items")
 }

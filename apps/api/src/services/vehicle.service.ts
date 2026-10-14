@@ -5,15 +5,17 @@ import {
   type VehicleInput,
   type VehicleQuery,
 } from '../domain/vehicle.js';
-import { NotFoundError, PlateTakenError, VinTakenError } from '../errors.js';
+import { NotFoundError, PlateTakenError, VehicleHasOrdersError, VinTakenError } from '../errors.js';
 import { blankToNull } from '../lib/text.js';
 import type { CustomerRepository } from '../repositories/customers/index.js';
+import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
 export class VehicleService {
   constructor(
     private readonly repository: VehicleRepository,
-    private readonly customers: Pick<CustomerRepository, 'findById'>
+    private readonly customers: Pick<CustomerRepository, 'findById'>,
+    private readonly orders: Pick<ServiceOrderRepository, 'hasOrdersFor'>
   ) {}
 
   list(shopId: string, query: PageQuery & VehicleQuery): Promise<Page<Vehicle>> {
@@ -45,7 +47,11 @@ export class VehicleService {
     return updated;
   }
 
+  /** A vehicle with service orders keeps its history. */
   async delete(shopId: string, id: string): Promise<void> {
+    if (await this.orders.hasOrdersFor(shopId, { vehicleId: id })) {
+      throw new VehicleHasOrdersError();
+    }
     const isDeleted = await this.repository.delete(shopId, id);
     if (!isDeleted) {
       throw new NotFoundError('Vehicle', id);
