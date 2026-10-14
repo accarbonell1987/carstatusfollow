@@ -43,3 +43,11 @@ LICENSE
 *.log
 logs/
 tmp/
+
+# Local env files never go into an image
+**/.env
+**/.env.local
+**/src/generated/
+**/.turbo/
+**/node_modules/
+**/dist/

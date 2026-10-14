@@ -50,6 +50,18 @@ Entrá a http://localhost:3021 con el dueño que crea el seed
 Si tu volumen de Postgres es anterior a la base `carstatus_app`, corré
 `pnpm infra:reset` para que `docker/init-db.sql` la cree.
 
+## Docker
+
+La infraestructura (Postgres, Adminer y MailDev) corre con `pnpm infra:up`. La API
+tiene su imagen en `apps/api/Dockerfile`, que es la que usa el deploy. Para levantarla
+también en local, con las migraciones aplicadas al arrancar:
+
+```bash
+docker compose --profile app up --build
+```
+
+La web no tiene imagen: Vercel la compila directo.
+
 ## Scripts
 
 | Comando | Qué hace |
