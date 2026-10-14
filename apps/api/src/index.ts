@@ -1,78 +1,20 @@
 import { serve } from '@hono/node-server';
-import { swaggerUI } from '@hono/swagger-ui';
-import { OpenAPIHono } from '@hono/zod-openapi';
-import { cors } from 'hono/cors';
-import { logger } from 'hono/logger';
 
+import { createApp } from './app.js';
 import { config } from './config.js';
-import { AppError } from './errors.js';
-import { createHealthRoutes } from './routes/health.js';
+import { createPrismaClient } from './lib/prisma.js';
+import { AuthPrismaRepository } from './repositories/auth/index.js';
+import { AuthService } from './services/auth.service.js';
 
-const app = new OpenAPIHono();
+// Composition root: the only place that knows which implementations are wired together.
+const prisma = createPrismaClient(config.CARSTATUS_DATABASE_URL);
 
-// Middleware
-app.use('*', logger());
-app.use('*', cors({ origin: config.CORS_ORIGIN }));
-
-// Routes
-app.route('/health', createHealthRoutes());
-
-// Root info endpoint
-app.get('/', (c) => {
-  return c.json({
-    name: 'api',
-    version: '0.0.0',
-    docs: '/docs',
-  });
+const authService = new AuthService(new AuthPrismaRepository(prisma), {
+  accessTokenTtlSeconds: config.ACCESS_TOKEN_TTL_SECONDS,
+  refreshTokenTtlDays: config.REFRESH_TOKEN_TTL_DAYS,
 });
 
-// OpenAPI spec
-app.doc('/openapi.json', {
-  openapi: '3.0.0',
-  info: {
-    title: 'Api API',
-    version: '0.0.0',
-    description: 'api API',
-  },
-  servers: [
-    {
-      url: `http://localhost:${String(config.PORT)}`,
-      description: 'Development',
-    },
-  ],
-});
-
-// Swagger UI
-app.get('/docs', swaggerUI({ url: '/openapi.json' }));
-
-// Global error handler
-app.onError((err, c) => {
-  if (err instanceof AppError) {
-    return c.json(
-      {
-        success: false,
-        error: {
-          code: err.code,
-          message: err.message,
-          details: err.details,
-        },
-      },
-      err.statusCode as 400 | 401 | 403 | 404 | 409 | 500
-    );
-  }
-
-  console.error('Unhandled error:', err);
-  return c.json(
-    {
-      success: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Internal server error',
-      },
-    },
-    500
-  );
-});
+const app = createApp({ authService, corsOrigin: config.CORS_ORIGIN });
 
 serve({ fetch: app.fetch, port: config.PORT });
 console.log(`Server running on port ${String(config.PORT)}`);

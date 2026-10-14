@@ -3,10 +3,7 @@ import { createRoute, z, OpenAPIHono } from '@hono/zod-openapi';
 const HealthResponseSchema = z
   .object({
     status: z.string().openapi({ example: 'ok' }),
-    timestamp: z
-      .string()
-      .datetime()
-      .openapi({ example: '2026-01-01T00:00:00.000Z' }),
+    timestamp: z.string().datetime().openapi({ example: '2026-01-01T00:00:00.000Z' }),
   })
   .openapi('HealthResponse');
 

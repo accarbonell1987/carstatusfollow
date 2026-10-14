@@ -45,3 +45,24 @@ export class InternalError extends AppError {
     super(500, 'INTERNAL_ERROR', message);
   }
 }
+
+// ─── Auth ──────────────────────────────────────────────
+// Distinct codes so the web can tell the user what to do without parsing messages.
+
+export class InvalidCredentialsError extends AppError {
+  constructor() {
+    super(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+  }
+}
+
+export class InvalidRefreshTokenError extends AppError {
+  constructor() {
+    super(401, 'INVALID_REFRESH_TOKEN', 'Refresh token is invalid or expired');
+  }
+}
+
+export class NoShopAccessError extends AppError {
+  constructor() {
+    super(403, 'NO_SHOP_ACCESS', 'User is not a member of any shop');
+  }
+}
