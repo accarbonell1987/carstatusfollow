@@ -7,7 +7,7 @@ version: '3.9'
 # Add app services here once this template becomes a real project.
 #
 #   PostgreSQL: localhost:5432 (user: app)
-#               databases: app_development, app_payments — see docker/init-db.sql
+#               databases: carstatus_development, carstatus_payments — see docker/init-db.sql
 #   Adminer:    http://localhost:8081
 #   MailDev:    http://localhost:1080 (SMTP on 1025)
 # =============================================================================
@@ -15,37 +15,37 @@ version: '3.9'
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: app-postgres
+    container_name: carstatus-postgres
     environment:
-      POSTGRES_USER: app
-      POSTGRES_PASSWORD: app_dev_password
-      POSTGRES_DB: app_development
+      POSTGRES_USER: carstatus
+      POSTGRES_PASSWORD: carstatus_dev_password
+      POSTGRES_DB: carstatus_development
     ports:
       - '5432:5432'
     volumes:
-      - app_pg_data:/var/lib/postgresql/data
+      - carstatus_pg_data:/var/lib/postgresql/data
       # Creates the databases POSTGRES_DB does not. Runs only on an empty volume.
       - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U app -d app_development']
+      test: ['CMD-SHELL', 'pg_isready -U carstatus -d carstatus_development']
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - app-dev
+      - carstatus-dev
 
   maildev:
     image: maildev/maildev:latest
-    container_name: app-maildev
+    container_name: carstatus-maildev
     ports:
       - '1080:1080'
       - '1025:1025'
     networks:
-      - app-dev
+      - carstatus-dev
 
   adminer:
     image: adminer:latest
-    container_name: app-adminer
+    container_name: carstatus-adminer
     ports:
       - '8081:8080'
     environment:
@@ -54,11 +54,11 @@ services:
       postgres:
         condition: service_healthy
     networks:
-      - app-dev
+      - carstatus-dev
 
 volumes:
-  app_pg_data:
+  carstatus_pg_data:
 
 networks:
-  app-dev:
+  carstatus-dev:
     driver: bridge

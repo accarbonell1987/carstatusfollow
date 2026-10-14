@@ -1,5 +1,5 @@
 {
-  "name": "core-template",
+  "name": "carstatusfollow",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@9.15.4",
