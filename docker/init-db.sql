@@ -10,3 +10,7 @@
 -- @core/payments keeps its own database on purpose: payments is a bounded
 -- context, and the boundary should be physical, not nominal.
 CREATE DATABASE carstatus_payments;
+
+-- apps/api owns the application schema in its own database (CARSTATUS_DATABASE_URL),
+-- for the same reason: its migration history must not share a database with @core/database.
+CREATE DATABASE carstatus_app;
