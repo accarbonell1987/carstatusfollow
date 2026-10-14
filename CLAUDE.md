@@ -135,7 +135,7 @@ sola vez.
 
 ## Lo que todavía no hay
 
-- **Deployment.** Sin `vercel.json` ni workflow de deploy todavía.
+- **Deployment.** La API tiene imagen (`apps/api/Dockerfile`, multi-stage con `turbo prune`; el CI la compila en el job `api-image`) y un servicio `api` en el compose bajo el perfil `app`. Todavía no hay `vercel.json` ni workflow de deploy.
 - **E2E.** Ni runner ni task: se suma en `apps/web` cuando haya flujos que lo justifiquen, en el mismo PR que el runner.
 
 ## Reglas de desarrollo
