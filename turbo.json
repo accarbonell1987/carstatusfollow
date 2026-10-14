@@ -1,7 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "globalDependencies": ["packages/**"],
-  "globalPassThroughEnv": ["DATABASE_URL", "PAYMENTS_DATABASE_URL"],
+  "globalPassThroughEnv": ["DATABASE_URL", "PAYMENTS_DATABASE_URL", "CARSTATUS_DATABASE_URL"],
   "tasks": {
     "tokens:build": {
       "inputs": ["tokens/**/*.tokens.json", "tokens/build.js"],

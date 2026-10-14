@@ -1,0 +1,56 @@
+import { swaggerUI } from '@hono/swagger-ui';
+import { OpenAPIHono } from '@hono/zod-openapi';
+import { cors } from 'hono/cors';
+import { logger } from 'hono/logger';
+
+import { errorHandler } from './middleware/error-handler.js';
+import { createAuthRoutes } from './routes/auth/auth.routes.js';
+import { createHealthRoutes } from './routes/health/health.routes.js';
+import type { AuthService } from './services/auth.service.js';
+
+export interface AppDependencies {
+  authService: AuthService;
+  corsOrigin: string;
+  /** Request logging is noise in tests. */
+  isLoggingEnabled?: boolean | undefined;
+}
+
+/**
+ * Builds the HTTP app from already-wired services. Kept apart from index.ts so tests can
+ * drive the real routes with app.request() and an in-memory repository.
+ */
+export function createApp({
+  authService,
+  corsOrigin,
+  isLoggingEnabled = true,
+}: AppDependencies): OpenAPIHono {
+  const app = new OpenAPIHono();
+
+  if (isLoggingEnabled) {
+    app.use('*', logger());
+  }
+  app.use('*', cors({ origin: corsOrigin }));
+
+  app.route('/health', createHealthRoutes());
+  app.route('/api/auth', createAuthRoutes(authService));
+
+  app.get('/', (c) => c.json({ name: 'carstatusfollow-api', version: '0.0.0', docs: '/docs' }));
+
+  app.openAPIRegistry.registerComponent('securitySchemes', 'bearerAuth', {
+    type: 'http',
+    scheme: 'bearer',
+  });
+  app.doc('/openapi.json', {
+    openapi: '3.0.0',
+    info: {
+      title: 'CarStatusFollow API',
+      version: '0.0.0',
+      description: 'Maintenance records for shops and their customers',
+    },
+  });
+  app.get('/docs', swaggerUI({ url: '/openapi.json' }));
+
+  app.onError(errorHandler);
+
+  return app;
+}

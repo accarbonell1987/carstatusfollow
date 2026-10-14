@@ -1,28 +1,38 @@
-# Proyecto: Core Monorepo Template
+# Proyecto: CarStatus
 
-> Este repo es un **template**. Cuando lo uses como base de un proyecto real,
-> reescribí este archivo para describir ESE proyecto — no lo dejes hablando del
-> template. Las secciones de convenciones y arquitectura sí se conservan.
->
-> Guía de arranque: `docs/CREATING-A-PROJECT.md`.
+Historial de mantenimiento y turnos para talleres (autos, motos, camiones). Primero
+un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
 
 ## Qué es esto
 
-Base de monorepo con packages compartidos, un CLI generador y un contrato de
-arquitectura verificable por CI. No trae ninguna app de producto: `apps/` está
-vacío a propósito, y ahí es donde vive tu proyecto.
+- `apps/api` — API Hono 4 + zod-openapi. Dueña de su esquema Prisma y su base
+  (`CARSTATUS_DATABASE_URL` → `carstatus_app`, migraciones versionadas). Auth de
+  servidor: tokens opacos (hash SHA-256 en la base), access 15 min, refresh 30 días
+  con rotación, contraseñas con scrypt. Roles `owner` / `front_desk` / `mechanic`.
+- `apps/web` — Next.js 15 para el personal del taller. Sigue el patrón canónico de
+  `internal/webapp-example`; el login usa una `AuthStrategy` propia en
+  `src/lib/api/` (el escape hatch de §4).
 
-1. **Packages compartidos** — `@core/ui`, `@core/core`, `@core/database`, `@core/payments`, `@core/shared`, `@core/config`
-2. **CLI Generador** — `pnpm core` — scaffolding de APIs y webapps desde `templates/`
-3. **Apps de referencia** — `internal/*` — el patrón canónico que valida el CI
-4. **Documentación viva** — `internal/docs` — portal en Next.js 15
+## Decisiones del proyecto
 
-## Fuente de verdad de `packages/`
+- **Multi-taller desde el día uno.** Toda tabla de negocio lleva `shop_id`; la
+  sesión fija el taller y los repositorios filtran por él.
+- **Base propia de la app.** `apps/api` tiene su `prisma/schema.prisma`, igual que
+  `@core/payments`, para no tocar `packages/` ni mezclar historiales de migración
+  con `@core/database`.
+- **Idioma.** Código, comentarios, commits, nombres de archivo y términos de dominio
+  en inglés (`shop`, `vehicle`, `service record`). **El texto de la UI está en
+  español rioplatense** porque los usuarios son talleres de habla hispana; es la
+  única excepción a `.atl/code-standard.md` §3.1. Los textos de error se traducen en
+  un solo lugar: `apps/web/src/shared/error-messages.ts`, por código estable.
+- **Defaults abiertos.** Moneda configurable por taller (ARS por defecto), sin
+  control de stock en el MVP, deploy previsto en Vercel (web) + Railway (api, base).
 
-Este repo es la **fuente de verdad de `packages/`**. Un fix en `@core/ui` se hace
-acá primero y se baja a los proyectos derivados vía git remote + merge — nunca al
-revés. Si arreglás un package directamente en un proyecto derivado, portalo acá
-en el mismo día o el template queda muerto.
+## `packages/` viene del template
+
+`packages/` es una copia de `core-template` y **no se modifica en este repo**. Un fix
+en `@core/ui` o `@core/core` se hace en el template y se baja con
+`git fetch template && git merge template/main`.
 
 ## Tipo de proyecto
 
@@ -31,7 +41,9 @@ Monorepo — Turborepo 2.x + pnpm 9.15.4 workspaces.
 ## Estructura
 
 ```
-├── apps/                  # 🚀 Tu proyecto va acá (vacío en el template)
+├── apps/
+│   ├── api/               # @app/api — API de CarStatus (Hono 4.x, puerto 3011, base carstatus_app)
+│   └── web/               # @app/web — Web del taller (Next.js 15, puerto 3021)
 ├── products/              # 📦 Opcional: products/{name}/{api,web} vía `pnpm core`
 ├── internal/              # 🔧 Apps de SOPORTE (no productivas)
 │   ├── api-example/       # @internal/api-example — API REST de referencia (Hono 4.x, puerto 3005)
@@ -42,8 +54,8 @@ Monorepo — Turborepo 2.x + pnpm 9.15.4 workspaces.
 │   ├── core/              # @core/core — HTTP client, auth, CrudService, ServiceExtender, mocks, Zustand store
 │   ├── ui/                # @core/ui — Design system (CVA, atomic design, shadcn/ui)
 │   ├── shared/            # @core/shared — ThemeProvider, tipos, utilidades
-│   ├── database/          # @core/database — Prisma ORM (PostgreSQL, base app_development)
-│   ├── payments/          # @core/payments — Módulo de pagos (ports & adapters, base app_payments)
+│   ├── database/          # @core/database — Prisma ORM (PostgreSQL, base carstatus_development)
+│   ├── payments/          # @core/payments — Módulo de pagos (ports & adapters, base carstatus_payments)
 │   └── config/            # @core/config — ESLint, TypeScript, Tailwind, design tokens
 └── templates/             # 📋 Templates para el CLI (api/ y webapp/)
 ```
@@ -121,14 +133,10 @@ Un hook `PreToolUse` en `.claude/settings.json` inyecta el contrato al escribir 
 hacia arriba. Romper esto es lo que convierte un template en un proyecto de una
 sola vez.
 
-## Lo que el template NO trae
+## Lo que todavía no hay
 
-Decisiones conscientes, no olvidos:
-
-- **Auth de servidor.** `@core/core` trae auth de cliente (`ApiAuthStrategy`, `OAuthStrategy`, `Token`), pero `internal/api-example/src/middleware/` solo tiene `error-handler.ts` y `request-id.ts`. La emisión de JWT, sesiones y refresh se escriben en el proyecto. Se promueve al template recién cuando un segundo proyecto necesite lo mismo.
-- **Multi-tenancy y entitlements.** Fuera de alcance a propósito.
-- **Deployment.** Sin `vercel.json` ni workflow de deploy — es per-proyecto.
-- **E2E.** Ni runner ni task: una task que matchea cero packages sale en verde sin probar nada. Instalás el runner, su script y la task de Turborepo en tu app, en el mismo PR.
+- **Deployment.** Sin `vercel.json` ni workflow de deploy todavía.
+- **E2E.** Ni runner ni task: se suma en `apps/web` cuando haya flujos que lo justifiquen, en el mismo PR que el runner.
 
 ## Reglas de desarrollo
 
@@ -138,5 +146,6 @@ Decisiones conscientes, no olvidos:
 - Scripts raíz delegan a Turborepo: `pnpm dev`, `pnpm build`, `pnpm test`
 - Para añadir componentes shadcn: `pnpm ui:add <componente>`
 - Base de datos: `pnpm infra:up` primero, después `pnpm db:generate`, `pnpm db:push`, `pnpm db:studio`
-- **Dos bases, dos `.env`.** `@core/database` usa `DATABASE_URL` → `app_development` con `db:push`; `@core/payments` usa `PAYMENTS_DATABASE_URL` → `app_payments` con **migraciones versionadas** (`db:migrate`/`db:deploy`/`db:status`), nunca `db:push`. Las crea `docker/init-db.sql` al inicializar el volumen; si el tuyo ya existía, `pnpm infra:reset`
+- **Base de la app.** `apps/api` usa `CARSTATUS_DATABASE_URL` → `carstatus_app` con migraciones versionadas (`pnpm --filter @app/api db:migrate`/`db:deploy`/`db:status`), nunca `db:push`. `db:seed` crea el primer taller y su dueño.
+- **Bases del template.** `@core/database` usa `DATABASE_URL` → `carstatus_development` con `db:push`; `@core/payments` usa `PAYMENTS_DATABASE_URL` → `carstatus_payments` con **migraciones versionadas** (`db:migrate`/`db:deploy`/`db:status`), nunca `db:push`. Las crea `docker/init-db.sql` al inicializar el volumen; si el tuyo ya existía, `pnpm infra:reset`
 - Al modificar `templates/`, `packages/cli/` o `packages/config/`, correr `pnpm verify:generator`. Genera una app por template y le corre el gate real (install, arquitectura, type-check, lint). **Leer el template no alcanza**: el scope roto y los configs de lint faltantes eran invisibles en review y solo aparecieron generando. Corre en CI vía `.github/workflows/generator.yml`

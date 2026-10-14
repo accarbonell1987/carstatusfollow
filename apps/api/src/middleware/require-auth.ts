@@ -1,0 +1,40 @@
+import type { MiddlewareHandler } from 'hono';
+
+import type { AuthContext, MembershipRole } from '../domain/auth.js';
+import { ForbiddenError, UnauthorizedError } from '../errors.js';
+import type { AuthService } from '../services/auth.service.js';
+
+/** Hono env for routes behind requireAuth: handlers read the caller with c.get('auth'). */
+export interface AuthEnv {
+  Variables: { auth: AuthContext };
+}
+
+const BEARER_PREFIX = 'Bearer ';
+
+export function requireAuth(
+  authService: Pick<AuthService, 'authenticate'>
+): MiddlewareHandler<AuthEnv> {
+  return async (c, next) => {
+    const header = c.req.header('Authorization');
+    const token = header?.startsWith(BEARER_PREFIX)
+      ? header.slice(BEARER_PREFIX.length).trim()
+      : '';
+    const context = token ? await authService.authenticate(token) : null;
+    if (!context) {
+      throw new UnauthorizedError();
+    }
+    c.set('auth', context);
+    await next();
+  };
+}
+
+/** Must run after requireAuth. Owners pass every check: they run the shop. */
+export function requireRole(...roles: MembershipRole[]): MiddlewareHandler<AuthEnv> {
+  return async (c, next) => {
+    const { role } = c.get('auth');
+    if (role !== 'owner' && !roles.includes(role)) {
+      throw new ForbiddenError(`Requires role: ${roles.join(', ')}`);
+    }
+    await next();
+  };
+}

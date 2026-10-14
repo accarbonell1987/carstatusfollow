@@ -19,13 +19,13 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: app
-          POSTGRES_PASSWORD: app_dev_password
-          POSTGRES_DB: app_development
+          POSTGRES_USER: carstatus
+          POSTGRES_PASSWORD: carstatus_dev_password
+          POSTGRES_DB: carstatus_development
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U app"
+          --health-cmd "pg_isready -U carstatus"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -37,8 +37,9 @@ jobs:
     # the same database would erase that boundary on the first migration, so they differ here
     # exactly as they should differ in a deployment.
     env:
-      DATABASE_URL: postgresql://app:app_dev_password@localhost:5432/app_development
-      PAYMENTS_DATABASE_URL: postgresql://app:app_dev_password@localhost:5432/app_payments
+      DATABASE_URL: postgresql://carstatus:carstatus_dev_password@localhost:5432/carstatus_development
+      PAYMENTS_DATABASE_URL: postgresql://carstatus:carstatus_dev_password@localhost:5432/carstatus_payments
+      CARSTATUS_DATABASE_URL: postgresql://carstatus:carstatus_dev_password@localhost:5432/carstatus_app
 
     steps:
       - name: Checkout
@@ -56,10 +57,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The service container creates only the application database. Payments owns a separate
-      # one, so it has to exist before its migrations can be deployed into it.
-      - name: Create the payments database
-        run: PGPASSWORD=app_dev_password psql -h localhost -U app -d app_development -c 'CREATE DATABASE app_payments;'
+      # The service container creates only the @core/database database. Payments and apps/api
+      # each own a separate one, so both have to exist before their migrations are deployed.
+      - name: Create the payments and application databases
+        run: PGPASSWORD=carstatus_dev_password psql -h localhost -U carstatus -d carstatus_development -c 'CREATE DATABASE carstatus_payments;' -c 'CREATE DATABASE carstatus_app;'
 
       - name: Generate Prisma client
         run: pnpm db:generate
