@@ -6,14 +6,18 @@ import {
   createPortalTokenStorage,
   createSessionAuthStrategy,
 } from './api';
+import { resolveApiUrl } from './api-url';
 
 // ─── Auth strategy ─────────────────────────────────────
 
 /**
  * The generator writes NEXT_PUBLIC_API_URL into .env; the fallback matches the port
- * apps/api listens on by default.
+ * apps/api listens on by default. A {host} in it becomes the address the page was opened with.
  */
-const baseUrl = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:3011/api';
+const baseUrl = resolveApiUrl(
+  process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:3011/api',
+  typeof window === 'undefined' ? undefined : window.location.hostname
+);
 
 /** Shop staff session issued by apps/api. See ./api/session-auth-strategy.ts. */
 const sessionAuthStrategy = createSessionAuthStrategy({ baseUrl });

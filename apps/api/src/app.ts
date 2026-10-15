@@ -67,7 +67,7 @@ export interface AppDependencies {
   staffService: StaffService;
   accountService: AccountService;
   shopService: ShopService;
-  corsOrigin: string;
+  corsOrigin: string | string[];
   /** The deployed version, reported by /health; 'dev' outside a built image. */
   appVersion?: string | undefined;
   /** Request logging is noise in tests. */

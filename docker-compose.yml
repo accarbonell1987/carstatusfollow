@@ -28,6 +28,13 @@
 #   MAIL_SMTP_URL=smtps://taller%40guay.pro:PASSWORD@smtp.hostinger.com:465
 #   MAIL_FROM=CBEN Service <taller@guay.pro>
 #
+# To open the app from a phone on the same Wi-Fi too, set the computer's LAN address in that
+# .env and restart the API. The web keeps working on http://localhost:3021 and also answers on
+# the LAN address; photo links and the portal links in emails use the LAN address, which this
+# computer reaches as well:
+#
+#   CARSTATUS_HOST=192.168.1.50   →  http://192.168.1.50:3021 (phone) and http://localhost:3021
+#
 # The API and web ports (3011, 3021) stay fixed: the web image is built to call localhost:3011.
 # Running the apps with `pnpm dev` instead? Point their .env at the ports you moved.
 #
@@ -131,15 +138,16 @@ services:
     command: ['sh', '-c', './node_modules/.bin/prisma migrate deploy && node dist/index.js']
     environment:
       PORT: 3011
-      CORS_ORIGIN: http://localhost:3021
+      # Both ways in: localhost on this computer and the LAN address from a phone.
+      CORS_ORIGIN: http://localhost:3021,http://${CARSTATUS_HOST:-localhost}:3021
       CARSTATUS_DATABASE_URL: postgresql://carstatus:carstatus_dev_password@postgres:5432/carstatus_app
       STORAGE_ENDPOINT: http://storage:9000
       # The browser cannot resolve `storage`; photo links are signed for the host's port.
-      STORAGE_PUBLIC_ENDPOINT: http://localhost:${CARSTATUS_STORAGE_PORT:-9000}
+      STORAGE_PUBLIC_ENDPOINT: http://${CARSTATUS_HOST:-localhost}:${CARSTATUS_STORAGE_PORT:-9000}
       STORAGE_BUCKET: carstatus-photos
       STORAGE_ACCESS_KEY_ID: carstatus
       STORAGE_SECRET_ACCESS_KEY: carstatus_dev_password
-      PORTAL_URL: http://localhost:3021
+      PORTAL_URL: http://${CARSTATUS_HOST:-localhost}:3021
       # MailDev by default. To send real mail (e.g. through taller@guay.pro), set MAIL_SMTP_URL and
       # MAIL_FROM in the repository's .env.
       MAIL_SMTP_URL: ${MAIL_SMTP_URL:-smtp://maildev:1025}
@@ -163,7 +171,9 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         # Without the production proxy the browser calls the API on its own port.
-        NEXT_PUBLIC_API_URL: http://localhost:3011/api
+        # {host} is replaced in the browser by the address the page was opened with, so the same
+        # image works from localhost on this computer and from its LAN address on a phone.
+        NEXT_PUBLIC_API_URL: http://{host}:3011/api
         APP_VERSION: ${APP_VERSION:-dev}
     container_name: carstatus-web
     ports:

@@ -18,7 +18,17 @@ const ConfigSchema = z.object({
     (value) => (value === '' ? undefined : value),
     z.string().default('dev')
   ),
-  CORS_ORIGIN: z.string().default('http://localhost:3021'),
+  // One origin or several, comma-separated: the local Docker accepts both localhost and the
+  // computer's LAN address so phones on the same Wi-Fi can use it.
+  CORS_ORIGIN: z
+    .string()
+    .default('http://localhost:3021')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter((origin) => origin !== '')
+    ),
   CARSTATUS_DATABASE_URL: z.string().min(1),
   // Short-lived access tokens limit the damage of a leaked token; the refresh token keeps
   // the shop staff signed in for a working month without retyping the password.
