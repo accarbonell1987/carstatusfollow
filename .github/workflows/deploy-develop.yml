@@ -1,6 +1,6 @@
-# Publishes main to the VPS: numbers the deploy, builds both images here, pushes them to
+# Publishes develop to the VPS (carstatus.guay.pro, the test environment): numbers the deploy, builds both images here, pushes them to
 # GitHub's registry and has the server pull and restart only the CarStatus containers. The
-# server never compiles. Work goes to develop; a develop → main merge is what reaches production.
+# server never compiles. main is kept for a separate production environment later.
 #
 # Same versioning as docker/deploy-local.sh: YYYY.MM.DD.N+sha7 (the date in Asunción, N counting
 # that day's deploys), baked into both images and pushed as the annotated tag vYYYY.MM.DD.N.
@@ -13,17 +13,17 @@
 # Optional repository variable: VPS_PORT (22).
 #
 # First install on the server, once, by hand: docker/README.md, "Servidor compartido".
-name: Deploy main
+name: Deploy develop
 
 on:
   push:
-    branches: [main]
+    branches: [develop]
   workflow_dispatch:
 
 # One deploy at a time; a newer push waits instead of racing the one in progress. That is also
 # what keeps two runs from computing the same deploy number.
 concurrency:
-  group: deploy-main
+  group: deploy-develop
   cancel-in-progress: false
 
 permissions:
@@ -36,8 +36,8 @@ env:
 jobs:
   version:
     name: Number this deploy
-    # Production gets main only, also when the workflow is started by hand.
-    if: github.ref == 'refs/heads/main'
+    # This environment gets develop only, also when the workflow is started by hand.
+    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -83,7 +83,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # deploy.sh pulls by commit; the version and `main` tags are for people.
+      # deploy.sh pulls by commit; the version and `develop` tags are for people.
       - name: Build and push carstatus-${{ matrix.app }}
         uses: docker/build-push-action@v6
         with:
@@ -93,7 +93,7 @@ jobs:
           build-args: |
             APP_VERSION=${{ needs.version.outputs.version }}
           tags: |
-            ${{ env.REGISTRY }}/carstatus-${{ matrix.app }}:main
+            ${{ env.REGISTRY }}/carstatus-${{ matrix.app }}:develop
             ${{ env.REGISTRY }}/carstatus-${{ matrix.app }}:${{ needs.version.outputs.tag }}
             ${{ env.REGISTRY }}/carstatus-${{ matrix.app }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.app }}

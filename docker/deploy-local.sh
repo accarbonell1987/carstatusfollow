@@ -1,15 +1,17 @@
 #!/bin/sh
-# Publishes main to the VPS from your own computer, for when GitHub Actions is off.
-# Does what the "Deploy main" workflow does: numbers the deploy, builds both images, pushes them
-# to GitHub's registry and runs the server's deploy.sh, which pulls them and restarts only
+# Publishes a branch to the VPS from your own computer, for when GitHub Actions is off.
+# Does what the "Deploy develop" workflow does: numbers the deploy, builds both images, pushes
+# them to GitHub's registry and runs the server's deploy.sh, which pulls them and restarts only
 # CarStatus.
 #
-#   sh docker/deploy-local.sh            # through the `hostinger` SSH alias
-#   sh docker/deploy-local.sh my-vps     # another SSH host or alias
-#   ALLOW_NON_MAIN=1 sh docker/deploy-local.sh   # emergencies only: deploy a commit that is not main
+#   sh docker/deploy-local.sh                        # develop, through the `hostinger` SSH alias
+#   sh docker/deploy-local.sh my-vps                 # another SSH host or alias
+#   DEPLOY_BRANCH=main sh docker/deploy-local.sh     # another branch (a future production server)
+#   ALLOW_ANY_COMMIT=1 sh docker/deploy-local.sh     # emergencies only: a commit that is not the tip
 #
-# Work goes to develop; main is what reaches production. So HEAD must be the tip of origin/main
-# (git switch main && git pull) unless ALLOW_NON_MAIN=1.
+# carstatus.guay.pro is the test environment and runs develop; main is kept for a separate
+# production environment later. HEAD must be the tip of origin/$DEPLOY_BRANCH
+# (git switch develop && git pull) unless ALLOW_ANY_COMMIT=1.
 #
 # Every deploy gets a version YYYY.MM.DD.N+sha7 (2026.10.15.2+9bb7a9f): the date in Asunción,
 # N counting that day's deploys, and the commit. It is pushed as the annotated git tag
@@ -25,7 +27,7 @@ set -eu
 REPOSITORY=accarbonell1987/carstatusfollow
 REGISTRY=ghcr.io/accarbonell1987
 REMOTE=origin
-RELEASE_BRANCH=main
+RELEASE_BRANCH=${DEPLOY_BRANCH:-develop}
 # The shop's clock, so the date in the version is the day the shop saw the deploy.
 VERSION_TIMEZONE=America/Asuncion
 host=${1:-hostinger}
@@ -43,9 +45,9 @@ git fetch --quiet --tags "$REMOTE" "$RELEASE_BRANCH" || fail "could not fetch $R
 sha=$(git rev-parse HEAD)
 is_release=1
 if [ "$sha" != "$(git rev-parse "$REMOTE/$RELEASE_BRANCH")" ]; then
-  [ "${ALLOW_NON_MAIN:-}" = 1 ] ||
-    fail "HEAD is not the tip of $REMOTE/$RELEASE_BRANCH: production gets main only (git switch $RELEASE_BRANCH && git pull). In an emergency, ALLOW_NON_MAIN=1 deploys this commit anyway."
-  echo "deploy-local: ALLOW_NON_MAIN=1, deploying $sha, which is not $REMOTE/$RELEASE_BRANCH" >&2
+  [ "${ALLOW_ANY_COMMIT:-}" = 1 ] ||
+    fail "HEAD is not the tip of $REMOTE/$RELEASE_BRANCH (git switch $RELEASE_BRANCH && git pull, or DEPLOY_BRANCH=<branch>). In an emergency, ALLOW_ANY_COMMIT=1 deploys this commit anyway."
+  echo "deploy-local: ALLOW_ANY_COMMIT=1, deploying $sha, which is not $REMOTE/$RELEASE_BRANCH" >&2
   is_release=0
 fi
 gh api "repos/$REPOSITORY/commits/$sha" --silent 2>/dev/null || fail "commit $sha is not on GitHub yet; push it first"
@@ -85,8 +87,9 @@ printf '%s' "$token" | docker login ghcr.io -u "$(gh api user -q .login)" --pass
 echo "Building $version"
 for app in api web; do
   image="$REGISTRY/carstatus-$app"
-  # deploy.sh pulls by commit, so the other tags are for people: the version, and `main` for
-  # whatever production runs now (an emergency deploy of another commit leaves it alone).
+  # deploy.sh pulls by commit, so the other tags are for people: the version, and the branch
+  # name for whatever that environment runs now (an emergency deploy of another commit leaves
+  # it alone).
   release_tag=
   [ "$is_release" = 0 ] || release_tag="-t $image:$RELEASE_BRANCH"
   # The server is x86-64; on an Apple Silicon Mac this cross-compiles, which takes longer.
