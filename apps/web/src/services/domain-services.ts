@@ -10,6 +10,7 @@
 import {
   createAccountExtensions,
   createAppointmentExtensions,
+  createCatalogExtensions,
   createCustomerExtensions,
   createMaintenanceExtensions,
   createShopExtensions,
@@ -20,6 +21,7 @@ import {
   createVehicleExtensions,
   type AccountExtensions,
   type AppointmentExtensions,
+  type CatalogExtensions,
   type CustomerExtensions,
   type MaintenanceExtensions,
   type ShopExtensions,
@@ -35,6 +37,7 @@ import { coreServices, getFile, portalClient, postForm } from '@/lib/services';
 import type {
   Account,
   Appointment,
+  CatalogResource,
   Customer,
   CustomerCreate,
   CustomerUpdate,
@@ -97,6 +100,10 @@ export function getDomainServices(): DomainServices {
         '/service-types'
       ),
       parts: createService<Part, PartCreate, PartUpdate>('/parts'),
+      catalog: createService<CatalogResource, never, never, CatalogExtensions>(
+        '/catalog',
+        createCatalogExtensions
+      ),
       serviceOrders: createService<
         ServiceOrderSummary,
         ServiceOrderCreate,

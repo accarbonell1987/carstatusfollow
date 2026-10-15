@@ -7,17 +7,20 @@ import { useServiceTypes } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { useStarterCatalog } from '@/hooks/use-starter-catalog';
 import {
   CrudPageLayout,
   DeleteConfirmationDialog,
   Pagination,
   SearchInput,
+  StarterCatalogButton,
 } from '@/shared/components';
 
 export function ServiceTypesPage() {
   const { state, loadError, actions, save, remove, isSaving } = useServiceTypes();
   const { canEditCatalog } = usePermissions();
   const { profile } = useStaffSession();
+  const starterCatalog = useStarterCatalog({ onLoaded: actions.refresh });
 
   const handleSave = () => {
     void save();
@@ -37,6 +40,7 @@ export function ServiceTypesPage() {
         countLabel={state.total === 1 ? 'servicio' : 'servicios'}
         createLabel="Nuevo servicio"
         onCreateClick={canEditCatalog ? actions.openCreate : undefined}
+        headerActions={canEditCatalog ? <StarterCatalogButton {...starterCatalog} /> : null}
         error={loadError}
         onClearError={actions.clearError}
         searchInput={

@@ -31,3 +31,7 @@ export { HelpArticle } from './help-article';
 export { StatusBadge } from './status-badge';
 
 export { FormActions } from './form-actions';
+
+export { StarterCatalogButton } from './starter-catalog-button';
+
+export { CatalogPrice } from './catalog-price';

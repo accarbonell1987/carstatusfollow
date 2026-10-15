@@ -3,8 +3,7 @@ import { PencilIcon, Trash2Icon } from 'lucide-react';
 
 import type { ServiceType } from '../service-types.types';
 
-import { formatMoney } from '@/shared';
-import { DataTable, type DataTableColumn } from '@/shared/components';
+import { CatalogPrice, DataTable, type DataTableColumn } from '@/shared/components';
 
 interface ServiceTypesTableProps {
   serviceTypes: ServiceType[];
@@ -40,7 +39,9 @@ export function ServiceTypesTable({
       key: 'price',
       header: 'Mano de obra',
       align: 'right',
-      render: (serviceType) => formatMoney(serviceType.defaultLaborPrice, currency),
+      render: (serviceType) => (
+        <CatalogPrice amount={serviceType.defaultLaborPrice} currency={currency} />
+      ),
     },
   ];
 

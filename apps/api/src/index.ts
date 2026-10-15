@@ -17,6 +17,7 @@ import { ServiceOrderPrismaRepository } from './repositories/service-orders/inde
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
 import { ShopPrismaRepository } from './repositories/shops/index.js';
 import { StaffPrismaRepository } from './repositories/staff/index.js';
+import { StarterCatalogPrismaRepository } from './repositories/starter-catalog/index.js';
 import { VehiclePhotoPrismaRepository } from './repositories/vehicle-photos/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AccountService } from './services/account.service.js';
@@ -34,6 +35,7 @@ import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
 import { ShopService } from './services/shop.service.js';
 import { StaffService } from './services/staff.service.js';
+import { StarterCatalogService } from './services/starter-catalog.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
 import { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import { VehicleStickerService } from './services/vehicle-sticker.service.js';
@@ -134,6 +136,7 @@ const app = createApp({
   vehiclePhotoService,
   serviceTypeService: new ServiceTypeService(serviceTypeRepository),
   partService: new PartService(partRepository),
+  starterCatalogService: new StarterCatalogService(new StarterCatalogPrismaRepository(prisma)),
   serviceOrderService: new ServiceOrderService(serviceOrderRepository, {
     vehicles: vehicleRepository,
     serviceTypes: serviceTypeRepository,

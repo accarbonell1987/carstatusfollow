@@ -11,3 +11,8 @@ export { getSectionText, splitEmphasis } from './help';
 export type { HelpBlock, HelpLink, HelpSection } from './help';
 export { appointmentStatusTones, dueStatusTones, orderStatusTones } from './status-tones';
 export type { StatusTone } from './status-tones';
+export {
+  describeStarterCatalogPreview,
+  describeStarterCatalogResult,
+  hasStarterCatalogAdditions,
+} from './starter-catalog';
