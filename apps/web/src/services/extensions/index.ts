@@ -56,6 +56,7 @@ export {
   type ServiceOrderExtensions,
 } from './service-order.extensions';
 export { createMaintenanceExtensions, type MaintenanceExtensions } from './maintenance.extensions';
+export { createShopExtensions, type ShopExtensions } from './shop.extensions';
 export {
   createVehicleExtensions,
   type FileGetter,
@@ -68,3 +69,5 @@ export {
   type PortalExtensions,
 } from './portal.extensions';
 export { createAppointmentExtensions, type AppointmentExtensions } from './appointment.extensions';
+export { createStaffExtensions, type StaffExtensions } from './staff.extensions';
+export { createAccountExtensions, type AccountExtensions } from './account.extensions';

@@ -11,6 +11,10 @@ export const routes = {
   maintenance: '/maintenance',
   maintenancePlans: '/maintenance/plans',
   appointments: '/appointments',
+  staff: '/staff',
+  account: '/account',
+  /** The shop's own profile: name, contact details and map location. */
+  shopSettings: '/settings',
   /** A vehicle's maintenance history: every order it had. */
   vehicleHistory: (vehicleId: string) => `/orders?vehicleId=${encodeURIComponent(vehicleId)}`,
   customerHistory: (customerId: string) => `/orders?customerId=${encodeURIComponent(customerId)}`,

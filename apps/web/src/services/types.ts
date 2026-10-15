@@ -6,16 +6,20 @@
 import type { CrudService } from '@core/core/services';
 
 import type {
+  AccountExtensions,
   AppointmentExtensions,
   CustomerExtensions,
   MaintenanceExtensions,
   PortalExtensions,
   ServiceOrderExtensions,
   SessionExtensions,
+  StaffExtensions,
+  ShopExtensions,
   VehicleExtensions,
 } from './extensions';
 
 import type {
+  Account,
   Appointment,
   Customer,
   CustomerCreate,
@@ -35,6 +39,10 @@ import type {
   ServiceTypeCreate,
   ServiceTypeUpdate,
   Session,
+  StaffMember,
+  StaffMemberCreate,
+  StaffMemberUpdate,
+  ShopResource,
   Vehicle,
   VehicleCreate,
   VehicleUpdate,
@@ -50,6 +58,7 @@ import type {
  */
 export interface DomainServices {
   session: CrudService<Session, never, never> & SessionExtensions;
+  shop: CrudService<ShopResource, never, never> & ShopExtensions;
   customers: CrudService<Customer, CustomerCreate, CustomerUpdate> & CustomerExtensions;
   vehicles: CrudService<Vehicle, VehicleCreate, VehicleUpdate> & VehicleExtensions;
   serviceTypes: CrudService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>;
@@ -62,4 +71,8 @@ export interface DomainServices {
   portal: CrudService<PortalResource, never, never> & PortalExtensions;
   /** Visits customers ask for from the portal; the shop answers them. */
   appointments: CrudService<Appointment, never, never> & AppointmentExtensions;
+  /** The shop's team; only owners may call it. */
+  staff: CrudService<StaffMember, StaffMemberCreate, StaffMemberUpdate> & StaffExtensions;
+  /** The signed-in person's own name, email and password. */
+  account: CrudService<Account, never, never> & AccountExtensions;
 }

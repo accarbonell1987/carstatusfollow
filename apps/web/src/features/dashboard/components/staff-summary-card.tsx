@@ -1,7 +1,6 @@
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@core/ui';
 
-import { roleLabels } from '../dashboard.constants';
-
+import { roleLabels } from '@/shared';
 import type { StaffProfile } from '@/types/entities';
 
 interface StaffSummaryCardProps {

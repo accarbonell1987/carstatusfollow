@@ -25,6 +25,12 @@ model Shop {
   slug                   String              @unique
   currency               String              @default("ARS")
   timezone               String              @default("America/Argentina/Buenos_Aires")
+  // What customers see about the shop in the portal and on printed documents.
+  slogan                 String?
+  address                String?
+  phone                  String?
+  latitude               Float?
+  longitude              Float?
   distanceUnit           String              @default("km") @map("distance_unit")
   // A reminder turns "due" when it is closer than this, in the vehicle's unit or in days.
   reminderDistanceWindow Int                 @default(500) @map("reminder_distance_window")

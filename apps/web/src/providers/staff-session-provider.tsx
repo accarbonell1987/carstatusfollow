@@ -13,6 +13,8 @@ export interface StaffSessionValue {
   profile: StaffProfile;
   signOut: () => Promise<void>;
   isSigningOut: boolean;
+  /** After the person edits their own name or email, so the header shows it at once. */
+  updateUser: (user: StaffProfile['user']) => void;
 }
 
 export const StaffSessionContext = createContext<StaffSessionValue | null>(null);
@@ -70,9 +72,13 @@ export function StaffSessionProvider({ children }: { children: React.ReactNode }
     }
   }, [router, session]);
 
+  const updateUser = useCallback((user: StaffProfile['user']) => {
+    setProfile((current) => (current ? { ...current, user } : current));
+  }, []);
+
   const value = useMemo(
-    () => (profile ? { profile, signOut, isSigningOut } : null),
-    [profile, signOut, isSigningOut]
+    () => (profile ? { profile, signOut, isSigningOut, updateUser } : null),
+    [profile, signOut, isSigningOut, updateUser]
   );
 
   if (errorMessage) {

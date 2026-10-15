@@ -1,5 +1,5 @@
 import { Badge, Button, cn, Kbd } from '@core/ui';
-import { LogOutIcon, SearchIcon, WrenchIcon } from 'lucide-react';
+import { CircleUserIcon, LogOutIcon, SearchIcon, WrenchIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import type { NavigationItem } from '../shell.constants';
@@ -7,8 +7,12 @@ import type { NavigationItem } from '../shell.constants';
 interface ShopHeaderProps {
   shopName: string;
   userName: string;
+  /** The signed-in person's own account screen. */
+  accountHref: string;
+  isAccountActive: boolean;
   items: NavigationItem[];
-  activeHref: string;
+  /** null when the screen is not one of the sections. */
+  activeHref: string | null;
   onSearchClick: () => void;
   onSignOut: () => void;
   isSigningOut: boolean;
@@ -17,6 +21,8 @@ interface ShopHeaderProps {
 export function ShopHeader({
   shopName,
   userName,
+  accountHref,
+  isAccountActive,
   items,
   activeHref,
   onSearchClick,
@@ -60,7 +66,18 @@ export function ShopHeader({
             Buscar
             <Kbd className="hidden xl:inline-flex">Ctrl K</Kbd>
           </Button>
-          <span className="text-muted-foreground hidden xl:inline">{userName}</span>
+          <Link
+            href={accountHref}
+            aria-current={isAccountActive ? 'page' : undefined}
+            aria-label={`Mi cuenta (${userName})`}
+            className={cn(
+              'text-muted-foreground hover:text-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1.5',
+              isAccountActive && 'bg-muted text-foreground font-medium'
+            )}
+          >
+            <CircleUserIcon className="h-4 w-4" />
+            <span className="hidden xl:inline">{userName}</span>
+          </Link>
           <Button variant="ghost" size="sm" onClick={onSignOut} disabled={isSigningOut}>
             <LogOutIcon />
             Salir

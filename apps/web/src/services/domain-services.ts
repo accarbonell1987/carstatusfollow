@@ -8,25 +8,32 @@
  * @see ./extensions/ for examples
  */
 import {
+  createAccountExtensions,
   createAppointmentExtensions,
   createCustomerExtensions,
   createMaintenanceExtensions,
+  createShopExtensions,
   createPortalExtensions,
   createServiceOrderExtensions,
   createSessionExtensions,
+  createStaffExtensions,
   createVehicleExtensions,
+  type AccountExtensions,
   type AppointmentExtensions,
   type CustomerExtensions,
   type MaintenanceExtensions,
+  type ShopExtensions,
   type PortalExtensions,
   type ServiceOrderExtensions,
   type SessionExtensions,
+  type StaffExtensions,
   type VehicleExtensions,
 } from './extensions';
 import type { DomainServices } from './types';
 
 import { coreServices, getFile, portalClient, postForm } from '@/lib/services';
 import type {
+  Account,
   Appointment,
   Customer,
   CustomerCreate,
@@ -46,6 +53,10 @@ import type {
   ServiceTypeCreate,
   ServiceTypeUpdate,
   Session,
+  StaffMember,
+  StaffMemberCreate,
+  StaffMemberUpdate,
+  ShopResource,
   Vehicle,
   VehicleCreate,
   VehicleUpdate,
@@ -69,6 +80,10 @@ export function getDomainServices(): DomainServices {
       session: createService<Session, never, never, SessionExtensions>(
         '/auth',
         createSessionExtensions
+      ),
+      shop: createService<ShopResource, never, never, ShopExtensions>(
+        '/shop',
+        createShopExtensions
       ),
       customers: createService<Customer, CustomerCreate, CustomerUpdate, CustomerExtensions>(
         '/customers',
@@ -104,6 +119,14 @@ export function getDomainServices(): DomainServices {
       appointments: createService<Appointment, never, never, AppointmentExtensions>(
         '/appointments',
         createAppointmentExtensions
+      ),
+      staff: createService<StaffMember, StaffMemberCreate, StaffMemberUpdate, StaffExtensions>(
+        '/staff',
+        createStaffExtensions
+      ),
+      account: createService<Account, never, never, AccountExtensions>(
+        '/account',
+        createAccountExtensions
       ),
     };
   }

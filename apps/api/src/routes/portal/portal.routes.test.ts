@@ -84,6 +84,30 @@ describe('customer portal routes', () => {
     });
   });
 
+  it('shows the customer how to reach the shop', async () => {
+    const location = { latitude: -25.30401914925887, longitude: -57.631874731940364 };
+    await owner('PUT', '/api/shop', {
+      name: 'CBEN Service',
+      slogan: 'Todo en un solo lugar',
+      address: 'Félix Bogado 545 casi Haití',
+      phone: '0974 110-217',
+      location,
+    });
+    const token = await signInCustomer();
+
+    const overview = await portal('GET', '/me', token);
+
+    expect(overview.body.data).toMatchObject({
+      shop: {
+        name: 'CBEN Service',
+        slogan: 'Todo en un solo lugar',
+        address: 'Félix Bogado 545 casi Haití',
+        phone: '0974 110-217',
+        location,
+      },
+    });
+  });
+
   it('shows a vehicle with its orders, never the internal notes', async () => {
     const token = await signInCustomer();
 
