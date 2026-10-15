@@ -7,6 +7,8 @@ import { errorHandler } from './middleware/error-handler.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
 import { createHealthRoutes } from './routes/health/health.routes.js';
+import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes.js';
+import { createMaintenanceRuleRoutes } from './routes/maintenance-rules/maintenance-rules.routes.js';
 import { createPartRoutes } from './routes/parts/parts.routes.js';
 import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/service-order-photos.routes.js';
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
@@ -14,6 +16,8 @@ import { createServiceTypeRoutes } from './routes/service-types/service-types.ro
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
 import type { AuthService } from './services/auth.service.js';
 import type { CustomerService } from './services/customer.service.js';
+import type { MaintenanceDueService } from './services/maintenance-due.service.js';
+import type { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import type { PartService } from './services/part.service.js';
 import type { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import type { ServiceOrderService } from './services/service-order.service.js';
@@ -28,6 +32,8 @@ export interface AppDependencies {
   partService: PartService;
   serviceOrderService: ServiceOrderService;
   serviceOrderPhotoService: ServiceOrderPhotoService;
+  maintenanceRuleService: MaintenanceRuleService;
+  maintenanceDueService: MaintenanceDueService;
   corsOrigin: string;
   /** Request logging is noise in tests. */
   isLoggingEnabled?: boolean | undefined;
@@ -45,6 +51,8 @@ export function createApp({
   partService,
   serviceOrderService,
   serviceOrderPhotoService,
+  maintenanceRuleService,
+  maintenanceDueService,
   corsOrigin,
   isLoggingEnabled = true,
 }: AppDependencies): OpenAPIHono {
@@ -66,6 +74,11 @@ export function createApp({
     '/api/service-orders',
     createServiceOrderPhotoRoutes(serviceOrderPhotoService, authService)
   );
+  app.route(
+    '/api/maintenance-rules',
+    createMaintenanceRuleRoutes(maintenanceRuleService, authService)
+  );
+  app.route('/api/maintenance', createMaintenanceRoutes(maintenanceDueService, authService));
 
   app.get('/', (c) => c.json({ name: 'carstatusfollow-api', version: '0.0.0', docs: '/docs' }));
 

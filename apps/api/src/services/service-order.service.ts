@@ -26,6 +26,7 @@ import type { ServiceOrderRepository } from '../repositories/service-orders/inde
 import type { ServiceTypeRepository } from '../repositories/service-types/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
+import type { MaintenanceDueService } from './maintenance-due.service.js';
 import type { ServiceOrderPhotoService } from './service-order-photo.service.js';
 
 export interface OpenServiceOrder {
@@ -55,6 +56,8 @@ interface ServiceOrderDependencies {
   parts: Pick<PartRepository, 'findById'>;
   /** Photo files live outside the database; deleting an order removes them first. */
   photos: Pick<ServiceOrderPhotoService, 'removeAllFor'>;
+  /** Finishing an order moves the vehicle's maintenance reminders forward. */
+  maintenance: Pick<MaintenanceDueService, 'recordFinishedOrder'>;
 }
 
 export class ServiceOrderService {
@@ -140,7 +143,18 @@ export class ServiceOrderService {
       // Reopened: the work is no longer finished.
       update.finishedAt = null;
     }
-    return this.save(shopId, id, update);
+    const updated = await this.save(shopId, id, update);
+    if (status === 'finished' && updated.finishedAt) {
+      await this.dependencies.maintenance.recordFinishedOrder(shopId, {
+        vehicleId: updated.vehicle.id,
+        finishedAt: updated.finishedAt,
+        odometer: updated.odometerIn,
+        serviceTypeIds: updated.items.flatMap((item) =>
+          item.serviceTypeId ? [item.serviceTypeId] : []
+        ),
+      });
+    }
+    return updated;
   }
 
   /** Orders with history stay; only an untouched or cancelled order can go. */

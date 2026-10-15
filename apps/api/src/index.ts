@@ -5,6 +5,9 @@ import { config } from './config.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
+import { MaintenanceDuePrismaRepository } from './repositories/maintenance-dues/index.js';
+import { MaintenanceRulePrismaRepository } from './repositories/maintenance-rules/index.js';
+import { MaintenanceSettingsPrismaRepository } from './repositories/maintenance-settings/index.js';
 import { PartPrismaRepository } from './repositories/parts/index.js';
 import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-photos/index.js';
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
@@ -12,6 +15,8 @@ import { ServiceTypePrismaRepository } from './repositories/service-types/index.
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerService } from './services/customer.service.js';
+import { MaintenanceDueService } from './services/maintenance-due.service.js';
+import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { PartService } from './services/part.service.js';
 import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
@@ -51,6 +56,16 @@ function createPhotoStorage(): PhotoStorage {
   });
 }
 
+const maintenanceRuleRepository = new MaintenanceRulePrismaRepository(prisma);
+const maintenanceDueService = new MaintenanceDueService(
+  new MaintenanceDuePrismaRepository(prisma),
+  {
+    rules: maintenanceRuleRepository,
+    settings: new MaintenanceSettingsPrismaRepository(prisma),
+    vehicles: vehicleRepository,
+  }
+);
+
 const serviceOrderPhotoService = new ServiceOrderPhotoService(
   new ServiceOrderPhotoPrismaRepository(prisma),
   serviceOrderRepository,
@@ -68,8 +83,13 @@ const app = createApp({
     serviceTypes: serviceTypeRepository,
     parts: partRepository,
     photos: serviceOrderPhotoService,
+    maintenance: maintenanceDueService,
   }),
   serviceOrderPhotoService,
+  maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
+    serviceTypes: serviceTypeRepository,
+  }),
+  maintenanceDueService,
   corsOrigin: config.CORS_ORIGIN,
 });
 

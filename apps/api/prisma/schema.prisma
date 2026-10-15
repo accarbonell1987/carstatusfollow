@@ -20,24 +20,29 @@ enum MembershipRole {
 }
 
 model Shop {
-  id            String              @id @default(cuid())
-  name          String
-  slug          String              @unique
-  currency      String              @default("ARS")
-  timezone      String              @default("America/Argentina/Buenos_Aires")
-  distanceUnit  String              @default("km") @map("distance_unit")
+  id                     String              @id @default(cuid())
+  name                   String
+  slug                   String              @unique
+  currency               String              @default("ARS")
+  timezone               String              @default("America/Argentina/Buenos_Aires")
+  distanceUnit           String              @default("km") @map("distance_unit")
+  // A reminder turns "due" when it is closer than this, in the vehicle's unit or in days.
+  reminderDistanceWindow Int                 @default(500) @map("reminder_distance_window")
+  reminderDaysWindow     Int                 @default(15) @map("reminder_days_window")
   // Last service order number handed out; incremented atomically when an order opens.
-  orderCounter  Int                 @default(0) @map("order_counter")
-  createdAt     DateTime            @default(now()) @map("created_at")
-  updatedAt     DateTime            @updatedAt @map("updated_at")
-  memberships   Membership[]
-  sessions      Session[]
-  customers     Customer[]
-  vehicles      Vehicle[]
-  serviceTypes  ServiceType[]
-  parts         Part[]
-  serviceOrders ServiceOrder[]
-  photos        ServiceOrderPhoto[]
+  orderCounter           Int                 @default(0) @map("order_counter")
+  createdAt              DateTime            @default(now()) @map("created_at")
+  updatedAt              DateTime            @updatedAt @map("updated_at")
+  memberships            Membership[]
+  sessions               Session[]
+  customers              Customer[]
+  vehicles               Vehicle[]
+  serviceTypes           ServiceType[]
+  parts                  Part[]
+  serviceOrders          ServiceOrder[]
+  photos                 ServiceOrderPhoto[]
+  maintenanceRules       MaintenanceRule[]
+  maintenanceDues        MaintenanceDue[]
 
   @@map("shops")
 }
@@ -134,10 +139,10 @@ model Customer {
 }
 
 model Vehicle {
-  id              String         @id @default(cuid())
-  shopId          String         @map("shop_id")
-  customerId      String         @map("customer_id")
-  type            VehicleType    @default(car)
+  id              String           @id @default(cuid())
+  shopId          String           @map("shop_id")
+  customerId      String           @map("customer_id")
+  type            VehicleType      @default(car)
   make            String
   model           String
   year            Int?
@@ -145,15 +150,16 @@ model Vehicle {
   plate           String?
   vin             String?
   color           String?
-  usageUnit       UsageUnit      @default(km) @map("usage_unit")
-  currentOdometer Int            @default(0) @map("current_odometer")
+  usageUnit       UsageUnit        @default(km) @map("usage_unit")
+  currentOdometer Int              @default(0) @map("current_odometer")
   notes           String?
-  createdAt       DateTime       @default(now()) @map("created_at")
-  updatedAt       DateTime       @updatedAt @map("updated_at")
-  shop            Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  shop            Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
   // Restrict: a customer with vehicles cannot be deleted by accident and take the history along.
-  customer        Customer       @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  customer        Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
   serviceOrders   ServiceOrder[]
+  maintenanceDues MaintenanceDue[]
 
   // Postgres treats NULLs as distinct, so vehicles without plate or VIN never collide.
   @@unique([shopId, plate])
@@ -174,6 +180,8 @@ model ServiceType {
   updatedAt         DateTime           @updatedAt @map("updated_at")
   shop              Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
   orderItems        ServiceOrderItem[]
+  maintenanceRules  MaintenanceRule[]
+  maintenanceDues   MaintenanceDue[]
 
   @@unique([shopId, name])
   @@map("service_types")
@@ -284,4 +292,51 @@ model ServiceOrderPhoto {
 
   @@index([serviceOrderId, createdAt])
   @@map("service_order_photos")
+}
+
+/// "Every X km or Y months" for a service type, optionally only for one vehicle type.
+/// A rule for a specific vehicle type wins over the shop-wide one (vehicleType null).
+model MaintenanceRule {
+  id            String           @id @default(cuid())
+  shopId        String           @map("shop_id")
+  serviceTypeId String           @map("service_type_id")
+  vehicleType   VehicleType?     @map("vehicle_type")
+  // In the vehicle's own unit: km, miles or engine hours.
+  everyDistance Int?             @map("every_distance")
+  everyMonths   Int?             @map("every_months")
+  active        Boolean          @default(true)
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  shop          Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  serviceType   ServiceType      @relation(fields: [serviceTypeId], references: [id], onDelete: Cascade)
+  dues          MaintenanceDue[]
+
+  @@index([shopId, serviceTypeId])
+  @@map("maintenance_rules")
+}
+
+/// The next expected service of one type for one vehicle. Written when an order finishes;
+/// its status (overdue, due, upcoming) is derived on read from today and the odometer, so
+/// it never goes stale and needs no nightly job.
+model MaintenanceDue {
+  id               String           @id @default(cuid())
+  shopId           String           @map("shop_id")
+  vehicleId        String           @map("vehicle_id")
+  serviceTypeId    String           @map("service_type_id")
+  ruleId           String?          @map("rule_id")
+  lastDoneAt       DateTime         @map("last_done_at")
+  lastDoneOdometer Int?             @map("last_done_odometer")
+  dueOdometer      Int?             @map("due_odometer")
+  dueDate          DateTime?        @map("due_date") @db.Date
+  snoozedUntil     DateTime?        @map("snoozed_until") @db.Date
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  shop             Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  vehicle          Vehicle          @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  serviceType      ServiceType      @relation(fields: [serviceTypeId], references: [id], onDelete: Cascade)
+  rule             MaintenanceRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+
+  @@unique([vehicleId, serviceTypeId])
+  @@index([shopId, dueDate])
+  @@map("maintenance_dues")
 }
