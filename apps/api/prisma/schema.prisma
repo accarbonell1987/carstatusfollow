@@ -20,16 +20,16 @@ enum MembershipRole {
 }
 
 model Shop {
-  id            String         @id @default(cuid())
+  id            String              @id @default(cuid())
   name          String
-  slug          String         @unique
-  currency      String         @default("ARS")
-  timezone      String         @default("America/Argentina/Buenos_Aires")
-  distanceUnit  String         @default("km") @map("distance_unit")
+  slug          String              @unique
+  currency      String              @default("ARS")
+  timezone      String              @default("America/Argentina/Buenos_Aires")
+  distanceUnit  String              @default("km") @map("distance_unit")
   // Last service order number handed out; incremented atomically when an order opens.
-  orderCounter  Int            @default(0) @map("order_counter")
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
+  orderCounter  Int                 @default(0) @map("order_counter")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
   memberships   Membership[]
   sessions      Session[]
   customers     Customer[]
@@ -37,19 +37,21 @@ model Shop {
   serviceTypes  ServiceType[]
   parts         Part[]
   serviceOrders ServiceOrder[]
+  photos        ServiceOrderPhoto[]
 
   @@map("shops")
 }
 
 model User {
-  id           String       @id @default(cuid())
-  email        String       @unique
+  id           String              @id @default(cuid())
+  email        String              @unique
   name         String
-  passwordHash String       @map("password_hash")
-  createdAt    DateTime     @default(now()) @map("created_at")
-  updatedAt    DateTime     @updatedAt @map("updated_at")
+  passwordHash String              @map("password_hash")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
   memberships  Membership[]
   sessions     Session[]
+  photos       ServiceOrderPhoto[]
 
   @@map("users")
 }
@@ -211,30 +213,31 @@ enum ServiceOrderItemKind {
 
 /// One visit of a vehicle to the shop.
 model ServiceOrder {
-  id          String             @id @default(cuid())
-  shopId      String             @map("shop_id")
+  id          String              @id @default(cuid())
+  shopId      String              @map("shop_id")
   // Correlative per shop, what people say out loud: "la orden 128".
   number      Int
-  vehicleId   String             @map("vehicle_id")
+  vehicleId   String              @map("vehicle_id")
   // Copied from the vehicle when the order opens, so a later change of owner keeps history.
-  customerId  String             @map("customer_id")
-  status      ServiceOrderStatus @default(received)
-  odometerIn  Int?               @map("odometer_in")
+  customerId  String              @map("customer_id")
+  status      ServiceOrderStatus  @default(received)
+  odometerIn  Int?                @map("odometer_in")
   complaint   String?
   diagnosis   String?
   notes       String?
-  subtotal    Decimal            @default(0) @db.Decimal(12, 2)
-  tax         Decimal            @default(0) @db.Decimal(12, 2)
-  total       Decimal            @default(0) @db.Decimal(12, 2)
-  openedAt    DateTime           @default(now()) @map("opened_at")
-  finishedAt  DateTime?          @map("finished_at")
-  deliveredAt DateTime?          @map("delivered_at")
-  createdAt   DateTime           @default(now()) @map("created_at")
-  updatedAt   DateTime           @updatedAt @map("updated_at")
-  shop        Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
-  vehicle     Vehicle            @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
-  customer    Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  subtotal    Decimal             @default(0) @db.Decimal(12, 2)
+  tax         Decimal             @default(0) @db.Decimal(12, 2)
+  total       Decimal             @default(0) @db.Decimal(12, 2)
+  openedAt    DateTime            @default(now()) @map("opened_at")
+  finishedAt  DateTime?           @map("finished_at")
+  deliveredAt DateTime?           @map("delivered_at")
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+  shop        Shop                @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  vehicle     Vehicle             @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  customer    Customer            @relation(fields: [customerId], references: [id], onDelete: Restrict)
   items       ServiceOrderItem[]
+  photos      ServiceOrderPhoto[]
 
   @@unique([shopId, number])
   @@index([shopId, status])
@@ -261,4 +264,24 @@ model ServiceOrderItem {
 
   @@index([serviceOrderId])
   @@map("service_order_items")
+}
+
+/// A picture attached to an order: how the vehicle came in, a broken part, the finished job.
+/// The file lives in object storage under storageKey; the row is what the shop owns.
+model ServiceOrderPhoto {
+  id             String       @id @default(cuid())
+  shopId         String       @map("shop_id")
+  serviceOrderId String       @map("service_order_id")
+  storageKey     String       @unique @map("storage_key")
+  contentType    String       @map("content_type")
+  sizeBytes      Int          @map("size_bytes")
+  caption        String?
+  uploadedById   String?      @map("uploaded_by_id")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  shop           Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  serviceOrder   ServiceOrder @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  uploadedBy     User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([serviceOrderId, createdAt])
+  @@map("service_order_photos")
 }

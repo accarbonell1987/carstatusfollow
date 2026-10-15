@@ -15,7 +15,7 @@ import {
 } from './extensions';
 import type { DomainServices } from './types';
 
-import { coreServices } from '@/lib/services';
+import { coreServices, postForm } from '@/lib/services';
 import type {
   Customer,
   CustomerCreate,
@@ -65,7 +65,7 @@ export function getDomainServices(): DomainServices {
         ServiceOrderCreate,
         ServiceOrderUpdate,
         ServiceOrderExtensions
-      >('/service-orders', createServiceOrderExtensions),
+      >('/service-orders', createServiceOrderExtensions(postForm)),
     };
   }
 

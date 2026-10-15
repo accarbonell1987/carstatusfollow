@@ -6,15 +6,18 @@ import { createPrismaClient } from './lib/prisma.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
 import { PartPrismaRepository } from './repositories/parts/index.js';
+import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-photos/index.js';
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerService } from './services/customer.service.js';
 import { PartService } from './services/part.service.js';
+import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
 import { VehicleService } from './services/vehicle.service.js';
+import { S3PhotoStorage, UnconfiguredPhotoStorage, type PhotoStorage } from './storage/index.js';
 
 // Composition root: the only place that knows which implementations are wired together.
 const prisma = createPrismaClient(config.CARSTATUS_DATABASE_URL);
@@ -30,6 +33,30 @@ const serviceTypeRepository = new ServiceTypePrismaRepository(prisma);
 const partRepository = new PartPrismaRepository(prisma);
 const serviceOrderRepository = new ServiceOrderPrismaRepository(prisma);
 
+function createPhotoStorage(): PhotoStorage {
+  const { STORAGE_BUCKET, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY } = config;
+  if (!STORAGE_BUCKET || !STORAGE_ACCESS_KEY_ID || !STORAGE_SECRET_ACCESS_KEY) {
+    console.warn('Photo storage is not configured: set STORAGE_BUCKET and its keys to enable it');
+    return new UnconfiguredPhotoStorage();
+  }
+  return new S3PhotoStorage({
+    endpoint: config.STORAGE_ENDPOINT,
+    publicEndpoint: config.STORAGE_PUBLIC_ENDPOINT,
+    region: config.STORAGE_REGION,
+    bucket: STORAGE_BUCKET,
+    accessKeyId: STORAGE_ACCESS_KEY_ID,
+    secretAccessKey: STORAGE_SECRET_ACCESS_KEY,
+    forcePathStyle: config.STORAGE_FORCE_PATH_STYLE,
+    urlTtlSeconds: config.STORAGE_URL_TTL_SECONDS,
+  });
+}
+
+const serviceOrderPhotoService = new ServiceOrderPhotoService(
+  new ServiceOrderPhotoPrismaRepository(prisma),
+  serviceOrderRepository,
+  createPhotoStorage()
+);
+
 const app = createApp({
   authService,
   customerService: new CustomerService(customerRepository, serviceOrderRepository),
@@ -40,7 +67,9 @@ const app = createApp({
     vehicles: vehicleRepository,
     serviceTypes: serviceTypeRepository,
     parts: partRepository,
+    photos: serviceOrderPhotoService,
   }),
+  serviceOrderPhotoService,
   corsOrigin: config.CORS_ORIGIN,
 });
 

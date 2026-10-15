@@ -52,5 +52,6 @@
 export { createSessionExtensions, type SessionExtensions } from './session.extensions';
 export {
   createServiceOrderExtensions,
+  type FormPoster,
   type ServiceOrderExtensions,
 } from './service-order.extensions';

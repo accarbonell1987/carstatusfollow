@@ -217,3 +217,13 @@ export interface ServiceOrderItemUpdate {
   quantity?: number | undefined;
   unitPrice?: number | undefined;
 }
+
+export interface ServiceOrderPhoto {
+  id: string;
+  contentType: string;
+  sizeBytes: number;
+  caption: string | null;
+  /** Signed link that expires; reload the list to get fresh ones. */
+  url: string;
+  createdAt: string;
+}

@@ -1,0 +1,99 @@
+'use client';
+
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+} from '@core/ui';
+import { Trash2Icon } from 'lucide-react';
+import { useState } from 'react';
+
+import type { ServiceOrderPhoto } from '@/types/entities';
+
+interface PhotoViewerDialogProps {
+  photo: ServiceOrderPhoto | null;
+  canRemove: boolean;
+  isRemoving: boolean;
+  onRemove: (photo: ServiceOrderPhoto) => void;
+  onClose: () => void;
+}
+
+const dateFormat = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short' });
+
+/** One photo at full size; removing asks once more, since the file goes too. */
+export function PhotoViewerDialog({
+  photo,
+  canRemove,
+  isRemoving,
+  onRemove,
+  onClose,
+}: PhotoViewerDialogProps) {
+  const [isConfirming, setIsConfirming] = useState(false);
+
+  return (
+    <Dialog
+      open={photo !== null}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          setIsConfirming(false);
+          onClose();
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-3xl">
+        <DialogTitle>{photo?.caption ?? 'Foto de la orden'}</DialogTitle>
+        <DialogDescription>
+          {photo ? `Subida el ${dateFormat.format(new Date(photo.createdAt))}` : ''}
+        </DialogDescription>
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- signed links from object storage
+          <img
+            src={photo.url}
+            alt={photo.caption ?? 'Foto de la orden'}
+            className="max-h-[70vh] w-full rounded-md object-contain"
+          />
+        ) : null}
+        {canRemove && photo ? (
+          <DialogFooter className="items-center gap-2">
+            {isConfirming ? (
+              <>
+                <span className="text-sm">¿Borrar esta foto? No se puede deshacer.</span>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsConfirming(false);
+                  }}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  variant="destructive"
+                  disabled={isRemoving}
+                  onClick={() => {
+                    onRemove(photo);
+                  }}
+                >
+                  Borrar
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="outline"
+                className="text-destructive"
+                onClick={() => {
+                  setIsConfirming(true);
+                }}
+              >
+                <Trash2Icon />
+                Borrar foto
+              </Button>
+            )}
+          </DialogFooter>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -24,6 +24,12 @@ const messagesByCode: Record<string, string> = {
   ORDER_NOT_DELETABLE: 'Solo se pueden borrar órdenes recién abiertas o canceladas.',
   VEHICLE_HAS_ORDERS: 'El vehículo tiene órdenes de servicio y su historial no se puede borrar.',
   CUSTOMER_HAS_ORDERS: 'El cliente tiene órdenes de servicio y su historial no se puede borrar.',
+  PHOTO_TYPE_NOT_ALLOWED: 'Ese archivo no es una foto que podamos guardar. Usá JPG, PNG o WebP.',
+  PHOTO_TOO_LARGE: 'La foto es demasiado pesada. Probá con una de menos de 10 MB.',
+  PHOTO_LIMIT_REACHED:
+    'La orden ya tiene 30 fotos, que es el máximo. Borrá alguna para sumar otra.',
+  PHOTO_STORAGE_UNAVAILABLE:
+    'Las fotos no están configuradas en el servidor. Pedile al dueño que lo revise.',
 };
 
 const fallbackMessage = 'Algo salió mal. Probá de nuevo en un momento.';

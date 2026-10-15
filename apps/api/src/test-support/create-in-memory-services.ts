@@ -1,13 +1,16 @@
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
 import { PartInMemoryRepository } from '../repositories/parts/index.js';
+import { ServiceOrderPhotoInMemoryRepository } from '../repositories/service-order-photos/index.js';
 import { ServiceOrderInMemoryRepository } from '../repositories/service-orders/index.js';
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
 import { CustomerService } from '../services/customer.service.js';
 import { PartService } from '../services/part.service.js';
+import { ServiceOrderPhotoService } from '../services/service-order-photo.service.js';
 import { ServiceOrderService } from '../services/service-order.service.js';
 import { ServiceTypeService } from '../services/service-type.service.js';
 import { VehicleService } from '../services/vehicle.service.js';
+import { InMemoryPhotoStorage } from '../storage/index.js';
 
 /**
  * Every domain service over in-memory repositories, wired the way index.ts wires the Prisma
@@ -39,6 +42,14 @@ export function createInMemoryServices() {
     };
   });
 
+  const photoRepository = new ServiceOrderPhotoInMemoryRepository();
+  const photoStorage = new InMemoryPhotoStorage();
+  const serviceOrderPhotoService = new ServiceOrderPhotoService(
+    photoRepository,
+    serviceOrderRepository,
+    photoStorage
+  );
+
   return {
     customerService: new CustomerService(customerRepository, serviceOrderRepository),
     vehicleService: new VehicleService(
@@ -52,7 +63,9 @@ export function createInMemoryServices() {
       vehicles: vehicleRepository,
       serviceTypes: serviceTypeRepository,
       parts: partRepository,
+      photos: serviceOrderPhotoService,
     }),
-    repositories: { customerRepository, vehicleRepository },
+    serviceOrderPhotoService,
+    repositories: { customerRepository, vehicleRepository, photoRepository, photoStorage },
   };
 }
