@@ -68,6 +68,8 @@ export interface AppDependencies {
   accountService: AccountService;
   shopService: ShopService;
   corsOrigin: string;
+  /** The deployed version, reported by /health; 'dev' outside a built image. */
+  appVersion?: string | undefined;
   /** Request logging is noise in tests. */
   isLoggingEnabled?: boolean | undefined;
 }
@@ -98,6 +100,7 @@ export function createApp({
   accountService,
   shopService,
   corsOrigin,
+  appVersion = 'dev',
   isLoggingEnabled = true,
 }: AppDependencies): OpenAPIHono {
   const app = new OpenAPIHono();
@@ -107,7 +110,7 @@ export function createApp({
   }
   app.use('*', cors({ origin: corsOrigin }));
 
-  app.route('/health', createHealthRoutes());
+  app.route('/health', createHealthRoutes({ version: appVersion }));
   app.route('/api/auth', createAuthRoutes(authService));
   app.route('/api/account', createAccountRoutes(accountService, authService));
   app.route('/api/staff', createStaffRoutes(staffService, authService));

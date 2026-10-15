@@ -102,6 +102,17 @@ export const portalHelpSections: HelpSection[] = [
     ],
   },
   {
+    id: 'your-data',
+    title: 'Tus datos',
+    blocks: [
+      {
+        kind: 'paragraph',
+        text: 'Al pedir el link aceptás la Política de privacidad: ahí dice qué datos guarda el taller, para qué y cómo pedir que los corrijan o borren. Los links a **Términos**, **Privacidad** y **Cookies** están al pie de cada pantalla.',
+      },
+    ],
+    links: [{ href: routes.legalPrivacy, label: 'Política de privacidad' }],
+  },
+  {
     id: 'contact',
     title: '¿Algo no anda?',
     blocks: [

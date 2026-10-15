@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 # CarStatus API image. Build from the repository root:
 #   docker build -f apps/api/Dockerfile -t carstatus-api .
+#
+# APP_VERSION (YYYY.MM.DD.N+sha7, set by docker/deploy-local.sh) is what /health reports.
 
 ARG NODE_VERSION=22-alpine
 
@@ -28,7 +30,9 @@ RUN CARSTATUS_DATABASE_URL=postgresql://build:build@localhost:5432/build \
 
 # ─── Runtime ───
 FROM node:${NODE_VERSION} AS runner
+ARG APP_VERSION=dev
 ENV NODE_ENV=production
+ENV APP_VERSION=$APP_VERSION
 WORKDIR /app
 # The whole workspace is kept, devDependencies included, so the Prisma CLI is available to
 # run `./node_modules/.bin/prisma migrate deploy` as the release step before the server starts.

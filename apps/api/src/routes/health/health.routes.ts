@@ -3,6 +3,7 @@ import { createRoute, z, OpenAPIHono } from '@hono/zod-openapi';
 const HealthResponseSchema = z
   .object({
     status: z.string().openapi({ example: 'ok' }),
+    version: z.string().openapi({ example: '2026.10.15.2+9bb7a9f' }),
     timestamp: z.string().datetime().openapi({ example: '2026-01-01T00:00:00.000Z' }),
   })
   .openapi('HealthResponse');
@@ -12,7 +13,7 @@ const health = createRoute({
   path: '/',
   tags: ['Health'],
   summary: 'Health check',
-  description: 'Returns the current health status of the service.',
+  description: 'Returns the current health status of the service and the deployed version.',
   responses: {
     200: {
       content: { 'application/json': { schema: HealthResponseSchema } },
@@ -35,7 +36,12 @@ const ready = createRoute({
   },
 });
 
-export function createHealthRoutes(): OpenAPIHono {
+export interface HealthRoutesOptions {
+  /** What is running, so a deploy (or a person) can tell the new image is the one answering. */
+  version: string;
+}
+
+export function createHealthRoutes({ version }: HealthRoutesOptions): OpenAPIHono {
   const routes = new OpenAPIHono({
     defaultHook: (result, c) => {
       if (!result.success) {
@@ -55,11 +61,11 @@ export function createHealthRoutes(): OpenAPIHono {
   });
 
   routes.openapi(health, (c) => {
-    return c.json({ status: 'ok', timestamp: new Date().toISOString() }, 200);
+    return c.json({ status: 'ok', version, timestamp: new Date().toISOString() }, 200);
   });
 
   routes.openapi(ready, (c) => {
-    return c.json({ status: 'ready', timestamp: new Date().toISOString() }, 200);
+    return c.json({ status: 'ready', version, timestamp: new Date().toISOString() }, 200);
   });
 
   return routes;

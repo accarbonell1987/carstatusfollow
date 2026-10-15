@@ -10,7 +10,10 @@ import {
   Input,
   Spinner,
 } from '@core/ui';
+import Link from 'next/link';
 import { useState, type SyntheticEvent } from 'react';
+
+import { routes } from '@/shared';
 
 interface RequestLinkFormProps {
   onSubmit: (email: string) => void;
@@ -52,6 +55,15 @@ export function RequestLinkForm({ onSubmit, isSubmitting, errorMessage }: Reques
           {isSubmitting ? <Spinner /> : null}
           Mandame el link
         </Button>
+        {/* Informed consent before the email is used, as Ley 7593/2025 asks; no checkbox,
+            because asking for the link is already the customer's own act. */}
+        <p className="text-muted-foreground text-xs">
+          Al continuar aceptás la{' '}
+          <Link href={routes.legalPrivacy} className="text-foreground underline underline-offset-4">
+            Política de privacidad
+          </Link>
+          .
+        </p>
       </FieldGroup>
     </form>
   );

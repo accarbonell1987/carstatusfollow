@@ -35,3 +35,5 @@ export { FormActions } from './form-actions';
 export { StarterCatalogButton } from './starter-catalog-button';
 
 export { CatalogPrice } from './catalog-price';
+
+export { SiteFooter } from './site-footer';

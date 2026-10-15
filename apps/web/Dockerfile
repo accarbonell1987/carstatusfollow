@@ -4,6 +4,8 @@
 #
 # NEXT_PUBLIC_API_URL is inlined into the browser bundle at build time. The default, /api,
 # expects the API behind the same domain (see docker/Caddyfile), so one image serves any domain.
+# APP_VERSION (YYYY.MM.DD.N+sha7, set by docker/deploy-local.sh) is inlined the same way, as
+# NEXT_PUBLIC_APP_VERSION, for the footer of every screen.
 
 ARG NODE_VERSION=22-alpine
 
@@ -22,7 +24,9 @@ RUN pnpm dlx turbo@2 prune @app/web --docker
 # ─── Build: install from the pruned lockfile, build tokens, packages and the app ───
 FROM base AS builder
 ARG NEXT_PUBLIC_API_URL=/api
+ARG APP_VERSION=dev
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_APP_VERSION=$APP_VERSION
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=pruner /app/out/json/ .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile

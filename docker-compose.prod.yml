@@ -70,6 +70,9 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+      args:
+        # What /health and the footer report when the server builds the images itself.
+        APP_VERSION: ${APP_VERSION:-dev}
     image: carstatus-api
     # Migrations first, so the API never serves a schema the database lacks.
     command: ['sh', '-c', './node_modules/.bin/prisma migrate deploy && node dist/index.js']
@@ -109,6 +112,8 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
     image: carstatus-web
     depends_on:
       - api
