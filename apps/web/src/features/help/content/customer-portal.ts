@@ -31,7 +31,7 @@ export const customerPortalTopic: HelpTopic = {
             'Las fotos de cada visita, con el botón **Ver fotos**.',
             'El historial de visitas terminadas.',
             'Los próximos services, con su estado (Vencido, Se acerca o Al día), y sus turnos.',
-            'Los datos del taller: nombre, slogan, dirección, teléfono y el mapa.',
+            'Los datos del taller: nombre, slogan, dirección, teléfono y el mapa con el botón **Ir ahora**, que le abre Google Maps con el camino hasta el taller.',
           ],
         },
         {

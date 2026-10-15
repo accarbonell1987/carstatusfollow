@@ -1,6 +1,7 @@
+import { Button } from '@core/ui';
 import { NavigationIcon } from 'lucide-react';
 
-import { getDirectionsUrl, getMapEmbedUrl } from '@/lib/map-links';
+import { getDirectionsUrl, getMapEmbedUrl, getWazeUrl } from '@/lib/map-links';
 
 interface LocationMapProps {
   latitude: number;
@@ -9,28 +10,35 @@ interface LocationMapProps {
   label: string;
 }
 
-/** A small map of one point with a link to get directions there. */
+/**
+ * A map of one point with buttons to go there now. "Ir ahora" is the main action, full
+ * width on a phone; Waze sits next to it for those who drive with it.
+ */
 export function LocationMap({ latitude, longitude, label }: LocationMapProps) {
   const point = { latitude, longitude };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <iframe
         title={`Mapa: ${label}`}
         src={getMapEmbedUrl(point)}
-        className="h-48 w-full rounded-md border"
+        className="h-56 w-full rounded-md border sm:h-64"
         loading="lazy"
         referrerPolicy="no-referrer"
       />
-      <a
-        href={getDirectionsUrl(point)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-primary inline-flex items-center gap-1 self-start text-sm font-medium hover:underline"
-      >
-        <NavigationIcon className="h-4 w-4" />
-        Cómo llegar
-      </a>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button asChild variant="outline">
+          <a href={getWazeUrl(point)} target="_blank" rel="noopener noreferrer">
+            Abrir en Waze
+          </a>
+        </Button>
+        <Button asChild size="lg">
+          <a href={getDirectionsUrl(point)} target="_blank" rel="noopener noreferrer">
+            <NavigationIcon />
+            Ir ahora
+          </a>
+        </Button>
+      </div>
     </div>
   );
 }

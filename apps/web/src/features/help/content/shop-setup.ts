@@ -32,7 +32,7 @@ export const shopSetupTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Si dejás vacía la ubicación, el portal no muestra mapa. El cliente igual ve la dirección y puede tocar el teléfono para llamar.',
+          text: 'Si dejás vacía la ubicación, el portal no muestra el mapa ni el botón **Ir ahora**. El cliente igual ve la dirección y puede tocar el teléfono para llamar.',
         },
       ],
       links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],

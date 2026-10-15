@@ -63,7 +63,7 @@ export const portalHelpSections: HelpSection[] = [
           'Las fotos que sacó el taller, con el botón **Ver fotos**.',
           'El historial de visitas anteriores.',
           'Los próximos services: **Vencido**, **Se acerca** o **Al día**.',
-          'Tus turnos, y los datos del taller: dirección, teléfono y el mapa para llegar.',
+          'Tus turnos, y los datos del taller: dirección, teléfono y el mapa. Con **Ir ahora** se abre Google Maps con el camino hasta el taller (también podés tocar **Abrir en Waze**). Lo ves al pie del inicio y de cada vehículo.',
         ],
       },
     ],
