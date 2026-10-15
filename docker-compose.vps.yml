@@ -1,0 +1,45 @@
+# =============================================================================
+# CarStatus on a server that already runs other systems
+# =============================================================================
+# Applied on top of docker-compose.prod.yml. Changes only what sharing the server needs:
+#
+#   - Ports 80 and 443 stay with the server's own proxy (nginx, Traefik, ...). CarStatus listens
+#     on 127.0.0.1:${CARSTATUS_PORT} in plain HTTP, reachable only from the server itself, and
+#     that proxy forwards the domain to it and handles HTTPS. Example: docker/nginx-carstatus.conf.
+#   - Images come built from GitHub (deploy workflow), so the server spends no CPU compiling.
+#   - Each container has a memory cap, so CarStatus cannot starve its neighbours.
+#
+# Everything else stays apart on its own: project name `carstatus`, its own network and its
+# own volumes (carstatus_*). `--remove-orphans` only ever touches containers of this project.
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.vps.yml \
+#     --env-file .env.production up -d --remove-orphans
+#
+# Needs Docker Compose 2.24.4 or newer (for !override); docker/vps-check.sh tells.
+# =============================================================================
+
+services:
+  postgres:
+    mem_limit: 512m
+
+  storage:
+    mem_limit: 512m
+
+  storage-init:
+    mem_limit: 256m
+
+  api:
+    image: ${IMAGE_REGISTRY:-ghcr.io/accarbonell1987}/carstatus-api:${IMAGE_TAG:-develop}
+    mem_limit: 512m
+
+  web:
+    image: ${IMAGE_REGISTRY:-ghcr.io/accarbonell1987}/carstatus-web:${IMAGE_TAG:-develop}
+    mem_limit: 512m
+
+  caddy:
+    mem_limit: 128m
+    environment:
+      # Plain HTTP inside the server: HTTPS ends at the server's own proxy.
+      SITE_ADDRESS: ':80'
+    ports: !override
+      - '127.0.0.1:${CARSTATUS_PORT:-8088}:80'

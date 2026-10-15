@@ -112,10 +112,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check the production compose file
+      - name: Check the production compose files
         run: |
           POSTGRES_PASSWORD=ci STORAGE_SECRET_ACCESS_KEY=ci-secret \
             docker compose -f docker-compose.prod.yml --env-file docker/production.env.example config -q
+          POSTGRES_PASSWORD=ci STORAGE_SECRET_ACCESS_KEY=ci-secret \
+            docker compose -f docker-compose.prod.yml -f docker-compose.vps.yml \
+            --env-file docker/production.env.example config -q
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
