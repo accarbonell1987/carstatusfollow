@@ -1,14 +1,11 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 
 import { createApiRouter } from '../../lib/create-api-router.js';
+import { PhotoListResponseSchema, toPhotoDto } from '../../lib/photo-schemas.js';
 import { errorResponse, IdParamSchema } from '../../lib/shared-schemas.js';
 import { requirePortalSession, type PortalEnv } from '../../middleware/require-portal-session.js';
 import type { PortalAccessService } from '../../services/portal-access.service.js';
 import type { PortalService } from '../../services/portal.service.js';
-import {
-  PhotoListResponseSchema,
-  toPhotoDto,
-} from '../service-order-photos/service-order-photos.schemas.js';
 
 import {
   OpenSessionSchema,
@@ -147,6 +144,25 @@ function defineRoutes(signedIn: ReturnType<typeof requirePortalSession>) {
     },
   });
 
+  const listVehiclePhotos = createRoute({
+    method: 'get',
+    path: '/vehicles/{id}/photos',
+    tags,
+    security,
+    middleware: [signedIn] as const,
+    summary: 'Photos of one of the customer vehicles, each with a short-lived link',
+    request: { params: IdParamSchema },
+    responses: {
+      200: {
+        content: { 'application/json': { schema: PhotoListResponseSchema } },
+        description: 'The photos',
+      },
+      401: errorResponse('Not signed in'),
+      404: errorResponse('Not one of their vehicles'),
+      503: errorResponse('Photo storage not configured'),
+    },
+  });
+
   return {
     describeVehicleCode,
     requestLink,
@@ -155,6 +171,7 @@ function defineRoutes(signedIn: ReturnType<typeof requirePortalSession>) {
     getOverview,
     getVehicle,
     listOrderPhotos,
+    listVehiclePhotos,
   };
 }
 
@@ -199,6 +216,11 @@ export function createPortalRoutes(
 
   routes.openapi(defined.listOrderPhotos, async (c) => {
     const photos = await portal.orderPhotos(c.get('portal'), c.req.valid('param').id);
+    return c.json({ success: true as const, data: photos.map(toPhotoDto) }, 200);
+  });
+
+  routes.openapi(defined.listVehiclePhotos, async (c) => {
+    const photos = await portal.vehiclePhotos(c.get('portal'), c.req.valid('param').id);
     return c.json({ success: true as const, data: photos.map(toPhotoDto) }, 200);
   });
 

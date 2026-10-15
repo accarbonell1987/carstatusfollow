@@ -106,7 +106,11 @@ describe('customer routes', () => {
   it('refuses to delete a customer who still has vehicles', async () => {
     const created = await owner('POST', '/api/customers', { name: 'Ana' });
     const { id } = created.body.data as CustomerBody;
-    await owner('POST', '/api/vehicles', { customerId: id, make: 'Fiat', model: 'Uno' });
+    await testApp.registerVehicleAs('owner@shop-1.test', {
+      customerId: id,
+      make: 'Fiat',
+      model: 'Uno',
+    });
     const stored = testApp.customerRepository.customers.find((customer) => customer.id === id);
     if (stored) {
       stored.vehicleCount = 1;

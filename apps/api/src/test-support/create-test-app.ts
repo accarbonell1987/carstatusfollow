@@ -100,7 +100,34 @@ export async function createTestApp({ now }: { now?: () => Date } = {}) {
     };
   };
 
-  return { app, signInAs, uploadAs, accessTokenFor, authRepository, ...repositories };
+  /** Registers a vehicle the way the web does: its fields as JSON and its photos, in one form. */
+  const registerVehicleAs = (
+    email: string,
+    vehicle: Record<string, unknown>,
+    photos: File[] = [photoFile()]
+  ) => {
+    const form = new FormData();
+    form.append('vehicle', JSON.stringify(vehicle));
+    photos.forEach((photo) => {
+      form.append('photos', photo);
+    });
+    return uploadAs(email, '/api/vehicles', form);
+  };
+
+  return {
+    app,
+    signInAs,
+    uploadAs,
+    registerVehicleAs,
+    accessTokenFor,
+    authRepository,
+    ...repositories,
+  };
+}
+
+/** A stand-in photo: the API checks type and size, never the pixels. */
+export function photoFile(type = 'image/jpeg', bytes = 1024): File {
+  return new File([new Uint8Array(bytes)], 'photo', { type });
 }
 
 export type ApiCaller = Awaited<ReturnType<Awaited<ReturnType<typeof createTestApp>>['signInAs']>>;

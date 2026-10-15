@@ -1,6 +1,9 @@
 import { z } from '@hono/zod-openapi';
 
+import { MAX_PHOTOS_PER_VEHICLE } from '../../domain/vehicle-photo.js';
 import type { Vehicle, VehicleInput } from '../../domain/vehicle.js';
+import { ValidationError } from '../../errors.js';
+import { PhotoFileSchema } from '../../lib/photo-schemas.js';
 import { optionalText, PageQuerySchema, pageSchema, toChanges } from '../../lib/shared-schemas.js';
 
 export const VehicleTypeSchema = z.enum([
@@ -61,6 +64,37 @@ export const CreateVehicleSchema = z
     notes: optionalText(2000),
   })
   .openapi('CreateVehicle');
+
+/**
+ * Registering a vehicle sends its photos in the same request, so the vehicle and its photos
+ * are saved together. Multipart cannot nest objects, hence the fields as one JSON part.
+ */
+export const RegisterVehicleFormSchema = z
+  .object({
+    vehicle: z.string().openapi({ description: 'The CreateVehicle fields, as JSON' }),
+    photos: z
+      .union([PhotoFileSchema, z.array(PhotoFileSchema)])
+      .optional()
+      .openapi({
+        description: `From 1 to ${String(MAX_PHOTOS_PER_VEHICLE)} photos, each a "photos" part`,
+      }),
+  })
+  .openapi('RegisterVehicle');
+
+/** The `vehicle` part of the registration form, checked like a JSON body would be. */
+export function parseVehicleField(raw: string): z.infer<typeof CreateVehicleSchema> {
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    throw new ValidationError('The vehicle part is not valid JSON');
+  }
+  const parsed = CreateVehicleSchema.safeParse(json);
+  if (!parsed.success) {
+    throw new ValidationError('Validation failed', parsed.error.issues);
+  }
+  return parsed.data;
+}
 
 export const UpdateVehicleSchema = CreateVehicleSchema.partial().openapi('UpdateVehicle');
 

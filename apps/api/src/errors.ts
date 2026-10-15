@@ -153,7 +153,21 @@ export class PhotoTooLargeError extends AppError {
 
 export class PhotoLimitReachedError extends AppError {
   constructor(limit: number) {
-    super(409, 'PHOTO_LIMIT_REACHED', `An order can have at most ${String(limit)} photos`);
+    super(409, 'PHOTO_LIMIT_REACHED', `There can be at most ${String(limit)} photos here`, {
+      limit,
+    });
+  }
+}
+
+export class VehiclePhotoRequiredError extends AppError {
+  constructor() {
+    super(400, 'VEHICLE_PHOTO_REQUIRED', 'A vehicle is registered with at least one photo');
+  }
+}
+
+export class LastVehiclePhotoError extends AppError {
+  constructor() {
+    super(409, 'LAST_VEHICLE_PHOTO', 'A vehicle keeps at least one photo; add another first');
   }
 }
 

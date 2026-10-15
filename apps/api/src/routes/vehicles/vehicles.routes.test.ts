@@ -22,7 +22,7 @@ describe('vehicle routes', () => {
   });
 
   it('creates a vehicle with a normalized plate and VIN and its owner', async () => {
-    const { status, body } = await owner('POST', '/api/vehicles', {
+    const { status, body } = await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId,
       make: 'Toyota',
       model: 'Hilux',
@@ -43,14 +43,14 @@ describe('vehicle routes', () => {
   });
 
   it('refuses a plate another vehicle of the shop already has', async () => {
-    await owner('POST', '/api/vehicles', {
+    await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId,
       make: 'Fiat',
       model: 'Uno',
       plate: 'AB123CD',
     });
 
-    const duplicate = await owner('POST', '/api/vehicles', {
+    const duplicate = await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId,
       make: 'Ford',
       model: 'Ka',
@@ -62,7 +62,7 @@ describe('vehicle routes', () => {
   });
 
   it('lets a vehicle keep its own plate when it is updated', async () => {
-    const created = await owner('POST', '/api/vehicles', {
+    const created = await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId,
       make: 'Fiat',
       model: 'Uno',
@@ -80,9 +80,7 @@ describe('vehicle routes', () => {
   });
 
   it('refuses an owner from another shop', async () => {
-    const otherShop = await testApp.signInAs('owner@shop-2.test');
-
-    const response = await otherShop('POST', '/api/vehicles', {
+    const response = await testApp.registerVehicleAs('owner@shop-2.test', {
       customerId,
       make: 'Fiat',
       model: 'Uno',
@@ -92,13 +90,13 @@ describe('vehicle routes', () => {
   });
 
   it('searches by plate however it is typed, by make and by owner name', async () => {
-    await owner('POST', '/api/vehicles', {
+    await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId,
       make: 'Fiat',
       model: 'Uno',
       plate: 'AB123CD',
     });
-    await owner('POST', '/api/vehicles', {
+    await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId,
       make: 'Ford',
       model: 'Ranger',
@@ -121,8 +119,16 @@ describe('vehicle routes', () => {
   it('filters by customer', async () => {
     const other = await owner('POST', '/api/customers', { name: 'Bruno' });
     const otherId = (other.body.data as { id: string }).id;
-    await owner('POST', '/api/vehicles', { customerId, make: 'Fiat', model: 'Uno' });
-    await owner('POST', '/api/vehicles', { customerId: otherId, make: 'Ford', model: 'Ka' });
+    await testApp.registerVehicleAs('owner@shop-1.test', {
+      customerId,
+      make: 'Fiat',
+      model: 'Uno',
+    });
+    await testApp.registerVehicleAs('owner@shop-1.test', {
+      customerId: otherId,
+      make: 'Ford',
+      model: 'Ka',
+    });
 
     const { body } = await owner('GET', `/api/vehicles?customerId=${otherId}`);
 
@@ -132,7 +138,7 @@ describe('vehicle routes', () => {
   });
 
   it('lets only the owner delete', async () => {
-    const created = await owner('POST', '/api/vehicles', {
+    const created = await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId,
       make: 'Fiat',
       model: 'Uno',

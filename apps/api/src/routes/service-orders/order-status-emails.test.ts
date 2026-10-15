@@ -11,7 +11,7 @@ describe('order status emails', () => {
   /** Opens an order for a new customer and returns a function that moves its status. */
   const openOrder = async (customer: Record<string, unknown>, plate = 'AB123CD') => {
     const created = await owner('POST', '/api/customers', { name: 'Ana Pérez', ...customer });
-    const vehicle = await owner('POST', '/api/vehicles', {
+    const vehicle = await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId: idOf(created.body),
       make: 'Fiat',
       model: 'Cronos',

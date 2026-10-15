@@ -1,7 +1,8 @@
 import { z } from '@hono/zod-openapi';
 
-import { IdParamSchema } from '../../lib/shared-schemas.js';
-import type { ServiceOrderPhotoView } from '../../services/service-order-photo.service.js';
+import type { PhotoView } from '../services/photo-files.js';
+
+import { IdParamSchema } from './shared-schemas.js';
 
 export const PhotoParamsSchema = IdParamSchema.extend({
   photoId: z
@@ -10,14 +11,17 @@ export const PhotoParamsSchema = IdParamSchema.extend({
     .openapi({ param: { name: 'photoId', in: 'path' } }),
 });
 
+export const PhotoFileSchema = z
+  .instanceof(File)
+  .openapi({ type: 'string', format: 'binary', description: 'JPEG, PNG or WebP' });
+
 export const UploadPhotoSchema = z.object({
-  file: z
-    .instanceof(File)
-    .openapi({ type: 'string', format: 'binary', description: 'JPEG, PNG or WebP' }),
+  file: PhotoFileSchema,
   caption: z.string().max(200).optional(),
 });
 
-const ServiceOrderPhotoSchema = z
+/** The same shape for order and vehicle photos, so the web reads both with one type. */
+export const PhotoSchema = z
   .object({
     id: z.string(),
     contentType: z.string(),
@@ -27,19 +31,19 @@ const ServiceOrderPhotoSchema = z
     url: z.string(),
     createdAt: z.string().datetime(),
   })
-  .openapi('ServiceOrderPhoto');
+  .openapi('Photo');
 
 export const PhotoResponseSchema = z.object({
   success: z.literal(true),
-  data: ServiceOrderPhotoSchema,
+  data: PhotoSchema,
 });
 
 export const PhotoListResponseSchema = z.object({
   success: z.literal(true),
-  data: z.array(ServiceOrderPhotoSchema),
+  data: z.array(PhotoSchema),
 });
 
-export function toPhotoDto(photo: ServiceOrderPhotoView) {
+export function toPhotoDto(photo: PhotoView) {
   return {
     id: photo.id,
     contentType: photo.contentType,
@@ -48,4 +52,12 @@ export function toPhotoDto(photo: ServiceOrderPhotoView) {
     url: photo.url,
     createdAt: photo.createdAt.toISOString(),
   };
+}
+
+/** A form field that may carry one file or several under the same name. */
+export function toFileList(files: File | File[] | undefined): File[] {
+  if (files === undefined) {
+    return [];
+  }
+  return Array.isArray(files) ? files : [files];
 }

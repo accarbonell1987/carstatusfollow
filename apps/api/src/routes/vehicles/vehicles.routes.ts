@@ -1,13 +1,17 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 
+import { MAX_PHOTOS_PER_VEHICLE } from '../../domain/vehicle-photo.js';
 import { createApiRouter } from '../../lib/create-api-router.js';
+import { photoUploadLimit, toPhotoUpload } from '../../lib/create-photo-routes.js';
+import { toFileList } from '../../lib/photo-schemas.js';
 import { DeletedResponseSchema, errorResponse, IdParamSchema } from '../../lib/shared-schemas.js';
 import { requireAuth, requireRole, type AuthEnv } from '../../middleware/require-auth.js';
 import type { AuthService } from '../../services/auth.service.js';
 import type { VehicleService } from '../../services/vehicle.service.js';
 
 import {
-  CreateVehicleSchema,
+  parseVehicleField,
+  RegisterVehicleFormSchema,
   VehiclePageResponseSchema,
   VehicleResponseSchema,
   toVehicleChanges,
@@ -66,20 +70,29 @@ const createVehicle = createRoute({
   path: '/',
   tags,
   security,
-  middleware: [canWrite] as const,
-  summary: 'Create a vehicle',
+  middleware: [canWrite, photoUploadLimit(MAX_PHOTOS_PER_VEHICLE)] as const,
+  summary: 'Register a vehicle with its photos',
+  description:
+    'All or nothing: if a photo cannot be stored, the vehicle is not created. At least one ' +
+    'photo is required (VEHICLE_PHOTO_REQUIRED).',
   request: {
-    body: { content: { 'application/json': { schema: CreateVehicleSchema } }, required: true },
+    body: {
+      content: { 'multipart/form-data': { schema: RegisterVehicleFormSchema } },
+      required: true,
+    },
   },
   responses: {
     201: {
       content: { 'application/json': { schema: VehicleResponseSchema } },
       description: 'Created',
     },
-    400: errorResponse('Validation error'),
+    400: errorResponse('Validation error, or no photo'),
     403: errorResponse('Role not allowed'),
     404: errorResponse('Owner not found'),
-    409: errorResponse('Plate or VIN already in use'),
+    409: errorResponse('Plate or VIN already in use, or too many photos'),
+    413: errorResponse('A photo is too large'),
+    415: errorResponse('A file is not a JPEG, PNG or WebP image'),
+    503: errorResponse('Photo storage not configured'),
   },
 });
 
@@ -147,10 +160,13 @@ export function createVehicleRoutes(
   });
 
   routes.openapi(createVehicle, async (c) => {
-    const vehicle = await vehicleService.create(
-      c.get('auth').shopId,
-      toVehicleInput(c.req.valid('json'))
+    const { shopId, userId } = c.get('auth');
+    const form = c.req.valid('form');
+    const input = toVehicleInput(parseVehicleField(form.vehicle));
+    const photos = await Promise.all(
+      toFileList(form.photos).map((file) => toPhotoUpload(file, userId))
     );
+    const vehicle = await vehicleService.create(shopId, input, photos);
     return c.json({ success: true as const, data: toVehicleDto(vehicle) }, 201);
   });
 

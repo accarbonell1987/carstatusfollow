@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { MAX_PHOTO_BYTES } from '../../domain/service-order-photo.js';
+import { MAX_PHOTO_BYTES } from '../../domain/photo.js';
 import { createTestApp, type ApiCaller } from '../../test-support/create-test-app.js';
 
 interface PhotoBody {
@@ -25,6 +25,10 @@ describe('service order photo routes', () => {
   let owner: ApiCaller;
   let orderId: string;
 
+  /** The vehicle has its own photos in the same storage; these tests look at the order's. */
+  const orderFiles = () =>
+    [...testApp.photoStorage.files.keys()].filter((key) => key.includes('/orders/'));
+
   const upload = (form = photoForm(), email = 'owner@shop-1.test', id = orderId) =>
     testApp.uploadAs(email, `/api/service-orders/${id}/photos`, form);
 
@@ -32,7 +36,7 @@ describe('service order photo routes', () => {
     testApp = await createTestApp();
     owner = await testApp.signInAs('owner@shop-1.test');
     const customer = await owner('POST', '/api/customers', { name: 'Ana' });
-    const vehicle = await owner('POST', '/api/vehicles', {
+    const vehicle = await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId: (customer.body.data as { id: string }).id,
       make: 'Fiat',
       model: 'Cronos',
@@ -47,7 +51,7 @@ describe('service order photo routes', () => {
     const { status, body } = await upload(photoForm('image/jpeg', 2048, ' Golpe en la puerta '));
     const list = await owner('GET', `/api/service-orders/${orderId}/photos`);
     const photo = body.data as PhotoBody;
-    const [storedKey] = [...testApp.photoStorage.files.keys()];
+    const [storedKey] = orderFiles();
 
     expect(status).toBe(201);
     expect(photo).toMatchObject({ contentType: 'image/jpeg', sizeBytes: 2048 });
@@ -66,7 +70,7 @@ describe('service order photo routes', () => {
     const path = `/api/service-orders/${orderId}/photos/${photoId}`;
     expect((await mechanic('DELETE', path)).status).toBe(403);
     expect((await desk('DELETE', path)).status).toBe(200);
-    expect(testApp.photoStorage.files.size).toBe(0);
+    expect(orderFiles()).toEqual([]);
     expect((await desk('DELETE', path)).status).toBe(404);
   });
 
@@ -78,7 +82,7 @@ describe('service order photo routes', () => {
     expect(pdf.body.error?.code).toBe('PHOTO_TYPE_NOT_ALLOWED');
     expect(huge.status).toBe(413);
     expect(huge.body.error?.code).toBe('PHOTO_TOO_LARGE');
-    expect(testApp.photoStorage.files.size).toBe(0);
+    expect(orderFiles()).toEqual([]);
   });
 
   it('keeps shops apart', async () => {
@@ -94,6 +98,6 @@ describe('service order photo routes', () => {
     await upload();
 
     expect((await owner('DELETE', `/api/service-orders/${orderId}`)).status).toBe(200);
-    expect(testApp.photoStorage.files.size).toBe(0);
+    expect(orderFiles()).toEqual([]);
   });
 });

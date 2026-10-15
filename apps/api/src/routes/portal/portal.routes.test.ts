@@ -47,7 +47,7 @@ describe('customer portal routes', () => {
       email: 'ana@example.com',
     });
     customerId = idOf(customer.body);
-    const vehicle = await owner('POST', '/api/vehicles', {
+    const vehicle = await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId,
       make: 'Fiat',
       model: 'Cronos',
@@ -152,6 +152,19 @@ describe('customer portal routes', () => {
 
     expect(photos.status).toBe(200);
     expect(photos.body.data).toHaveLength(1);
+  });
+
+  it('shows the customer the photos of their vehicle, and no one else', async () => {
+    const token = await signInCustomer();
+    const other = await owner('POST', '/api/customers', { name: 'Beto' });
+    const otherToken = await signInCustomer(idOf(other.body));
+
+    const photos = await portal('GET', `/vehicles/${vehicleId}/photos`, token);
+
+    expect(photos.status).toBe(200);
+    expect(photos.body.data).toHaveLength(1);
+    expect((await portal('GET', `/vehicles/${vehicleId}/photos`, otherToken)).status).toBe(404);
+    expect((await portal('GET', `/vehicles/${vehicleId}/photos`)).status).toBe(401);
   });
 
   it('turns away expired links, missing sessions and signed-out devices', async () => {

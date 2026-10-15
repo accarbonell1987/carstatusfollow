@@ -17,6 +17,7 @@ import { ServiceOrderPrismaRepository } from './repositories/service-orders/inde
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
 import { ShopPrismaRepository } from './repositories/shops/index.js';
 import { StaffPrismaRepository } from './repositories/staff/index.js';
+import { VehiclePhotoPrismaRepository } from './repositories/vehicle-photos/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AccountService } from './services/account.service.js';
 import { AppointmentService } from './services/appointment.service.js';
@@ -34,6 +35,7 @@ import { ServiceTypeService } from './services/service-type.service.js';
 import { ShopService } from './services/shop.service.js';
 import { StaffService } from './services/staff.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
+import { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import { VehicleService } from './services/vehicle.service.js';
 import { S3PhotoStorage, UnconfiguredPhotoStorage, type PhotoStorage } from './storage/index.js';
@@ -108,16 +110,28 @@ const maintenanceDueService = new MaintenanceDueService(
   }
 );
 
+const photoStorage = createPhotoStorage();
 const serviceOrderPhotoService = new ServiceOrderPhotoService(
   new ServiceOrderPhotoPrismaRepository(prisma),
   serviceOrderRepository,
-  createPhotoStorage()
+  photoStorage
+);
+const vehiclePhotoService = new VehiclePhotoService(
+  new VehiclePhotoPrismaRepository(prisma),
+  vehicleRepository,
+  photoStorage
 );
 
 const app = createApp({
   authService,
   customerService: new CustomerService(customerRepository, serviceOrderRepository),
-  vehicleService: new VehicleService(vehicleRepository, customerRepository, serviceOrderRepository),
+  vehicleService: new VehicleService(
+    vehicleRepository,
+    customerRepository,
+    serviceOrderRepository,
+    vehiclePhotoService
+  ),
+  vehiclePhotoService,
   serviceTypeService: new ServiceTypeService(serviceTypeRepository),
   partService: new PartService(partRepository),
   serviceOrderService: new ServiceOrderService(serviceOrderRepository, {
@@ -152,6 +166,7 @@ const app = createApp({
     orders: serviceOrderRepository,
     maintenance: maintenanceDueService,
     photos: serviceOrderPhotoService,
+    vehiclePhotos: vehiclePhotoService,
   }),
   appointmentService: new AppointmentService(new AppointmentPrismaRepository(prisma), {
     vehicles: vehicleRepository,
