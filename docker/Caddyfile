@@ -1,0 +1,28 @@
+# One domain for everything, so the browser never makes a cross-origin call:
+#   /api/*               → the API
+#   /carstatus-photos/*  → photo storage (RustFS), for the signed photo links the API hands out
+#   everything else      → the web app
+#
+# SITE_ADDRESS is the domain (taller.example.com): Caddy gets and renews its HTTPS
+# certificate on its own. Set it to :80 to serve plain HTTP, for a test without a domain.
+
+{$SITE_ADDRESS}
+
+encode zstd gzip
+
+handle /api/* {
+	reverse_proxy api:3011
+}
+
+handle /health {
+	reverse_proxy api:3011
+}
+
+# The original Host header reaches the storage unchanged; the photo link signature depends on it.
+handle /{$STORAGE_BUCKET}/* {
+	reverse_proxy storage:9000
+}
+
+handle {
+	reverse_proxy web:3021
+}

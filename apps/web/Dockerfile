@@ -1,0 +1,44 @@
+# syntax=docker/dockerfile:1
+# CarStatus web image. Build from the repository root:
+#   docker build -f apps/web/Dockerfile -t carstatus-web .
+#
+# NEXT_PUBLIC_API_URL is inlined into the browser bundle at build time. The default, /api,
+# expects the API behind the same domain (see docker/Caddyfile), so one image serves any domain.
+
+ARG NODE_VERSION=22-alpine
+
+# ─── Base: Node + the pnpm version pinned in package.json ───
+FROM node:${NODE_VERSION} AS base
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
+WORKDIR /app
+
+# ─── Prune: only @app/web and the workspace packages it depends on ───
+FROM base AS pruner
+COPY . .
+RUN pnpm dlx turbo@2 prune @app/web --docker
+
+# ─── Build: install from the pruned lockfile, build tokens, packages and the app ───
+FROM base AS builder
+ARG NEXT_PUBLIC_API_URL=/api
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY --from=pruner /app/out/json/ .
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+COPY --from=pruner /app/out/full/ .
+RUN pnpm turbo build --filter=@app/web
+
+# ─── Runtime: Next.js standalone server, no node_modules beyond what it traced ───
+FROM node:${NODE_VERSION} AS runner
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3021
+WORKDIR /app
+# outputFileTracingRoot is the repository root, so the server sits under apps/web.
+COPY --from=builder --chown=node:node /app/apps/web/.next/standalone ./
+COPY --from=builder --chown=node:node /app/apps/web/.next/static ./apps/web/.next/static
+USER node
+EXPOSE 3021
+CMD ["node", "apps/web/server.js"]

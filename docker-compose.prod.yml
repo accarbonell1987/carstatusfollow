@@ -1,0 +1,138 @@
+# =============================================================================
+# Production stack for a single server (a VPS with Docker)
+# =============================================================================
+# Everything CarStatus needs, behind Caddy on ports 80 and 443:
+#
+#   cp docker/production.env.example .env.production   # and fill it in
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Step by step, first shop included: docker/README.md.
+# Only Caddy publishes ports; the database, photo storage and the apps stay on the internal network.
+# =============================================================================
+
+name: carstatus
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *restart
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: carstatus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: carstatus_app
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U carstatus -d carstatus_app']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Photo storage, S3-compatible. MinIO no longer publishes images; RustFS speaks the same API.
+  storage:
+    <<: *restart
+    image: rustfs/rustfs:1.0.1
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY_ID:?set STORAGE_ACCESS_KEY_ID}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_ACCESS_KEY:?set STORAGE_SECRET_ACCESS_KEY}
+      RUSTFS_CONSOLE_ENABLE: 'false'
+    volumes:
+      - storage_data:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-sf', 'http://127.0.0.1:9000/health']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Creates the photo bucket and exits. Safe to run on every start.
+  storage-init:
+    image: amazon/aws-cli:2.38.1
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-carstatus-photos}
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        aws --endpoint-url http://storage:9000 s3api head-bucket --bucket "$$STORAGE_BUCKET" ||
+        aws --endpoint-url http://storage:9000 s3api create-bucket --bucket "$$STORAGE_BUCKET"
+
+  api:
+    <<: *restart
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: carstatus-api
+    # Migrations first, so the API never serves a schema the database lacks.
+    command: ['sh', '-c', './node_modules/.bin/prisma migrate deploy && node dist/index.js']
+    environment:
+      NODE_ENV: production
+      PORT: 3011
+      CORS_ORIGIN: ${PUBLIC_URL:?set PUBLIC_URL}
+      CARSTATUS_DATABASE_URL: postgresql://carstatus:${POSTGRES_PASSWORD}@postgres:5432/carstatus_app
+      STORAGE_ENDPOINT: http://storage:9000
+      # Browsers fetch photos through Caddy, on the same domain as the app.
+      STORAGE_PUBLIC_ENDPOINT: ${PUBLIC_URL}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-carstatus-photos}
+      STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID}
+      STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY}
+      PORTAL_URL: ${PUBLIC_URL}
+      MAIL_SMTP_URL: ${MAIL_SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-CarStatus <no-reply@carstatus.local>}
+      # Read only by `node dist/scripts/seed.js`, which creates the first shop.
+      SEED_SHOP_NAME: ${SEED_SHOP_NAME:-}
+      SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:-}
+      SEED_OWNER_NAME: ${SEED_OWNER_NAME:-}
+      SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3011/health']
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+  web:
+    <<: *restart
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: carstatus-web
+    depends_on:
+      - api
+
+  caddy:
+    <<: *restart
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-carstatus-photos}
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+      - '${HTTPS_PORT:-443}:443/udp'
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - api
+
+volumes:
+  postgres_data:
+  storage_data:
+  caddy_data:
+  caddy_config:

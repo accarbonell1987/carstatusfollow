@@ -2,6 +2,13 @@ import 'dotenv/config';
 
 import { z } from 'zod';
 
+/**
+ * An optional setting left blank counts as unset. Docker Compose passes `${VAR:-}` as an empty
+ * string, and `MAIL_SMTP_URL=` in an env file reads as "no SMTP", not as a malformed URL.
+ */
+const optional = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
 const ConfigSchema = z.object({
   PORT: z.coerce.number().default(3011),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -13,13 +20,13 @@ const ConfigSchema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
   // Photo storage: any S3-compatible store (MinIO, R2, S3). Without a bucket the API still
   // runs and photo calls answer PHOTO_STORAGE_UNAVAILABLE.
-  STORAGE_ENDPOINT: z.string().url().optional(),
+  STORAGE_ENDPOINT: optional(z.string().url()),
   // Where browsers reach the store, when it differs from where the API does (Docker).
-  STORAGE_PUBLIC_ENDPOINT: z.string().url().optional(),
+  STORAGE_PUBLIC_ENDPOINT: optional(z.string().url()),
   STORAGE_REGION: z.string().default('us-east-1'),
-  STORAGE_BUCKET: z.string().optional(),
-  STORAGE_ACCESS_KEY_ID: z.string().optional(),
-  STORAGE_SECRET_ACCESS_KEY: z.string().optional(),
+  STORAGE_BUCKET: optional(z.string()),
+  STORAGE_ACCESS_KEY_ID: optional(z.string()),
+  STORAGE_SECRET_ACCESS_KEY: optional(z.string()),
   STORAGE_FORCE_PATH_STYLE: z
     .enum(['true', 'false'])
     .default('true')
@@ -34,7 +41,7 @@ const ConfigSchema = z.object({
   PORTAL_SESSION_TTL_DAYS: z.coerce.number().int().positive().default(90),
   // Email: any SMTP server (MailDev in development, on port 1025). Without it emails go to
   // the log and the rest of the API works.
-  MAIL_SMTP_URL: z.string().url().optional(),
+  MAIL_SMTP_URL: optional(z.string().url()),
   MAIL_FROM: z.string().default('CarStatus <no-reply@carstatus.local>'),
 });
 
