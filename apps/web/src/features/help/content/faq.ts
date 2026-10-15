@@ -140,5 +140,29 @@ export const faqTopic: HelpTopic = {
         },
       ],
     },
+    {
+      id: 'legal-and-privacy',
+      title: 'Términos, privacidad y la versión del sistema',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Al pie de cada pantalla, en el sistema, en el portal y en la entrada, están los links a **Términos**, **Privacidad** y **Cookies**. Se abren sin sesión, así que podés pasárselos a un cliente. Por ahora son una versión preliminar, pendiente de revisión legal.',
+        },
+        {
+          kind: 'list',
+          items: [
+            'El taller es el responsable de los datos de sus clientes: si un cliente pide ver, corregir o borrar sus datos, el pedido te llega a vos.',
+            'Antes de pedir el link del portal por el QR, el cliente ve que al continuar acepta la Política de privacidad.',
+            'No hay aviso de cookies porque el sistema no usa cookies de seguimiento ni analítica.',
+            'El pie también muestra la **Versión** (por ejemplo, 2026.10.15.2+9bb7a9f). Si reportás un problema, decí qué versión ves.',
+          ],
+        },
+      ],
+      links: [
+        { href: routes.legalPrivacy, label: 'Política de privacidad' },
+        { href: routes.legalTerms, label: 'Términos' },
+        { href: routes.legalCookies, label: 'Cookies' },
+      ],
+    },
   ],
 };

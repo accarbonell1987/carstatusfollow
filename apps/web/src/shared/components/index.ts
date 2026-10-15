@@ -27,3 +27,5 @@ export { PhotosCard } from './photos-card';
 export { PortalLinkDialog } from './portal-link-dialog';
 
 export { HelpArticle } from './help-article';
+
+export { SiteFooter } from './site-footer';
