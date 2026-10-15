@@ -1,4 +1,5 @@
 export { PortalAccountLayout } from './account-layout';
+export { PortalHelpPage } from './help-page';
 export { PortalHomePage } from './page';
 export { PortalLayout } from './portal-layout';
 export { PortalLinkPage } from './link-page';

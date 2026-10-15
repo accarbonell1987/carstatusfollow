@@ -1,0 +1,214 @@
+import { ClipboardListIcon } from 'lucide-react';
+
+import type { HelpTopic } from '../help.types';
+
+import { routes } from '@/shared';
+
+/**
+ * A visit from start to finish. The statuses and buttons mirror statusActions in the
+ * service-orders feature; the emails mirror the API's isNotifiedStatus.
+ */
+export const serviceOrdersTopic: HelpTopic = {
+  slug: 'service-orders',
+  title: 'Órdenes de servicio',
+  summary: 'Abrir una orden, los estados, trabajos y precios, fotos, terminar y avisar al cliente.',
+  icon: ClipboardListIcon,
+  sections: [
+    {
+      id: 'open',
+      title: 'Abrir una orden',
+      audience: 'Dueño y recepción',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Cada vez que un vehículo entra al taller se abre una orden. Si el vehículo todavía no está cargado, cargalo primero en **Vehículos**.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Entrá a **Órdenes** y tocá **Nueva orden**.',
+            'En **Vehículo** buscalo por patente, marca o dueño y elegilo. El cliente de la orden es el dueño actual del vehículo.',
+            'Anotá el **Kilometraje al ingresar**: con ese dato se calculan los próximos services.',
+            'En **Qué pide el cliente** escribí el motivo con sus palabras (por ejemplo "ruido al frenar").',
+            'Tocá **Abrir orden**. Se abre la pantalla de la orden, con su número.',
+          ],
+        },
+      ],
+      links: [{ href: routes.serviceOrders, label: 'Ir a Órdenes' }],
+    },
+    {
+      id: 'statuses',
+      title: 'Los estados y qué significa cada uno',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Arriba de la orden están los botones para pasarla al estado siguiente. Solo aparecen los pasos posibles desde el estado actual.',
+        },
+        {
+          kind: 'terms',
+          items: [
+            {
+              term: 'Recibida',
+              description:
+                'El vehículo entró y todavía no se empezó. Botones: **Empezar trabajo**, **Esperando repuestos** o **Cancelar orden**.',
+            },
+            {
+              term: 'En trabajo',
+              description:
+                'Se está trabajando. Botones: **Marcar terminada**, **Esperando repuestos** o **Cancelar orden**.',
+            },
+            {
+              term: 'Esperando repuestos',
+              description:
+                'Frenada hasta que llegue algo. Botones: **Retomar trabajo** o **Cancelar orden**.',
+            },
+            {
+              term: 'Terminada',
+              description:
+                'Lista para retirar. Los trabajos, repuestos e impuestos quedan bloqueados. Botones: **Entregar al cliente** o **Reabrir** (vuelve a En trabajo si faltó algo).',
+            },
+            {
+              term: 'Entregada',
+              description: 'El cliente se la llevó. Es el final: no se puede cambiar más.',
+            },
+            {
+              term: 'Cancelada',
+              description:
+                'No se hizo el trabajo. También es final, y el cliente no la ve en el portal.',
+            },
+          ],
+        },
+        {
+          kind: 'warning',
+          text: '**Cancelar orden** y **Entregar al cliente** no piden confirmación y no se pueden deshacer. Tocalos solo cuando estés seguro.',
+        },
+        {
+          kind: 'paragraph',
+          text: 'En el portal el cliente ve los mismos pasos con otras palabras: Recibido, En reparación, Esperando repuestos, Listo para retirar y Entregado.',
+        },
+      ],
+    },
+    {
+      id: 'board',
+      title: 'Lista y tablero',
+      blocks: [
+        {
+          kind: 'list',
+          items: [
+            'En **Órdenes**, la **Lista** muestra todas. Podés buscar por número, patente, vehículo o cliente, y filtrar por estado.',
+            'El **Tablero** muestra el trabajo que está en el taller, en columnas: Recibida, En trabajo, Esperando repuestos y Terminada. Cada tarjeta dice hace cuántos días entró.',
+            'En el tablero, el menú de cada tarjeta cambia el estado sin abrir la orden. Las entregadas y canceladas quedan solo en la lista.',
+          ],
+        },
+      ],
+      links: [{ href: routes.serviceOrderBoard, label: 'Ir al Tablero' }],
+    },
+    {
+      id: 'items',
+      title: 'Trabajos, repuestos y precios',
+      blocks: [
+        {
+          kind: 'steps',
+          items: [
+            'En la orden, en **Trabajos y repuestos**, tocá **Agregar ítem**.',
+            'Elegí **Mano de obra** o **Repuesto**.',
+            'En **Del catálogo** buscá el servicio o el repuesto: completa solo la descripción y el precio. Si no está en el catálogo, escribilo a mano.',
+            'Revisá **Descripción**, **Cantidad** (acepta decimales, por ejemplo 1,5) y **Precio unitario**, y tocá **Guardar**.',
+            'Si hay impuestos, escribí el monto en **Impuestos** y tocá **Aplicar**. El **Total** es el subtotal más los impuestos.',
+          ],
+        },
+        {
+          kind: 'paragraph',
+          text: 'El lápiz de cada ítem lo edita y el tacho lo quita (sin preguntar). El precio que quede en la orden es el que vale, aunque después cambie el catálogo.',
+        },
+        {
+          kind: 'tip',
+          text: 'Para que el sistema recuerde el próximo service, la mano de obra tiene que elegirse **Del catálogo**. Un trabajo escrito a mano no genera recordatorios.',
+        },
+        {
+          kind: 'warning',
+          text: 'Con la orden **Terminada** no se pueden tocar ítems ni impuestos. Si hay que corregir algo, tocá **Reabrir** y después volvé a **Marcar terminada**.',
+        },
+      ],
+    },
+    {
+      id: 'photos',
+      title: 'Fotos',
+      blocks: [
+        {
+          kind: 'steps',
+          items: [
+            'En la orden, en **Fotos**, tocá **Agregar fotos**. En el celular te deja sacar con la cámara o elegir de la galería, varias a la vez.',
+            'Esperá a que desaparezca el "Subiendo…". El sistema las achica solo, no hace falta mandarlas livianas.',
+            'Tocá una foto para verla grande.',
+          ],
+        },
+        {
+          kind: 'list',
+          items: [
+            'Sacale fotos al vehículo cuando entra: sirven ante cualquier reclamo.',
+            'Cada orden admite hasta 30 fotos.',
+            'Para borrar una, abrila y tocá **Borrar foto** (lo pueden hacer el dueño y recepción).',
+          ],
+        },
+        {
+          kind: 'warning',
+          text: 'El cliente ve las fotos de sus órdenes en el portal. No subas nada que no le mostrarías.',
+        },
+      ],
+    },
+    {
+      id: 'details',
+      title: 'Detalle: diagnóstico y notas internas',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Abajo de la orden, en **Detalle**, están **Kilometraje al ingresar**, **Qué pide el cliente**, **Diagnóstico** y **Notas internas**. Se pueden cambiar en cualquier estado; tocá **Guardar detalle**.',
+        },
+        {
+          kind: 'warning',
+          text: 'El cliente ve en el portal **Qué pide el cliente** (como "Motivo") y el **Diagnóstico**. Las **Notas internas** no las ve nunca: usalas para lo que es solo del taller.',
+        },
+      ],
+    },
+    {
+      id: 'finish',
+      title: 'Terminar y entregar',
+      blocks: [
+        {
+          kind: 'steps',
+          items: [
+            'Revisá que estén todos los trabajos y repuestos con su precio, y los impuestos.',
+            'Tocá **Marcar terminada**. Si el cliente tiene email y acepta avisos, le llega un mail de que está listo, con el total.',
+            'En ese momento el sistema agenda los próximos services según los planes de mantenimiento.',
+            'Cuando el cliente lo retira, tocá **Entregar al cliente**.',
+          ],
+        },
+      ],
+      links: [{ href: routes.helpTopic('maintenance'), label: 'Cómo se calculan los services' }],
+    },
+    {
+      id: 'notify',
+      title: 'Avisos al cliente',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'El sistema le manda un email al cliente, solo, cuando la orden pasa a **En trabajo**, **Esperando repuestos** o **Terminada**. El mail trae un link al portal para ver el detalle.',
+        },
+        {
+          kind: 'list',
+          items: [
+            'Solo si el cliente tiene **Email** y tiene prendido **Acepta avisos de servicio** en su ficha.',
+            'Al abrir, entregar o cancelar una orden no se manda mail.',
+            'Si el mail no sale, el cambio de estado se guarda igual.',
+            'Cada vez que la orden vuelve a En trabajo (**Retomar trabajo** o **Reabrir**) se manda otro mail.',
+          ],
+        },
+        {
+          kind: 'paragraph',
+          text: 'Además, arriba de la orden están **Avisar por WhatsApp**, que abre WhatsApp con un mensaje según el estado (lo podés cambiar antes de mandarlo), y **Link del portal**, para mandarle el acceso.',
+        },
+      ],
+    },
+  ],
+};

@@ -1,0 +1,113 @@
+import { StoreIcon } from 'lucide-react';
+
+import type { HelpTopic } from '../help.types';
+
+import { routes } from '@/shared';
+
+/** What the owner sets up once: the shop's profile, the team and the price catalog. */
+export const shopSetupTopic: HelpTopic = {
+  slug: 'shop-setup',
+  title: 'Configurar el taller',
+  summary: 'Los datos que ve el cliente, sumar empleados y cargar servicios y repuestos.',
+  icon: StoreIcon,
+  sections: [
+    {
+      id: 'shop-profile',
+      title: 'Datos del taller',
+      audience: 'Solo el dueño',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Lo que cargues en **Taller** aparece en el portal de clientes y en el historial en PDF de cada vehículo. El resto del equipo lo ve, pero no lo puede cambiar.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Entrá a **Taller**.',
+            'Completá **Nombre**, **Slogan** (una frase corta, por ejemplo "Todo en un solo lugar"), **Dirección** y **Teléfono**.',
+            'Para el mapa: abrí Google Maps en la compu, hacé clic derecho sobre el taller y tocá los números que aparecen arriba de todo (por ejemplo -34.6037, -58.3816). Se copian solos.',
+            'Pegalos en **Ubicación en el mapa**. Si están bien, abajo aparece el mapa con el punto.',
+            'Tocá **Guardar**.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Si dejás vacía la ubicación, el portal no muestra mapa. El cliente igual ve la dirección y puede tocar el teléfono para llamar.',
+        },
+      ],
+      links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],
+    },
+    {
+      id: 'staff',
+      title: 'Sumar empleados',
+      audience: 'Solo el dueño',
+      blocks: [
+        {
+          kind: 'steps',
+          items: [
+            'Entrá a **Equipo** y tocá **Sumar persona**.',
+            'Escribí el **Nombre** y el **Email** con el que va a entrar.',
+            'Elegí el **Rol**: arranca en Mecánico, que es el que menos puede hacer.',
+            'Inventale una **Contraseña inicial** de al menos 8 caracteres y tocá **Sumar**.',
+            'Pasale el email y la contraseña. Conviene que la cambie apenas entre, desde **Mi cuenta**.',
+          ],
+        },
+        {
+          kind: 'paragraph',
+          text: 'Si esa persona ya tiene cuenta en otro taller, se suma con el nombre y la contraseña que ya usa: la contraseña que escribiste no se aplica.',
+        },
+        {
+          kind: 'paragraph',
+          text: 'En cada persona, el botón **…** tiene tres opciones:',
+        },
+        {
+          kind: 'terms',
+          items: [
+            { term: 'Cambiar rol', description: 'Pasarla a Dueño, Recepción o Mecánico.' },
+            {
+              term: 'Nueva contraseña',
+              description:
+                'Para cuando se la olvidó. La anterior deja de servir y se cierran sus sesiones en todos los dispositivos. Si la cuenta también se usa en otro taller dice **Contraseña: la cambia la persona** y no se puede tocar desde acá.',
+            },
+            {
+              term: 'Quitar del equipo',
+              description:
+                'Deja de poder entrar a este taller y se cierran sus sesiones acá. Sus órdenes y registros quedan.',
+            },
+          ],
+        },
+        {
+          kind: 'warning',
+          text: 'No podés cambiar tu propio rol ni quitarte del equipo, y el taller siempre tiene que tener al menos un dueño. Tu contraseña la cambiás vos desde **Mi cuenta**.',
+        },
+      ],
+      links: [{ href: routes.staff, label: 'Ir a Equipo' }],
+    },
+    {
+      id: 'catalog',
+      title: 'Servicios y repuestos (el catálogo)',
+      audience: 'Los precios los carga el dueño',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'El catálogo es la lista de trabajos y repuestos que el taller usa seguido, con un precio de referencia. No lleva stock.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'En **Servicios** tocá **Nuevo servicio**: nombre, precio de **Mano de obra** (por ejemplo 15.000 o 15000,50) y una descripción si querés. Tocá **Guardar**.',
+            'En **Repuestos** tocá **Nuevo repuesto**: **Nombre**, **Código**, **Marca** y **Precio**. Tocá **Guardar**.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Cada orden guarda su propio precio: si mañana cambiás el catálogo, las órdenes viejas no cambian. Cargar los services en el catálogo es lo que después permite los recordatorios de mantenimiento.',
+        },
+      ],
+      links: [
+        { href: routes.serviceTypes, label: 'Ir a Servicios' },
+        { href: routes.parts, label: 'Ir a Repuestos' },
+      ],
+    },
+  ],
+};

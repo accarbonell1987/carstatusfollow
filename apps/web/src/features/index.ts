@@ -5,6 +5,7 @@ export { AppointmentsPage, useAppointments } from './appointments';
 export { SignInPage, useSignIn } from './auth';
 export { CustomersPage, useCustomers } from './customers';
 export { DashboardPage } from './dashboard';
+export { HelpPage, HelpTopicPage, useHelpSearch } from './help';
 export {
   MaintenancePage,
   MaintenancePlansPage,
@@ -14,6 +15,7 @@ export {
 export { PartsPage, useParts } from './parts';
 export {
   PortalAccountLayout,
+  PortalHelpPage,
   PortalHomePage,
   PortalLayout,
   PortalLinkPage,
@@ -36,6 +38,7 @@ export type { PasswordFormData, ProfileFormData } from './account';
 export type { Appointment } from './appointments';
 export type { SignInCredentials } from './auth';
 export type { Customer, CustomerFormData } from './customers';
+export type { HelpSearchResult, HelpTopic } from './help';
 export type { MaintenanceDue, MaintenanceRule, RuleFormData } from './maintenance';
 export type { Part, PartFormData } from './parts';
 export type { PortalOverview, PortalVehicle, PortalVehicleDetail } from './portal';
