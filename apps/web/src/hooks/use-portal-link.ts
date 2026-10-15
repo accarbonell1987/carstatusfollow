@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useDomainServices } from './use-domain-services';
 import { useStaffSession } from './use-staff-session';
 
-import { getErrorMessage } from '@/shared';
+import { copyText, getErrorMessage } from '@/shared';
 import type { PortalLinkShare } from '@/types/entities';
 
 export interface PortalLinkTarget {
@@ -50,7 +50,7 @@ export function usePortalLink() {
       return;
     }
     try {
-      await navigator.clipboard.writeText(link.url);
+      await copyText(link.url);
       toast.success('Link copiado.');
     } catch {
       toast.error('No pudimos copiar el link. Seleccionalo y copialo a mano.');
