@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 
 import { errorHandler } from './middleware/error-handler.js';
+import { createAccountRoutes } from './routes/account/account.routes.js';
 import { createAppointmentRoutes } from './routes/appointments/appointments.routes.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
@@ -17,8 +18,10 @@ import { createPortalSharingRoutes } from './routes/portal-sharing/portal-sharin
 import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/service-order-photos.routes.js';
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
+import { createStaffRoutes } from './routes/staff/staff.routes.js';
 import { createVehicleHistoryRoutes } from './routes/vehicle-history/vehicle-history.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
+import type { AccountService } from './services/account.service.js';
 import type { AppointmentService } from './services/appointment.service.js';
 import type { AuthService } from './services/auth.service.js';
 import type { CustomerService } from './services/customer.service.js';
@@ -30,6 +33,7 @@ import type { PortalService } from './services/portal.service.js';
 import type { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
+import type { StaffService } from './services/staff.service.js';
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
 import type { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import type { VehicleService } from './services/vehicle.service.js';
@@ -49,6 +53,8 @@ export interface AppDependencies {
   portalAccessService: PortalAccessService;
   portalService: PortalService;
   appointmentService: AppointmentService;
+  staffService: StaffService;
+  accountService: AccountService;
   corsOrigin: string;
   /** Request logging is noise in tests. */
   isLoggingEnabled?: boolean | undefined;
@@ -73,6 +79,8 @@ export function createApp({
   portalAccessService,
   portalService,
   appointmentService,
+  staffService,
+  accountService,
   corsOrigin,
   isLoggingEnabled = true,
 }: AppDependencies): OpenAPIHono {
@@ -85,6 +93,8 @@ export function createApp({
 
   app.route('/health', createHealthRoutes());
   app.route('/api/auth', createAuthRoutes(authService));
+  app.route('/api/account', createAccountRoutes(accountService, authService));
+  app.route('/api/staff', createStaffRoutes(staffService, authService));
   app.route('/api/customers', createCustomerRoutes(customerService, authService));
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));
   app.route('/api/vehicles', createVehicleHistoryRoutes(vehicleHistoryService, authService));

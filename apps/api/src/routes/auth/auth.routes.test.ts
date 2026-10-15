@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
 import { hashPassword } from '../../lib/password.js';
 import { AuthInMemoryRepository } from '../../repositories/auth/index.js';
+import { StaffInMemoryRepository } from '../../repositories/staff/index.js';
+import { AccountService } from '../../services/account.service.js';
 import { AuthService } from '../../services/auth.service.js';
+import { StaffService } from '../../services/staff.service.js';
 import { createInMemoryServices } from '../../test-support/create-in-memory-services.js';
 
 // Drives the real HTTP layer: validation hook, middleware, envelope and error handler.
@@ -55,9 +58,12 @@ describe('auth routes', () => {
       refreshTokenTtlDays: 30,
     });
     const { repositories: _repositories, ...services } = createInMemoryServices();
+    const staffRepository = new StaffInMemoryRepository(repository);
     app = createApp({
       authService,
       ...services,
+      staffService: new StaffService(staffRepository),
+      accountService: new AccountService(staffRepository),
       corsOrigin: '*',
       isLoggingEnabled: false,
     });

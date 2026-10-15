@@ -16,7 +16,9 @@ import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
 import { ShopPrismaRepository } from './repositories/shops/index.js';
+import { StaffPrismaRepository } from './repositories/staff/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
+import { AccountService } from './services/account.service.js';
 import { AppointmentService } from './services/appointment.service.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerNotificationService } from './services/customer-notification.service.js';
@@ -29,6 +31,7 @@ import { PortalService } from './services/portal.service.js';
 import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
+import { StaffService } from './services/staff.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
 import { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import { VehicleService } from './services/vehicle.service.js';
@@ -48,6 +51,7 @@ const serviceTypeRepository = new ServiceTypePrismaRepository(prisma);
 const partRepository = new PartPrismaRepository(prisma);
 const serviceOrderRepository = new ServiceOrderPrismaRepository(prisma);
 const shopRepository = new ShopPrismaRepository(prisma);
+const staffRepository = new StaffPrismaRepository(prisma);
 
 function createPhotoStorage(): PhotoStorage {
   const { STORAGE_BUCKET, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY } = config;
@@ -154,6 +158,8 @@ const app = createApp({
     shops: shopRepository,
     notifications: customerNotificationService,
   }),
+  staffService: new StaffService(staffRepository),
+  accountService: new AccountService(staffRepository),
   corsOrigin: config.CORS_ORIGIN,
 });
 

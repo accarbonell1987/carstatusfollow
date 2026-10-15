@@ -2,7 +2,10 @@ import { createApp } from '../app.js';
 import type { MembershipRole } from '../domain/auth.js';
 import { hashPassword } from '../lib/password.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
+import { StaffInMemoryRepository } from '../repositories/staff/index.js';
+import { AccountService } from '../services/account.service.js';
 import { AuthService } from '../services/auth.service.js';
+import { StaffService } from '../services/staff.service.js';
 
 import { createInMemoryServices } from './create-in-memory-services.js';
 
@@ -36,9 +39,13 @@ export async function createTestApp({ now }: { now?: () => Date } = {}) {
     refreshTokenTtlDays: 30,
   });
   const { repositories, ...services } = createInMemoryServices(now ? { now } : {});
+  // Team management works on the same users and sessions sign-in reads.
+  const staffRepository = new StaffInMemoryRepository(authRepository);
   const app = createApp({
     authService,
     ...services,
+    staffService: new StaffService(staffRepository, { now }),
+    accountService: new AccountService(staffRepository, { now }),
     corsOrigin: '*',
     isLoggingEnabled: false,
   });
@@ -93,7 +100,7 @@ export async function createTestApp({ now }: { now?: () => Date } = {}) {
     };
   };
 
-  return { app, signInAs, uploadAs, accessTokenFor, ...repositories };
+  return { app, signInAs, uploadAs, accessTokenFor, authRepository, ...repositories };
 }
 
 export type ApiCaller = Awaited<ReturnType<Awaited<ReturnType<typeof createTestApp>>['signInAs']>>;
