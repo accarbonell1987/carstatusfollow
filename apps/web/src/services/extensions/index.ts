@@ -63,6 +63,10 @@ export {
   type FileGetter,
   type VehicleExtensions,
 } from './vehicle.extensions';
+export {
+  createVehicleCatalogExtensions,
+  type VehicleCatalogExtensions,
+} from './vehicle-catalog.extensions';
 export { createCustomerExtensions, type CustomerExtensions } from './customer.extensions';
 export {
   createPortalExtensions,

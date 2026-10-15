@@ -11,6 +11,7 @@ import { ServiceOrderInMemoryRepository } from '../repositories/service-orders/i
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
 import { ShopInMemoryRepository } from '../repositories/shops/index.js';
 import { StarterCatalogInMemoryRepository } from '../repositories/starter-catalog/index.js';
+import { VehicleCatalogInMemoryRepository } from '../repositories/vehicle-catalog/index.js';
 import { VehiclePhotoInMemoryRepository } from '../repositories/vehicle-photos/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
 import { AppointmentService } from '../services/appointment.service.js';
@@ -26,6 +27,7 @@ import { ServiceOrderService } from '../services/service-order.service.js';
 import { ServiceTypeService } from '../services/service-type.service.js';
 import { ShopService } from '../services/shop.service.js';
 import { StarterCatalogService } from '../services/starter-catalog.service.js';
+import { VehicleCatalogService } from '../services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from '../services/vehicle-history.service.js';
 import { VehiclePhotoService } from '../services/vehicle-photo.service.js';
 import { VehicleStickerService } from '../services/vehicle-sticker.service.js';
@@ -167,6 +169,8 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
     };
   }, now);
 
+  const vehicleCatalogRepository = new VehicleCatalogInMemoryRepository();
+
   return {
     customerService: new CustomerService(customerRepository, serviceOrderRepository),
     vehicleService: new VehicleService(
@@ -176,6 +180,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       vehiclePhotoService
     ),
     vehiclePhotoService,
+    vehicleCatalogService: new VehicleCatalogService(vehicleCatalogRepository, vehicleRepository),
     serviceTypeService: new ServiceTypeService(serviceTypeRepository),
     partService: new PartService(partRepository),
     starterCatalogService: new StarterCatalogService(
@@ -233,6 +238,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       vehicleRepository,
       photoRepository,
       vehiclePhotoRepository,
+      vehicleCatalogRepository,
       photoStorage,
       maintenanceDueRepository,
       portalRepository,

@@ -1,4 +1,5 @@
 import type { Page, PageQuery } from '../../domain/pagination.js';
+import type { CatalogMakeQuery, CatalogModelQuery } from '../../domain/vehicle-catalog.js';
 import type { Vehicle, VehicleInput, VehicleQuery } from '../../domain/vehicle.js';
 
 /** Every method takes the shop first: no query exists without it. */
@@ -16,4 +17,8 @@ export interface VehicleRepository {
   delete(shopId: string, id: string): Promise<boolean>;
   /** Moves the odometer forward; a lower reading never rolls it back. */
   recordOdometer(shopId: string, id: string, reading: number): Promise<void>;
+  /** The makes the shop's vehicles use, as typed: case variants come back separately. */
+  findUsedMakes(shopId: string, query: CatalogMakeQuery): Promise<string[]>;
+  /** The models the shop's vehicles of a make (any case) use, as typed. */
+  findUsedModels(shopId: string, query: CatalogModelQuery): Promise<string[]>;
 }

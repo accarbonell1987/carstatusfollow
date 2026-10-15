@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { VehicleFormDialog, VehiclesTable } from './components';
-import { useVehicles } from './hooks';
+import { useVehicles, useVehicleSuggestions } from './hooks';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { useHistoryDownload } from '@/hooks/use-history-download';
@@ -38,6 +38,13 @@ export function VehiclesPage() {
   const { customers } = useDomainServices();
   const ownerOptions = useSearchOptions(customers, toOwnerOption, isOwnerPickerOpen);
   const owner = state.formData.owner;
+  const isFormOpen = state.createOpen || state.editOpen;
+  const { makeSuggestions, modelSuggestions } = useVehicleSuggestions({
+    type: state.formData.type,
+    make: state.formData.make,
+    model: state.formData.model,
+    isEnabled: isFormOpen,
+  });
 
   const handleSave = () => {
     void save();
@@ -101,9 +108,11 @@ export function VehiclesPage() {
       </CrudPageLayout>
 
       <VehicleFormDialog
-        open={state.createOpen || state.editOpen}
+        open={isFormOpen}
         isEditing={state.editOpen}
         formData={state.formData}
+        makeSuggestions={makeSuggestions}
+        modelSuggestions={modelSuggestions}
         isSaving={isSaving}
         onFormChange={actions.setFormData}
         onSubmit={handleSave}

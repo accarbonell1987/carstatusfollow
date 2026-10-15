@@ -18,6 +18,7 @@ import { ServiceTypePrismaRepository } from './repositories/service-types/index.
 import { ShopPrismaRepository } from './repositories/shops/index.js';
 import { StaffPrismaRepository } from './repositories/staff/index.js';
 import { StarterCatalogPrismaRepository } from './repositories/starter-catalog/index.js';
+import { VehicleCatalogPrismaRepository } from './repositories/vehicle-catalog/index.js';
 import { VehiclePhotoPrismaRepository } from './repositories/vehicle-photos/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AccountService } from './services/account.service.js';
@@ -36,6 +37,7 @@ import { ServiceTypeService } from './services/service-type.service.js';
 import { ShopService } from './services/shop.service.js';
 import { StaffService } from './services/staff.service.js';
 import { StarterCatalogService } from './services/starter-catalog.service.js';
+import { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
 import { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import { VehicleStickerService } from './services/vehicle-sticker.service.js';
@@ -124,6 +126,27 @@ const vehiclePhotoService = new VehiclePhotoService(
   photoStorage
 );
 
+const vehicleCatalogService = new VehicleCatalogService(
+  new VehicleCatalogPrismaRepository(prisma),
+  vehicleRepository
+);
+// The curated list ships with the code, so each start adds what a release added to it: a
+// few queries, idempotent, and only additive. Suggestions are a convenience, so a failure is
+// logged and the API serves anyway; `pnpm --filter @app/api db:catalog:vehicles` retries it.
+async function importCuratedVehicleCatalog(): Promise<void> {
+  try {
+    const { makesAdded, modelsAdded } = await vehicleCatalogService.importCurated();
+    if (makesAdded > 0 || modelsAdded > 0) {
+      console.log(
+        `Vehicle catalog: added ${String(makesAdded)} makes, ${String(modelsAdded)} models`
+      );
+    }
+  } catch (error) {
+    console.warn('Vehicle catalog import failed; suggestions may be incomplete', error);
+  }
+}
+void importCuratedVehicleCatalog();
+
 const app = createApp({
   authService,
   customerService: new CustomerService(customerRepository, serviceOrderRepository),
@@ -134,6 +157,7 @@ const app = createApp({
     vehiclePhotoService
   ),
   vehiclePhotoService,
+  vehicleCatalogService,
   serviceTypeService: new ServiceTypeService(serviceTypeRepository),
   partService: new PartService(partRepository),
   starterCatalogService: new StarterCatalogService(new StarterCatalogPrismaRepository(prisma)),
