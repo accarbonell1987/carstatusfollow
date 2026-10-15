@@ -1,0 +1,52 @@
+import Link from 'next/link';
+
+import type { BoardColumn } from '../hooks';
+import { statusLabels } from '../service-orders.constants';
+import type { ServiceOrderStatus, ServiceOrderSummary } from '../service-orders.types';
+
+import { OrderBoardCard } from './order-board-card';
+
+import { routes } from '@/shared';
+
+interface OrderBoardColumnProps {
+  column: BoardColumn;
+  now: Date;
+  movingId: string | null;
+  onMove: (order: ServiceOrderSummary, status: ServiceOrderStatus) => void;
+}
+
+export function OrderBoardColumn({ column, now, movingId, onMove }: OrderBoardColumnProps) {
+  const hidden = column.total - column.orders.length;
+
+  return (
+    <section
+      className="bg-muted/50 flex min-w-64 flex-1 flex-col gap-2 rounded-lg p-2"
+      aria-label={statusLabels[column.status]}
+    >
+      <header className="flex items-center justify-between px-1 py-1">
+        <h2 className="text-sm font-semibold">{statusLabels[column.status]}</h2>
+        <span className="text-muted-foreground text-xs">{column.total}</span>
+      </header>
+      {column.orders.length === 0 ? (
+        <p className="text-muted-foreground px-1 py-4 text-center text-xs">Sin órdenes</p>
+      ) : (
+        column.orders.map((order) => (
+          <OrderBoardCard
+            key={order.id}
+            order={order}
+            now={now}
+            isMoving={movingId === order.id}
+            onMove={(status) => {
+              onMove(order, status);
+            }}
+          />
+        ))
+      )}
+      {hidden > 0 ? (
+        <Link href={routes.serviceOrders} className="text-primary px-1 text-xs hover:underline">
+          Y {hidden} más en la lista
+        </Link>
+      ) : null}
+    </section>
+  );
+}
