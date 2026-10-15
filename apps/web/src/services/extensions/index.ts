@@ -50,3 +50,7 @@
  */
 
 export { createSessionExtensions, type SessionExtensions } from './session.extensions';
+export {
+  createServiceOrderExtensions,
+  type ServiceOrderExtensions,
+} from './service-order.extensions';

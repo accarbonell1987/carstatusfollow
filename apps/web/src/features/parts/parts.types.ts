@@ -1,7 +1,6 @@
 import { parseMoneyInput } from '@/shared';
 import type { Part, PartCreate, PartUpdate } from '@/types/entities';
 
-
 export type { Part, PartCreate, PartUpdate } from '@/types/entities';
 
 /** What the form edits: plain strings, so every input stays controlled. */

@@ -7,7 +7,12 @@
  * To add custom methods beyond CRUD, use the extension pattern:
  * @see ./extensions/ for examples
  */
-import { createSessionExtensions, type SessionExtensions } from './extensions';
+import {
+  createServiceOrderExtensions,
+  createSessionExtensions,
+  type ServiceOrderExtensions,
+  type SessionExtensions,
+} from './extensions';
 import type { DomainServices } from './types';
 
 import { coreServices } from '@/lib/services';
@@ -18,6 +23,9 @@ import type {
   Part,
   PartCreate,
   PartUpdate,
+  ServiceOrderCreate,
+  ServiceOrderSummary,
+  ServiceOrderUpdate,
   ServiceType,
   ServiceTypeCreate,
   ServiceTypeUpdate,
@@ -52,6 +60,12 @@ export function getDomainServices(): DomainServices {
         '/service-types'
       ),
       parts: createService<Part, PartCreate, PartUpdate>('/parts'),
+      serviceOrders: createService<
+        ServiceOrderSummary,
+        ServiceOrderCreate,
+        ServiceOrderUpdate,
+        ServiceOrderExtensions
+      >('/service-orders', createServiceOrderExtensions),
     };
   }
 

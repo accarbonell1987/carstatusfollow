@@ -14,32 +14,43 @@ import {
 } from '@core/ui';
 import { ChevronsUpDownIcon } from 'lucide-react';
 
-import type { VehicleOwnerOption } from '../vehicles.types';
-
-interface OwnerPickerProps {
+export interface SearchOption {
   id: string;
-  selected: VehicleOwnerOption | null;
-  options: VehicleOwnerOption[];
+  label: string;
+  /** Second line under the label, such as a plate or a phone. */
+  detail?: string | undefined;
+}
+
+export interface SearchPickerProps {
+  id: string;
+  selected: SearchOption | null;
+  options: SearchOption[];
   search: string;
   isOpen: boolean;
   isLoading: boolean;
+  placeholder: string;
+  searchPlaceholder: string;
+  emptyMessage: string;
   onOpenChange: (isOpen: boolean) => void;
   onSearchChange: (search: string) => void;
-  onSelect: (owner: VehicleOwnerOption) => void;
+  onSelect: (option: SearchOption) => void;
 }
 
-/** Searchable customer list; filtering happens on the API, so cmdk's own filter is off. */
-export function OwnerPicker({
+/** Searchable list; filtering happens on the API, so cmdk's own filter is off. */
+export function SearchPicker({
   id,
   selected,
   options,
   search,
   isOpen,
   isLoading,
+  placeholder,
+  searchPlaceholder,
+  emptyMessage,
   onOpenChange,
   onSearchChange,
   onSelect,
-}: OwnerPickerProps) {
+}: SearchPickerProps) {
   return (
     <Popover open={isOpen} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
@@ -52,9 +63,9 @@ export function OwnerPicker({
           className="w-full justify-between font-normal"
         >
           {selected ? (
-            selected.name
+            <span className="truncate">{selected.label}</span>
           ) : (
-            <span className="text-muted-foreground">Elegí un cliente</span>
+            <span className="text-muted-foreground">{placeholder}</span>
           )}
           <ChevronsUpDownIcon className="opacity-50" />
         </Button>
@@ -62,12 +73,12 @@ export function OwnerPicker({
       <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Buscar por nombre o teléfono"
+            placeholder={searchPlaceholder}
             value={search}
             onValueChange={onSearchChange}
           />
           <CommandList>
-            <CommandEmpty>{isLoading ? 'Buscando…' : 'No hay clientes con ese dato.'}</CommandEmpty>
+            <CommandEmpty>{isLoading ? 'Buscando…' : emptyMessage}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem
@@ -77,7 +88,12 @@ export function OwnerPicker({
                     onSelect(option);
                   }}
                 >
-                  {option.name}
+                  <div className="flex flex-col">
+                    <span>{option.label}</span>
+                    {option.detail ? (
+                      <span className="text-muted-foreground text-xs">{option.detail}</span>
+                    ) : null}
+                  </div>
                 </CommandItem>
               ))}
             </CommandGroup>

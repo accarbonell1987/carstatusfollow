@@ -1,3 +1,10 @@
-import { createVitestConfig } from '@core/config/vitest';
+import { fileURLToPath } from 'node:url';
 
-export default createVitestConfig({ environment: 'node' });
+import { createVitestConfig } from '@core/config/vitest';
+import { mergeConfig } from 'vitest/config';
+
+// The preset sets the suite; this app only adds its `@/` path alias so tests resolve imports
+// the way Next.js does.
+export default mergeConfig(createVitestConfig({ environment: 'node' }), {
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+});

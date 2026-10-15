@@ -1,7 +1,6 @@
 import { parseMoneyInput } from '@/shared';
 import type { ServiceType, ServiceTypeCreate, ServiceTypeUpdate } from '@/types/entities';
 
-
 export type { ServiceType, ServiceTypeCreate, ServiceTypeUpdate } from '@/types/entities';
 
 /** What the form edits: plain strings, so every input stays controlled. */

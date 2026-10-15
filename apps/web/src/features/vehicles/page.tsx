@@ -3,22 +3,34 @@
 import { CarIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { OwnerPicker, VehicleFormDialog, VehiclesTable } from './components';
-import { useOwnerOptions, useVehicles } from './hooks';
+import { VehicleFormDialog, VehiclesTable } from './components';
+import { useVehicles } from './hooks';
 
+import { useDomainServices } from '@/hooks/use-domain-services';
 import { usePermissions } from '@/hooks/use-permissions';
+import { useSearchOptions } from '@/hooks/use-search-options';
 import {
   CrudPageLayout,
   DeleteConfirmationDialog,
   Pagination,
   SearchInput,
+  SearchPicker,
 } from '@/shared/components';
+import type { Customer } from '@/types/entities';
+
+const toOwnerOption = (customer: Customer) => ({
+  id: customer.id,
+  label: customer.name,
+  detail: customer.phone ?? undefined,
+});
 
 export function VehiclesPage() {
   const { state, loadError, actions, save, remove, isSaving } = useVehicles();
   const { canWriteRecords, canDeleteRecords } = usePermissions();
   const [isOwnerPickerOpen, setIsOwnerPickerOpen] = useState(false);
-  const ownerOptions = useOwnerOptions(isOwnerPickerOpen);
+  const { customers } = useDomainServices();
+  const ownerOptions = useSearchOptions(customers, toOwnerOption, isOwnerPickerOpen);
+  const owner = state.formData.owner;
 
   const handleSave = () => {
     void save();
@@ -79,17 +91,23 @@ export function VehiclesPage() {
         onSubmit={handleSave}
         onClose={actions.closeDialogs}
         ownerPicker={
-          <OwnerPicker
+          <SearchPicker
             id="vehicle-owner"
-            selected={state.formData.owner}
+            selected={owner ? { id: owner.id, label: owner.name } : null}
             options={ownerOptions.options}
             search={ownerOptions.search}
             isOpen={isOwnerPickerOpen}
             isLoading={ownerOptions.isLoading}
             onOpenChange={setIsOwnerPickerOpen}
+            placeholder="Elegí un cliente"
+            searchPlaceholder="Buscar por nombre o teléfono"
+            emptyMessage="No hay clientes con ese dato."
             onSearchChange={ownerOptions.setSearch}
-            onSelect={(owner) => {
-              actions.setFormData({ ...state.formData, owner });
+            onSelect={(option) => {
+              actions.setFormData({
+                ...state.formData,
+                owner: { id: option.id, name: option.label },
+              });
               setIsOwnerPickerOpen(false);
             }}
           />

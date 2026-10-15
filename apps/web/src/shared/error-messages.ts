@@ -19,6 +19,11 @@ const messagesByCode: Record<string, string> = {
   VIN_TAKEN: 'Ya hay otro vehículo con ese VIN.',
   SERVICE_TYPE_NAME_TAKEN: 'Ya hay un servicio con ese nombre.',
   PART_SKU_TAKEN: 'Ya hay otro repuesto con ese código.',
+  INVALID_STATUS_CHANGE: 'La orden no puede pasar a ese estado desde el actual.',
+  ORDER_LOCKED: 'La orden ya está terminada. Reabrila para cambiar ítems o precios.',
+  ORDER_NOT_DELETABLE: 'Solo se pueden borrar órdenes recién abiertas o canceladas.',
+  VEHICLE_HAS_ORDERS: 'El vehículo tiene órdenes de servicio y su historial no se puede borrar.',
+  CUSTOMER_HAS_ORDERS: 'El cliente tiene órdenes de servicio y su historial no se puede borrar.',
 };
 
 const fallbackMessage = 'Algo salió mal. Probá de nuevo en un momento.';

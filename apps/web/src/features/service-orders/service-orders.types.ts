@@ -1,0 +1,117 @@
+import { parseMoneyInput } from '@/shared';
+import type { SearchOption } from '@/shared/components';
+import type {
+  ServiceOrderCreate,
+  ServiceOrderItem,
+  ServiceOrderItemCreate,
+  ServiceOrderItemKind,
+  ServiceOrderItemUpdate,
+  ServiceOrderStatus,
+  ServiceOrderSummary,
+} from '@/types/entities';
+
+export type {
+  ServiceOrder,
+  ServiceOrderItem,
+  ServiceOrderItemKind,
+  ServiceOrderStatus,
+  ServiceOrderSummary,
+} from '@/types/entities';
+
+/** The open-order dialog. Plain strings keep every input controlled. */
+export interface OpenOrderFormData {
+  vehicle: SearchOption | null;
+  odometerIn: string;
+  complaint: string;
+}
+
+export function isOpenOrderFormComplete(form: OpenOrderFormData): boolean {
+  return form.vehicle !== null && parseOdometer(form.odometerIn) !== undefined;
+}
+
+export function toServiceOrderCreate(form: OpenOrderFormData): ServiceOrderCreate {
+  return {
+    vehicleId: form.vehicle?.id ?? '',
+    odometerIn: parseOdometer(form.odometerIn) ?? null,
+    complaint: form.complaint || null,
+    notes: null,
+  };
+}
+
+/** The item dialog: labor or a part, optionally picked from the catalog. */
+export interface ItemFormData {
+  kind: ServiceOrderItemKind;
+  catalogEntry: SearchOption | null;
+  description: string;
+  quantity: string;
+  unitPrice: string;
+}
+
+export function isItemFormComplete(form: ItemFormData): boolean {
+  return (
+    form.description.trim() !== '' &&
+    parseQuantity(form.quantity) !== null &&
+    parseMoneyInput(form.unitPrice) !== null
+  );
+}
+
+export function toItemCreate(form: ItemFormData): ServiceOrderItemCreate {
+  const catalogId = form.catalogEntry?.id ?? null;
+  return {
+    kind: form.kind,
+    serviceTypeId: form.kind === 'labor' ? catalogId : null,
+    partId: form.kind === 'part' ? catalogId : null,
+    description: form.description,
+    quantity: parseQuantity(form.quantity) ?? 1,
+    unitPrice: parseMoneyInput(form.unitPrice) ?? 0,
+  };
+}
+
+export function toItemUpdate(form: ItemFormData): ServiceOrderItemUpdate {
+  return {
+    description: form.description,
+    quantity: parseQuantity(form.quantity) ?? 1,
+    unitPrice: parseMoneyInput(form.unitPrice) ?? 0,
+  };
+}
+
+export function toItemFormData(item: ServiceOrderItem): ItemFormData {
+  return {
+    kind: item.kind,
+    catalogEntry: null,
+    description: item.description,
+    quantity: formatDecimalInput(item.quantity),
+    unitPrice: formatDecimalInput(item.unitPrice),
+  };
+}
+
+/** "45.200" or "45200" → 45200; blank → null; anything else → undefined (invalid). */
+export function parseOdometer(text: string): number | null | undefined {
+  const digits = text.trim().replace(/\./g, '');
+  if (digits === '') {
+    return null;
+  }
+  return /^\d{1,8}$/.test(digits) ? Number(digits) : undefined;
+}
+
+/** A positive quantity with up to two decimals ("1,5"); null when it is not one. */
+export function parseQuantity(text: string): number | null {
+  const normalized = text.trim().replace(',', '.');
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized) || Number(normalized) <= 0) {
+    return null;
+  }
+  return Number(normalized);
+}
+
+export function formatDecimalInput(value: number): string {
+  return String(value).replace('.', ',');
+}
+
+export function describeVehicle(vehicle: ServiceOrderSummary['vehicle']): string {
+  const name = `${vehicle.make} ${vehicle.model}`;
+  return vehicle.plate ? `${name} · ${vehicle.plate}` : name;
+}
+
+export function isOrderEditable(status: ServiceOrderStatus): boolean {
+  return status === 'received' || status === 'in_progress' || status === 'waiting_parts';
+}

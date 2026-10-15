@@ -1,5 +1,6 @@
 import {
   CarIcon,
+  ClipboardListIcon,
   HomeIcon,
   PackageIcon,
   UsersIcon,
@@ -17,6 +18,7 @@ export interface NavigationItem {
 
 export const navigationItems: NavigationItem[] = [
   { href: routes.home, label: 'Inicio', icon: HomeIcon },
+  { href: routes.serviceOrders, label: 'Órdenes', icon: ClipboardListIcon },
   { href: routes.customers, label: 'Clientes', icon: UsersIcon },
   { href: routes.vehicles, label: 'Vehículos', icon: CarIcon },
   { href: routes.serviceTypes, label: 'Servicios', icon: WrenchIcon },
