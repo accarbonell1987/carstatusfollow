@@ -154,8 +154,22 @@ Cada push a `develop` corre el workflow _Deploy develop_, que hace lo siguiente:
 2. Llama a `deploy.sh` en el servidor. El script baja los archivos de compose de ese commit,
    descarga sus imágenes, reinicia CarStatus y espera a que `/health` responda.
 
-También se puede correr a mano desde la pestaña _Actions_. Después del primer deploy, creá el
-taller:
+También se puede correr a mano desde la pestaña _Actions_.
+
+**Sin GitHub Actions.** Si los workflows están apagados (por ejemplo, sin crédito de Actions),
+publicá desde tu computadora con el commit ya subido a GitHub:
+
+```bash
+git checkout main && git pull
+sh docker/deploy-local.sh            # usa el alias SSH `hostinger`; pasale otro como argumento
+```
+
+Hace lo mismo que el workflow: arma las dos imágenes para x86-64 (en una Mac con Apple Silicon
+tarda más, porque compila para otra arquitectura), las sube a GitHub y corre `deploy.sh` en el
+servidor con tu propia llave SSH. Necesita Docker y el CLI de GitHub con permiso para subir
+imágenes (`gh auth refresh -s write:packages`).
+
+Después del primer deploy, creá el taller:
 
 ```bash
 cd /opt/carstatus
