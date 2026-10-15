@@ -3,8 +3,7 @@ import { PencilIcon, Trash2Icon } from 'lucide-react';
 
 import type { Part } from '../parts.types';
 
-import { formatMoney } from '@/shared';
-import { DataTable, type DataTableColumn } from '@/shared/components';
+import { CatalogPrice, DataTable, type DataTableColumn } from '@/shared/components';
 
 interface PartsTableProps {
   parts: Part[];
@@ -35,7 +34,7 @@ export function PartsTable({ parts, currency, isLoading, onEdit, onDelete }: Par
       key: 'price',
       header: 'Precio',
       align: 'right',
-      render: (part) => formatMoney(part.unitPrice, currency),
+      render: (part) => <CatalogPrice amount={part.unitPrice} currency={currency} />,
     },
   ];
 

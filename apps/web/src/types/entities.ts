@@ -212,6 +212,23 @@ export interface PartCreate {
 
 export type PartUpdate = Partial<PartCreate>;
 
+/** The resource behind `/catalog`. Like Shop, it has no CRUD; every call is an extension. */
+export interface CatalogResource {
+  id: string;
+}
+
+export interface StarterCatalogCount {
+  added: number;
+  skipped: number;
+}
+
+/** Mirrors `GET`/`POST /catalog/starter`: what loading the suggested catalog adds or skips. */
+export interface StarterCatalogSummary {
+  serviceTypes: StarterCatalogCount;
+  parts: StarterCatalogCount;
+  rules: StarterCatalogCount;
+}
+
 // ─── Service orders ────────────────────────────────────
 
 export type ServiceOrderStatus =

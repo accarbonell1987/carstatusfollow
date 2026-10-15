@@ -63,7 +63,7 @@ export function CrudPageLayout({
       )}
 
       {/* Header */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="text-primary h-8 w-8">{icon}</div>
           <div>
@@ -71,7 +71,7 @@ export function CrudPageLayout({
             <p className="text-muted-foreground text-sm">{description}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {headerActions}
           {onCreateClick ? (
             <Button onClick={onCreateClick}>

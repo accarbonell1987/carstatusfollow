@@ -27,3 +27,7 @@ export { PhotosCard } from './photos-card';
 export { PortalLinkDialog } from './portal-link-dialog';
 
 export { HelpArticle } from './help-article';
+
+export { StarterCatalogButton } from './starter-catalog-button';
+
+export { CatalogPrice } from './catalog-price';

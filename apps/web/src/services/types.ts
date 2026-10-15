@@ -8,6 +8,7 @@ import type { CrudService } from '@core/core/services';
 import type {
   AccountExtensions,
   AppointmentExtensions,
+  CatalogExtensions,
   CustomerExtensions,
   MaintenanceExtensions,
   PortalExtensions,
@@ -21,6 +22,7 @@ import type {
 import type {
   Account,
   Appointment,
+  CatalogResource,
   Customer,
   CustomerCreate,
   CustomerUpdate,
@@ -63,6 +65,8 @@ export interface DomainServices {
   vehicles: CrudService<Vehicle, VehicleCreate, VehicleUpdate> & VehicleExtensions;
   serviceTypes: CrudService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>;
   parts: CrudService<Part, PartCreate, PartUpdate>;
+  /** The suggested starter catalog; only owners may call it. */
+  catalog: CrudService<CatalogResource, never, never> & CatalogExtensions;
   serviceOrders: CrudService<ServiceOrderSummary, ServiceOrderCreate, ServiceOrderUpdate> &
     ServiceOrderExtensions;
   maintenanceRules: CrudService<MaintenanceRule, MaintenanceRuleCreate, MaintenanceRuleUpdate>;

@@ -9,3 +9,8 @@ export { roleDescriptions, roleLabels, staffRoles } from './roles';
 export { isPasswordLongEnough, looksLikeEmail, MIN_PASSWORD_LENGTH } from './credentials';
 export { getSectionText, splitEmphasis } from './help';
 export type { HelpBlock, HelpLink, HelpSection } from './help';
+export {
+  describeStarterCatalogPreview,
+  describeStarterCatalogResult,
+  hasStarterCatalogAdditions,
+} from './starter-catalog';
