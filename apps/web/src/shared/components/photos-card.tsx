@@ -1,59 +1,47 @@
 'use client';
 
-import { Button, Card, CardContent, CardHeader, CardTitle, Spinner } from '@core/ui';
-import { CameraIcon, ImageIcon } from 'lucide-react';
-import { useRef } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Spinner } from '@core/ui';
+import { ImageIcon } from 'lucide-react';
 
-import type { ServiceOrderPhoto } from '@/types/entities';
+import { PhotoPickerButton } from './photo-picker-button';
 
-interface OrderPhotosCardProps {
-  photos: ServiceOrderPhoto[];
+import type { Photo } from '@/types/entities';
+
+interface PhotosCardProps {
+  photos: Photo[];
   loadError: string | null;
   pendingUploads: number;
-  onAdd: (files: File[]) => void;
-  onOpen: (photo: ServiceOrderPhoto) => void;
+  /** What the card says while there are no photos. */
+  emptyMessage: string;
+  /** A rule worth knowing next to the photos, such as a minimum. */
+  description?: string | undefined;
+  /** Left out where photos are only shown, such as the customer portal. */
+  onAdd?: ((files: File[]) => void) | undefined;
+  onOpen: (photo: Photo) => void;
 }
 
-/** Pictures of the job. On a phone, "Agregar fotos" offers the camera as well as the gallery. */
-export function OrderPhotosCard({
+/** A grid of photos of an order or a vehicle, opening each one full size. */
+export function PhotosCard({
   photos,
   loadError,
   pendingUploads,
+  emptyMessage,
+  description,
   onAdd,
   onOpen,
-}: OrderPhotosCardProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+}: PhotosCardProps) {
   const isEmpty = photos.length === 0 && pendingUploads === 0;
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-4">
-        <CardTitle>Fotos{photos.length > 0 ? ` (${String(photos.length)})` : ''}</CardTitle>
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          aria-label="Elegir fotos"
-          onChange={(event) => {
-            const files = Array.from(event.target.files ?? []);
-            // Clearing lets the same file be picked again after a failed upload.
-            event.target.value = '';
-            if (files.length > 0) {
-              onAdd(files);
-            }
-          }}
-        />
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={Boolean(loadError)}
-          onClick={() => inputRef.current?.click()}
-        >
-          <CameraIcon />
-          Agregar fotos
-        </Button>
+      <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <div className="flex flex-col gap-1.5">
+          <CardTitle>Fotos{photos.length > 0 ? ` (${String(photos.length)})` : ''}</CardTitle>
+          {description ? <CardDescription>{description}</CardDescription> : null}
+        </div>
+        {onAdd ? (
+          <PhotoPickerButton label="Agregar fotos" isDisabled={Boolean(loadError)} onPick={onAdd} />
+        ) : null}
       </CardHeader>
       <CardContent>
         {loadError ? (
@@ -61,8 +49,7 @@ export function OrderPhotosCard({
         ) : isEmpty ? (
           <p className="text-muted-foreground flex items-center gap-2 text-sm">
             <ImageIcon className="h-4 w-4" />
-            Sin fotos todavía. Sacale una al auto cuando entra: después sirve para cualquier
-            reclamo.
+            {emptyMessage}
           </p>
         ) : (
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">

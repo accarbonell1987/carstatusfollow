@@ -21,6 +21,7 @@ import { createServiceTypeRoutes } from './routes/service-types/service-types.ro
 import { createShopRoutes } from './routes/shop/shop.routes.js';
 import { createStaffRoutes } from './routes/staff/staff.routes.js';
 import { createVehicleHistoryRoutes } from './routes/vehicle-history/vehicle-history.routes.js';
+import { createVehiclePhotoRoutes } from './routes/vehicle-photos/vehicle-photos.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
 import type { AccountService } from './services/account.service.js';
 import type { AppointmentService } from './services/appointment.service.js';
@@ -37,6 +38,7 @@ import type { ServiceTypeService } from './services/service-type.service.js';
 import type { ShopService } from './services/shop.service.js';
 import type { StaffService } from './services/staff.service.js';
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
+import type { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import type { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import type { VehicleService } from './services/vehicle.service.js';
 
@@ -44,6 +46,7 @@ export interface AppDependencies {
   authService: AuthService;
   customerService: CustomerService;
   vehicleService: VehicleService;
+  vehiclePhotoService: VehiclePhotoService;
   serviceTypeService: ServiceTypeService;
   partService: PartService;
   serviceOrderService: ServiceOrderService;
@@ -71,6 +74,7 @@ export function createApp({
   authService,
   customerService,
   vehicleService,
+  vehiclePhotoService,
   serviceTypeService,
   partService,
   serviceOrderService,
@@ -103,6 +107,7 @@ export function createApp({
   app.route('/api/customers', createCustomerRoutes(customerService, authService));
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));
   app.route('/api/vehicles', createVehicleHistoryRoutes(vehicleHistoryService, authService));
+  app.route('/api/vehicles', createVehiclePhotoRoutes(vehiclePhotoService, authService));
   app.route('/api/service-types', createServiceTypeRoutes(serviceTypeService, authService));
   app.route('/api/parts', createPartRoutes(partService, authService));
   app.route('/api/service-orders', createServiceOrderRoutes(serviceOrderService, authService));

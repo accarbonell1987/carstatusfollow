@@ -7,7 +7,7 @@ import type {
   PortalOverview,
   PortalSessionToken,
   PortalVehicleDetail,
-  ServiceOrderPhoto,
+  Photo,
   VehicleCodeSummary,
 } from '@/types/entities';
 
@@ -29,7 +29,9 @@ export type PortalExtensions = {
   signOut: () => Promise<void>;
   getOverview: () => Promise<PortalOverview>;
   getVehicle: (id: string) => Promise<PortalVehicleDetail>;
-  listOrderPhotos: (orderId: string) => Promise<ServiceOrderPhoto[]>;
+  listOrderPhotos: (orderId: string) => Promise<Photo[]>;
+  /** The vehicle itself, as the shop photographed it when registering it. */
+  listVehiclePhotos: (vehicleId: string) => Promise<Photo[]>;
   listAppointments: () => Promise<PortalAppointments>;
   requestAppointment: (request: AppointmentRequest) => Promise<PortalAppointment>;
   cancelAppointment: (id: string) => Promise<PortalAppointment>;
@@ -53,8 +55,9 @@ export function createPortalExtensions(client: PortalClient) {
     },
     getOverview: () => client.get<PortalOverview>(`${basePath}/me`),
     getVehicle: (id) => client.get<PortalVehicleDetail>(`${basePath}/vehicles/${id}`),
-    listOrderPhotos: (orderId) =>
-      client.get<ServiceOrderPhoto[]>(`${basePath}/orders/${orderId}/photos`),
+    listOrderPhotos: (orderId) => client.get<Photo[]>(`${basePath}/orders/${orderId}/photos`),
+    listVehiclePhotos: (vehicleId) =>
+      client.get<Photo[]>(`${basePath}/vehicles/${vehicleId}/photos`),
     listAppointments: () => client.get<PortalAppointments>(`${basePath}/appointments`),
     requestAppointment: (request) =>
       client.post<PortalAppointment>(`${basePath}/appointments`, request),

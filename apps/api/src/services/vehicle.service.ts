@@ -1,4 +1,5 @@
 import type { Page, PageQuery } from '../domain/pagination.js';
+import type { PhotoUpload } from '../domain/photo.js';
 import {
   normalizePlate,
   type Vehicle,
@@ -11,11 +12,17 @@ import type { CustomerRepository } from '../repositories/customers/index.js';
 import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
+import type { VehiclePhotoService } from './vehicle-photo.service.js';
+
 export class VehicleService {
   constructor(
     private readonly repository: VehicleRepository,
     private readonly customers: Pick<CustomerRepository, 'findById'>,
-    private readonly orders: Pick<ServiceOrderRepository, 'hasOrdersFor'>
+    private readonly orders: Pick<ServiceOrderRepository, 'hasOrdersFor'>,
+    private readonly photos: Pick<
+      VehiclePhotoService,
+      'assertRegistrationPhotos' | 'addAll' | 'removeAllFor'
+    >
   ) {}
 
   list(shopId: string, query: PageQuery & VehicleQuery): Promise<Page<Vehicle>> {
@@ -30,10 +37,23 @@ export class VehicleService {
     return vehicle;
   }
 
-  async create(shopId: string, input: VehicleInput): Promise<Vehicle> {
+  /**
+   * A vehicle is registered with its photos, all or nothing: every file is checked before the
+   * vehicle is written, and if storing one fails the vehicle and the photos already stored
+   * are removed, so no vehicle is ever left without a photo.
+   */
+  async create(shopId: string, input: VehicleInput, photos: PhotoUpload[]): Promise<Vehicle> {
+    this.photos.assertRegistrationPhotos(photos);
     const normalized = normalizeVehicle(input);
     await this.assertWritable(shopId, normalized);
-    return this.repository.create(shopId, normalized);
+    const vehicle = await this.repository.create(shopId, normalized);
+    try {
+      await this.photos.addAll(shopId, vehicle.id, photos);
+    } catch (error) {
+      await this.discard(shopId, vehicle.id);
+      throw error;
+    }
+    return vehicle;
   }
 
   async update(shopId: string, id: string, changes: Partial<VehicleInput>): Promise<Vehicle> {
@@ -52,10 +72,19 @@ export class VehicleService {
     if (await this.orders.hasOrdersFor(shopId, { vehicleId: id })) {
       throw new VehicleHasOrdersError();
     }
+    await this.photos.removeAllFor(shopId, id);
     const isDeleted = await this.repository.delete(shopId, id);
     if (!isDeleted) {
       throw new NotFoundError('Vehicle', id);
     }
+  }
+
+  /** Undoes a registration whose photos could not be stored. */
+  private async discard(shopId: string, id: string): Promise<void> {
+    // The upload error is the one worth reporting. A file left behind costs a few bytes; a
+    // vehicle left behind without photos breaks the rule this method protects.
+    await this.photos.removeAllFor(shopId, id).catch(() => undefined);
+    await this.repository.delete(shopId, id);
   }
 
   /** The owner must be a customer of this shop, and plate and VIN must be free. */

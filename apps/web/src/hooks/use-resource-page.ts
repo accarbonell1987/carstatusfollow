@@ -18,6 +18,11 @@ interface UseResourcePageOptions<T extends { id: string }, TFormData, TCreate, T
   messages: { created: string; updated: string; deleted: string };
   /** Fixed list filters on top of page and search, such as a status. */
   filters?: FilterParams | undefined;
+  /**
+   * Creates the item instead of `service.create`, for a resource registered some other way:
+   * vehicles go together with their photos.
+   */
+  create?: ((form: TFormData) => Promise<T>) | undefined;
   /** Runs after a create succeeds, for example to open what was created. */
   onCreated?: ((item: T) => void) | undefined;
 }
@@ -35,6 +40,7 @@ export function useResourcePage<T extends { id: string }, TFormData, TCreate, TU
   toForm,
   messages,
   filters,
+  create,
   onCreated,
 }: UseResourcePageOptions<T, TFormData, TCreate, TUpdate>) {
   const filterKey = JSON.stringify(filters ?? {});
@@ -79,7 +85,11 @@ export function useResourcePage<T extends { id: string }, TFormData, TCreate, TU
     if (selectedItem) {
       await runChange(() => service.update(selectedItem.id, toUpdate(formData)), messages.updated);
     } else {
-      await runChange(() => service.create(toCreate(formData)), messages.created, onCreated);
+      await runChange(
+        () => (create ? create(formData) : service.create(toCreate(formData))),
+        messages.created,
+        onCreated
+      );
     }
   };
 

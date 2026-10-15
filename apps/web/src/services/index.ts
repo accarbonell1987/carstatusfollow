@@ -12,4 +12,4 @@ export { getDomainServices, resetDomainServices } from './domain-services';
 export type { DomainServices } from './types';
 
 // Extensions (for direct access if needed)
-export { createSessionExtensions, type SessionExtensions } from './extensions';
+export { createSessionExtensions, type PhotoMethods, type SessionExtensions } from './extensions';

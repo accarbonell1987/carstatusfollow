@@ -20,4 +20,10 @@ export { WhatsAppButton } from './whatsapp-button';
 
 export { PhotoViewerDialog } from './photo-viewer-dialog';
 
+export { PhotoPickerButton } from './photo-picker-button';
+
+export { PhotosCard } from './photos-card';
+
 export { PortalLinkDialog } from './portal-link-dialog';
+
+export { HelpArticle } from './help-article';

@@ -20,6 +20,7 @@ import type {
   ServiceOrderPhotoService,
   ServiceOrderPhotoView,
 } from './service-order-photo.service.js';
+import type { VehiclePhotoService, VehiclePhotoView } from './vehicle-photo.service.js';
 
 /** A customer has far fewer vehicles, and a vehicle far fewer reminders, than this. */
 const MAX_ITEMS = 100;
@@ -31,6 +32,7 @@ interface PortalDependencies {
   orders: Pick<ServiceOrderRepository, 'listForVehicle' | 'findById'>;
   maintenance: Pick<MaintenanceDueService, 'list'>;
   photos: Pick<ServiceOrderPhotoService, 'list'>;
+  vehiclePhotos: Pick<VehiclePhotoService, 'list'>;
 }
 
 /**
@@ -104,6 +106,12 @@ export class PortalService {
     // Ownership checked above; the vehicle must also still be theirs.
     await this.ownVehicle(context, order.vehicle.id);
     return this.dependencies.photos.list(context.shopId, orderId);
+  }
+
+  /** Pictures of the vehicle itself, the ones the shop took when it was registered. */
+  async vehiclePhotos(context: PortalContext, vehicleId: string): Promise<VehiclePhotoView[]> {
+    await this.ownVehicle(context, vehicleId);
+    return this.dependencies.vehiclePhotos.list(context.shopId, vehicleId);
   }
 
   private async ownVehicle({ shopId, customerId }: PortalContext, vehicleId: string) {

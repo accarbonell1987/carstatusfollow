@@ -10,7 +10,6 @@ import {
   ItemFormDialog,
   OrderItemsCard,
   OrderNotesCard,
-  OrderPhotosCard,
   OrderStatusActions,
   OrderSummaryCard,
 } from './components';
@@ -26,8 +25,8 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { usePortalLink } from '@/hooks/use-portal-link';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { routes } from '@/shared';
-import { PhotoViewerDialog, PortalLinkDialog, SearchPicker } from '@/shared/components';
-import type { ServiceOrderPhoto } from '@/types/entities';
+import { PhotosCard, PhotoViewerDialog, PortalLinkDialog, SearchPicker } from '@/shared/components';
+import type { Photo } from '@/types/entities';
 
 export function ServiceOrderPage() {
   const { id } = useParams<{ id: string }>();
@@ -40,7 +39,7 @@ export function ServiceOrderPage() {
   const photos = useOrderPhotos(id);
   const { canWriteRecords } = usePermissions();
   const portalLink = usePortalLink();
-  const [viewedPhoto, setViewedPhoto] = useState<ServiceOrderPhoto | null>(null);
+  const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
 
   const backLink = (
     <Button variant="ghost" size="sm" asChild className="self-start">
@@ -121,10 +120,11 @@ export function ServiceOrderPage() {
           void removeItem(item.id);
         }}
       />
-      <OrderPhotosCard
+      <PhotosCard
         photos={photos.photos}
         loadError={photos.loadError}
         pendingUploads={photos.pendingUploads}
+        emptyMessage="Sin fotos todavía. Sacale una al auto cuando entra: después sirve para cualquier reclamo."
         onAdd={(files) => {
           void photos.upload(files);
         }}
@@ -155,6 +155,7 @@ export function ServiceOrderPage() {
 
       <PhotoViewerDialog
         photo={viewedPhoto}
+        fallbackTitle="Foto de la orden"
         canRemove={canWriteRecords}
         isRemoving={photos.removingId !== null}
         onRemove={(photo) => {

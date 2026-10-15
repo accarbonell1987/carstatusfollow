@@ -1,0 +1,86 @@
+'use client';
+
+import { Alert, AlertDescription, Button } from '@core/ui';
+import { ArrowLeftIcon } from 'lucide-react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useState } from 'react';
+
+import { VehicleSummaryCard } from './components';
+import { useVehicle, useVehiclePhotos } from './hooks';
+import { MIN_VEHICLE_PHOTOS } from './vehicles.constants';
+
+import { usePermissions } from '@/hooks/use-permissions';
+import { routes } from '@/shared';
+import { PhotosCard, PhotoViewerDialog } from '@/shared/components';
+import type { Photo } from '@/types/entities';
+
+/** One vehicle: what it is, who owns it and its photos. */
+export function VehiclePage() {
+  const { id } = useParams<{ id: string }>();
+  const { vehicle, loadError } = useVehicle(id);
+  const photos = useVehiclePhotos(id);
+  const { canWriteRecords } = usePermissions();
+  const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
+
+  const backLink = (
+    <Button variant="ghost" size="sm" asChild className="self-start">
+      <Link href={routes.vehicles}>
+        <ArrowLeftIcon />
+        Vehículos
+      </Link>
+    </Button>
+  );
+
+  if (loadError) {
+    return (
+      <div className="container mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8">
+        {backLink}
+        <Alert variant="destructive">
+          <AlertDescription>{loadError}</AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (!vehicle) {
+    return null;
+  }
+
+  // The API refuses to remove the last photo; the button is not offered for it either.
+  const canRemovePhoto = canWriteRecords && photos.photos.length > MIN_VEHICLE_PHOTOS;
+
+  return (
+    <div className="container mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+      {backLink}
+      <VehicleSummaryCard vehicle={vehicle} historyHref={routes.vehicleHistory(vehicle.id)} />
+      <PhotosCard
+        photos={photos.photos}
+        loadError={photos.loadError}
+        pendingUploads={photos.pendingUploads}
+        emptyMessage="Este vehículo se cargó antes de que las fotos fueran obligatorias. Sacale una ahora."
+        description="Siempre queda al menos una foto: para cambiar la última, primero agregá otra."
+        onAdd={(files) => {
+          void photos.upload(files);
+        }}
+        onOpen={setViewedPhoto}
+      />
+      <PhotoViewerDialog
+        photo={viewedPhoto}
+        fallbackTitle="Foto del vehículo"
+        canRemove={canRemovePhoto}
+        isRemoving={photos.removingId !== null}
+        onRemove={(photo) => {
+          void photos.remove(photo).then((isRemoved) => {
+            if (isRemoved) {
+              setViewedPhoto(null);
+            }
+          });
+        }}
+        onClose={() => {
+          setViewedPhoto(null);
+        }}
+      />
+    </div>
+  );
+}

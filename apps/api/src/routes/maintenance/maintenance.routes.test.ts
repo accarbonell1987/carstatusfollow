@@ -53,7 +53,7 @@ describe('maintenance routes', () => {
     testApp = await createTestApp({ now: () => clock });
     owner = await testApp.signInAs('owner@shop-1.test');
     const customer = await owner('POST', '/api/customers', { name: 'Ana', phone: '1155550000' });
-    const vehicle = await owner('POST', '/api/vehicles', {
+    const vehicle = await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId: (customer.body.data as { id: string }).id,
       make: 'Fiat',
       model: 'Cronos',

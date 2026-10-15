@@ -2,12 +2,7 @@ import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
 import { ImageIcon } from 'lucide-react';
 
 import type { OrderPhotosState } from '../hooks/use-portal-order-photos';
-import {
-  formatDate,
-  formatOdometer,
-  type PortalOrder,
-  type ServiceOrderPhoto,
-} from '../portal.types';
+import { formatDate, formatOdometer, type PortalOrder, type Photo } from '../portal.types';
 
 import { OrderProgress } from './order-progress';
 import { OrderStatusBadge } from './order-status-badge';
@@ -23,7 +18,7 @@ interface OrderCardProps {
   isCurrent: boolean;
   photos: OrderPhotosState;
   onShowPhotos: () => void;
-  onOpenPhoto: (photo: ServiceOrderPhoto) => void;
+  onOpenPhoto: (photo: Photo) => void;
 }
 
 /** One visit: why the vehicle came in, what was done and what it cost. */

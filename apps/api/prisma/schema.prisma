@@ -47,6 +47,7 @@ model Shop {
   parts                  Part[]
   serviceOrders          ServiceOrder[]
   photos                 ServiceOrderPhoto[]
+  vehiclePhotos          VehiclePhoto[]
   maintenanceRules       MaintenanceRule[]
   maintenanceDues        MaintenanceDue[]
   portalLinks            PortalLink[]
@@ -57,15 +58,16 @@ model Shop {
 }
 
 model User {
-  id           String              @id @default(cuid())
-  email        String              @unique
-  name         String
-  passwordHash String              @map("password_hash")
-  createdAt    DateTime            @default(now()) @map("created_at")
-  updatedAt    DateTime            @updatedAt @map("updated_at")
-  memberships  Membership[]
-  sessions     Session[]
-  photos       ServiceOrderPhoto[]
+  id            String              @id @default(cuid())
+  email         String              @unique
+  name          String
+  passwordHash  String              @map("password_hash")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+  memberships   Membership[]
+  sessions      Session[]
+  photos        ServiceOrderPhoto[]
+  vehiclePhotos VehiclePhoto[]
 
   @@map("users")
 }
@@ -176,6 +178,7 @@ model Vehicle {
   serviceOrders   ServiceOrder[]
   maintenanceDues MaintenanceDue[]
   appointments    Appointment[]
+  photos          VehiclePhoto[]
 
   // Postgres treats NULLs as distinct, so vehicles without plate or VIN never collide.
   @@unique([shopId, plate])
@@ -309,6 +312,27 @@ model ServiceOrderPhoto {
 
   @@index([serviceOrderId, createdAt])
   @@map("service_order_photos")
+}
+
+/// A picture of the vehicle itself: how it looks, its plate, the damage it already had.
+/// Registering a vehicle needs one and its last one cannot be removed. Same object storage as
+/// order photos, under shops/{shopId}/vehicles/{vehicleId}/.
+model VehiclePhoto {
+  id           String   @id @default(cuid())
+  shopId       String   @map("shop_id")
+  vehicleId    String   @map("vehicle_id")
+  storageKey   String   @unique @map("storage_key")
+  contentType  String   @map("content_type")
+  sizeBytes    Int      @map("size_bytes")
+  caption      String?
+  uploadedById String?  @map("uploaded_by_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  vehicle      Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([vehicleId, createdAt])
+  @@map("vehicle_photos")
 }
 
 /// "Every X km or Y months" for a service type, optionally only for one vehicle type.

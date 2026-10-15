@@ -1,3 +1,5 @@
+import { MAX_VEHICLE_PHOTOS, MIN_VEHICLE_PHOTOS } from './vehicles.constants';
+
 import type {
   UsageUnit,
   Vehicle,
@@ -26,6 +28,8 @@ export interface VehicleFormData {
   usageUnit: UsageUnit;
   currentOdometer: string;
   notes: string;
+  /** Picked while registering, sent with the vehicle. Editing manages photos on its page. */
+  photos: File[];
 }
 
 export function toVehicleFormData(vehicle: Vehicle): VehicleFormData {
@@ -41,6 +45,7 @@ export function toVehicleFormData(vehicle: Vehicle): VehicleFormData {
     usageUnit: vehicle.usageUnit,
     currentOdometer: String(vehicle.currentOdometer),
     notes: vehicle.notes ?? '',
+    photos: [],
   };
 }
 
@@ -63,6 +68,12 @@ export function toVehicleCreate(form: VehicleFormData): VehicleCreate {
 
 export const toVehicleUpdate: (form: VehicleFormData) => VehicleUpdate = toVehicleCreate;
 
-export function isVehicleFormComplete(form: VehicleFormData): boolean {
-  return form.owner !== null && form.make.trim() !== '' && form.model.trim() !== '';
+/** A new vehicle also needs its photos; an edit leaves them as they are. */
+export function isVehicleFormComplete(form: VehicleFormData, isEditing: boolean): boolean {
+  const hasFields = form.owner !== null && form.make.trim() !== '' && form.model.trim() !== '';
+  return hasFields && (isEditing || hasEnoughPhotos(form.photos));
+}
+
+export function hasEnoughPhotos(photos: File[]): boolean {
+  return photos.length >= MIN_VEHICLE_PHOTOS && photos.length <= MAX_VEHICLE_PHOTOS;
 }

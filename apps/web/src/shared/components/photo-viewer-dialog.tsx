@@ -11,13 +11,15 @@ import {
 import { Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 
-import type { ServiceOrderPhoto } from '@/types/entities';
+import type { Photo } from '@/types/entities';
 
 interface PhotoViewerDialogProps {
-  photo: ServiceOrderPhoto | null;
+  photo: Photo | null;
+  /** The title when the photo has no caption: "Foto de la orden", "Foto del vehículo". */
+  fallbackTitle: string;
   canRemove: boolean;
   isRemoving: boolean;
-  onRemove: (photo: ServiceOrderPhoto) => void;
+  onRemove: (photo: Photo) => void;
   onClose: () => void;
 }
 
@@ -26,6 +28,7 @@ const dateFormat = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeS
 /** One photo at full size; removing asks once more, since the file goes too. */
 export function PhotoViewerDialog({
   photo,
+  fallbackTitle,
   canRemove,
   isRemoving,
   onRemove,
@@ -44,7 +47,7 @@ export function PhotoViewerDialog({
       }}
     >
       <DialogContent className="sm:max-w-3xl">
-        <DialogTitle>{photo?.caption ?? 'Foto de la orden'}</DialogTitle>
+        <DialogTitle>{photo?.caption ?? fallbackTitle}</DialogTitle>
         <DialogDescription>
           {photo ? `Subida el ${dateFormat.format(new Date(photo.createdAt))}` : ''}
         </DialogDescription>
@@ -52,7 +55,7 @@ export function PhotoViewerDialog({
           // eslint-disable-next-line @next/next/no-img-element -- signed links from object storage
           <img
             src={photo.url}
-            alt={photo.caption ?? 'Foto de la orden'}
+            alt={photo.caption ?? fallbackTitle}
             className="max-h-[70vh] w-full rounded-md object-contain"
           />
         ) : null}

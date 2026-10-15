@@ -91,7 +91,7 @@ export function getDomainServices(): DomainServices {
       ),
       vehicles: createService<Vehicle, VehicleCreate, VehicleUpdate, VehicleExtensions>(
         '/vehicles',
-        createVehicleExtensions(getFile)
+        createVehicleExtensions(getFile, postForm)
       ),
       serviceTypes: createService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>(
         '/service-types'

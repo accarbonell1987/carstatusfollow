@@ -4,7 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { GlobalSearchDialog, ShopHeader } from './components';
-import { navigationItems } from './shell.constants';
+import { navigationGroups } from './shell.constants';
+import { getActiveHref, getVisibleGroups } from './shell.types';
 
 import { useGlobalSearch } from '@/hooks/use-global-search';
 import { usePendingAppointments } from '@/hooks/use-pending-appointments';
@@ -33,11 +34,10 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   const globalSearch = useGlobalSearch(isSearchOpen);
   const pendingAppointments = usePendingAppointments();
   const { canManageStaff } = usePermissions();
-  const items = navigationItems
-    .filter((item) => canManageStaff || !item.isOwnerOnly)
-    .map((item) =>
-      item.href === routes.appointments ? { ...item, badge: pendingAppointments.count } : item
-    );
+  const groups = getVisibleGroups(navigationGroups, {
+    canManageStaff,
+    badges: { [routes.appointments]: pendingAppointments.count },
+  });
 
   // Ctrl+K (Cmd+K on a Mac) opens the search from any screen.
   useEffect(() => {
@@ -59,11 +59,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   };
 
   // Screens outside the navigation, like the account, highlight no section.
-  const activeHref =
-    pathname === routes.home
-      ? routes.home
-      : (navigationItems.find(({ href }) => href !== routes.home && pathname.startsWith(href))
-          ?.href ?? null);
+  const activeHref = getActiveHref(navigationGroups, pathname);
 
   const handleSignOut = () => {
     void signOut();
@@ -76,7 +72,9 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
         userName={profile.user.name}
         accountHref={routes.account}
         isAccountActive={pathname.startsWith(routes.account)}
-        items={items}
+        groups={groups}
+        helpHref={routes.help}
+        isHelpActive={pathname.startsWith(routes.help)}
         activeHref={activeHref}
         onSearchClick={() => {
           setIsSearchOpen(true);

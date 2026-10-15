@@ -27,7 +27,10 @@ const messagesByCode: Record<string, string> = {
   PHOTO_TYPE_NOT_ALLOWED: 'Ese archivo no es una foto que podamos guardar. Usá JPG, PNG o WebP.',
   PHOTO_TOO_LARGE: 'La foto es demasiado pesada. Probá con una de menos de 10 MB.',
   PHOTO_LIMIT_REACHED:
-    'La orden ya tiene 30 fotos, que es el máximo. Borrá alguna para sumar otra.',
+    'Ya llegaste al máximo de fotos (30 por orden, 12 por vehículo). Borrá alguna para sumar otra.',
+  VEHICLE_PHOTO_REQUIRED: 'Agregá al menos una foto del vehículo para registrarlo.',
+  LAST_VEHICLE_PHOTO:
+    'Es la única foto del vehículo y tiene que quedar al menos una. Agregá otra antes de borrarla.',
   PHOTO_STORAGE_UNAVAILABLE:
     'Las fotos no están configuradas en el servidor. Pedile al dueño que lo revise.',
   MAINTENANCE_RULE_SCOPE_TAKEN:

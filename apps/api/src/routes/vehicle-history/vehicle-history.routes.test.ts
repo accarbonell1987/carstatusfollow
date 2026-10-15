@@ -16,7 +16,7 @@ describe('vehicle history routes', () => {
     testApp = await createTestApp();
     owner = await testApp.signInAs('owner@shop-1.test');
     const customer = await owner('POST', '/api/customers', { name: 'Ana Pérez' });
-    const vehicle = await owner('POST', '/api/vehicles', {
+    const vehicle = await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId: (customer.body.data as { id: string }).id,
       make: 'Fiat',
       model: 'Cronos',

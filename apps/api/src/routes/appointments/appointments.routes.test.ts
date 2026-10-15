@@ -69,7 +69,7 @@ describe('appointment routes', () => {
       notifyOptIn: false,
     });
     customerId = idOf(customer.body);
-    const vehicle = await owner('POST', '/api/vehicles', {
+    const vehicle = await testApp.registerVehicleAs('owner@shop-1.test', {
       customerId,
       make: 'Fiat',
       model: 'Cronos',
