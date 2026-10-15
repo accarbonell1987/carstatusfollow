@@ -46,8 +46,7 @@ export function GlobalSearchDialog({
   onSelectVehicle,
   onSelectCustomer,
 }: GlobalSearchDialogProps) {
-  const hasResults =
-    results.orders.length + results.vehicles.length + results.customers.length > 0;
+  const hasResults = results.orders.length + results.vehicles.length + results.customers.length > 0;
   const emptyMessage = isTooShort
     ? 'Escribí una patente, un nombre o un número de orden.'
     : isLoading

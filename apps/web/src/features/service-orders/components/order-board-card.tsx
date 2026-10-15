@@ -68,10 +68,10 @@ export function OrderBoardCard({ order, now, isMoving, onMove }: OrderBoardCardP
           </DropdownMenu>
         ) : null}
       </div>
-      {order.complaint ? (
-        <p className="mt-2 line-clamp-2 text-xs">{order.complaint}</p>
-      ) : null}
-      <p className="text-muted-foreground mt-2 text-xs">{describeTimeInShop(order.openedAt, now)}</p>
+      {order.complaint ? <p className="mt-2 line-clamp-2 text-xs">{order.complaint}</p> : null}
+      <p className="text-muted-foreground mt-2 text-xs">
+        {describeTimeInShop(order.openedAt, now)}
+      </p>
     </article>
   );
 }
