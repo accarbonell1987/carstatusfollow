@@ -227,3 +227,78 @@ export interface ServiceOrderPhoto {
   url: string;
   createdAt: string;
 }
+
+// ─── Maintenance ───────────────────────────────────────
+
+/** Mirrors the API's MaintenanceRule schema (`/maintenance-rules`). */
+export interface MaintenanceRule {
+  id: string;
+  serviceType: { id: string; name: string };
+  /** null: every vehicle type without a plan of its own. */
+  vehicleType: VehicleType | null;
+  everyDistance: number | null;
+  everyMonths: number | null;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MaintenanceRuleCreate {
+  serviceTypeId: string;
+  vehicleType: VehicleType | null;
+  everyDistance: number | null;
+  everyMonths: number | null;
+  active: boolean;
+}
+
+export type MaintenanceRuleUpdate = Partial<MaintenanceRuleCreate>;
+
+export type MaintenanceDueStatus = 'overdue' | 'due' | 'upcoming';
+
+/** attention: overdue and due, not postponed. The call list. */
+export type MaintenanceDueView = 'attention' | 'upcoming' | 'snoozed' | 'all';
+
+/** Mirrors the API's MaintenanceDue schema (`/maintenance/due`). Dates are "YYYY-MM-DD". */
+export interface MaintenanceDue {
+  id: string;
+  status: MaintenanceDueStatus;
+  vehicle: {
+    id: string;
+    make: string;
+    model: string;
+    plate: string | null;
+    usageUnit: UsageUnit;
+    currentOdometer: number;
+  };
+  customer: { id: string; name: string; phone: string | null; notifyOptIn: boolean };
+  serviceType: { id: string; name: string };
+  ruleId: string | null;
+  lastDoneAt: string;
+  lastDoneOdometer: number | null;
+  dueOdometer: number | null;
+  dueDate: string | null;
+  /** Negative once passed. */
+  distanceLeft: number | null;
+  daysLeft: number | null;
+  snoozed: boolean;
+  snoozedUntil: string | null;
+}
+
+export interface MaintenanceDueQuery {
+  view: MaintenanceDueView;
+  vehicleId?: string | undefined;
+  page: number;
+  pageSize: number;
+}
+
+/** How close a reminder must be to count as due. */
+export interface MaintenanceSettings {
+  timezone: string;
+  reminderDistanceWindow: number;
+  reminderDaysWindow: number;
+}
+
+export type MaintenanceSettingsUpdate = Pick<
+  MaintenanceSettings,
+  'reminderDistanceWindow' | 'reminderDaysWindow'
+>;

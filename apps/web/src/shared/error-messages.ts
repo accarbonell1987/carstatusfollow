@@ -30,6 +30,9 @@ const messagesByCode: Record<string, string> = {
     'La orden ya tiene 30 fotos, que es el máximo. Borrá alguna para sumar otra.',
   PHOTO_STORAGE_UNAVAILABLE:
     'Las fotos no están configuradas en el servidor. Pedile al dueño que lo revise.',
+  MAINTENANCE_RULE_SCOPE_TAKEN:
+    'Ya hay un plan para ese servicio y ese tipo de vehículo. Editá el que existe.',
+  MAINTENANCE_RULE_NO_INTERVAL: 'Indicá cada cuántos kilómetros, cada cuántos meses, o ambos.',
 };
 
 const fallbackMessage = 'Algo salió mal. Probá de nuevo en un momento.';

@@ -55,3 +55,4 @@ export {
   type FormPoster,
   type ServiceOrderExtensions,
 } from './service-order.extensions';
+export { createMaintenanceExtensions, type MaintenanceExtensions } from './maintenance.extensions';

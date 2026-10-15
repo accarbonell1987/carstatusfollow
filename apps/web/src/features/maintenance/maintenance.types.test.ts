@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  addDays,
+  describeDue,
+  describeInterval,
+  isRuleFormComplete,
+  parseWholeNumber,
+  toRuleCreate,
+} from './maintenance.types';
+
+describe('describeDue', () => {
+  it('says how far both targets are', () => {
+    expect(describeDue({ distanceLeft: 300, daysLeft: 5, dueDate: '2026-10-20' }, 'km')).toBe(
+      'Faltan 300 km · Vence en 5 días'
+    );
+  });
+
+  it('says how far past a target is', () => {
+    expect(describeDue({ distanceLeft: -1200, daysLeft: -3, dueDate: '2026-10-12' }, 'km')).toBe(
+      'Pasado por 1.200 km · Venció hace 3 días'
+    );
+  });
+
+  it('names the near days and shows far dates', () => {
+    expect(describeDue({ distanceLeft: null, daysLeft: 0, dueDate: '2026-10-15' }, 'km')).toBe(
+      'Vence hoy'
+    );
+    expect(describeDue({ distanceLeft: null, daysLeft: -1, dueDate: '2026-10-14' }, 'km')).toBe(
+      'Venció ayer'
+    );
+    expect(describeDue({ distanceLeft: null, daysLeft: 182, dueDate: '2027-04-15' }, 'km')).toBe(
+      'Vence el 15/04/2027'
+    );
+  });
+
+  it('uses the vehicle unit', () => {
+    expect(describeDue({ distanceLeft: 50, daysLeft: null, dueDate: null }, 'h')).toBe(
+      'Faltan 50 h'
+    );
+  });
+});
+
+describe('plan form', () => {
+  const form = {
+    serviceTypeId: 'oil',
+    vehicleType: 'all' as const,
+    everyDistance: '10.000',
+    everyMonths: '',
+    active: true,
+  };
+
+  it('reads distances with thousands separators', () => {
+    expect(parseWholeNumber('10.000')).toBe(10000);
+    expect(parseWholeNumber('0')).toBeNull();
+    expect(parseWholeNumber('10,5')).toBeNull();
+  });
+
+  it('needs a service and at least one valid interval', () => {
+    expect(isRuleFormComplete(form)).toBe(true);
+    expect(isRuleFormComplete({ ...form, everyDistance: '' })).toBe(false);
+    expect(isRuleFormComplete({ ...form, everyMonths: 'seis' })).toBe(false);
+    expect(isRuleFormComplete({ ...form, serviceTypeId: '' })).toBe(false);
+  });
+
+  it('sends "all vehicle types" as null and blank intervals as null', () => {
+    expect(toRuleCreate(form)).toEqual({
+      serviceTypeId: 'oil',
+      vehicleType: null,
+      everyDistance: 10000,
+      everyMonths: null,
+      active: true,
+    });
+  });
+
+  it('describes the interval', () => {
+    expect(describeInterval({ everyDistance: 10000, everyMonths: 6 })).toBe(
+      'Cada 10.000 km o 6 meses'
+    );
+    expect(describeInterval({ everyDistance: null, everyMonths: 1 })).toBe('Cada 1 mes');
+  });
+});
+
+describe('addDays', () => {
+  it('crosses month ends', () => {
+    expect(addDays('2026-10-28', 7)).toBe('2026-11-04');
+  });
+});
