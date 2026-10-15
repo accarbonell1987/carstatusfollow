@@ -1,5 +1,5 @@
 import { Badge, Button, cn, Kbd } from '@core/ui';
-import { CircleUserIcon, LogOutIcon, SearchIcon, WrenchIcon } from 'lucide-react';
+import { CircleHelpIcon, CircleUserIcon, LogOutIcon, SearchIcon, WrenchIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import type { NavigationItem } from '../shell.constants';
@@ -10,6 +10,9 @@ interface ShopHeaderProps {
   /** The signed-in person's own account screen. */
   accountHref: string;
   isAccountActive: boolean;
+  /** The help center: how to use the system, step by step. */
+  helpHref: string;
+  isHelpActive: boolean;
   items: NavigationItem[];
   /** null when the screen is not one of the sections. */
   activeHref: string | null;
@@ -23,6 +26,8 @@ export function ShopHeader({
   userName,
   accountHref,
   isAccountActive,
+  helpHref,
+  isHelpActive,
   items,
   activeHref,
   onSearchClick,
@@ -66,6 +71,17 @@ export function ShopHeader({
             Buscar
             <Kbd className="hidden xl:inline-flex">Ctrl K</Kbd>
           </Button>
+          <Link
+            href={helpHref}
+            aria-current={isHelpActive ? 'page' : undefined}
+            className={cn(
+              'text-muted-foreground hover:text-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1.5',
+              isHelpActive && 'bg-muted text-foreground font-medium'
+            )}
+          >
+            <CircleHelpIcon className="h-4 w-4" />
+            Ayuda
+          </Link>
           <Link
             href={accountHref}
             aria-current={isAccountActive ? 'page' : undefined}

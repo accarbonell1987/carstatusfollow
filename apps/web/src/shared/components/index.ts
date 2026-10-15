@@ -21,3 +21,5 @@ export { WhatsAppButton } from './whatsapp-button';
 export { PhotoViewerDialog } from './photo-viewer-dialog';
 
 export { PortalLinkDialog } from './portal-link-dialog';
+
+export { HelpArticle } from './help-article';

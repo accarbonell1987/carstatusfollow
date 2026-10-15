@@ -76,6 +76,8 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
         userName={profile.user.name}
         accountHref={routes.account}
         isAccountActive={pathname.startsWith(routes.account)}
+        helpHref={routes.help}
+        isHelpActive={pathname.startsWith(routes.help)}
         items={items}
         activeHref={activeHref}
         onSearchClick={() => {
