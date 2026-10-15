@@ -4,8 +4,9 @@
 # Repository secrets (Settings → Secrets and variables → Actions):
 #   VPS_HOST      server IP or name
 #   VPS_USER      SSH user that can run docker
-#   VPS_SSH_KEY   private key of a key pair whose public half is in that user's authorized_keys
-# Optional repository variables: VPS_PORT (22), VPS_PATH (/opt/carstatus).
+#   VPS_SSH_KEY   private key whose public half is in that user's authorized_keys, bound to
+#                 /opt/carstatus/deploy.sh so it can run nothing else (docker/deploy.sh)
+# Optional repository variable: VPS_PORT (22).
 #
 # First install on the server, once, by hand: docker/README.md, "Servidor compartido".
 name: Deploy develop
@@ -64,55 +65,25 @@ jobs:
     name: Deploy to the VPS
     needs: images
     runs-on: ubuntu-latest
-    env:
-      VPS_PATH: ${{ vars.VPS_PATH || '/opt/carstatus' }}
-      VPS_PORT: ${{ vars.VPS_PORT || '22' }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Set up SSH
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ vars.VPS_PORT || '22' }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
           ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts
-          printf 'Host vps\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/id_deploy\n' \
+          printf 'Host vps\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n' \
             "$VPS_HOST" "$VPS_USER" "$VPS_PORT" > ~/.ssh/config
 
-      - name: Copy the compose files
-        run: |
-          ssh vps "mkdir -p '$VPS_PATH/docker' && test -f '$VPS_PATH/.env.production'" \
-            || { echo "::error::$VPS_PATH/.env.production is missing on the server. See docker/README.md."; exit 1; }
-          scp docker-compose.prod.yml docker-compose.vps.yml "vps:$VPS_PATH/"
-          scp docker/Caddyfile "vps:$VPS_PATH/docker/"
-
-      - name: Pull the new images and restart CarStatus
+      # The key can run nothing but /opt/carstatus/deploy.sh (docker/deploy.sh): it fetches this
+      # commit's compose files, pulls this commit's images, restarts CarStatus and waits for
+      # /health. The token is this run's own and stops working when the run ends.
+      - name: Deploy this commit
         env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          printf '%s' "$GHCR_TOKEN" | ssh vps "
-            set -e
-            cd '$VPS_PATH'
-            docker login ghcr.io -u '${{ github.actor }}' --password-stdin
-            export IMAGE_REGISTRY='$REGISTRY' IMAGE_TAG='${{ github.sha }}'
-            compose='docker compose -f docker-compose.prod.yml -f docker-compose.vps.yml --env-file .env.production'
-            \$compose pull api web
-            docker logout ghcr.io
-            \$compose up -d --remove-orphans
-          "
-
-      - name: Wait for the API
-        run: |
-          ssh vps "
-            port=\$(grep -E '^CARSTATUS_PORT=' '$VPS_PATH/.env.production' | cut -d= -f2)
-            for attempt in \$(seq 1 30); do
-              curl -sf \"http://127.0.0.1:\${port:-8088}/health\" && exit 0
-              sleep 5
-            done
-            echo 'CarStatus did not answer on /health'; exit 1
-          "
+          DEPLOY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s\n' "$DEPLOY_TOKEN" | ssh vps "deploy ${{ github.sha }}"

@@ -125,24 +125,34 @@ porque los links de las fotos están firmados para ese dominio.
 
 ### 4. Conectar GitHub con el servidor
 
-1. En el servidor, creá una clave solo para el deploy y autorizala para el usuario que corre
-   Docker:
+GitHub entra con una llave propia que **solo puede correr el deploy de CarStatus**. No abre una
+shell, no copia archivos ni toca otra cosa del servidor. Si el secreto se filtra, lo único
+expuesto es CarStatus.
+
+1. Instalá el script de deploy (`docker/deploy.sh` del repo) en el servidor:
    ```bash
-   ssh-keygen -t ed25519 -N '' -f ~/carstatus-deploy -C carstatus-deploy
-   cat ~/carstatus-deploy.pub >> ~/.ssh/authorized_keys
-   cat ~/carstatus-deploy        # esto va al secreto VPS_SSH_KEY; después borrá el archivo
+   install -m 700 deploy.sh /opt/carstatus/deploy.sh
    ```
-2. En GitHub, en _Settings → Secrets and variables → Actions_, cargá los secretos `VPS_HOST`
-   (la IP), `VPS_USER` y `VPS_SSH_KEY`. Si SSH no está en el puerto 22 o la carpeta no es
-   `/opt/carstatus`, agregá las variables `VPS_PORT` o `VPS_PATH`.
+2. En tu computadora, creá la llave y autorizala en el servidor **atada a ese script**:
+   ```bash
+   ssh-keygen -t ed25519 -N '' -f carstatus-deploy -C carstatus-deploy-github
+   echo "restrict,command=\"/opt/carstatus/deploy.sh\" $(cat carstatus-deploy.pub)" \
+     | ssh hostinger 'cat >> ~/.ssh/authorized_keys'
+   ```
+3. En GitHub, en _Settings → Secrets and variables → Actions_, cargá los secretos `VPS_HOST`
+   (la IP), `VPS_USER` y `VPS_SSH_KEY` (el contenido de `carstatus-deploy`). Después borrá los
+   dos archivos de la llave. Si SSH no está en el puerto 22, agregá la variable `VPS_PORT`.
+
+Si cambia `docker/deploy.sh` en el repo, el servidor no se entera: hay que volver a instalarlo
+a mano. Es a propósito, porque ese script es lo único que la llave puede hacer.
 
 ### 5. Publicar
 
 Cada push a `develop` corre el workflow _Deploy develop_, que hace lo siguiente:
 
-1. Arma las imágenes y las sube a GitHub.
-2. Copia los archivos de compose al servidor.
-3. Descarga las imágenes nuevas, reinicia CarStatus y espera a que `/health` responda.
+1. Arma las imágenes y las sube a GitHub, con el commit como tag.
+2. Llama a `deploy.sh` en el servidor. El script baja los archivos de compose de ese commit,
+   descarga sus imágenes, reinicia CarStatus y espera a que `/health` responda.
 
 También se puede correr a mano desde la pestaña _Actions_. Después del primer deploy, creá el
 taller:
