@@ -81,7 +81,77 @@ tar czf /backup/fotos.tgz -C /data .`).
 Con `SITE_ADDRESS=:80` y `PUBLIC_URL=http://IP-del-servidor`, Caddy sirve HTTP plano sin
 certificado. Sirve para una prueba, no para usar con clientes: los tokens viajan sin cifrar.
 
-## Si el servidor ya usa los puertos 80 y 443
+## Servidor compartido: deploy desde `develop`
 
-Cambiá `HTTP_PORT` y `HTTPS_PORT` y apuntá el proxy que ya tengas a esos puertos, o sacá el
-servicio `caddy` y reproducí sus tres reglas (`docker/Caddyfile`) en ese proxy.
+Cuando la VPS ya corre otros sistemas, CarStatus no toca nada de lo que hay:
+
+- **No usa los puertos 80 ni 443.** Escucha solo en `127.0.0.1:8088` (cambialo con
+  `CARSTATUS_PORT`), que no se ve desde internet. El proxy que ya tiene el servidor (nginx,
+  Traefik, etc.) manda el dominio de CarStatus a ese puerto y se encarga del HTTPS.
+- **Todo queda aparte.** Proyecto `carstatus`, con su propia red y sus volúmenes `carstatus_*`.
+  El deploy reinicia solo esos contenedores.
+- **El servidor no compila.** GitHub arma las imágenes y la VPS solo las descarga.
+- **Tiene límite de memoria.** Cada contenedor tiene un tope (unos 2,4 GB en total), así que
+  CarStatus no les puede quitar memoria a los demás sistemas.
+
+`docker-compose.vps.yml` aplica todo esto encima de `docker-compose.prod.yml`.
+
+### 1. Revisar el servidor (no cambia nada)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/accarbonell1987/carstatusfollow/main/docker/vps-check.sh | sh
+```
+
+Muestra la memoria y el disco libres, la versión de Docker Compose (hace falta 2.24.4 o más
+nueva), qué escucha en 80, 443 y 8088, y qué proxy usa el servidor. Si el repositorio es
+privado, copiá `docker/vps-check.sh` al servidor y corrélo con `sh vps-check.sh`.
+
+### 2. Preparar la carpeta y la configuración (una sola vez)
+
+```bash
+sudo mkdir -p /opt/carstatus && sudo chown "$USER" /opt/carstatus
+cd /opt/carstatus
+# Copiá acá docker/production.env.example como .env.production y completalo:
+# SITE_ADDRESS=:80, PUBLIC_URL=https://tu-dominio y CARSTATUS_PORT con un puerto libre.
+nano .env.production
+```
+
+### 3. Darle el dominio al proxy del servidor
+
+Con nginx, `docker/nginx-carstatus.conf` es el bloque listo: agrega solo este dominio y deja los
+demás sitios como están. Corré `nginx -t` antes de recargar y después `certbot` para el HTTPS.
+Con otro proxy, hay que mandar el dominio a `127.0.0.1:8088` **conservando el header `Host`**,
+porque los links de las fotos están firmados para ese dominio.
+
+### 4. Conectar GitHub con el servidor
+
+1. En el servidor, creá una clave solo para el deploy y autorizala para el usuario que corre
+   Docker:
+   ```bash
+   ssh-keygen -t ed25519 -N '' -f ~/carstatus-deploy -C carstatus-deploy
+   cat ~/carstatus-deploy.pub >> ~/.ssh/authorized_keys
+   cat ~/carstatus-deploy        # esto va al secreto VPS_SSH_KEY; después borrá el archivo
+   ```
+2. En GitHub, en _Settings → Secrets and variables → Actions_, cargá los secretos `VPS_HOST`
+   (la IP), `VPS_USER` y `VPS_SSH_KEY`. Si SSH no está en el puerto 22 o la carpeta no es
+   `/opt/carstatus`, agregá las variables `VPS_PORT` o `VPS_PATH`.
+
+### 5. Publicar
+
+Cada push a `develop` corre el workflow _Deploy develop_, que hace lo siguiente:
+
+1. Arma las imágenes y las sube a GitHub.
+2. Copia los archivos de compose al servidor.
+3. Descarga las imágenes nuevas, reinicia CarStatus y espera a que `/health` responda.
+
+También se puede correr a mano desde la pestaña _Actions_. Después del primer deploy, creá el
+taller:
+
+```bash
+cd /opt/carstatus
+docker compose -f docker-compose.prod.yml -f docker-compose.vps.yml --env-file .env.production \
+  run --rm api node dist/scripts/seed.js
+```
+
+Para volver a una versión anterior, corré el workflow sobre ese commit, o en el servidor
+`IMAGE_TAG=<sha> docker compose ... up -d`: cada imagen queda guardada también con el commit.
