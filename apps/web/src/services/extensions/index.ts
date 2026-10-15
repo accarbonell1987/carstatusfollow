@@ -68,3 +68,5 @@ export {
   type PortalExtensions,
 } from './portal.extensions';
 export { createAppointmentExtensions, type AppointmentExtensions } from './appointment.extensions';
+export { createStaffExtensions, type StaffExtensions } from './staff.extensions';
+export { createAccountExtensions, type AccountExtensions } from './account.extensions';

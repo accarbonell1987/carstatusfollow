@@ -5,6 +5,7 @@ import {
   ClipboardListIcon,
   HomeIcon,
   PackageIcon,
+  UserCogIcon,
   UsersIcon,
   WrenchIcon,
   type LucideIcon,
@@ -18,6 +19,8 @@ export interface NavigationItem {
   icon: LucideIcon;
   /** A count worth a look, such as requests waiting for an answer. */
   badge?: number | undefined;
+  /** Shown only to owners; the API refuses everybody else anyway. */
+  isOwnerOnly?: boolean | undefined;
 }
 
 export const navigationItems: NavigationItem[] = [
@@ -29,4 +32,5 @@ export const navigationItems: NavigationItem[] = [
   { href: routes.vehicles, label: 'Vehículos', icon: CarIcon },
   { href: routes.serviceTypes, label: 'Servicios', icon: WrenchIcon },
   { href: routes.parts, label: 'Repuestos', icon: PackageIcon },
+  { href: routes.staff, label: 'Equipo', icon: UserCogIcon, isOwnerOnly: true },
 ];

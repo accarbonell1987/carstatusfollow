@@ -41,6 +41,14 @@ const messagesByCode: Record<string, string> = {
     'Ya tenés 3 turnos pedidos o confirmados. Esperá la respuesta del taller o cancelá alguno.',
   APPOINTMENT_CLOSED: 'Ese turno ya fue rechazado, cancelado o ya pasó.',
   APPOINTMENT_TIME_PASSED: 'Ese horario ya pasó. Elegí uno más adelante.',
+  STAFF_MEMBER_EXISTS: 'Esa persona ya está en el equipo.',
+  CANNOT_MANAGE_SELF:
+    'No podés cambiar tu propio rol ni quitarte del equipo. Tu contraseña se cambia desde Mi cuenta.',
+  LAST_OWNER: 'El taller tiene que tener al menos un dueño.',
+  SHARED_ACCOUNT:
+    'Esa cuenta también se usa en otro taller: solo la persona puede cambiar su contraseña.',
+  EMAIL_TAKEN: 'Ya hay otra cuenta con ese email.',
+  CURRENT_PASSWORD_INCORRECT: 'La contraseña actual no es correcta.',
 };
 
 const fallbackMessage = 'Algo salió mal. Probá de nuevo en un momento.';

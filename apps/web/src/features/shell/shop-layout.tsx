@@ -8,6 +8,7 @@ import { navigationItems } from './shell.constants';
 
 import { useGlobalSearch } from '@/hooks/use-global-search';
 import { usePendingAppointments } from '@/hooks/use-pending-appointments';
+import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { PendingAppointmentsProvider } from '@/providers/pending-appointments-provider';
 import { StaffSessionProvider } from '@/providers/staff-session-provider';
@@ -31,9 +32,12 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const globalSearch = useGlobalSearch(isSearchOpen);
   const pendingAppointments = usePendingAppointments();
-  const items = navigationItems.map((item) =>
-    item.href === routes.appointments ? { ...item, badge: pendingAppointments.count } : item
-  );
+  const { canManageStaff } = usePermissions();
+  const items = navigationItems
+    .filter((item) => canManageStaff || !item.isOwnerOnly)
+    .map((item) =>
+      item.href === routes.appointments ? { ...item, badge: pendingAppointments.count } : item
+    );
 
   // Ctrl+K (Cmd+K on a Mac) opens the search from any screen.
   useEffect(() => {
@@ -54,9 +58,12 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
     router.push(href);
   };
 
+  // Screens outside the navigation, like the account, highlight no section.
   const activeHref =
-    navigationItems.find(({ href }) => href !== routes.home && pathname.startsWith(href))?.href ??
-    routes.home;
+    pathname === routes.home
+      ? routes.home
+      : (navigationItems.find(({ href }) => href !== routes.home && pathname.startsWith(href))
+          ?.href ?? null);
 
   const handleSignOut = () => {
     void signOut();
@@ -67,6 +74,8 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
       <ShopHeader
         shopName={profile.shop.name}
         userName={profile.user.name}
+        accountHref={routes.account}
+        isAccountActive={pathname.startsWith(routes.account)}
         items={items}
         activeHref={activeHref}
         onSearchClick={() => {
