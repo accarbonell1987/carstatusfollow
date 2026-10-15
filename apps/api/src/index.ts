@@ -6,11 +6,13 @@ import { createPrismaClient } from './lib/prisma.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
 import { PartPrismaRepository } from './repositories/parts/index.js';
+import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerService } from './services/customer.service.js';
 import { PartService } from './services/part.service.js';
+import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
 import { VehicleService } from './services/vehicle.service.js';
 
@@ -23,15 +25,22 @@ const authService = new AuthService(new AuthPrismaRepository(prisma), {
 });
 
 const customerRepository = new CustomerPrismaRepository(prisma);
-const customerService = new CustomerService(customerRepository);
-const vehicleService = new VehicleService(new VehiclePrismaRepository(prisma), customerRepository);
+const vehicleRepository = new VehiclePrismaRepository(prisma);
+const serviceTypeRepository = new ServiceTypePrismaRepository(prisma);
+const partRepository = new PartPrismaRepository(prisma);
+const serviceOrderRepository = new ServiceOrderPrismaRepository(prisma);
 
 const app = createApp({
   authService,
-  customerService,
-  vehicleService,
-  serviceTypeService: new ServiceTypeService(new ServiceTypePrismaRepository(prisma)),
-  partService: new PartService(new PartPrismaRepository(prisma)),
+  customerService: new CustomerService(customerRepository, serviceOrderRepository),
+  vehicleService: new VehicleService(vehicleRepository, customerRepository, serviceOrderRepository),
+  serviceTypeService: new ServiceTypeService(serviceTypeRepository),
+  partService: new PartService(partRepository),
+  serviceOrderService: new ServiceOrderService(serviceOrderRepository, {
+    vehicles: vehicleRepository,
+    serviceTypes: serviceTypeRepository,
+    parts: partRepository,
+  }),
   corsOrigin: config.CORS_ORIGIN,
 });
 

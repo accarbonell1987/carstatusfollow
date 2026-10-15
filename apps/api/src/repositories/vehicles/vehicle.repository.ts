@@ -14,4 +14,6 @@ export interface VehicleRepository {
   create(shopId: string, input: VehicleInput): Promise<Vehicle>;
   update(shopId: string, id: string, input: VehicleInput): Promise<Vehicle | null>;
   delete(shopId: string, id: string): Promise<boolean>;
+  /** Moves the odometer forward; a lower reading never rolls it back. */
+  recordOdometer(shopId: string, id: string, reading: number): Promise<void>;
 }

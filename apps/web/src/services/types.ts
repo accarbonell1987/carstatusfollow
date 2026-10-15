@@ -5,7 +5,7 @@
  */
 import type { CrudService } from '@core/core/services';
 
-import type { SessionExtensions } from './extensions';
+import type { ServiceOrderExtensions, SessionExtensions } from './extensions';
 
 import type {
   Customer,
@@ -14,6 +14,9 @@ import type {
   Part,
   PartCreate,
   PartUpdate,
+  ServiceOrderCreate,
+  ServiceOrderSummary,
+  ServiceOrderUpdate,
   ServiceType,
   ServiceTypeCreate,
   ServiceTypeUpdate,
@@ -37,4 +40,6 @@ export interface DomainServices {
   vehicles: CrudService<Vehicle, VehicleCreate, VehicleUpdate>;
   serviceTypes: CrudService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>;
   parts: CrudService<Part, PartCreate, PartUpdate>;
+  serviceOrders: CrudService<ServiceOrderSummary, ServiceOrderCreate, ServiceOrderUpdate> &
+    ServiceOrderExtensions;
 }

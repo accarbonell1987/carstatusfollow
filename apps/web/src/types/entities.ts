@@ -142,3 +142,78 @@ export interface PartCreate {
 }
 
 export type PartUpdate = Partial<PartCreate>;
+
+// ─── Service orders ────────────────────────────────────
+
+export type ServiceOrderStatus =
+  'received' | 'in_progress' | 'waiting_parts' | 'finished' | 'delivered' | 'cancelled';
+
+export type ServiceOrderItemKind = 'labor' | 'part';
+
+/** A list row of `/service-orders`. */
+export interface ServiceOrderSummary {
+  id: string;
+  number: number;
+  status: ServiceOrderStatus;
+  vehicle: { id: string; make: string; model: string; plate: string | null };
+  customer: { id: string; name: string; phone: string | null };
+  complaint: string | null;
+  total: number;
+  openedAt: string;
+  updatedAt: string;
+}
+
+export interface ServiceOrderItem {
+  id: string;
+  kind: ServiceOrderItemKind;
+  serviceTypeId: string | null;
+  partId: string | null;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+/** Mirrors the API's ServiceOrder schema (`/service-orders/:id`). */
+export interface ServiceOrder extends ServiceOrderSummary {
+  odometerIn: number | null;
+  diagnosis: string | null;
+  notes: string | null;
+  subtotal: number;
+  tax: number;
+  finishedAt: string | null;
+  deliveredAt: string | null;
+  createdAt: string;
+  items: ServiceOrderItem[];
+}
+
+export interface ServiceOrderCreate {
+  vehicleId: string;
+  odometerIn: number | null;
+  complaint: string | null;
+  notes: string | null;
+}
+
+export interface ServiceOrderUpdate {
+  odometerIn?: number | null | undefined;
+  complaint?: string | null | undefined;
+  diagnosis?: string | null | undefined;
+  notes?: string | null | undefined;
+  tax?: number | undefined;
+}
+
+/** Catalog references fill in description and price when they are left out. */
+export interface ServiceOrderItemCreate {
+  kind: ServiceOrderItemKind;
+  serviceTypeId?: string | null | undefined;
+  partId?: string | null | undefined;
+  description?: string | null | undefined;
+  quantity: number;
+  unitPrice?: number | undefined;
+}
+
+export interface ServiceOrderItemUpdate {
+  description?: string | undefined;
+  quantity?: number | undefined;
+  unitPrice?: number | undefined;
+}

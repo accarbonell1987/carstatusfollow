@@ -1,0 +1,127 @@
+'use client';
+
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
+import { ClipboardListIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+import { OpenOrderDialog, ServiceOrdersTable } from './components';
+import { useServiceOrders } from './hooks';
+import { ALL_STATUSES, statusLabels, statusOrder } from './service-orders.constants';
+import type { ServiceOrderStatus } from './service-orders.types';
+
+import { useDomainServices } from '@/hooks/use-domain-services';
+import { usePermissions } from '@/hooks/use-permissions';
+import { useSearchOptions } from '@/hooks/use-search-options';
+import { useStaffSession } from '@/hooks/use-staff-session';
+import { routes } from '@/shared';
+import { CrudPageLayout, Pagination, SearchInput, SearchPicker } from '@/shared/components';
+import type { Vehicle } from '@/types/entities';
+
+const toVehicleOption = (vehicle: Vehicle) => ({
+  id: vehicle.id,
+  label: `${vehicle.make} ${vehicle.model}${vehicle.plate ? ` · ${vehicle.plate}` : ''}`,
+  detail: vehicle.customer.name,
+});
+
+export function ServiceOrdersPage() {
+  const router = useRouter();
+  const { state, loadError, actions, save, isSaving, status, changeStatusFilter } =
+    useServiceOrders();
+  const { canWriteRecords } = usePermissions();
+  const { profile } = useStaffSession();
+  const { vehicles } = useDomainServices();
+  const [isVehiclePickerOpen, setIsVehiclePickerOpen] = useState(false);
+  const vehicleOptions = useSearchOptions(vehicles, toVehicleOption, isVehiclePickerOpen);
+
+  return (
+    <>
+      <CrudPageLayout
+        icon={<ClipboardListIcon className="h-8 w-8" />}
+        title="Órdenes"
+        description="Cada visita de un vehículo al taller, con sus trabajos, repuestos y estado."
+        total={state.total}
+        countLabel={state.total === 1 ? 'orden' : 'órdenes'}
+        createLabel="Nueva orden"
+        onCreateClick={canWriteRecords ? actions.openCreate : undefined}
+        error={loadError}
+        onClearError={actions.clearError}
+        searchInput={
+          <div className="flex flex-1 flex-wrap gap-2">
+            <SearchInput
+              value={state.search}
+              onChange={actions.setSearch}
+              placeholder="Número, patente, vehículo o cliente"
+              label="Buscar órdenes"
+            />
+            <Select
+              value={status}
+              onValueChange={(value) => {
+                changeStatusFilter(value as ServiceOrderStatus | typeof ALL_STATUSES);
+              }}
+            >
+              <SelectTrigger className="w-48" aria-label="Filtrar por estado">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_STATUSES}>Todos los estados</SelectItem>
+                {statusOrder.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {statusLabels[value]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        }
+        pagination={
+          <Pagination
+            page={state.page}
+            totalPages={state.totalPages}
+            onPrevious={actions.previousPage}
+            onNext={actions.nextPage}
+          />
+        }
+      >
+        <ServiceOrdersTable
+          orders={state.items}
+          currency={profile.shop.currency}
+          isLoading={state.loading}
+          onOpen={(order) => {
+            router.push(routes.serviceOrder(order.id));
+          }}
+        />
+      </CrudPageLayout>
+
+      <OpenOrderDialog
+        open={state.createOpen}
+        formData={state.formData}
+        isSaving={isSaving}
+        onFormChange={actions.setFormData}
+        onSubmit={() => {
+          void save();
+        }}
+        onClose={actions.closeDialogs}
+        vehiclePicker={
+          <SearchPicker
+            id="order-vehicle"
+            selected={state.formData.vehicle}
+            options={vehicleOptions.options}
+            search={vehicleOptions.search}
+            isOpen={isVehiclePickerOpen}
+            isLoading={vehicleOptions.isLoading}
+            placeholder="Elegí un vehículo"
+            searchPlaceholder="Buscar por patente, marca o dueño"
+            emptyMessage="No hay vehículos con ese dato."
+            onOpenChange={setIsVehiclePickerOpen}
+            onSearchChange={vehicleOptions.setSearch}
+            onSelect={(vehicle) => {
+              actions.setFormData({ ...state.formData, vehicle });
+              setIsVehiclePickerOpen(false);
+            }}
+          />
+        }
+      />
+    </>
+  );
+}

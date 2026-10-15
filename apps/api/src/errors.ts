@@ -100,3 +100,39 @@ export class PartSkuTakenError extends AppError {
     super(409, 'PART_SKU_TAKEN', `Another part already has code ${sku}`);
   }
 }
+
+// ─── Service orders ────────────────────────────────────
+
+export class InvalidStatusChangeError extends AppError {
+  constructor(from: string, to: string) {
+    super(409, 'INVALID_STATUS_CHANGE', `An order cannot go from ${from} to ${to}`);
+  }
+}
+
+export class OrderLockedError extends AppError {
+  constructor() {
+    super(409, 'ORDER_LOCKED', 'The order is finished, delivered or cancelled; reopen it first');
+  }
+}
+
+export class OrderNotDeletableError extends AppError {
+  constructor() {
+    super(409, 'ORDER_NOT_DELETABLE', 'Only orders still received or cancelled can be deleted');
+  }
+}
+
+export class VehicleHasOrdersError extends AppError {
+  constructor() {
+    super(409, 'VEHICLE_HAS_ORDERS', 'Vehicle has service orders; its history cannot be deleted');
+  }
+}
+
+export class CustomerHasOrdersError extends AppError {
+  constructor() {
+    super(
+      409,
+      'CUSTOMER_HAS_ORDERS',
+      'Customer has service orders; their history cannot be deleted'
+    );
+  }
+}

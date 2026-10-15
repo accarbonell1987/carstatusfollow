@@ -94,6 +94,12 @@ export class VehiclePrismaRepository implements VehicleRepository {
     const { count } = await this.database.vehicle.deleteMany({ where: { id, shopId } });
     return count > 0;
   }
+  async recordOdometer(shopId: string, id: string, reading: number): Promise<void> {
+    await this.database.vehicle.updateMany({
+      where: { id, shopId, currentOdometer: { lt: reading } },
+      data: { currentOdometer: reading },
+    });
+  }
 }
 
 function toVehicle({ shopId: _shopId, ...row }: VehicleRow): Vehicle {

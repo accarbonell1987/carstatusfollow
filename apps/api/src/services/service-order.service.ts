@@ -1,0 +1,260 @@
+import type { Page, PageQuery } from '../domain/pagination.js';
+import {
+  allowedStatusChanges,
+  isOrderEditable,
+  lineTotalOf,
+  totalsOf,
+  type ServiceOrder,
+  type ServiceOrderChanges,
+  type ServiceOrderDetails,
+  type ServiceOrderItemInput,
+  type ServiceOrderItemKind,
+  type ServiceOrderQuery,
+  type ServiceOrderStatus,
+  type ServiceOrderSummary,
+} from '../domain/service-order.js';
+import {
+  InvalidStatusChangeError,
+  NotFoundError,
+  OrderLockedError,
+  OrderNotDeletableError,
+  ValidationError,
+} from '../errors.js';
+import { blankToNull } from '../lib/text.js';
+import type { PartRepository } from '../repositories/parts/index.js';
+import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
+import type { ServiceTypeRepository } from '../repositories/service-types/index.js';
+import type { VehicleRepository } from '../repositories/vehicles/index.js';
+
+export interface OpenServiceOrder {
+  vehicleId: string;
+  odometerIn: number | null;
+  complaint: string | null;
+  notes: string | null;
+}
+
+/** An item as people add it: catalog references fill in what they leave out. */
+export interface ServiceOrderItemRequest {
+  kind: ServiceOrderItemKind;
+  serviceTypeId?: string | null | undefined;
+  partId?: string | null | undefined;
+  description?: string | null | undefined;
+  quantity: number;
+  unitPrice?: number | undefined;
+}
+
+export type ServiceOrderItemChanges = Partial<
+  Pick<ServiceOrderItemInput, 'description' | 'quantity' | 'unitPrice'>
+>;
+
+interface ServiceOrderDependencies {
+  vehicles: Pick<VehicleRepository, 'findById' | 'recordOdometer'>;
+  serviceTypes: Pick<ServiceTypeRepository, 'findById'>;
+  parts: Pick<PartRepository, 'findById'>;
+}
+
+export class ServiceOrderService {
+  constructor(
+    private readonly repository: ServiceOrderRepository,
+    private readonly dependencies: ServiceOrderDependencies
+  ) {}
+
+  list(shopId: string, query: PageQuery & ServiceOrderQuery): Promise<Page<ServiceOrderSummary>> {
+    return this.repository.list(shopId, query);
+  }
+
+  async get(shopId: string, id: string): Promise<ServiceOrder> {
+    const order = await this.repository.findById(shopId, id);
+    if (!order) {
+      throw new NotFoundError('ServiceOrder', id);
+    }
+    return order;
+  }
+
+  /** Opens an order for a vehicle of this shop; its current owner becomes the customer. */
+  async open(shopId: string, input: OpenServiceOrder): Promise<ServiceOrder> {
+    const vehicle = await this.dependencies.vehicles.findById(shopId, input.vehicleId);
+    if (!vehicle) {
+      throw new NotFoundError('Vehicle', input.vehicleId);
+    }
+    const order = await this.repository.create(shopId, {
+      vehicleId: vehicle.id,
+      customerId: vehicle.customerId,
+      odometerIn: input.odometerIn,
+      complaint: blankToNull(input.complaint),
+      notes: blankToNull(input.notes),
+    });
+    await this.recordOdometer(shopId, vehicle.id, input.odometerIn);
+    return order;
+  }
+
+  /** Notes and diagnosis can be written at any time; tax changes the total, so it locks. */
+  async updateDetails(
+    shopId: string,
+    id: string,
+    changes: Partial<ServiceOrderDetails>
+  ): Promise<ServiceOrder> {
+    const order = await this.get(shopId, id);
+    const update: ServiceOrderChanges = {};
+    if (changes.complaint !== undefined) {
+      update.complaint = blankToNull(changes.complaint);
+    }
+    if (changes.diagnosis !== undefined) {
+      update.diagnosis = blankToNull(changes.diagnosis);
+    }
+    if (changes.notes !== undefined) {
+      update.notes = blankToNull(changes.notes);
+    }
+    if (changes.odometerIn !== undefined) {
+      update.odometerIn = changes.odometerIn;
+    }
+    if (changes.tax !== undefined && changes.tax !== order.tax) {
+      this.assertEditable(order);
+      update.tax = changes.tax;
+      update.total = totalsOf(order.items, changes.tax).total;
+    }
+    const updated = await this.save(shopId, id, update);
+    await this.recordOdometer(shopId, order.vehicle.id, changes.odometerIn ?? null);
+    return updated;
+  }
+
+  async changeStatus(
+    shopId: string,
+    id: string,
+    status: ServiceOrderStatus
+  ): Promise<ServiceOrder> {
+    const order = await this.get(shopId, id);
+    if (!allowedStatusChanges[order.status].includes(status)) {
+      throw new InvalidStatusChangeError(order.status, status);
+    }
+    const update: ServiceOrderChanges = { status };
+    if (status === 'finished') {
+      update.finishedAt = new Date();
+    } else if (status === 'delivered') {
+      update.deliveredAt = new Date();
+    } else if (order.status === 'finished') {
+      // Reopened: the work is no longer finished.
+      update.finishedAt = null;
+    }
+    return this.save(shopId, id, update);
+  }
+
+  /** Orders with history stay; only an untouched or cancelled order can go. */
+  async delete(shopId: string, id: string): Promise<void> {
+    const order = await this.get(shopId, id);
+    if (order.status !== 'received' && order.status !== 'cancelled') {
+      throw new OrderNotDeletableError();
+    }
+    await this.repository.delete(shopId, id);
+  }
+
+  async addItem(
+    shopId: string,
+    orderId: string,
+    request: ServiceOrderItemRequest
+  ): Promise<ServiceOrder> {
+    this.assertEditable(await this.get(shopId, orderId));
+    const item = await this.resolveItem(shopId, request);
+    await this.repository.addItem(shopId, orderId, { ...item, lineTotal: lineTotalOf(item) });
+    return this.refreshTotals(shopId, orderId);
+  }
+
+  async updateItem(
+    shopId: string,
+    orderId: string,
+    itemId: string,
+    changes: ServiceOrderItemChanges
+  ): Promise<ServiceOrder> {
+    const order = await this.get(shopId, orderId);
+    this.assertEditable(order);
+    const current = order.items.find((item) => item.id === itemId);
+    if (!current) {
+      throw new NotFoundError('ServiceOrderItem', itemId);
+    }
+    const { id: _id, lineTotal: _lineTotal, ...input } = current;
+    const item = withDescription({ ...input, ...changes });
+    await this.repository.updateItem(shopId, orderId, itemId, {
+      ...item,
+      lineTotal: lineTotalOf(item),
+    });
+    return this.refreshTotals(shopId, orderId);
+  }
+
+  async removeItem(shopId: string, orderId: string, itemId: string): Promise<ServiceOrder> {
+    this.assertEditable(await this.get(shopId, orderId));
+    if (!(await this.repository.deleteItem(shopId, orderId, itemId))) {
+      throw new NotFoundError('ServiceOrderItem', itemId);
+    }
+    return this.refreshTotals(shopId, orderId);
+  }
+
+  /** Copies name and price from the catalog when the request leaves them out. */
+  private async resolveItem(
+    shopId: string,
+    { kind, serviceTypeId, partId, description, quantity, unitPrice }: ServiceOrderItemRequest
+  ): Promise<ServiceOrderItemInput> {
+    if ((kind === 'labor' && partId) || (kind === 'part' && serviceTypeId)) {
+      throw new ValidationError('Labor items reference service types; part items reference parts');
+    }
+    let fromCatalog: { name: string; price: number } | null = null;
+    if (serviceTypeId) {
+      const serviceType = await this.dependencies.serviceTypes.findById(shopId, serviceTypeId);
+      if (!serviceType) {
+        throw new NotFoundError('ServiceType', serviceTypeId);
+      }
+      fromCatalog = { name: serviceType.name, price: serviceType.defaultLaborPrice };
+    }
+    if (partId) {
+      const part = await this.dependencies.parts.findById(shopId, partId);
+      if (!part) {
+        throw new NotFoundError('Part', partId);
+      }
+      fromCatalog = { name: part.name, price: part.unitPrice };
+    }
+    return withDescription({
+      kind,
+      serviceTypeId: serviceTypeId ?? null,
+      partId: partId ?? null,
+      description: blankToNull(description) ?? fromCatalog?.name ?? '',
+      quantity,
+      unitPrice: unitPrice ?? fromCatalog?.price ?? 0,
+    });
+  }
+
+  private async refreshTotals(shopId: string, orderId: string): Promise<ServiceOrder> {
+    const order = await this.get(shopId, orderId);
+    return this.save(shopId, orderId, totalsOf(order.items, order.tax));
+  }
+
+  private async save(
+    shopId: string,
+    id: string,
+    changes: ServiceOrderChanges
+  ): Promise<ServiceOrder> {
+    const updated = await this.repository.update(shopId, id, changes);
+    if (!updated) {
+      throw new NotFoundError('ServiceOrder', id);
+    }
+    return updated;
+  }
+
+  private assertEditable(order: ServiceOrder): void {
+    if (!isOrderEditable(order.status)) {
+      throw new OrderLockedError();
+    }
+  }
+
+  private async recordOdometer(shopId: string, vehicleId: string, reading: number | null) {
+    if (reading !== null) {
+      await this.dependencies.vehicles.recordOdometer(shopId, vehicleId, reading);
+    }
+  }
+}
+
+function withDescription<T extends { description: string }>(item: T): T {
+  const description = item.description.trim();
+  if (description === '') {
+    throw new ValidationError('An item needs a description or a catalog reference');
+  }
+  return { ...item, description };
+}

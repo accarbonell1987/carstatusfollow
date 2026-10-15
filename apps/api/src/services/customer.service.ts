@@ -1,11 +1,15 @@
 import type { Customer, CustomerInput } from '../domain/customer.js';
 import type { Page, PageQuery } from '../domain/pagination.js';
-import { CustomerHasVehiclesError, NotFoundError } from '../errors.js';
+import { CustomerHasOrdersError, CustomerHasVehiclesError, NotFoundError } from '../errors.js';
 import { blankToNull } from '../lib/text.js';
 import type { CustomerRepository } from '../repositories/customers/index.js';
+import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
 
 export class CustomerService {
-  constructor(private readonly repository: CustomerRepository) {}
+  constructor(
+    private readonly repository: CustomerRepository,
+    private readonly orders: Pick<ServiceOrderRepository, 'hasOrdersFor'>
+  ) {}
 
   list(shopId: string, query: PageQuery): Promise<Page<Customer>> {
     return this.repository.list(shopId, query);
@@ -36,11 +40,14 @@ export class CustomerService {
     return updated;
   }
 
-  /** Refuses while the customer owns vehicles: deleting must never take history along. */
+  /** Refuses while the customer owns vehicles or orders: deleting never takes history along. */
   async delete(shopId: string, id: string): Promise<void> {
     const customer = await this.get(shopId, id);
     if (customer.vehicleCount > 0) {
       throw new CustomerHasVehiclesError();
+    }
+    if (await this.orders.hasOrdersFor(shopId, { customerId: id })) {
+      throw new CustomerHasOrdersError();
     }
     await this.repository.delete(shopId, id);
   }

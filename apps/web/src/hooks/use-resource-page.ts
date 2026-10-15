@@ -1,8 +1,8 @@
 'use client';
 
 import { useCrudPage } from '@core/core/react';
-import type { CrudService } from '@core/core/services';
-import { useState } from 'react';
+import type { CrudService, FilterParams } from '@core/core/services';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { getErrorMessage } from '@/shared';
@@ -16,6 +16,10 @@ interface UseResourcePageOptions<T extends { id: string }, TFormData, TCreate, T
   toForm: (item: T) => TFormData;
   /** Toasts shown after each successful change. */
   messages: { created: string; updated: string; deleted: string };
+  /** Fixed list filters on top of page and search, such as a status. */
+  filters?: FilterParams | undefined;
+  /** Runs after a create succeeds, for example to open what was created. */
+  onCreated?: ((item: T) => void) | undefined;
 }
 
 /**
@@ -30,15 +34,37 @@ export function useResourcePage<T extends { id: string }, TFormData, TCreate, TU
   toUpdate,
   toForm,
   messages,
+  filters,
+  onCreated,
 }: UseResourcePageOptions<T, TFormData, TCreate, TUpdate>) {
-  const crud = useCrudPage<T, TFormData, TCreate, TUpdate>({ service, pageSize }, emptyForm);
+  const filterKey = JSON.stringify(filters ?? {});
+  // useCrudPage only sends page and search; a service whose filter() adds the fixed filters
+  // gets them through, and a new instance per filter set makes it fetch again.
+  const listService = useMemo(() => {
+    if (!filters) {
+      return service;
+    }
+    const filtered = Object.create(service) as CrudService<T, TCreate, TUpdate>;
+    filtered.filter = (params) => service.filter({ ...params, ...filters });
+    return filtered;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- filterKey stands for filters
+  }, [service, filterKey]);
+  const crud = useCrudPage<T, TFormData, TCreate, TUpdate>(
+    { service: listService, pageSize },
+    emptyForm
+  );
   const [isSaving, setIsSaving] = useState(false);
 
-  const runChange = async (change: () => Promise<unknown>, successMessage: string) => {
+  const runChange = async <R>(
+    change: () => Promise<R>,
+    successMessage: string,
+    onDone?: (result: R) => void
+  ) => {
     setIsSaving(true);
     try {
-      await change();
+      const result = await change();
       toast.success(successMessage);
+      onDone?.(result);
       crud.actions.closeDialogs();
       await crud.actions.refresh();
     } catch (error) {
@@ -53,7 +79,7 @@ export function useResourcePage<T extends { id: string }, TFormData, TCreate, TU
     if (selectedItem) {
       await runChange(() => service.update(selectedItem.id, toUpdate(formData)), messages.updated);
     } else {
-      await runChange(() => service.create(toCreate(formData)), messages.created);
+      await runChange(() => service.create(toCreate(formData)), messages.created, onCreated);
     }
   };
 

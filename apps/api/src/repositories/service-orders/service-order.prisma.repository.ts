@@ -1,0 +1,191 @@
+import type { Page, PageQuery } from '../../domain/pagination.js';
+import type {
+  NewServiceOrder,
+  ServiceOrder,
+  ServiceOrderChanges,
+  ServiceOrderItemInput,
+  ServiceOrderQuery,
+  ServiceOrderSummary,
+} from '../../domain/service-order.js';
+import { normalizePlate } from '../../domain/vehicle.js';
+import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
+
+import type { ServiceOrderRepository } from './service-order.repository.js';
+
+const withParties = {
+  vehicle: { select: { id: true, make: true, model: true, plate: true } },
+  customer: { select: { id: true, name: true, phone: true } },
+} as const;
+
+const withDetail = { ...withParties, items: { orderBy: { createdAt: 'asc' } } } as const;
+
+type SummaryRow = Prisma.ServiceOrderGetPayload<{ include: typeof withParties }>;
+type DetailRow = Prisma.ServiceOrderGetPayload<{ include: typeof withDetail }>;
+
+export class ServiceOrderPrismaRepository implements ServiceOrderRepository {
+  constructor(private readonly database: PrismaClient) {}
+
+  async list(
+    shopId: string,
+    { page, pageSize, search, status, vehicleId, customerId }: PageQuery & ServiceOrderQuery
+  ): Promise<Page<ServiceOrderSummary>> {
+    const where: Prisma.ServiceOrderWhereInput = { shopId };
+    if (status) {
+      where.status = status;
+    }
+    if (vehicleId) {
+      where.vehicleId = vehicleId;
+    }
+    if (customerId) {
+      where.customerId = customerId;
+    }
+    if (search) {
+      const contains = { contains: search, mode: 'insensitive' as const };
+      const number = Number(search.replace(/^#/, ''));
+      where.OR = [
+        ...(Number.isInteger(number) && number > 0 ? [{ number }] : []),
+        { vehicle: { plate: { contains: normalizePlate(search) } } },
+        { vehicle: { make: contains } },
+        { vehicle: { model: contains } },
+        { customer: { name: contains } },
+        { complaint: contains },
+      ];
+    }
+    const [rows, total] = await this.database.$transaction([
+      this.database.serviceOrder.findMany({
+        where,
+        include: withParties,
+        orderBy: { number: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.database.serviceOrder.count({ where }),
+    ]);
+    return { data: rows.map(toSummary), total, page, pageSize };
+  }
+
+  async findById(shopId: string, id: string): Promise<ServiceOrder | null> {
+    const row = await this.database.serviceOrder.findFirst({
+      where: { id, shopId },
+      include: withDetail,
+    });
+    return row ? toServiceOrder(row) : null;
+  }
+
+  async create(shopId: string, input: NewServiceOrder): Promise<ServiceOrder> {
+    const row = await this.database.$transaction(async (transaction) => {
+      // The increment locks the shop row, so two orders opened at once get different numbers.
+      const { orderCounter } = await transaction.shop.update({
+        where: { id: shopId },
+        data: { orderCounter: { increment: 1 } },
+        select: { orderCounter: true },
+      });
+      return transaction.serviceOrder.create({
+        data: { ...input, shopId, number: orderCounter },
+        include: withDetail,
+      });
+    });
+    return toServiceOrder(row);
+  }
+
+  async update(
+    shopId: string,
+    id: string,
+    changes: ServiceOrderChanges
+  ): Promise<ServiceOrder | null> {
+    // updateMany scopes by shop; a plain update by id alone could touch another shop's row.
+    const { count } = await this.database.serviceOrder.updateMany({
+      where: { id, shopId },
+      data: changes,
+    });
+    return count === 0 ? null : this.findById(shopId, id);
+  }
+
+  async delete(shopId: string, id: string): Promise<boolean> {
+    const { count } = await this.database.serviceOrder.deleteMany({ where: { id, shopId } });
+    return count > 0;
+  }
+
+  async addItem(
+    shopId: string,
+    orderId: string,
+    item: ServiceOrderItemInput & { lineTotal: number }
+  ): Promise<boolean> {
+    const order = await this.database.serviceOrder.findFirst({
+      where: { id: orderId, shopId },
+      select: { id: true },
+    });
+    if (!order) {
+      return false;
+    }
+    await this.database.serviceOrderItem.create({
+      data: { ...item, shopId, serviceOrderId: orderId },
+    });
+    return true;
+  }
+
+  async updateItem(
+    shopId: string,
+    orderId: string,
+    itemId: string,
+    item: ServiceOrderItemInput & { lineTotal: number }
+  ): Promise<boolean> {
+    const { count } = await this.database.serviceOrderItem.updateMany({
+      where: { id: itemId, serviceOrderId: orderId, shopId },
+      data: item,
+    });
+    return count > 0;
+  }
+
+  async deleteItem(shopId: string, orderId: string, itemId: string): Promise<boolean> {
+    const { count } = await this.database.serviceOrderItem.deleteMany({
+      where: { id: itemId, serviceOrderId: orderId, shopId },
+    });
+    return count > 0;
+  }
+
+  async hasOrdersFor(
+    shopId: string,
+    owner: { vehicleId: string } | { customerId: string }
+  ): Promise<boolean> {
+    return (await this.database.serviceOrder.count({ where: { shopId, ...owner } })) > 0;
+  }
+}
+
+function toSummary(row: SummaryRow): ServiceOrderSummary {
+  return {
+    id: row.id,
+    number: row.number,
+    status: row.status,
+    vehicle: row.vehicle,
+    customer: row.customer,
+    complaint: row.complaint,
+    total: row.total.toNumber(),
+    openedAt: row.openedAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+function toServiceOrder(row: DetailRow): ServiceOrder {
+  return {
+    ...toSummary(row),
+    odometerIn: row.odometerIn,
+    diagnosis: row.diagnosis,
+    notes: row.notes,
+    subtotal: row.subtotal.toNumber(),
+    tax: row.tax.toNumber(),
+    finishedAt: row.finishedAt,
+    deliveredAt: row.deliveredAt,
+    createdAt: row.createdAt,
+    items: row.items.map((item) => ({
+      id: item.id,
+      kind: item.kind,
+      serviceTypeId: item.serviceTypeId,
+      partId: item.partId,
+      description: item.description,
+      quantity: item.quantity.toNumber(),
+      unitPrice: item.unitPrice.toNumber(),
+      lineTotal: item.lineTotal.toNumber(),
+    })),
+  };
+}

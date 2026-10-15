@@ -35,7 +35,7 @@ export function ShopHeader({
               href={href}
               aria-current={href === activeHref ? 'page' : undefined}
               className={cn(
-                'text-muted-foreground hover:text-foreground flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm',
+                'text-muted-foreground hover:text-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm',
                 href === activeHref && 'bg-muted text-foreground font-medium'
               )}
             >
@@ -45,7 +45,7 @@ export function ShopHeader({
           ))}
         </nav>
         <div className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground hidden sm:inline">{userName}</span>
+          <span className="text-muted-foreground hidden xl:inline">{userName}</span>
           <Button variant="ghost" size="sm" onClick={onSignOut} disabled={isSigningOut}>
             <LogOutIcon />
             Salir

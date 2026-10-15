@@ -1,0 +1,104 @@
+'use client';
+
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  Textarea,
+} from '@core/ui';
+import type { ReactNode, SyntheticEvent } from 'react';
+
+import { isOpenOrderFormComplete, type OpenOrderFormData } from '../service-orders.types';
+
+interface OpenOrderDialogProps {
+  open: boolean;
+  formData: OpenOrderFormData;
+  isSaving: boolean;
+  /** The vehicle picker, built by the page so this dialog stays presentational. */
+  vehiclePicker: ReactNode;
+  onFormChange: (formData: OpenOrderFormData) => void;
+  onSubmit: () => void;
+  onClose: () => void;
+}
+
+export function OpenOrderDialog({
+  open,
+  formData,
+  isSaving,
+  vehiclePicker,
+  onFormChange,
+  onSubmit,
+  onClose,
+}: OpenOrderDialogProps) {
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSubmit();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onClose();
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-lg">
+        <form onSubmit={handleSubmit}>
+          <DialogHeader>
+            <DialogTitle>Nueva orden</DialogTitle>
+            <DialogDescription>
+              El cliente de la orden es el dueño actual del vehículo.
+            </DialogDescription>
+          </DialogHeader>
+          <FieldGroup className="py-4">
+            <Field>
+              <FieldLabel htmlFor="order-vehicle">Vehículo</FieldLabel>
+              {vehiclePicker}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="order-odometer">Kilometraje al ingresar</FieldLabel>
+              <Input
+                id="order-odometer"
+                inputMode="numeric"
+                value={formData.odometerIn}
+                onChange={(event) => {
+                  onFormChange({ ...formData, odometerIn: event.target.value });
+                }}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="order-complaint">Qué pide el cliente</FieldLabel>
+              <Textarea
+                id="order-complaint"
+                rows={3}
+                value={formData.complaint}
+                onChange={(event) => {
+                  onFormChange({ ...formData, complaint: event.target.value });
+                }}
+                placeholder="Ruido al frenar, service de los 50.000…"
+              />
+            </Field>
+          </FieldGroup>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={isSaving || !isOpenOrderFormComplete(formData)}>
+              {isSaving ? 'Abriendo…' : 'Abrir orden'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -2,15 +2,9 @@ import { createApp } from '../app.js';
 import type { MembershipRole } from '../domain/auth.js';
 import { hashPassword } from '../lib/password.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
-import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
-import { PartInMemoryRepository } from '../repositories/parts/index.js';
-import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
-import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
 import { AuthService } from '../services/auth.service.js';
-import { CustomerService } from '../services/customer.service.js';
-import { PartService } from '../services/part.service.js';
-import { ServiceTypeService } from '../services/service-type.service.js';
-import { VehicleService } from '../services/vehicle.service.js';
+
+import { createInMemoryServices } from './create-in-memory-services.js';
 
 const PASSWORD = 'secret-password';
 
@@ -37,24 +31,14 @@ export async function createTestApp() {
     });
   });
 
-  const customerRepository = new CustomerInMemoryRepository();
-  const vehicleRepository = new VehicleInMemoryRepository((shopId, customerId) => {
-    const owner = customerRepository.customers.find(
-      (customer) => customer.shopId === shopId && customer.id === customerId
-    );
-    return owner ? { id: owner.id, name: owner.name, phone: owner.phone } : undefined;
-  });
-
   const authService = new AuthService(authRepository, {
     accessTokenTtlSeconds: 900,
     refreshTokenTtlDays: 30,
   });
+  const { repositories, ...services } = createInMemoryServices();
   const app = createApp({
     authService,
-    customerService: new CustomerService(customerRepository),
-    vehicleService: new VehicleService(vehicleRepository, customerRepository),
-    serviceTypeService: new ServiceTypeService(new ServiceTypeInMemoryRepository()),
-    partService: new PartService(new PartInMemoryRepository()),
+    ...services,
     corsOrigin: '*',
     isLoggingEnabled: false,
   });
@@ -87,7 +71,7 @@ export async function createTestApp() {
     };
   };
 
-  return { app, signInAs, customerRepository, vehicleRepository };
+  return { app, signInAs, ...repositories };
 }
 
 export type ApiCaller = Awaited<ReturnType<Awaited<ReturnType<typeof createTestApp>>['signInAs']>>;

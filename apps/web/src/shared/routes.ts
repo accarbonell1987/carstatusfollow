@@ -5,4 +5,6 @@ export const routes = {
   vehicles: '/vehicles',
   serviceTypes: '/service-types',
   parts: '/parts',
+  serviceOrders: '/orders',
+  serviceOrder: (id: string) => `/orders/${id}`,
 } as const;
