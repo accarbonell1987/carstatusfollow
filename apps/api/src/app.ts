@@ -7,6 +7,7 @@ import { errorHandler } from './middleware/error-handler.js';
 import { createAccountRoutes } from './routes/account/account.routes.js';
 import { createAppointmentRoutes } from './routes/appointments/appointments.routes.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
+import { createCatalogRoutes } from './routes/catalog/catalog.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
 import { createHealthRoutes } from './routes/health/health.routes.js';
 import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes.js';
@@ -37,6 +38,7 @@ import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
 import type { ShopService } from './services/shop.service.js';
 import type { StaffService } from './services/staff.service.js';
+import type { StarterCatalogService } from './services/starter-catalog.service.js';
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
 import type { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import type { VehicleStickerService } from './services/vehicle-sticker.service.js';
@@ -49,6 +51,7 @@ export interface AppDependencies {
   vehiclePhotoService: VehiclePhotoService;
   serviceTypeService: ServiceTypeService;
   partService: PartService;
+  starterCatalogService: StarterCatalogService;
   serviceOrderService: ServiceOrderService;
   serviceOrderPhotoService: ServiceOrderPhotoService;
   maintenanceRuleService: MaintenanceRuleService;
@@ -77,6 +80,7 @@ export function createApp({
   vehiclePhotoService,
   serviceTypeService,
   partService,
+  starterCatalogService,
   serviceOrderService,
   serviceOrderPhotoService,
   maintenanceRuleService,
@@ -110,6 +114,7 @@ export function createApp({
   app.route('/api/vehicles', createVehiclePhotoRoutes(vehiclePhotoService, authService));
   app.route('/api/service-types', createServiceTypeRoutes(serviceTypeService, authService));
   app.route('/api/parts', createPartRoutes(partService, authService));
+  app.route('/api/catalog', createCatalogRoutes(starterCatalogService, authService));
   app.route('/api/service-orders', createServiceOrderRoutes(serviceOrderService, authService));
   app.route(
     '/api/service-orders',

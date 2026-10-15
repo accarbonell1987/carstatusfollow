@@ -1,6 +1,8 @@
 /**
  * Creates the first shop and its owner so the MVP can be used before there is a sign-up
- * flow. Idempotent: running it again updates the owner's name and password.
+ * flow. A new shop also gets the suggested starter catalog (prices at 0, plans off).
+ * Idempotent: running it again updates the owner's name and password and leaves the
+ * catalog alone.
  *
  *   pnpm --filter @app/api db:seed
  */
@@ -10,6 +12,8 @@ import { z } from 'zod';
 
 import { hashPassword } from '../lib/password.js';
 import { createPrismaClient } from '../lib/prisma.js';
+import { StarterCatalogPrismaRepository } from '../repositories/starter-catalog/index.js';
+import { StarterCatalogService } from '../services/starter-catalog.service.js';
 
 const SeedSchema = z.object({
   CARSTATUS_DATABASE_URL: z.string().min(1),
@@ -35,6 +39,7 @@ async function seed(): Promise<void> {
   const email = settings.SEED_OWNER_EMAIL.toLowerCase();
   const passwordHash = await hashPassword(settings.SEED_OWNER_PASSWORD);
 
+  const isNewShop = (await prisma.shop.findUnique({ where: { slug } })) === null;
   const shop = await prisma.shop.upsert({
     where: { slug },
     update: {},
@@ -50,6 +55,15 @@ async function seed(): Promise<void> {
     update: { role: 'owner' },
     create: { userId: user.id, shopId: shop.id, role: 'owner' },
   });
+  if (isNewShop) {
+    // Only on creation: a shop that already exists may have deleted entries on purpose.
+    const loaded = await new StarterCatalogService(
+      new StarterCatalogPrismaRepository(prisma)
+    ).apply(shop.id);
+    console.log(
+      `Starter catalog: ${String(loaded.serviceTypes.added)} services, ${String(loaded.parts.added)} parts, ${String(loaded.rules.added)} plans (off).`
+    );
+  }
   await prisma.$disconnect();
 
   console.log(`Shop "${shop.name}" (${shop.slug}) with owner ${user.email} is ready.`);
