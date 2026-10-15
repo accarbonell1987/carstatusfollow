@@ -5,6 +5,7 @@ import type {
   ServiceOrderChanges,
   ServiceOrderItemInput,
   ServiceOrderQuery,
+  ServiceOrderStatus,
   ServiceOrderSummary,
 } from '../../domain/service-order.js';
 import { normalizePlate } from '../../domain/vehicle.js';
@@ -70,6 +71,19 @@ export class ServiceOrderPrismaRepository implements ServiceOrderRepository {
       include: withDetail,
     });
     return row ? toServiceOrder(row) : null;
+  }
+
+  async listForVehicle(
+    shopId: string,
+    vehicleId: string,
+    statuses: readonly ServiceOrderStatus[]
+  ): Promise<ServiceOrder[]> {
+    const rows = await this.database.serviceOrder.findMany({
+      where: { shopId, vehicleId, status: { in: [...statuses] } },
+      include: withDetail,
+      orderBy: { openedAt: 'desc' },
+    });
+    return rows.map(toServiceOrder);
   }
 
   async create(shopId: string, input: NewServiceOrder): Promise<ServiceOrder> {

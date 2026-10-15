@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import {
   describeDue,
+  describeDueForCustomer,
   describeDueVehicle,
   formatCalendarDate,
   type MaintenanceDue,
@@ -12,13 +13,15 @@ import { DueActionsMenu } from './due-actions-menu';
 import { DueStatusBadge } from './due-status-badge';
 
 import { routes, usageUnitShortLabels } from '@/shared';
-import { DataTable, type DataTableColumn } from '@/shared/components';
+import { DataTable, WhatsAppButton, type DataTableColumn } from '@/shared/components';
 
 const numberFormat = new Intl.NumberFormat('es-AR');
 const dateFormat = new Intl.DateTimeFormat('es-AR');
 
 interface DueTableProps {
   items: MaintenanceDue[];
+  /** Signs the WhatsApp message. */
+  shopName: string;
   today: string;
   isLoading: boolean;
   emptyMessage: string;
@@ -32,6 +35,7 @@ interface DueTableProps {
 
 export function DueTable({
   items,
+  shopName,
   today,
   isLoading,
   emptyMessage,
@@ -78,7 +82,19 @@ export function DueTable({
           ) : (
             <span className="text-muted-foreground text-xs">Sin teléfono</span>
           )}
-          {due.customer.notifyOptIn ? null : (
+          {due.customer.notifyOptIn ? (
+            <div className="mt-1">
+              <WhatsAppButton
+                phone={due.customer.phone}
+                message={describeDueForCustomer(
+                  due,
+                  shopName,
+                  usageUnitShortLabels[due.vehicle.usageUnit]
+                )}
+                label="WhatsApp"
+              />
+            </div>
+          ) : (
             <span className="text-muted-foreground text-xs">No quiere recibir avisos</span>
           )}
         </div>

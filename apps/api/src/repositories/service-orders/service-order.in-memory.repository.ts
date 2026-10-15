@@ -6,6 +6,7 @@ import type {
   ServiceOrderItem,
   ServiceOrderItemInput,
   ServiceOrderQuery,
+  ServiceOrderStatus,
   ServiceOrderSummary,
 } from '../../domain/service-order.js';
 import { normalizePlate } from '../../domain/vehicle.js';
@@ -56,6 +57,24 @@ export class ServiceOrderInMemoryRepository implements ServiceOrderRepository {
   findById(shopId: string, id: string): Promise<ServiceOrder | null> {
     const found = this.find(shopId, id);
     return Promise.resolve(found ? toServiceOrder(found) : null);
+  }
+
+  listForVehicle(
+    shopId: string,
+    vehicleId: string,
+    statuses: readonly ServiceOrderStatus[]
+  ): Promise<ServiceOrder[]> {
+    return Promise.resolve(
+      this.orders
+        .filter(
+          (order) =>
+            order.shopId === shopId &&
+            order.vehicle.id === vehicleId &&
+            statuses.includes(order.status)
+        )
+        .sort((first, second) => second.openedAt.getTime() - first.openedAt.getTime())
+        .map(toServiceOrder)
+    );
   }
 
   create(shopId: string, input: NewServiceOrder): Promise<ServiceOrder> {

@@ -56,3 +56,8 @@ export {
   type ServiceOrderExtensions,
 } from './service-order.extensions';
 export { createMaintenanceExtensions, type MaintenanceExtensions } from './maintenance.extensions';
+export {
+  createVehicleExtensions,
+  type FileGetter,
+  type VehicleExtensions,
+} from './vehicle.extensions';

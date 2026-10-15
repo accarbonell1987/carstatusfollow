@@ -1,5 +1,5 @@
 import { Button } from '@core/ui';
-import { HistoryIcon, XIcon } from 'lucide-react';
+import { FileDownIcon, HistoryIcon, XIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { describeVehicle, type ServiceOrderSummary } from '../service-orders.types';
@@ -10,10 +10,18 @@ interface OrderHistoryBannerProps {
   kind: 'vehicle' | 'customer';
   /** Any order in the history; every one shares the vehicle or customer, so it names it. */
   sample: ServiceOrderSummary | undefined;
+  /** Only for a vehicle's history: it downloads the PDF to hand to the customer. */
+  onDownload?: (() => void) | undefined;
+  isDownloading?: boolean | undefined;
 }
 
 /** Says whose history the list shows and how to go back to every order. */
-export function OrderHistoryBanner({ kind, sample }: OrderHistoryBannerProps) {
+export function OrderHistoryBanner({
+  kind,
+  sample,
+  onDownload,
+  isDownloading = false,
+}: OrderHistoryBannerProps) {
   const subject = sample
     ? kind === 'vehicle'
       ? describeVehicle(sample.vehicle)
@@ -28,12 +36,20 @@ export function OrderHistoryBanner({ kind, sample }: OrderHistoryBannerProps) {
         <HistoryIcon className="text-primary h-4 w-4" />
         Historial de <strong>{subject}</strong>
       </span>
-      <Button variant="ghost" size="sm" asChild>
-        <Link href={routes.serviceOrders}>
-          <XIcon />
-          Ver todas las órdenes
-        </Link>
-      </Button>
+      <div className="flex items-center gap-1">
+        {onDownload ? (
+          <Button variant="ghost" size="sm" onClick={onDownload} disabled={isDownloading}>
+            <FileDownIcon />
+            {isDownloading ? 'Generando…' : 'Descargar PDF'}
+          </Button>
+        ) : null}
+        <Button variant="ghost" size="sm" asChild>
+          <Link href={routes.serviceOrders}>
+            <XIcon />
+            Ver todas las órdenes
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

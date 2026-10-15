@@ -15,3 +15,5 @@ export type { DataTableColumn, DataTableProps } from './data-table';
 
 export { SearchPicker } from './search-picker';
 export type { SearchOption, SearchPickerProps } from './search-picker';
+
+export { WhatsAppButton } from './whatsapp-button';

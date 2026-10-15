@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   describeDue,
+  describeDueForCustomer,
   describeInterval,
   isRuleFormComplete,
   parseWholeNumber,
@@ -84,5 +85,43 @@ describe('plan form', () => {
 describe('addDays', () => {
   it('crosses month ends', () => {
     expect(addDays('2026-10-28', 7)).toBe('2026-11-04');
+  });
+});
+
+describe('describeDueForCustomer', () => {
+  const due = {
+    id: 'due-1',
+    status: 'overdue' as const,
+    vehicle: {
+      id: 'vehicle-1',
+      make: 'Fiat',
+      model: 'Cronos',
+      plate: 'AB123CD',
+      usageUnit: 'km' as const,
+      currentOdometer: 56000,
+    },
+    customer: { id: 'customer-1', name: 'Ana', phone: '11 5555-0123', notifyOptIn: true },
+    serviceType: { id: 'oil', name: 'Cambio de aceite' },
+    ruleId: 'rule-1',
+    lastDoneAt: '2026-04-15T12:00:00Z',
+    lastDoneOdometer: 45200,
+    dueOdometer: 55200,
+    dueDate: '2026-10-15',
+    distanceLeft: -800,
+    daysLeft: 0,
+    snoozed: false,
+    snoozedUntil: null,
+  };
+
+  it('names the service, both targets and the urgency', () => {
+    expect(describeDueForCustomer(due, 'Taller Norte', 'km')).toBe(
+      'Hola Ana, te escribimos de Taller Norte. A tu Fiat Cronos patente AB123CD le toca cambio de aceite y ya está vencido (a los 55.200 km o el 15/10/2026, lo que llegue primero). ¿Querés que te reservemos un turno?'
+    );
+  });
+
+  it('leaves out a target the reminder does not have', () => {
+    expect(
+      describeDueForCustomer({ ...due, status: 'due', dueOdometer: null }, 'Taller Norte', 'km')
+    ).toContain('le toca cambio de aceite pronto (el 15/10/2026).');
   });
 });

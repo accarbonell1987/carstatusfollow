@@ -5,6 +5,7 @@ import type {
   ServiceOrderChanges,
   ServiceOrderItemInput,
   ServiceOrderQuery,
+  ServiceOrderStatus,
   ServiceOrderSummary,
 } from '../../domain/service-order.js';
 
@@ -12,6 +13,12 @@ import type {
 export interface ServiceOrderRepository {
   list(shopId: string, query: PageQuery & ServiceOrderQuery): Promise<Page<ServiceOrderSummary>>;
   findById(shopId: string, id: string): Promise<ServiceOrder | null>;
+  /** A vehicle's orders in these statuses, with items, newest first: its service history. */
+  listForVehicle(
+    shopId: string,
+    vehicleId: string,
+    statuses: readonly ServiceOrderStatus[]
+  ): Promise<ServiceOrder[]>;
   /** Takes the shop's next order number in the same transaction that creates the order. */
   create(shopId: string, input: NewServiceOrder): Promise<ServiceOrder>;
   update(shopId: string, id: string, changes: ServiceOrderChanges): Promise<ServiceOrder | null>;

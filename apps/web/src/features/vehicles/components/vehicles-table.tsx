@@ -1,5 +1,5 @@
 import { Badge, Button } from '@core/ui';
-import { PencilIcon, Trash2Icon } from 'lucide-react';
+import { FileDownIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 
 import { usageUnitShortLabels, vehicleTypeLabels } from '../vehicles.constants';
 import type { Vehicle } from '../vehicles.types';
@@ -11,11 +11,20 @@ interface VehiclesTableProps {
   isLoading: boolean;
   onEdit?: ((vehicle: Vehicle) => void) | undefined;
   onDelete?: ((vehicle: Vehicle) => void) | undefined;
+  onDownloadHistory: (vehicle: Vehicle) => void;
+  downloadingId: string | null;
 }
 
 const numberFormat = new Intl.NumberFormat('es-AR');
 
-export function VehiclesTable({ vehicles, isLoading, onEdit, onDelete }: VehiclesTableProps) {
+export function VehiclesTable({
+  vehicles,
+  isLoading,
+  onEdit,
+  onDelete,
+  onDownloadHistory,
+  downloadingId,
+}: VehiclesTableProps) {
   const columns: DataTableColumn<Vehicle>[] = [
     {
       key: 'plate',
@@ -64,42 +73,52 @@ export function VehiclesTable({ vehicles, isLoading, onEdit, onDelete }: Vehicle
     },
   ];
 
-  if (onEdit || onDelete) {
-    columns.push({
-      key: 'actions',
-      header: '',
-      align: 'right',
-      width: 'w-24',
-      render: (vehicle) => (
-        <div className="flex justify-end gap-1">
-          {onEdit ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Editar ${vehicle.make} ${vehicle.model}`}
-              onClick={() => {
-                onEdit(vehicle);
-              }}
-            >
-              <PencilIcon />
-            </Button>
-          ) : null}
-          {onDelete ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Borrar ${vehicle.make} ${vehicle.model}`}
-              onClick={() => {
-                onDelete(vehicle);
-              }}
-            >
-              <Trash2Icon />
-            </Button>
-          ) : null}
-        </div>
-      ),
-    });
-  }
+  columns.push({
+    key: 'actions',
+    header: '',
+    align: 'right',
+    width: 'w-32',
+    render: (vehicle) => (
+      <div className="flex justify-end gap-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`Descargar historial de ${vehicle.make} ${vehicle.model}`}
+          title="Descargar historial (PDF)"
+          disabled={downloadingId === vehicle.id}
+          onClick={() => {
+            onDownloadHistory(vehicle);
+          }}
+        >
+          <FileDownIcon />
+        </Button>
+        {onEdit ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Editar ${vehicle.make} ${vehicle.model}`}
+            onClick={() => {
+              onEdit(vehicle);
+            }}
+          >
+            <PencilIcon />
+          </Button>
+        ) : null}
+        {onDelete ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Borrar ${vehicle.make} ${vehicle.model}`}
+            onClick={() => {
+              onDelete(vehicle);
+            }}
+          >
+            <Trash2Icon />
+          </Button>
+        ) : null}
+      </div>
+    ),
+  });
 
   return (
     <DataTable

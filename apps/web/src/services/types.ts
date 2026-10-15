@@ -9,6 +9,7 @@ import type {
   MaintenanceExtensions,
   ServiceOrderExtensions,
   SessionExtensions,
+  VehicleExtensions,
 } from './extensions';
 
 import type {
@@ -45,7 +46,7 @@ import type {
 export interface DomainServices {
   session: CrudService<Session, never, never> & SessionExtensions;
   customers: CrudService<Customer, CustomerCreate, CustomerUpdate>;
-  vehicles: CrudService<Vehicle, VehicleCreate, VehicleUpdate>;
+  vehicles: CrudService<Vehicle, VehicleCreate, VehicleUpdate> & VehicleExtensions;
   serviceTypes: CrudService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>;
   parts: CrudService<Part, PartCreate, PartUpdate>;
   serviceOrders: CrudService<ServiceOrderSummary, ServiceOrderCreate, ServiceOrderUpdate> &

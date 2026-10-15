@@ -11,13 +11,15 @@ import {
   createMaintenanceExtensions,
   createServiceOrderExtensions,
   createSessionExtensions,
+  createVehicleExtensions,
   type MaintenanceExtensions,
   type ServiceOrderExtensions,
   type SessionExtensions,
+  type VehicleExtensions,
 } from './extensions';
 import type { DomainServices } from './types';
 
-import { coreServices, postForm } from '@/lib/services';
+import { coreServices, getFile, postForm } from '@/lib/services';
 import type {
   Customer,
   CustomerCreate,
@@ -61,7 +63,10 @@ export function getDomainServices(): DomainServices {
         createSessionExtensions
       ),
       customers: createService<Customer, CustomerCreate, CustomerUpdate>('/customers'),
-      vehicles: createService<Vehicle, VehicleCreate, VehicleUpdate>('/vehicles'),
+      vehicles: createService<Vehicle, VehicleCreate, VehicleUpdate, VehicleExtensions>(
+        '/vehicles',
+        createVehicleExtensions(getFile)
+      ),
       serviceTypes: createService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>(
         '/service-types'
       ),

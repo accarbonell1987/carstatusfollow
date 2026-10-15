@@ -1,6 +1,7 @@
-import { parseMoneyInput } from '@/shared';
+import { formatMoney, parseMoneyInput } from '@/shared';
 import type { SearchOption } from '@/shared/components';
 import type {
+  ServiceOrder,
   ServiceOrderCreate,
   ServiceOrderItem,
   ServiceOrderItemCreate,
@@ -110,6 +111,30 @@ export function formatDecimalInput(value: number): string {
 export function describeVehicle(vehicle: ServiceOrderSummary['vehicle']): string {
   const name = `${vehicle.make} ${vehicle.model}`;
   return vehicle.plate ? `${name} · ${vehicle.plate}` : name;
+}
+
+/**
+ * What the shop tells the customer about the order, by status, ready to send by WhatsApp.
+ * The person sending it can still edit it before pressing send.
+ */
+export function describeOrderForCustomer(
+  order: Pick<ServiceOrder, 'number' | 'status' | 'total' | 'vehicle' | 'customer'>,
+  shopName: string,
+  currency: string
+): string {
+  const vehicle = order.vehicle.plate
+    ? `${order.vehicle.make} ${order.vehicle.model} patente ${order.vehicle.plate}`
+    : `${order.vehicle.make} ${order.vehicle.model}`;
+  const number = `orden #${String(order.number)}`;
+  const news: Record<ServiceOrderStatus, string> = {
+    received: `Recibimos tu ${vehicle} (${number}). Te avisamos cuando tengamos novedades.`,
+    in_progress: `Ya estamos trabajando en tu ${vehicle} (${number}). Te avisamos cuando esté listo.`,
+    waiting_parts: `Tu ${vehicle} (${number}) está esperando repuestos. Te avisamos apenas lleguen.`,
+    finished: `Tu ${vehicle} ya está listo para retirar (${number}). Total: ${formatMoney(order.total, currency)}.`,
+    delivered: `Gracias por confiarnos tu ${vehicle}. Cualquier consulta sobre la ${number}, escribinos.`,
+    cancelled: `Te escribimos por la ${number} de tu ${vehicle}.`,
+  };
+  return `Hola ${order.customer.name}, te escribimos de ${shopName}. ${news[order.status]}`;
 }
 
 export function isOrderEditable(status: ServiceOrderStatus): boolean {

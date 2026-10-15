@@ -147,3 +147,32 @@ export function describeDueVehicle(vehicle: MaintenanceDue['vehicle']): string {
   const name = `${vehicle.make} ${vehicle.model}`;
   return vehicle.plate ? `${name} · ${vehicle.plate}` : name;
 }
+
+/**
+ * The reminder the shop sends the customer, ready for WhatsApp. It names both targets so
+ * the customer knows why now.
+ */
+export function describeDueForCustomer(
+  due: MaintenanceDue,
+  shopName: string,
+  distanceUnit: string
+): string {
+  const { vehicle } = due;
+  const name = vehicle.plate
+    ? `${vehicle.make} ${vehicle.model} patente ${vehicle.plate}`
+    : `${vehicle.make} ${vehicle.model}`;
+  const urgency = { overdue: ' y ya está vencido', due: ' pronto', upcoming: '' }[due.status];
+  const targets = [
+    due.dueOdometer === null
+      ? null
+      : `a los ${numberFormat.format(due.dueOdometer)} ${distanceUnit}`,
+    due.dueDate === null ? null : `el ${formatCalendarDate(due.dueDate)}`,
+  ].filter((target): target is string => target !== null);
+  const when =
+    targets.length === 2
+      ? ` (${targets.join(' o ')}, lo que llegue primero)`
+      : targets.length === 1
+        ? ` (${targets[0] ?? ''})`
+        : '';
+  return `Hola ${due.customer.name}, te escribimos de ${shopName}. A tu ${name} le toca ${due.serviceType.name.toLowerCase()}${urgency}${when}. ¿Querés que te reservemos un turno?`;
+}
