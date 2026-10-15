@@ -2,6 +2,7 @@ import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
 import { HistoryIcon } from 'lucide-react';
 import Link from 'next/link';
 
+import { getVehicleColorHex } from '../vehicle-colors';
 import { usageUnitShortLabels, vehicleTypeLabels } from '../vehicles.constants';
 import type { Vehicle } from '../vehicles.types';
 
@@ -28,7 +29,9 @@ export function VehicleSummaryCard({ vehicle, historyHref }: VehicleSummaryCardP
       label: 'Uso actual',
       value: `${numberFormat.format(vehicle.currentOdometer)} ${usageUnitShortLabels[vehicle.usageUnit]}`,
     },
-    ...(vehicle.color ? [{ label: 'Color', value: vehicle.color }] : []),
+    ...(vehicle.color
+      ? [{ label: 'Color', value: <VehicleColorName name={vehicle.color} /> }]
+      : []),
     ...(vehicle.vin ? [{ label: 'VIN', value: vehicle.vin }] : []),
   ];
 
@@ -58,5 +61,22 @@ export function VehicleSummaryCard({ vehicle, historyHref }: VehicleSummaryCardP
         {vehicle.notes ? <p className="text-muted-foreground text-sm">{vehicle.notes}</p> : null}
       </CardContent>
     </Card>
+  );
+}
+
+/** The saved name, with its swatch when it is one of the palette's. */
+function VehicleColorName({ name }: { name: string }) {
+  const hex = getVehicleColorHex(name);
+  return (
+    <span className="inline-flex items-center gap-2">
+      {hex ? (
+        <span
+          aria-hidden
+          className="border-border size-3.5 rounded-full border"
+          style={{ backgroundColor: hex }}
+        />
+      ) : null}
+      {name}
+    </span>
   );
 }
