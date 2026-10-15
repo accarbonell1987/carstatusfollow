@@ -11,6 +11,7 @@ import {
   ServiceOrderItemSchema,
   ServiceOrderStatusSchema,
 } from '../service-orders/service-orders.schemas.js';
+import { ShopSchema } from '../shop/shop.schemas.js';
 import { UsageUnitSchema, VehicleTypeSchema } from '../vehicles/vehicles.schemas.js';
 
 export const VehicleCodeParamSchema = z.object({
@@ -101,7 +102,7 @@ export const PortalOverviewResponseSchema = z
   .object({
     success: z.literal(true),
     data: z.object({
-      shop: z.object({ name: z.string(), currency: z.string() }),
+      shop: ShopSchema.omit({ timezone: true }),
       customer: z.object({ name: z.string() }),
       vehicles: z.array(PortalVehicleSchema),
     }),

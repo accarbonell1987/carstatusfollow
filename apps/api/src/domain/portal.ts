@@ -1,5 +1,6 @@
 import type { MaintenanceDue } from './maintenance.js';
 import type { ServiceOrder, ServiceOrderStatus } from './service-order.js';
+import type { ShopContact } from './shop.js';
 import type { UsageUnit, VehicleType } from './vehicle.js';
 
 /** Who is calling the portal: a customer of one shop, signed in on one device. */
@@ -82,7 +83,7 @@ export interface PortalVehicle {
 }
 
 export interface PortalOverview {
-  shop: { name: string; currency: string };
+  shop: ShopContact & { currency: string };
   customer: { name: string };
   vehicles: PortalVehicle[];
 }

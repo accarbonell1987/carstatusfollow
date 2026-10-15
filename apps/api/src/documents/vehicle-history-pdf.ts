@@ -75,11 +75,15 @@ function writeHeader(doc: PDFKit.PDFDocument, history: VehicleHistory, format: F
   const { shop, vehicle, generatedAt } = history;
   const unit = unitLabels[vehicle.usageUnit];
   doc.font('Helvetica-Bold').fontSize(18).text(shop.name);
-  doc
-    .font('Helvetica')
-    .fontSize(10)
-    .fillColor(MUTED)
-    .text(`Historial de mantenimiento · Emitido el ${format.date(generatedAt)}`);
+  doc.font('Helvetica').fontSize(10).fillColor(MUTED);
+  if (shop.slogan) {
+    doc.font('Helvetica-Oblique').text(shop.slogan).font('Helvetica');
+  }
+  const contact = [shop.address, shop.phone].filter((line): line is string => line !== null);
+  if (contact.length > 0) {
+    doc.text(contact.join(' · '));
+  }
+  doc.text(`Historial de mantenimiento · Emitido el ${format.date(generatedAt)}`);
   doc.moveDown(1.2);
 
   doc.fillColor('black').font('Helvetica-Bold').fontSize(14).text(describeVehicle(vehicle));

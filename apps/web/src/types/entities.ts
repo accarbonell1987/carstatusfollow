@@ -68,6 +68,34 @@ export interface PasswordChange {
   newPassword: string;
 }
 
+// ─── Shop ──────────────────────────────────────────────
+
+/** Where the shop is, for the map in the customer portal. */
+export interface ShopLocation {
+  latitude: number;
+  longitude: number;
+}
+
+/** What the owner tells customers about the shop. Mirrors `PUT /shop`. */
+export interface ShopContact {
+  name: string;
+  slogan: string | null;
+  address: string | null;
+  phone: string | null;
+  location: ShopLocation | null;
+}
+
+/** Mirrors `GET /shop`. */
+export interface Shop extends ShopContact {
+  currency: string;
+  timezone: string;
+}
+
+/** The resource behind `/shop`. Like Session, it has no CRUD; every call is an extension. */
+export interface ShopResource {
+  id: string;
+}
+
 // ─── Customers ─────────────────────────────────────────
 
 export type CustomerKind = 'person' | 'company';
@@ -403,7 +431,7 @@ export interface PortalVehicle {
 
 /** Mirrors `GET /portal/me`. */
 export interface PortalOverview {
-  shop: { name: string; currency: string };
+  shop: ShopContact & { currency: string };
   customer: { name: string };
   vehicles: PortalVehicle[];
 }

@@ -3,7 +3,7 @@
 import { CarIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { AppointmentsCard, PortalMessage, VehicleCard } from './components';
+import { AppointmentsCard, PortalMessage, ShopContactCard, VehicleCard } from './components';
 import { usePortalAppointments } from './hooks';
 import { APPOINTMENTS_SHOWN } from './portal.constants';
 
@@ -20,11 +20,14 @@ export function PortalHomePage() {
 
   if (overview.vehicles.length === 0) {
     return (
-      <PortalMessage
-        icon={CarIcon}
-        title={`Hola, ${firstName}`}
-        description={`${overview.shop.name} todavía no tiene vehículos tuyos registrados.`}
-      />
+      <>
+        <PortalMessage
+          icon={CarIcon}
+          title={`Hola, ${firstName}`}
+          description={`${overview.shop.name} todavía no tiene vehículos tuyos registrados.`}
+        />
+        <ShopContactCard shop={overview.shop} />
+      </>
     );
   }
 
@@ -52,6 +55,7 @@ export function PortalHomePage() {
         <VehicleCard key={vehicle.id} vehicle={vehicle} />
       ))}
       <p className="text-muted-foreground text-sm">Para pedir un turno, entrá a tu vehículo.</p>
+      <ShopContactCard shop={overview.shop} />
     </>
   );
 }

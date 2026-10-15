@@ -6,6 +6,7 @@ import {
   HomeIcon,
   PackageIcon,
   UserCogIcon,
+  StoreIcon,
   UsersIcon,
   WrenchIcon,
   type LucideIcon,
@@ -33,4 +34,5 @@ export const navigationItems: NavigationItem[] = [
   { href: routes.serviceTypes, label: 'Servicios', icon: WrenchIcon },
   { href: routes.parts, label: 'Repuestos', icon: PackageIcon },
   { href: routes.staff, label: 'Equipo', icon: UserCogIcon, isOwnerOnly: true },
+  { href: routes.shopSettings, label: 'Taller', icon: StoreIcon },
 ];

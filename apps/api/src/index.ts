@@ -32,6 +32,7 @@ import { ServiceOrderPhotoService } from './services/service-order-photo.service
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
 import { StaffService } from './services/staff.service.js';
+import { ShopService } from './services/shop.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
 import { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import { VehicleService } from './services/vehicle.service.js';
@@ -160,6 +161,7 @@ const app = createApp({
   }),
   staffService: new StaffService(staffRepository),
   accountService: new AccountService(staffRepository),
+  shopService: new ShopService(shopRepository),
   corsOrigin: config.CORS_ORIGIN,
 });
 

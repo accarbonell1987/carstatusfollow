@@ -16,5 +16,7 @@ export function usePermissions() {
     canConfigureMaintenance: isOwner,
     /** Who works in the shop, and as what. */
     canManageStaff: isOwner,
+    /** What customers see about the shop is the owner's call too. */
+    canConfigureShop: isOwner,
   };
 }

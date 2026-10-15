@@ -19,6 +19,7 @@ import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/ser
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
 import { createStaffRoutes } from './routes/staff/staff.routes.js';
+import { createShopRoutes } from './routes/shop/shop.routes.js';
 import { createVehicleHistoryRoutes } from './routes/vehicle-history/vehicle-history.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
 import type { AccountService } from './services/account.service.js';
@@ -34,6 +35,7 @@ import type { ServiceOrderPhotoService } from './services/service-order-photo.se
 import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
 import type { StaffService } from './services/staff.service.js';
+import type { ShopService } from './services/shop.service.js';
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
 import type { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import type { VehicleService } from './services/vehicle.service.js';
@@ -55,6 +57,7 @@ export interface AppDependencies {
   appointmentService: AppointmentService;
   staffService: StaffService;
   accountService: AccountService;
+  shopService: ShopService;
   corsOrigin: string;
   /** Request logging is noise in tests. */
   isLoggingEnabled?: boolean | undefined;
@@ -81,6 +84,7 @@ export function createApp({
   appointmentService,
   staffService,
   accountService,
+  shopService,
   corsOrigin,
   isLoggingEnabled = true,
 }: AppDependencies): OpenAPIHono {
@@ -95,6 +99,7 @@ export function createApp({
   app.route('/api/auth', createAuthRoutes(authService));
   app.route('/api/account', createAccountRoutes(accountService, authService));
   app.route('/api/staff', createStaffRoutes(staffService, authService));
+  app.route('/api/shop', createShopRoutes(shopService, authService));
   app.route('/api/customers', createCustomerRoutes(customerService, authService));
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));
   app.route('/api/vehicles', createVehicleHistoryRoutes(vehicleHistoryService, authService));
