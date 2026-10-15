@@ -12,6 +12,7 @@ import { MaintenanceRulePrismaRepository } from './repositories/maintenance-rule
 import { MaintenanceSettingsPrismaRepository } from './repositories/maintenance-settings/index.js';
 import { PartPrismaRepository } from './repositories/parts/index.js';
 import { PortalPrismaRepository } from './repositories/portal/index.js';
+import { RepairJobPrismaRepository } from './repositories/repair-jobs/index.js';
 import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-photos/index.js';
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
@@ -31,6 +32,7 @@ import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { PartService } from './services/part.service.js';
 import { PortalAccessService } from './services/portal-access.service.js';
 import { PortalService } from './services/portal.service.js';
+import { RepairJobService } from './services/repair-job.service.js';
 import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
@@ -147,6 +149,15 @@ async function importCuratedVehicleCatalog(): Promise<void> {
 }
 void importCuratedVehicleCatalog();
 
+const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
+  vehicles: vehicleRepository,
+  serviceTypes: serviceTypeRepository,
+  parts: partRepository,
+  photos: serviceOrderPhotoService,
+  maintenance: maintenanceDueService,
+  notifications: customerNotificationService,
+});
+
 const app = createApp({
   authService,
   customerService: new CustomerService(customerRepository, serviceOrderRepository),
@@ -161,15 +172,12 @@ const app = createApp({
   serviceTypeService: new ServiceTypeService(serviceTypeRepository),
   partService: new PartService(partRepository),
   starterCatalogService: new StarterCatalogService(new StarterCatalogPrismaRepository(prisma)),
-  serviceOrderService: new ServiceOrderService(serviceOrderRepository, {
-    vehicles: vehicleRepository,
-    serviceTypes: serviceTypeRepository,
-    parts: partRepository,
-    photos: serviceOrderPhotoService,
-    maintenance: maintenanceDueService,
-    notifications: customerNotificationService,
-  }),
+  serviceOrderService,
   serviceOrderPhotoService,
+  repairJobService: new RepairJobService(new RepairJobPrismaRepository(prisma), {
+    vehicles: vehicleRepository,
+    orders: serviceOrderService,
+  }),
   maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
     serviceTypes: serviceTypeRepository,
   }),

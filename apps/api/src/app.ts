@@ -16,6 +16,7 @@ import { createPartRoutes } from './routes/parts/parts.routes.js';
 import { createPortalRoutes } from './routes/portal/portal.routes.js';
 import { createPortalAppointmentRoutes } from './routes/portal-appointments/portal-appointments.routes.js';
 import { createPortalSharingRoutes } from './routes/portal-sharing/portal-sharing.routes.js';
+import { createRepairJobRoutes } from './routes/repair-jobs/repair-jobs.routes.js';
 import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/service-order-photos.routes.js';
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
@@ -34,6 +35,7 @@ import type { MaintenanceRuleService } from './services/maintenance-rule.service
 import type { PartService } from './services/part.service.js';
 import type { PortalAccessService } from './services/portal-access.service.js';
 import type { PortalService } from './services/portal.service.js';
+import type { RepairJobService } from './services/repair-job.service.js';
 import type { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
@@ -57,6 +59,7 @@ export interface AppDependencies {
   starterCatalogService: StarterCatalogService;
   serviceOrderService: ServiceOrderService;
   serviceOrderPhotoService: ServiceOrderPhotoService;
+  repairJobService: RepairJobService;
   maintenanceRuleService: MaintenanceRuleService;
   maintenanceDueService: MaintenanceDueService;
   vehicleHistoryService: VehicleHistoryService;
@@ -89,6 +92,7 @@ export function createApp({
   starterCatalogService,
   serviceOrderService,
   serviceOrderPhotoService,
+  repairJobService,
   maintenanceRuleService,
   maintenanceDueService,
   vehicleHistoryService,
@@ -128,6 +132,7 @@ export function createApp({
     '/api/service-orders',
     createServiceOrderPhotoRoutes(serviceOrderPhotoService, authService)
   );
+  app.route('/api/repair-jobs', createRepairJobRoutes(repairJobService, authService));
   app.route(
     '/api/maintenance-rules',
     createMaintenanceRuleRoutes(maintenanceRuleService, authService)

@@ -1,3 +1,4 @@
+import { roundMoney } from '../domain/service-order.js';
 import { InMemoryMailer } from '../mail/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
@@ -6,6 +7,7 @@ import { MaintenanceRuleInMemoryRepository } from '../repositories/maintenance-r
 import { MaintenanceSettingsInMemoryRepository } from '../repositories/maintenance-settings/index.js';
 import { PartInMemoryRepository } from '../repositories/parts/index.js';
 import { PortalInMemoryRepository } from '../repositories/portal/index.js';
+import { RepairJobInMemoryRepository } from '../repositories/repair-jobs/index.js';
 import { ServiceOrderPhotoInMemoryRepository } from '../repositories/service-order-photos/index.js';
 import { ServiceOrderInMemoryRepository } from '../repositories/service-orders/index.js';
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
@@ -22,6 +24,7 @@ import { MaintenanceRuleService } from '../services/maintenance-rule.service.js'
 import { PartService } from '../services/part.service.js';
 import { PortalAccessService } from '../services/portal-access.service.js';
 import { PortalService } from '../services/portal.service.js';
+import { RepairJobService } from '../services/repair-job.service.js';
 import { ServiceOrderPhotoService } from '../services/service-order-photo.service.js';
 import { ServiceOrderService } from '../services/service-order.service.js';
 import { ServiceTypeService } from '../services/service-type.service.js';
@@ -171,6 +174,54 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
 
   const vehicleCatalogRepository = new VehicleCatalogInMemoryRepository();
 
+  const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
+    vehicles: vehicleRepository,
+    serviceTypes: serviceTypeRepository,
+    parts: partRepository,
+    photos: serviceOrderPhotoService,
+    maintenance: maintenanceDueService,
+    notifications: customerNotificationService,
+  });
+  const repairJobRepository = new RepairJobInMemoryRepository(
+    (shopId, input) => {
+      const vehicle = vehicleRepository.vehicles.find(
+        (stored) => stored.shopId === shopId && stored.id === input.vehicleId
+      );
+      const customer = customerRepository.customers.find(
+        (stored) => stored.shopId === shopId && stored.id === input.customerId
+      );
+      if (!vehicle || !customer) {
+        throw new Error('Test data: the repair needs a vehicle and customer of the same shop');
+      }
+      return {
+        vehicle: { id: vehicle.id, make: vehicle.make, model: vehicle.model, plate: vehicle.plate },
+        customer: { id: customer.id, name: customer.name, phone: customer.phone },
+      };
+    },
+    async (shopId, id) => {
+      const order = await serviceOrderRepository.findById(shopId, id);
+      if (!order) {
+        return null;
+      }
+      const totalOf = (kind: 'labor' | 'part') =>
+        roundMoney(
+          order.items
+            .filter((item) => item.kind === kind)
+            .reduce((sum, item) => sum + item.lineTotal, 0)
+        );
+      return {
+        id: order.id,
+        number: order.number,
+        status: order.status,
+        total: order.total,
+        laborTotal: totalOf('labor'),
+        partsTotal: totalOf('part'),
+        openedAt: order.openedAt,
+        finishedAt: order.finishedAt,
+      };
+    }
+  );
+
   return {
     customerService: new CustomerService(customerRepository, serviceOrderRepository),
     vehicleService: new VehicleService(
@@ -190,15 +241,12 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
         rules: maintenanceRuleRepository,
       })
     ),
-    serviceOrderService: new ServiceOrderService(serviceOrderRepository, {
-      vehicles: vehicleRepository,
-      serviceTypes: serviceTypeRepository,
-      parts: partRepository,
-      photos: serviceOrderPhotoService,
-      maintenance: maintenanceDueService,
-      notifications: customerNotificationService,
-    }),
+    serviceOrderService,
     serviceOrderPhotoService,
+    repairJobService: new RepairJobService(repairJobRepository, {
+      vehicles: vehicleRepository,
+      orders: serviceOrderService,
+    }),
     maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
       serviceTypes: serviceTypeRepository,
     }),

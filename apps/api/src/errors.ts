@@ -295,3 +295,49 @@ export class CurrentPasswordIncorrectError extends AppError {
     super(400, 'CURRENT_PASSWORD_INCORRECT', 'The current password is not correct');
   }
 }
+
+// ─── Repairs ───────────────────────────────────────────
+
+export class RepairJobClosedError extends AppError {
+  constructor() {
+    super(409, 'REPAIR_JOB_CLOSED', 'The repair was cancelled; reopen it first');
+  }
+}
+
+export class RepairJobHasOrdersError extends AppError {
+  constructor() {
+    super(409, 'REPAIR_JOB_HAS_ORDERS', 'Stages of this repair have orders; unlink them first');
+  }
+}
+
+export class RepairStageHasOrderError extends AppError {
+  constructor() {
+    super(409, 'REPAIR_STAGE_HAS_ORDER', 'The stage already has an order');
+  }
+}
+
+export class RepairOrderAlreadyLinkedError extends AppError {
+  constructor() {
+    super(409, 'REPAIR_ORDER_ALREADY_LINKED', 'The order already belongs to a repair stage');
+  }
+}
+
+export class RepairOrderOtherVehicleError extends AppError {
+  constructor() {
+    super(409, 'REPAIR_ORDER_OTHER_VEHICLE', 'The order is for another vehicle');
+  }
+}
+
+export class LastRepairStageError extends AppError {
+  constructor() {
+    super(409, 'LAST_REPAIR_STAGE', 'A repair keeps at least one stage');
+  }
+}
+
+export class RepairStageLimitReachedError extends AppError {
+  constructor(limit: number) {
+    super(409, 'REPAIR_STAGE_LIMIT_REACHED', `A repair can have up to ${String(limit)} stages`, {
+      limit,
+    });
+  }
+}
