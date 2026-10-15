@@ -4,6 +4,7 @@ import { navigationGroups } from './shell.constants';
 import {
   getActiveHref,
   getGroupBadge,
+  getInitials,
   getVisibleGroups,
   isGroupActive,
   type NavigationGroup,
@@ -75,5 +76,16 @@ describe('isGroupActive', () => {
     expect(isGroupActive(work, routes.appointments)).toBe(true);
     expect(isGroupActive(findGroup(navigationGroups, 'home'), routes.appointments)).toBe(false);
     expect(isGroupActive(work, null)).toBe(false);
+  });
+});
+
+describe('getInitials', () => {
+  it('takes the first and last word', () => {
+    expect(getInitials('Ana María Pérez')).toBe('AP');
+    expect(getInitials('  alberto  ')).toBe('A');
+  });
+
+  it('never leaves the avatar empty', () => {
+    expect(getInitials('   ')).toBe('?');
   });
 });

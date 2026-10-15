@@ -13,7 +13,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { PendingAppointmentsProvider } from '@/providers/pending-appointments-provider';
 import { StaffSessionProvider } from '@/providers/staff-session-provider';
-import { routes } from '@/shared';
+import { roleLabels, routes } from '@/shared';
 
 /** Every signed-in screen: requires a session and shows the shop's navigation. */
 export function ShopLayout({ children }: { children: React.ReactNode }) {
@@ -70,8 +70,9 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
       <ShopHeader
         shopName={profile.shop.name}
         userName={profile.user.name}
+        userEmail={profile.user.email}
+        roleLabel={roleLabels[profile.role]}
         accountHref={routes.account}
-        isAccountActive={pathname.startsWith(routes.account)}
         groups={groups}
         helpHref={routes.help}
         isHelpActive={pathname.startsWith(routes.help)}

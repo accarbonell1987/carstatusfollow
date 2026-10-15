@@ -25,7 +25,7 @@ export const gettingStartedTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Para cerrar la sesión tocá **Salir**, arriba a la derecha. Hacelo siempre en una compu que usan varias personas.',
+          text: 'Para cerrar la sesión tocá el círculo con tus iniciales, arriba a la derecha, y elegí **Cerrar sesión**. Hacelo siempre en una compu que usan varias personas.',
         },
         {
           kind: 'tip',
@@ -87,7 +87,7 @@ export const gettingStartedTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Arriba a la derecha, al lado de **Ayuda**, está tu nombre (o el ícono de una persona). Tocalo para abrir **Mi cuenta**.',
+          text: 'Arriba a la derecha, al lado de **Ayuda**, está el círculo con tus iniciales. Tocalo: muestra tu nombre, tu email, tu rol y el taller, y desde ahí entrás a **Mi cuenta**.',
         },
         {
           kind: 'steps',
