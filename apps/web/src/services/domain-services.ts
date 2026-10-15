@@ -11,6 +11,7 @@ import {
   createAppointmentExtensions,
   createCustomerExtensions,
   createMaintenanceExtensions,
+  createShopExtensions,
   createPortalExtensions,
   createServiceOrderExtensions,
   createSessionExtensions,
@@ -18,6 +19,7 @@ import {
   type AppointmentExtensions,
   type CustomerExtensions,
   type MaintenanceExtensions,
+  type ShopExtensions,
   type PortalExtensions,
   type ServiceOrderExtensions,
   type SessionExtensions,
@@ -46,6 +48,7 @@ import type {
   ServiceTypeCreate,
   ServiceTypeUpdate,
   Session,
+  ShopResource,
   Vehicle,
   VehicleCreate,
   VehicleUpdate,
@@ -69,6 +72,10 @@ export function getDomainServices(): DomainServices {
       session: createService<Session, never, never, SessionExtensions>(
         '/auth',
         createSessionExtensions
+      ),
+      shop: createService<ShopResource, never, never, ShopExtensions>(
+        '/shop',
+        createShopExtensions
       ),
       customers: createService<Customer, CustomerCreate, CustomerUpdate, CustomerExtensions>(
         '/customers',

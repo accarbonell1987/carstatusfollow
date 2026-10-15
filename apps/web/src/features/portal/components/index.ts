@@ -7,5 +7,6 @@ export { PortalHeader } from './portal-header';
 export { PortalMessage } from './portal-message';
 export { RequestAppointmentDialog, type AppointmentFormData } from './request-appointment-dialog';
 export { RequestLinkForm } from './request-link-form';
+export { ShopContactCard } from './shop-contact-card';
 export { UpcomingServicesCard } from './upcoming-services-card';
 export { VehicleCard } from './vehicle-card';
