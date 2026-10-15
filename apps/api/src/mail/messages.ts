@@ -1,5 +1,6 @@
 import type { Appointment, AppointmentSlot } from '../domain/appointment.js';
 import type { ServiceOrder, ServiceOrderStatus } from '../domain/service-order.js';
+import { formatMoney } from '../lib/money.js';
 
 import type { MailMessage } from './mailer.js';
 
@@ -157,13 +158,6 @@ function describeVehicle({
 }): string {
   const name = `${vehicle.make} ${vehicle.model}`;
   return vehicle.plate ? `${name} patente ${vehicle.plate}` : name;
-}
-
-function formatMoney(amount: number, currency: string): string {
-  // Some ICU versions use narrow no-break spaces; plain spaces read the same everywhere.
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency })
-    .format(amount)
-    .replace(/\u202f/g, ' ');
 }
 
 interface Composition {

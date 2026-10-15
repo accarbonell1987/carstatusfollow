@@ -68,8 +68,8 @@ describe('describeOrderForCustomer', () => {
   };
 
   it('tells the customer the vehicle is ready, with the total', () => {
-    expect(describeOrderForCustomer(order, 'Taller Norte', 'ARS')).toMatch(
-      /^Hola Ana, te escribimos de Taller Norte\. Tu Fiat Cronos patente AB123CD ya está listo para retirar \(orden #128\)\. Total: \$\s45\.000,00\.$/
+    expect(describeOrderForCustomer(order, 'Taller Norte', 'PYG')).toMatch(
+      /^Hola Ana, te escribimos de Taller Norte\. Tu Fiat Cronos patente AB123CD ya está listo para retirar \(orden #128\)\. Total: 45\.000 Gs\.$/
     );
   });
 
