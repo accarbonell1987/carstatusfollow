@@ -26,6 +26,8 @@ import type { ServiceOrderRepository } from '../repositories/service-orders/inde
 import type { ServiceTypeRepository } from '../repositories/service-types/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
+import type { ServiceOrderPhotoService } from './service-order-photo.service.js';
+
 export interface OpenServiceOrder {
   vehicleId: string;
   odometerIn: number | null;
@@ -51,6 +53,8 @@ interface ServiceOrderDependencies {
   vehicles: Pick<VehicleRepository, 'findById' | 'recordOdometer'>;
   serviceTypes: Pick<ServiceTypeRepository, 'findById'>;
   parts: Pick<PartRepository, 'findById'>;
+  /** Photo files live outside the database; deleting an order removes them first. */
+  photos: Pick<ServiceOrderPhotoService, 'removeAllFor'>;
 }
 
 export class ServiceOrderService {
@@ -145,6 +149,7 @@ export class ServiceOrderService {
     if (order.status !== 'received' && order.status !== 'cancelled') {
       throw new OrderNotDeletableError();
     }
+    await this.dependencies.photos.removeAllFor(shopId, id);
     await this.repository.delete(shopId, id);
   }
 

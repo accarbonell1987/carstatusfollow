@@ -4,20 +4,25 @@ import { Alert, AlertDescription, Button } from '@core/ui';
 import { ArrowLeftIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useState } from 'react';
 
 import {
   ItemFormDialog,
   OrderItemsCard,
   OrderNotesCard,
+  OrderPhotosCard,
   OrderStatusActions,
   OrderSummaryCard,
+  PhotoViewerDialog,
 } from './components';
-import { useItemDialog, useOrderDetailsForm, useServiceOrder } from './hooks';
+import { useItemDialog, useOrderDetailsForm, useOrderPhotos, useServiceOrder } from './hooks';
 import { isOrderEditable, toItemCreate, toItemUpdate } from './service-orders.types';
 
+import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { routes } from '@/shared';
 import { SearchPicker } from '@/shared/components';
+import type { ServiceOrderPhoto } from '@/types/entities';
 
 export function ServiceOrderPage() {
   const { id } = useParams<{ id: string }>();
@@ -27,6 +32,9 @@ export function ServiceOrderPage() {
     useServiceOrder(id);
   const details = useOrderDetailsForm(order);
   const itemDialog = useItemDialog(currency);
+  const photos = useOrderPhotos(id);
+  const { canWriteRecords } = usePermissions();
+  const [viewedPhoto, setViewedPhoto] = useState<ServiceOrderPhoto | null>(null);
 
   const backLink = (
     <Button variant="ghost" size="sm" asChild className="self-start">
@@ -97,6 +105,15 @@ export function ServiceOrderPage() {
           void removeItem(item.id);
         }}
       />
+      <OrderPhotosCard
+        photos={photos.photos}
+        loadError={photos.loadError}
+        pendingUploads={photos.pendingUploads}
+        onAdd={(files) => {
+          void photos.upload(files);
+        }}
+        onOpen={setViewedPhoto}
+      />
       <OrderNotesCard
         form={details.form}
         isDirty={details.isDetailsDirty}
@@ -105,6 +122,22 @@ export function ServiceOrderPage() {
         onChange={details.setForm}
         onSave={() => {
           void saveDetails(details.toChanges('details'));
+        }}
+      />
+
+      <PhotoViewerDialog
+        photo={viewedPhoto}
+        canRemove={canWriteRecords}
+        isRemoving={photos.removingId !== null}
+        onRemove={(photo) => {
+          void photos.remove(photo).then((isRemoved) => {
+            if (isRemoved) {
+              setViewedPhoto(null);
+            }
+          });
+        }}
+        onClose={() => {
+          setViewedPhoto(null);
         }}
       />
 

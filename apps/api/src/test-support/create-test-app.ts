@@ -43,19 +43,24 @@ export async function createTestApp() {
     isLoggingEnabled: false,
   });
 
-  /** Signs in and returns a function that calls the API as that user. */
-  const signInAs = async (email: string) => {
+  const accessTokenFor = async (email: string) => {
     const response = await app.request('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password: PASSWORD }),
     });
     const { data } = (await response.json()) as { data: { accessToken: string } };
+    return data.accessToken;
+  };
+
+  /** Signs in and returns a function that calls the API as that user. */
+  const signInAs = async (email: string) => {
+    const accessToken = await accessTokenFor(email);
     return async (method: string, path: string, body?: unknown) => {
       const result = await app.request(path, {
         method,
         headers: {
-          Authorization: `Bearer ${data.accessToken}`,
+          Authorization: `Bearer ${accessToken}`,
           ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -71,7 +76,24 @@ export async function createTestApp() {
     };
   };
 
-  return { app, signInAs, ...repositories };
+  /** Sends a multipart form, which the JSON caller cannot. */
+  const uploadAs = async (email: string, path: string, form: FormData) => {
+    const result = await app.request(path, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${await accessTokenFor(email)}` },
+      body: form,
+    });
+    return {
+      status: result.status,
+      body: (await result.json()) as {
+        success: boolean;
+        data?: unknown;
+        error?: { code: string };
+      },
+    };
+  };
+
+  return { app, signInAs, uploadAs, ...repositories };
 }
 
 export type ApiCaller = Awaited<ReturnType<Awaited<ReturnType<typeof createTestApp>>['signInAs']>>;

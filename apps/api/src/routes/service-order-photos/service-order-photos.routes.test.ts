@@ -1,0 +1,99 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import { MAX_PHOTO_BYTES } from '../../domain/service-order-photo.js';
+import { createTestApp, type ApiCaller } from '../../test-support/create-test-app.js';
+
+interface PhotoBody {
+  id: string;
+  contentType: string;
+  sizeBytes: number;
+  caption: string | null;
+  url: string;
+}
+
+const photoForm = (type = 'image/jpeg', bytes = 1024, caption?: string) => {
+  const form = new FormData();
+  form.append('file', new File([new Uint8Array(bytes)], 'photo', { type }));
+  if (caption !== undefined) {
+    form.append('caption', caption);
+  }
+  return form;
+};
+
+describe('service order photo routes', () => {
+  let testApp: Awaited<ReturnType<typeof createTestApp>>;
+  let owner: ApiCaller;
+  let orderId: string;
+
+  const upload = (form = photoForm(), email = 'owner@shop-1.test', id = orderId) =>
+    testApp.uploadAs(email, `/api/service-orders/${id}/photos`, form);
+
+  beforeEach(async () => {
+    testApp = await createTestApp();
+    owner = await testApp.signInAs('owner@shop-1.test');
+    const customer = await owner('POST', '/api/customers', { name: 'Ana' });
+    const vehicle = await owner('POST', '/api/vehicles', {
+      customerId: (customer.body.data as { id: string }).id,
+      make: 'Fiat',
+      model: 'Cronos',
+    });
+    const order = await owner('POST', '/api/service-orders', {
+      vehicleId: (vehicle.body.data as { id: string }).id,
+    });
+    orderId = (order.body.data as { id: string }).id;
+  });
+
+  it('stores the file under the shop and order and lists it with a link', async () => {
+    const { status, body } = await upload(photoForm('image/jpeg', 2048, ' Golpe en la puerta '));
+    const list = await owner('GET', `/api/service-orders/${orderId}/photos`);
+    const photo = body.data as PhotoBody;
+    const [storedKey] = [...testApp.photoStorage.files.keys()];
+
+    expect(status).toBe(201);
+    expect(photo).toMatchObject({ contentType: 'image/jpeg', sizeBytes: 2048 });
+    expect(photo.caption).toBe('Golpe en la puerta');
+    expect(storedKey).toBe(`shops/shop-1/orders/${orderId}/${photo.id}.jpg`);
+    expect(photo.url).toBe(`https://photos.test/${storedKey ?? ''}`);
+    expect(list.body.data).toEqual([photo]);
+  });
+
+  it('lets mechanics add photos but only the front desk remove them', async () => {
+    const { body } = await upload(photoForm(), 'mechanic@shop-1.test');
+    const photoId = (body.data as PhotoBody).id;
+    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
+    const desk = await testApp.signInAs('desk@shop-1.test');
+
+    const path = `/api/service-orders/${orderId}/photos/${photoId}`;
+    expect((await mechanic('DELETE', path)).status).toBe(403);
+    expect((await desk('DELETE', path)).status).toBe(200);
+    expect(testApp.photoStorage.files.size).toBe(0);
+    expect((await desk('DELETE', path)).status).toBe(404);
+  });
+
+  it('refuses files that are not photos or are too large', async () => {
+    const pdf = await upload(photoForm('application/pdf'));
+    const huge = await upload(photoForm('image/png', MAX_PHOTO_BYTES + 1));
+
+    expect(pdf.status).toBe(415);
+    expect(pdf.body.error?.code).toBe('PHOTO_TYPE_NOT_ALLOWED');
+    expect(huge.status).toBe(413);
+    expect(huge.body.error?.code).toBe('PHOTO_TOO_LARGE');
+    expect(testApp.photoStorage.files.size).toBe(0);
+  });
+
+  it('keeps shops apart', async () => {
+    await upload();
+    const otherShop = await testApp.signInAs('owner@shop-2.test');
+
+    expect((await otherShop('GET', `/api/service-orders/${orderId}/photos`)).status).toBe(404);
+    expect((await upload(photoForm(), 'owner@shop-2.test')).status).toBe(404);
+  });
+
+  it('removes the files when the order is deleted', async () => {
+    await upload();
+    await upload();
+
+    expect((await owner('DELETE', `/api/service-orders/${orderId}`)).status).toBe(200);
+    expect(testApp.photoStorage.files.size).toBe(0);
+  });
+});

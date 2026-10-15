@@ -136,3 +136,29 @@ export class CustomerHasOrdersError extends AppError {
     );
   }
 }
+
+// ─── Photos ────────────────────────────────────────────
+
+export class PhotoTypeNotAllowedError extends AppError {
+  constructor(contentType: string) {
+    super(415, 'PHOTO_TYPE_NOT_ALLOWED', `Photos must be JPEG, PNG or WebP, not ${contentType}`);
+  }
+}
+
+export class PhotoTooLargeError extends AppError {
+  constructor(maxBytes: number) {
+    super(413, 'PHOTO_TOO_LARGE', `Photos can be at most ${String(maxBytes)} bytes`);
+  }
+}
+
+export class PhotoLimitReachedError extends AppError {
+  constructor(limit: number) {
+    super(409, 'PHOTO_LIMIT_REACHED', `An order can have at most ${String(limit)} photos`);
+  }
+}
+
+export class PhotoStorageUnavailableError extends AppError {
+  constructor() {
+    super(503, 'PHOTO_STORAGE_UNAVAILABLE', 'Photo storage is not configured on this server');
+  }
+}

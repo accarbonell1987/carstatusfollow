@@ -23,6 +23,17 @@ const coreServices = createCoreServices({
   storagePrefix: 'carstatus',
 });
 
+/**
+ * Multipart uploads through the authenticated client. The explicit header stops axios from
+ * turning the FormData into JSON; the browser then fills in the boundary.
+ */
+export async function postForm<R>(path: string, form: FormData): Promise<R> {
+  const response = await coreServices.httpClient.post<R>(path, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data;
+}
+
 // ─── Zustand store + hooks ─────────────────────────────
 
 export const { store, useServices, useServicesStore } = createServicesStore();

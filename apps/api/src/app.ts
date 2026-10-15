@@ -8,12 +8,14 @@ import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
 import { createHealthRoutes } from './routes/health/health.routes.js';
 import { createPartRoutes } from './routes/parts/parts.routes.js';
+import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/service-order-photos.routes.js';
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
 import type { AuthService } from './services/auth.service.js';
 import type { CustomerService } from './services/customer.service.js';
 import type { PartService } from './services/part.service.js';
+import type { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
 import type { VehicleService } from './services/vehicle.service.js';
@@ -25,6 +27,7 @@ export interface AppDependencies {
   serviceTypeService: ServiceTypeService;
   partService: PartService;
   serviceOrderService: ServiceOrderService;
+  serviceOrderPhotoService: ServiceOrderPhotoService;
   corsOrigin: string;
   /** Request logging is noise in tests. */
   isLoggingEnabled?: boolean | undefined;
@@ -41,6 +44,7 @@ export function createApp({
   serviceTypeService,
   partService,
   serviceOrderService,
+  serviceOrderPhotoService,
   corsOrigin,
   isLoggingEnabled = true,
 }: AppDependencies): OpenAPIHono {
@@ -58,6 +62,10 @@ export function createApp({
   app.route('/api/service-types', createServiceTypeRoutes(serviceTypeService, authService));
   app.route('/api/parts', createPartRoutes(partService, authService));
   app.route('/api/service-orders', createServiceOrderRoutes(serviceOrderService, authService));
+  app.route(
+    '/api/service-orders',
+    createServiceOrderPhotoRoutes(serviceOrderPhotoService, authService)
+  );
 
   app.get('/', (c) => c.json({ name: 'carstatusfollow-api', version: '0.0.0', docs: '/docs' }));
 
