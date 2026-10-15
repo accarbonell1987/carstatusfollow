@@ -50,9 +50,9 @@
  */
 
 export { createSessionExtensions, type SessionExtensions } from './session.extensions';
+export { createPhotoMethods, type FormPoster, type PhotoMethods } from './photo.extensions';
 export {
   createServiceOrderExtensions,
-  type FormPoster,
   type ServiceOrderExtensions,
 } from './service-order.extensions';
 export { createMaintenanceExtensions, type MaintenanceExtensions } from './maintenance.extensions';

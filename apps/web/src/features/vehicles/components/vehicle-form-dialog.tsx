@@ -21,8 +21,10 @@ import {
 } from '@core/ui';
 import type { ReactNode, SyntheticEvent } from 'react';
 
-import { usageUnitLabels, vehicleTypeLabels } from '../vehicles.constants';
+import { MAX_VEHICLE_PHOTOS, usageUnitLabels, vehicleTypeLabels } from '../vehicles.constants';
 import { isVehicleFormComplete, type VehicleFormData } from '../vehicles.types';
+
+import { VehiclePhotosField } from './vehicle-photos-field';
 
 interface VehicleFormDialogProps {
   open: boolean;
@@ -69,7 +71,9 @@ export function VehicleFormDialog({
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Editar vehículo' : 'Nuevo vehículo'}</DialogTitle>
             <DialogDescription>
-              Dueño, marca y modelo son obligatorios. La patente se guarda sin espacios ni guiones.
+              {isEditing
+                ? 'Dueño, marca y modelo son obligatorios. Las fotos se cambian desde la página del vehículo.'
+                : 'Dueño, marca, modelo y al menos una foto son obligatorios. La patente se guarda sin espacios ni guiones.'}
             </DialogDescription>
           </DialogHeader>
           <FieldGroup className="py-4">
@@ -203,6 +207,16 @@ export function VehicleFormDialog({
                 </Select>
               </Field>
             </div>
+            {isEditing ? null : (
+              <VehiclePhotosField
+                files={formData.photos}
+                maxFiles={MAX_VEHICLE_PHOTOS}
+                isDisabled={isSaving}
+                onChange={(photos) => {
+                  setField('photos', photos);
+                }}
+              />
+            )}
             <Field>
               <FieldLabel htmlFor="vehicle-notes">Notas</FieldLabel>
               <Textarea
@@ -219,7 +233,10 @@ export function VehicleFormDialog({
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSaving || !isVehicleFormComplete(formData)}>
+            <Button
+              type="submit"
+              disabled={isSaving || !isVehicleFormComplete(formData, isEditing)}
+            >
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>
           </DialogFooter>

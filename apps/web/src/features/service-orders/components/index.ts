@@ -4,7 +4,6 @@ export { OrderBoardColumn } from './order-board-column';
 export { OrderHistoryBanner } from './order-history-banner';
 export { OrderItemsCard } from './order-items-card';
 export { OrderNotesCard } from './order-notes-card';
-export { OrderPhotosCard } from './order-photos-card';
 export { OrderStatusActions } from './order-status-actions';
 export { OrderStatusBadge } from './order-status-badge';
 export { OrderSummaryCard } from './order-summary-card';

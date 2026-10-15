@@ -28,6 +28,22 @@ describe('getErrorMessage', () => {
     expect(getErrorMessage(error)).toBe('Tu sesión terminó. Iniciá sesión de nuevo.');
   });
 
+  it('explains the vehicle photo rules by code', () => {
+    const required = createAxiosLikeError(400, {
+      success: false,
+      error: { code: 'VEHICLE_PHOTO_REQUIRED' },
+    });
+    const last = createAxiosLikeError(409, {
+      success: false,
+      error: { code: 'LAST_VEHICLE_PHOTO' },
+    });
+
+    expect(getErrorMessage(required)).toBe(
+      'Agregá al menos una foto del vehículo para registrarlo.'
+    );
+    expect(getErrorMessage(last)).toContain('tiene que quedar al menos una');
+  });
+
   it('never shows raw text for unexpected errors', () => {
     expect(getErrorMessage(new Error('boom'))).toBe(
       'Algo salió mal. Probá de nuevo en un momento.'

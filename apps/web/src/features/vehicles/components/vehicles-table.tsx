@@ -1,5 +1,5 @@
 import { Badge, Button } from '@core/ui';
-import { FileDownIcon, PencilIcon, QrCodeIcon, Trash2Icon } from 'lucide-react';
+import { ChevronRightIcon, FileDownIcon, PencilIcon, QrCodeIcon, Trash2Icon } from 'lucide-react';
 
 import { usageUnitShortLabels, vehicleTypeLabels } from '../vehicles.constants';
 import type { Vehicle } from '../vehicles.types';
@@ -9,6 +9,8 @@ import { DataTable, type DataTableColumn } from '@/shared/components';
 interface VehiclesTableProps {
   vehicles: Vehicle[];
   isLoading: boolean;
+  /** Opens the vehicle's page, where its photos are. */
+  onOpen: (vehicle: Vehicle) => void;
   onEdit?: ((vehicle: Vehicle) => void) | undefined;
   onDelete?: ((vehicle: Vehicle) => void) | undefined;
   onDownloadHistory: (vehicle: Vehicle) => void;
@@ -23,6 +25,7 @@ const numberFormat = new Intl.NumberFormat('es-AR');
 export function VehiclesTable({
   vehicles,
   isLoading,
+  onOpen,
   onEdit,
   onDelete,
   onDownloadHistory,
@@ -82,7 +85,7 @@ export function VehiclesTable({
     key: 'actions',
     header: '',
     align: 'right',
-    width: 'w-40',
+    width: 'w-48',
     render: (vehicle) => (
       <div className="flex justify-end gap-1">
         <Button
@@ -133,6 +136,17 @@ export function VehiclesTable({
             <Trash2Icon />
           </Button>
         ) : null}
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`Abrir ${vehicle.make} ${vehicle.model}`}
+          title="Ver vehículo y fotos"
+          onClick={() => {
+            onOpen(vehicle);
+          }}
+        >
+          <ChevronRightIcon />
+        </Button>
       </div>
     ),
   });

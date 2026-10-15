@@ -21,7 +21,7 @@ export type {
   PortalUpcomingService,
   PortalVehicle,
   PortalVehicleDetail,
-  ServiceOrderPhoto,
+  Photo,
   VehicleCodeSummary,
 } from '@/types/entities';
 export type { MaintenanceDueStatus, ServiceOrderStatus };

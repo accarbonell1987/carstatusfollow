@@ -3,6 +3,8 @@ export const routes = {
   signIn: '/sign-in',
   customers: '/customers',
   vehicles: '/vehicles',
+  /** One vehicle: its details and its photos. */
+  vehicle: (id: string) => `/vehicles/${encodeURIComponent(id)}`,
   serviceTypes: '/service-types',
   parts: '/parts',
   serviceOrders: '/orders',

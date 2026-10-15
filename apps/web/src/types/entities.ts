@@ -287,7 +287,8 @@ export interface ServiceOrderItemUpdate {
   unitPrice?: number | undefined;
 }
 
-export interface ServiceOrderPhoto {
+/** A photo of an order or of a vehicle: the API sends both with the same shape. */
+export interface Photo {
   id: string;
   contentType: string;
   sizeBytes: number;

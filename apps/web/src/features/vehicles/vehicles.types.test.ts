@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+
+import { EMPTY_VEHICLE_FORM, MAX_VEHICLE_PHOTOS } from './vehicles.constants';
+import { isVehicleFormComplete, toVehicleCreate, type VehicleFormData } from './vehicles.types';
+
+const photo = () => new File([new Uint8Array(4)], 'frente.jpg', { type: 'image/jpeg' });
+
+const filledForm: VehicleFormData = {
+  ...EMPTY_VEHICLE_FORM,
+  owner: { id: 'customer-1', name: 'Ana' },
+  make: 'Fiat',
+  model: 'Cronos',
+  photos: [photo()],
+};
+
+describe('isVehicleFormComplete', () => {
+  it('asks a new vehicle for at least one photo', () => {
+    expect(isVehicleFormComplete(filledForm, false)).toBe(true);
+    expect(isVehicleFormComplete({ ...filledForm, photos: [] }, false)).toBe(false);
+  });
+
+  it('refuses more photos than the API takes', () => {
+    const photos = Array.from({ length: MAX_VEHICLE_PHOTOS + 1 }, photo);
+
+    expect(isVehicleFormComplete({ ...filledForm, photos }, false)).toBe(false);
+  });
+
+  it('leaves photos out of an edit, which manages them on the vehicle page', () => {
+    expect(isVehicleFormComplete({ ...filledForm, photos: [] }, true)).toBe(true);
+  });
+
+  it('still needs owner, make and model', () => {
+    expect(isVehicleFormComplete({ ...filledForm, owner: null }, false)).toBe(false);
+    expect(isVehicleFormComplete({ ...filledForm, model: '  ' }, true)).toBe(false);
+  });
+});
+
+describe('toVehicleCreate', () => {
+  it('sends the fields without the photos, which travel as files', () => {
+    const created = toVehicleCreate({ ...filledForm, year: '2021', plate: '' });
+
+    expect(created).toMatchObject({ customerId: 'customer-1', year: 2021, plate: null });
+    expect(created).not.toHaveProperty('photos');
+  });
+});

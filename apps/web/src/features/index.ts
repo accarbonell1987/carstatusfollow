@@ -30,7 +30,7 @@ export {
 export { ServiceTypesPage, useServiceTypes } from './service-types';
 export { ShopLayout } from './shell';
 export { StaffPage, useStaff } from './staff';
-export { VehiclesPage, useVehicles } from './vehicles';
+export { VehiclePage, VehiclesPage, useVehicles } from './vehicles';
 
 export type { PasswordFormData, ProfileFormData } from './account';
 export type { Appointment } from './appointments';

@@ -13,19 +13,24 @@ import {
   UpcomingServicesCard,
   type AppointmentFormData,
 } from './components';
-import { usePortalAppointments, usePortalOrderPhotos, usePortalVehicle } from './hooks';
+import {
+  usePortalAppointments,
+  usePortalOrderPhotos,
+  usePortalVehicle,
+  usePortalVehiclePhotos,
+} from './hooks';
 import { APPOINTMENTS_SHOWN } from './portal.constants';
 import {
   formatOdometer,
   splitOrders,
   type PortalOrder,
   type PortalUpcomingService,
-  type ServiceOrderPhoto,
+  type Photo,
 } from './portal.types';
 
 import { usePortalSession } from '@/hooks/use-portal-session';
 import { routes } from '@/shared';
-import { PhotoViewerDialog } from '@/shared/components';
+import { PhotosCard, PhotoViewerDialog } from '@/shared/components';
 
 /** One vehicle: the visit in progress, the services coming up and what was done before. */
 export function PortalVehiclePage() {
@@ -33,7 +38,8 @@ export function PortalVehiclePage() {
   const { overview } = usePortalSession();
   const { detail, loadError } = usePortalVehicle(id);
   const orderPhotos = usePortalOrderPhotos();
-  const [viewedPhoto, setViewedPhoto] = useState<ServiceOrderPhoto | null>(null);
+  const vehiclePhotos = usePortalVehiclePhotos(id);
+  const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
   const appointments = usePortalAppointments();
   // One "now" per visit, so every row agrees on what can still be cancelled.
   const [now] = useState(() => new Date());
@@ -128,6 +134,13 @@ export function PortalVehiclePage() {
             .join(' · ')}
         </p>
       </div>
+      <PhotosCard
+        photos={vehiclePhotos.photos}
+        loadError={vehiclePhotos.loadError}
+        pendingUploads={0}
+        emptyMessage="El taller todavía no cargó fotos de este vehículo."
+        onOpen={setViewedPhoto}
+      />
       {appointments.earliestDate ? (
         <Button
           className="self-start"
@@ -193,6 +206,7 @@ export function PortalVehiclePage() {
       ) : null}
       <PhotoViewerDialog
         photo={viewedPhoto}
+        fallbackTitle="Foto"
         canRemove={false}
         isRemoving={false}
         onRemove={() => undefined}

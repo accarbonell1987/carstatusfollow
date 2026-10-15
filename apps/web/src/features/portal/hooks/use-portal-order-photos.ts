@@ -2,13 +2,13 @@
 
 import { useState } from 'react';
 
-import type { ServiceOrderPhoto } from '../portal.types';
+import type { Photo } from '../portal.types';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { getErrorMessage } from '@/shared';
 
 export interface OrderPhotosState {
-  photos: ServiceOrderPhoto[] | null;
+  photos: Photo[] | null;
   isLoading: boolean;
   loadError: string | null;
 }

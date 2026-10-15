@@ -1,0 +1,39 @@
+import type { HttpHelpers } from '@core/core/services';
+
+import type { Photo } from '@/types/entities';
+
+/**
+ * Sends a multipart form. HttpHelpers.post always sends JSON (the client's default header
+ * makes axios turn a FormData into JSON), so uploads go through the raw client.
+ */
+export type FormPoster = <R>(path: string, form: FormData) => Promise<R>;
+
+// `type`, not `interface`: ServiceExtender requires it (.atl/webapp-architecture.md §4).
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export type PhotoMethods = {
+  listPhotos: (id: string) => Promise<Photo[]>;
+  uploadPhoto: (id: string, photo: Blob, caption?: string) => Promise<Photo>;
+  removePhoto: (id: string, photoId: string) => Promise<void>;
+};
+
+/** The `{id}/photos` calls every resource with photos shares: orders and vehicles. */
+export function createPhotoMethods(
+  http: HttpHelpers,
+  postForm: FormPoster,
+  basePath: string
+): PhotoMethods {
+  return {
+    listPhotos: (id) => http.get<Photo[]>(`${basePath}/${id}/photos`),
+    uploadPhoto: (id, photo, caption) => {
+      const form = new FormData();
+      form.append('file', photo, 'photo');
+      if (caption) {
+        form.append('caption', caption);
+      }
+      return postForm<Photo>(`${basePath}/${id}/photos`, form);
+    },
+    removePhoto: async (id, photoId) => {
+      await http.delete(`${basePath}/${id}/photos/${photoId}`);
+    },
+  };
+}
