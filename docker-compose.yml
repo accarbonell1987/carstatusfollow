@@ -23,6 +23,11 @@
 #   CARSTATUS_SMTP_PORT=1026 CARSTATUS_MAILDEV_PORT=1081 CARSTATUS_ADMINER_PORT=8082 \
 #     docker compose --profile app up -d --build
 #
+# Mail goes to MailDev unless the same .env sets MAIL_SMTP_URL and MAIL_FROM to a real mailbox:
+#
+#   MAIL_SMTP_URL=smtps://taller%40guay.pro:PASSWORD@smtp.hostinger.com:465
+#   MAIL_FROM=CBEN Service <taller@guay.pro>
+#
 # The API and web ports (3011, 3021) stay fixed: the web image is built to call localhost:3011.
 # Running the apps with `pnpm dev` instead? Point their .env at the ports you moved.
 #
@@ -132,7 +137,10 @@ services:
       STORAGE_ACCESS_KEY_ID: carstatus
       STORAGE_SECRET_ACCESS_KEY: carstatus_dev_password
       PORTAL_URL: http://localhost:3021
-      MAIL_SMTP_URL: smtp://maildev:1025
+      # MailDev by default. To send real mail (e.g. through taller@guay.pro), set MAIL_SMTP_URL and
+      # MAIL_FROM in the repository's .env.
+      MAIL_SMTP_URL: ${MAIL_SMTP_URL:-smtp://maildev:1025}
+      MAIL_FROM: ${MAIL_FROM:-CarStatus <no-reply@carstatus.local>}
     ports:
       - '3011:3011'
     depends_on:
