@@ -26,7 +26,7 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   única excepción a `.atl/code-standard.md` §3.1. Los textos de error se traducen en
   un solo lugar: `apps/web/src/shared/error-messages.ts`, por código estable.
 - **Defaults abiertos.** Moneda configurable por taller (ARS por defecto), sin
-  control de stock en el MVP, deploy previsto en Vercel (web) + Railway (api, base).
+  control de stock en el MVP, deploy en una VPS propia con Docker (`docker-compose.prod.yml`).
 
 ## `packages/` viene del template
 
@@ -135,7 +135,6 @@ sola vez.
 
 ## Lo que todavía no hay
 
-- **Deployment.** La API tiene imagen (`apps/api/Dockerfile`, multi-stage con `turbo prune`; el CI la compila en el job `api-image`) y un servicio `api` en el compose bajo el perfil `app`. Todavía no hay `vercel.json` ni workflow de deploy.
 - **E2E.** Ni runner ni task: se suma en `apps/web` cuando haya flujos que lo justifiquen, en el mismo PR que el runner.
 
 ## Reglas de desarrollo
@@ -147,7 +146,8 @@ sola vez.
 - Para añadir componentes shadcn: `pnpm ui:add <componente>`
 - Base de datos: `pnpm infra:up` primero, después `pnpm db:generate`, `pnpm db:push`, `pnpm db:studio`
 - **Base de la app.** `apps/api` usa `CARSTATUS_DATABASE_URL` → `carstatus_app` con migraciones versionadas (`pnpm --filter @app/api db:migrate`/`db:deploy`/`db:status`), nunca `db:push`. `db:seed` crea el primer taller y su dueño.
-- **Fotos.** Las fotos de las órdenes van a un almacenamiento compatible con S3: MinIO en el compose (`localhost:9000`, bucket `carstatus-photos`, lo crea `minio-init`). Variables `STORAGE_*` en `apps/api/.env.example`; sin bucket la API arranca igual y las rutas de fotos responden `PHOTO_STORAGE_UNAVAILABLE`. La web las achica a JPEG de 2000 px antes de subirlas.
+- **Producción.** Una VPS con Docker: `docker-compose.prod.yml` levanta Caddy (HTTPS automático), web, API, Postgres y RustFS detrás de un solo dominio (`/api` → API, `/carstatus-photos` → fotos, resto → web). La web compila con `NEXT_PUBLIC_API_URL=/api` y `output: 'standalone'`; la API aplica migraciones al arrancar. Variables en `docker/production.env.example`, pasos en `docker/README.md`. El CI compila las dos imágenes (jobs `api-image` y `web-image`). Todavía no hay workflow de deploy.
+- **Fotos.** Las fotos de las órdenes van a un almacenamiento compatible con S3: RustFS en el compose (`localhost:9000`, bucket `carstatus-photos`, lo crea `storage-init`). MinIO ya no publica imágenes de Docker. Variables `STORAGE_*` en `apps/api/.env.example`; sin bucket la API arranca igual y las rutas de fotos responden `PHOTO_STORAGE_UNAVAILABLE`. La web las achica a JPEG de 2000 px antes de subirlas.
 - **Mail y portal del cliente.** La API manda mails por SMTP (`MAIL_SMTP_URL`, `MAIL_FROM`): MailDev en el compose (`localhost:1025`, bandeja en `localhost:1080`). Sin `MAIL_SMTP_URL` los mails se escriben en la consola. El portal vive en `apps/web` bajo `/portal` (`PORTAL_URL`): link mágico reutilizable 7 días, sesión de 90 días con su propio header `X-Portal-Token`, y la etiqueta QR de cada vehículo apunta a `/portal/v/{code}`. Al pasar una orden a `in_progress`, `waiting_parts` o `finished` se avisa al cliente con email y `notifyOptIn`; si el mail falla, el cambio de estado queda igual.
 - **Turnos.** El cliente pide turno desde el portal (día y mañana/tarde, de mañana a 60 días, hasta 3 abiertos); el taller lo confirma con hora o lo rechaza en `/appointments` y el cliente recibe un mail si tiene email. Las horas se cargan y se muestran con el reloj del navegador, que se asume en la zona del taller; los mails usan `shops.timezone`.
 - **Bases del template.** `@core/database` usa `DATABASE_URL` → `carstatus_development` con `db:push`; `@core/payments` usa `PAYMENTS_DATABASE_URL` → `carstatus_payments` con **migraciones versionadas** (`db:migrate`/`db:deploy`/`db:status`), nunca `db:push`. Las crea `docker/init-db.sql` al inicializar el volumen; si el tuyo ya existía, `pnpm infra:reset`

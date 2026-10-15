@@ -329,6 +329,9 @@ Same as base, node globals.
 
 ## Deployment
 
+**CarStatus:** a single VPS with Docker — `docker-compose.prod.yml` (Caddy, web, api,
+Postgres, RustFS), steps in `docker/README.md`. What follows is the template's general note.
+
 **Not included.** Deployment is per-project — the template ships no `vercel.json`,
 no deploy workflow, and no hardcoded project IDs. Add one when the project has a
 real target, and gate it on a green `ci.yml`.
