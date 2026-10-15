@@ -1,8 +1,11 @@
-import { Badge, Button, cn, Kbd } from '@core/ui';
+import { Button, cn, Kbd } from '@core/ui';
 import { CircleUserIcon, LogOutIcon, SearchIcon, WrenchIcon } from 'lucide-react';
 import Link from 'next/link';
 
-import type { NavigationItem } from '../shell.constants';
+import type { NavigationGroup } from '../shell.types';
+
+import { DesktopNavigation } from './desktop-navigation';
+import { MobileNavigation } from './mobile-navigation';
 
 interface ShopHeaderProps {
   shopName: string;
@@ -10,7 +13,7 @@ interface ShopHeaderProps {
   /** The signed-in person's own account screen. */
   accountHref: string;
   isAccountActive: boolean;
-  items: NavigationItem[];
+  groups: NavigationGroup[];
   /** null when the screen is not one of the sections. */
   activeHref: string | null;
   onSearchClick: () => void;
@@ -23,7 +26,7 @@ export function ShopHeader({
   userName,
   accountHref,
   isAccountActive,
-  items,
+  groups,
   activeHref,
   onSearchClick,
   onSignOut,
@@ -32,34 +35,12 @@ export function ShopHeader({
   return (
     <header className="bg-background border-b">
       <div className="container mx-auto flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <div className="flex items-center gap-2 font-semibold">
+        <div className="flex flex-1 items-center gap-2 font-semibold lg:flex-none">
+          <MobileNavigation shopName={shopName} groups={groups} activeHref={activeHref} />
           <WrenchIcon className="text-primary h-5 w-5" />
           <span>{shopName}</span>
         </div>
-        <nav className="flex flex-1 items-center gap-1" aria-label="Secciones">
-          {items.map(({ href, label, icon: Icon, badge }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={href === activeHref ? 'page' : undefined}
-              className={cn(
-                'text-muted-foreground hover:text-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm',
-                href === activeHref && 'bg-muted text-foreground font-medium'
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-              {badge ? (
-                <Badge
-                  className="h-5 min-w-5 px-1.5 tabular-nums"
-                  aria-label={`${String(badge)} por responder`}
-                >
-                  {badge}
-                </Badge>
-              ) : null}
-            </Link>
-          ))}
-        </nav>
+        <DesktopNavigation groups={groups} activeHref={activeHref} />
         <div className="flex items-center gap-2 text-sm">
           <Button variant="outline" size="sm" onClick={onSearchClick}>
             <SearchIcon />
