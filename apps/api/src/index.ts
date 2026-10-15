@@ -29,6 +29,7 @@ import { PortalService } from './services/portal.service.js';
 import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
+import { ShopService } from './services/shop.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
 import { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import { VehicleService } from './services/vehicle.service.js';
@@ -154,6 +155,7 @@ const app = createApp({
     shops: shopRepository,
     notifications: customerNotificationService,
   }),
+  shopService: new ShopService(shopRepository),
   corsOrigin: config.CORS_ORIGIN,
 });
 

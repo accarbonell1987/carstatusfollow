@@ -51,7 +51,14 @@ export class PortalService {
       throw new NotFoundError('Customer', customerId);
     }
     return {
-      shop: { name: shop.name, currency: shop.currency },
+      shop: {
+        name: shop.name,
+        slogan: shop.slogan,
+        address: shop.address,
+        phone: shop.phone,
+        location: shop.location,
+        currency: shop.currency,
+      },
       customer: { name: customer.name },
       vehicles: await Promise.all(
         owned.data.map(async (vehicle) =>
