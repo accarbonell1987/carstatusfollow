@@ -1,5 +1,5 @@
-import { Button, cn } from '@core/ui';
-import { LogOutIcon, WrenchIcon } from 'lucide-react';
+import { Button, cn, Kbd } from '@core/ui';
+import { LogOutIcon, SearchIcon, WrenchIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import type { NavigationItem } from '../shell.constants';
@@ -9,6 +9,7 @@ interface ShopHeaderProps {
   userName: string;
   items: NavigationItem[];
   activeHref: string;
+  onSearchClick: () => void;
   onSignOut: () => void;
   isSigningOut: boolean;
 }
@@ -18,6 +19,7 @@ export function ShopHeader({
   userName,
   items,
   activeHref,
+  onSearchClick,
   onSignOut,
   isSigningOut,
 }: ShopHeaderProps) {
@@ -45,6 +47,11 @@ export function ShopHeader({
           ))}
         </nav>
         <div className="flex items-center gap-2 text-sm">
+          <Button variant="outline" size="sm" onClick={onSearchClick}>
+            <SearchIcon />
+            Buscar
+            <Kbd className="hidden xl:inline-flex">Ctrl K</Kbd>
+          </Button>
           <span className="text-muted-foreground hidden xl:inline">{userName}</span>
           <Button variant="ghost" size="sm" onClick={onSignOut} disabled={isSigningOut}>
             <LogOutIcon />

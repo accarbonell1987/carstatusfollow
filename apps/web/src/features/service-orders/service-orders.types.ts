@@ -115,3 +115,17 @@ export function describeVehicle(vehicle: ServiceOrderSummary['vehicle']): string
 export function isOrderEditable(status: ServiceOrderStatus): boolean {
   return status === 'received' || status === 'in_progress' || status === 'waiting_parts';
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** How long an order has been in the shop, in the words a front desk would use. */
+export function describeTimeInShop(openedAt: string, now: Date): string {
+  const days = Math.floor((now.getTime() - new Date(openedAt).getTime()) / DAY_MS);
+  if (days <= 0) {
+    return 'Hoy';
+  }
+  if (days === 1) {
+    return 'Hace 1 día';
+  }
+  return `Hace ${String(days)} días`;
+}
