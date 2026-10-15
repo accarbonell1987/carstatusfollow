@@ -1,3 +1,4 @@
+import type { DocumentFile } from '../documents/document-file.js';
 import { renderVehicleHistoryPdf } from '../documents/vehicle-history-pdf.js';
 import { NotFoundError } from '../errors.js';
 import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
@@ -17,16 +18,11 @@ interface VehicleHistoryDependencies {
   now?: (() => Date) | undefined;
 }
 
-export interface VehicleHistoryFile {
-  fileName: string;
-  content: Buffer;
-}
-
 /** The vehicle's history as a document the shop can hand to its customer. */
 export class VehicleHistoryService {
   constructor(private readonly dependencies: VehicleHistoryDependencies) {}
 
-  async renderPdf(shopId: string, vehicleId: string): Promise<VehicleHistoryFile> {
+  async renderPdf(shopId: string, vehicleId: string): Promise<DocumentFile> {
     const { vehicles, orders, shops, maintenance, now } = this.dependencies;
     const [vehicle, shop] = await Promise.all([
       vehicles.findById(shopId, vehicleId),

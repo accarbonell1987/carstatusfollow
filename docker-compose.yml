@@ -116,6 +116,8 @@ services:
       STORAGE_BUCKET: carstatus-photos
       STORAGE_ACCESS_KEY_ID: carstatus
       STORAGE_SECRET_ACCESS_KEY: carstatus_dev_password
+      PORTAL_URL: http://localhost:3021
+      MAIL_SMTP_URL: smtp://maildev:1025
     ports:
       - '3011:3011'
     depends_on:
@@ -123,6 +125,8 @@ services:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
+      maildev:
+        condition: service_started
     networks:
       - carstatus-dev
 

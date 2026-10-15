@@ -13,4 +13,7 @@ export const routes = {
   /** A vehicle's maintenance history: every order it had. */
   vehicleHistory: (vehicleId: string) => `/orders?vehicleId=${encodeURIComponent(vehicleId)}`,
   customerHistory: (customerId: string) => `/orders?customerId=${encodeURIComponent(customerId)}`,
+  /** The customer portal: what the shop's customers see, signed in with a link. */
+  portal: '/portal',
+  portalVehicle: (vehicleId: string) => `/portal/vehicles/${encodeURIComponent(vehicleId)}`,
 } as const;

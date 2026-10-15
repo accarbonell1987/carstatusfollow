@@ -184,3 +184,17 @@ export class MaintenanceRuleNoIntervalError extends AppError {
     );
   }
 }
+
+// ─── Customer portal ───────────────────────────────────
+
+export class PortalLinkInvalidError extends AppError {
+  constructor() {
+    super(401, 'PORTAL_LINK_INVALID', 'The portal link is invalid or expired');
+  }
+}
+
+export class PortalSessionRequiredError extends AppError {
+  constructor() {
+    super(401, 'PORTAL_SESSION_REQUIRED', 'Open a portal link to continue');
+  }
+}

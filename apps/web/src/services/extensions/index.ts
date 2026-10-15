@@ -61,3 +61,9 @@ export {
   type FileGetter,
   type VehicleExtensions,
 } from './vehicle.extensions';
+export { createCustomerExtensions, type CustomerExtensions } from './customer.extensions';
+export {
+  createPortalExtensions,
+  type PortalClient,
+  type PortalExtensions,
+} from './portal.extensions';

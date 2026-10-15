@@ -33,6 +33,9 @@ const messagesByCode: Record<string, string> = {
   MAINTENANCE_RULE_SCOPE_TAKEN:
     'Ya hay un plan para ese servicio y ese tipo de vehículo. Editá el que existe.',
   MAINTENANCE_RULE_NO_INTERVAL: 'Indicá cada cuántos kilómetros, cada cuántos meses, o ambos.',
+  PORTAL_LINK_INVALID:
+    'El link venció o ya no sirve. Pedí uno nuevo desde el QR de tu vehículo o al taller.',
+  PORTAL_SESSION_REQUIRED: 'Abrí el link que te mandó el taller para ver tus vehículos.',
 };
 
 const fallbackMessage = 'Algo salió mal. Probá de nuevo en un momento.';

@@ -1,5 +1,5 @@
 import { Badge, Button } from '@core/ui';
-import { FileDownIcon, PencilIcon, Trash2Icon } from 'lucide-react';
+import { FileDownIcon, PencilIcon, QrCodeIcon, Trash2Icon } from 'lucide-react';
 
 import { usageUnitShortLabels, vehicleTypeLabels } from '../vehicles.constants';
 import type { Vehicle } from '../vehicles.types';
@@ -13,6 +13,9 @@ interface VehiclesTableProps {
   onDelete?: ((vehicle: Vehicle) => void) | undefined;
   onDownloadHistory: (vehicle: Vehicle) => void;
   downloadingId: string | null;
+  /** The QR sticker for the customer portal. */
+  onDownloadSticker: (vehicle: Vehicle) => void;
+  downloadingStickerId: string | null;
 }
 
 const numberFormat = new Intl.NumberFormat('es-AR');
@@ -24,6 +27,8 @@ export function VehiclesTable({
   onDelete,
   onDownloadHistory,
   downloadingId,
+  onDownloadSticker,
+  downloadingStickerId,
 }: VehiclesTableProps) {
   const columns: DataTableColumn<Vehicle>[] = [
     {
@@ -77,7 +82,7 @@ export function VehiclesTable({
     key: 'actions',
     header: '',
     align: 'right',
-    width: 'w-32',
+    width: 'w-40',
     render: (vehicle) => (
       <div className="flex justify-end gap-1">
         <Button
@@ -91,6 +96,18 @@ export function VehiclesTable({
           }}
         >
           <FileDownIcon />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`Descargar etiqueta QR de ${vehicle.make} ${vehicle.model}`}
+          title="Etiqueta QR para el portal del cliente (PDF)"
+          disabled={downloadingStickerId === vehicle.id}
+          onClick={() => {
+            onDownloadSticker(vehicle);
+          }}
+        >
+          <QrCodeIcon />
         </Button>
         {onEdit ? (
           <Button

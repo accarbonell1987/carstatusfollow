@@ -26,6 +26,7 @@ import type { ServiceOrderRepository } from '../repositories/service-orders/inde
 import type { ServiceTypeRepository } from '../repositories/service-types/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
+import type { CustomerNotificationService } from './customer-notification.service.js';
 import type { MaintenanceDueService } from './maintenance-due.service.js';
 import type { ServiceOrderPhotoService } from './service-order-photo.service.js';
 
@@ -58,6 +59,8 @@ interface ServiceOrderDependencies {
   photos: Pick<ServiceOrderPhotoService, 'removeAllFor'>;
   /** Finishing an order moves the vehicle's maintenance reminders forward. */
   maintenance: Pick<MaintenanceDueService, 'recordFinishedOrder'>;
+  /** Status changes are emailed to the customer. */
+  notifications: Pick<CustomerNotificationService, 'orderStatusChanged'>;
 }
 
 export class ServiceOrderService {
@@ -154,6 +157,12 @@ export class ServiceOrderService {
         ),
       });
     }
+    // The change stands even when the email cannot go out: the shop already made it.
+    await this.dependencies.notifications
+      .orderStatusChanged(shopId, updated)
+      .catch((error: unknown) => {
+        console.error(`Could not email the customer about order ${id}:`, error);
+      });
     return updated;
   }
 

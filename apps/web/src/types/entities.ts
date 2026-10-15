@@ -302,3 +302,79 @@ export type MaintenanceSettingsUpdate = Pick<
   MaintenanceSettings,
   'reminderDistanceWindow' | 'reminderDaysWindow'
 >;
+
+// ─── Customer portal ───────────────────────────────────
+
+/** The resource behind `/portal`. Like Session, it has no CRUD; every call is an extension. */
+export interface PortalResource {
+  id: string;
+}
+
+/** A link the shop sends the customer; opening it signs them in to the portal. */
+export interface PortalLinkShare {
+  url: string;
+  expiresAt: string;
+}
+
+/** What a QR sticker points to, shown before the customer signs in. */
+export interface VehicleCodeSummary {
+  shop: { name: string };
+  vehicle: { make: string; model: string };
+  /** Whether the shop has an email to send the link to. */
+  emailOnFile: boolean;
+}
+
+export interface PortalSessionToken {
+  accessToken: string;
+  expiresAt: string;
+}
+
+/** An order as its customer sees it: no internal notes. */
+export type PortalOrder = Pick<
+  ServiceOrder,
+  | 'id'
+  | 'number'
+  | 'status'
+  | 'complaint'
+  | 'diagnosis'
+  | 'odometerIn'
+  | 'items'
+  | 'subtotal'
+  | 'tax'
+  | 'total'
+  | 'openedAt'
+  | 'finishedAt'
+  | 'deliveredAt'
+>;
+
+export interface PortalVehicle {
+  id: string;
+  type: VehicleType;
+  make: string;
+  model: string;
+  year: number | null;
+  plate: string | null;
+  usageUnit: UsageUnit;
+  currentOdometer: number;
+  /** The visit in progress, or one finished and waiting to be picked up. */
+  currentOrder: Pick<PortalOrder, 'id' | 'number' | 'status' | 'openedAt'> | null;
+}
+
+/** Mirrors `GET /portal/me`. */
+export interface PortalOverview {
+  shop: { name: string; currency: string };
+  customer: { name: string };
+  vehicles: PortalVehicle[];
+}
+
+export type PortalUpcomingService = Pick<
+  MaintenanceDue,
+  'id' | 'status' | 'serviceType' | 'dueOdometer' | 'dueDate' | 'distanceLeft' | 'daysLeft'
+>;
+
+/** Mirrors `GET /portal/vehicles/:id`. */
+export interface PortalVehicleDetail {
+  vehicle: PortalVehicle;
+  orders: PortalOrder[];
+  upcoming: PortalUpcomingService[];
+}

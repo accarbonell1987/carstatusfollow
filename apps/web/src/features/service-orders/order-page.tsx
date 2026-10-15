@@ -13,7 +13,6 @@ import {
   OrderPhotosCard,
   OrderStatusActions,
   OrderSummaryCard,
-  PhotoViewerDialog,
 } from './components';
 import { useItemDialog, useOrderDetailsForm, useOrderPhotos, useServiceOrder } from './hooks';
 import {
@@ -24,9 +23,10 @@ import {
 } from './service-orders.types';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePortalLink } from '@/hooks/use-portal-link';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { routes } from '@/shared';
-import { SearchPicker } from '@/shared/components';
+import { PhotoViewerDialog, PortalLinkDialog, SearchPicker } from '@/shared/components';
 import type { ServiceOrderPhoto } from '@/types/entities';
 
 export function ServiceOrderPage() {
@@ -39,6 +39,7 @@ export function ServiceOrderPage() {
   const itemDialog = useItemDialog(currency);
   const photos = useOrderPhotos(id);
   const { canWriteRecords } = usePermissions();
+  const portalLink = usePortalLink();
   const [viewedPhoto, setViewedPhoto] = useState<ServiceOrderPhoto | null>(null);
 
   const backLink = (
@@ -83,6 +84,13 @@ export function ServiceOrderPage() {
       <OrderSummaryCard
         order={order}
         customerMessage={describeOrderForCustomer(order, profile.shop.name, currency)}
+        onSharePortal={
+          canWriteRecords
+            ? () => {
+                void portalLink.open(order.customer);
+              }
+            : undefined
+        }
       />
       <OrderStatusActions
         status={order.status}
@@ -131,6 +139,18 @@ export function ServiceOrderPage() {
         onSave={() => {
           void saveDetails(details.toChanges('details'));
         }}
+      />
+
+      <PortalLinkDialog
+        customer={portalLink.target}
+        link={portalLink.link}
+        message={portalLink.message}
+        isCreating={portalLink.isCreating}
+        errorMessage={portalLink.errorMessage}
+        onCopy={() => {
+          void portalLink.copy();
+        }}
+        onClose={portalLink.close}
       />
 
       <PhotoViewerDialog

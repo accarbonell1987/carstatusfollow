@@ -6,16 +6,19 @@ import { CustomerFormDialog, CustomersTable } from './components';
 import { useCustomers } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePortalLink } from '@/hooks/use-portal-link';
 import {
   CrudPageLayout,
   DeleteConfirmationDialog,
   Pagination,
+  PortalLinkDialog,
   SearchInput,
 } from '@/shared/components';
 
 export function CustomersPage() {
   const { state, loadError, actions, save, remove, isSaving } = useCustomers();
   const { canWriteRecords, canDeleteRecords } = usePermissions();
+  const portalLink = usePortalLink();
 
   const handleSave = () => {
     void save();
@@ -59,6 +62,13 @@ export function CustomersPage() {
           isLoading={state.loading}
           onEdit={canWriteRecords ? actions.openEdit : undefined}
           onDelete={canDeleteRecords ? actions.openDelete : undefined}
+          onSharePortal={
+            canWriteRecords
+              ? (customer) => {
+                  void portalLink.open(customer);
+                }
+              : undefined
+          }
         />
       </CrudPageLayout>
 
@@ -70,6 +80,18 @@ export function CustomersPage() {
         onFormChange={actions.setFormData}
         onSubmit={handleSave}
         onClose={actions.closeDialogs}
+      />
+
+      <PortalLinkDialog
+        customer={portalLink.target}
+        link={portalLink.link}
+        message={portalLink.message}
+        isCreating={portalLink.isCreating}
+        errorMessage={portalLink.errorMessage}
+        onCopy={() => {
+          void portalLink.copy();
+        }}
+        onClose={portalLink.close}
       />
 
       <DeleteConfirmationDialog

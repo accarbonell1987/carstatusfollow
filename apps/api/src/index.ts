@@ -3,26 +3,32 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { createPrismaClient } from './lib/prisma.js';
+import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
 import { MaintenanceDuePrismaRepository } from './repositories/maintenance-dues/index.js';
 import { MaintenanceRulePrismaRepository } from './repositories/maintenance-rules/index.js';
 import { MaintenanceSettingsPrismaRepository } from './repositories/maintenance-settings/index.js';
 import { PartPrismaRepository } from './repositories/parts/index.js';
+import { PortalPrismaRepository } from './repositories/portal/index.js';
 import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-photos/index.js';
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
 import { ShopPrismaRepository } from './repositories/shops/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AuthService } from './services/auth.service.js';
+import { CustomerNotificationService } from './services/customer-notification.service.js';
 import { CustomerService } from './services/customer.service.js';
 import { MaintenanceDueService } from './services/maintenance-due.service.js';
 import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { PartService } from './services/part.service.js';
+import { PortalAccessService } from './services/portal-access.service.js';
+import { PortalService } from './services/portal.service.js';
 import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
+import { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import { VehicleService } from './services/vehicle.service.js';
 import { S3PhotoStorage, UnconfiguredPhotoStorage, type PhotoStorage } from './storage/index.js';
 
@@ -39,6 +45,7 @@ const vehicleRepository = new VehiclePrismaRepository(prisma);
 const serviceTypeRepository = new ServiceTypePrismaRepository(prisma);
 const partRepository = new PartPrismaRepository(prisma);
 const serviceOrderRepository = new ServiceOrderPrismaRepository(prisma);
+const shopRepository = new ShopPrismaRepository(prisma);
 
 function createPhotoStorage(): PhotoStorage {
   const { STORAGE_BUCKET, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY } = config;
@@ -57,6 +64,25 @@ function createPhotoStorage(): PhotoStorage {
     urlTtlSeconds: config.STORAGE_URL_TTL_SECONDS,
   });
 }
+
+function createMailer(): Mailer {
+  if (!config.MAIL_SMTP_URL) {
+    console.warn('Email is not configured: set MAIL_SMTP_URL to send it; until then it is logged');
+    return new ConsoleMailer();
+  }
+  return new SmtpMailer({ url: config.MAIL_SMTP_URL, from: config.MAIL_FROM });
+}
+
+const mailer = createMailer();
+const portalAccessService = new PortalAccessService(
+  new PortalPrismaRepository(prisma),
+  { customers: customerRepository, shops: shopRepository, mailer },
+  {
+    portalUrl: config.PORTAL_URL,
+    linkTtlDays: config.PORTAL_LINK_TTL_DAYS,
+    sessionTtlDays: config.PORTAL_SESSION_TTL_DAYS,
+  }
+);
 
 const maintenanceRuleRepository = new MaintenanceRulePrismaRepository(prisma);
 const maintenanceDueService = new MaintenanceDueService(
@@ -86,6 +112,12 @@ const app = createApp({
     parts: partRepository,
     photos: serviceOrderPhotoService,
     maintenance: maintenanceDueService,
+    notifications: new CustomerNotificationService({
+      customers: customerRepository,
+      shops: shopRepository,
+      portal: portalAccessService,
+      mailer,
+    }),
   }),
   serviceOrderPhotoService,
   maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
@@ -95,8 +127,22 @@ const app = createApp({
   vehicleHistoryService: new VehicleHistoryService({
     vehicles: vehicleRepository,
     orders: serviceOrderRepository,
-    shops: new ShopPrismaRepository(prisma),
+    shops: shopRepository,
     maintenance: maintenanceDueService,
+  }),
+  vehicleStickerService: new VehicleStickerService({
+    vehicles: vehicleRepository,
+    shops: shopRepository,
+    portal: portalAccessService,
+  }),
+  portalAccessService,
+  portalService: new PortalService({
+    customers: customerRepository,
+    shops: shopRepository,
+    vehicles: vehicleRepository,
+    orders: serviceOrderRepository,
+    maintenance: maintenanceDueService,
+    photos: serviceOrderPhotoService,
   }),
   corsOrigin: config.CORS_ORIGIN,
 });

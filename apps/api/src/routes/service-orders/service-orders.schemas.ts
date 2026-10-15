@@ -60,7 +60,7 @@ const ServiceOrderSummarySchema = z
   })
   .openapi('ServiceOrderSummary');
 
-const ServiceOrderItemSchema = z
+export const ServiceOrderItemSchema = z
   .object({
     id: z.string(),
     kind: ItemKindSchema,

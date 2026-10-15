@@ -1,5 +1,5 @@
 import { Badge, Button } from '@core/ui';
-import { PencilIcon, Trash2Icon } from 'lucide-react';
+import { LinkIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 
 import { customerKindLabels } from '../customers.constants';
 import type { Customer } from '../customers.types';
@@ -11,9 +11,17 @@ interface CustomersTableProps {
   isLoading: boolean;
   onEdit?: ((customer: Customer) => void) | undefined;
   onDelete?: ((customer: Customer) => void) | undefined;
+  /** Opens the customer's portal link to copy or send. */
+  onSharePortal?: ((customer: Customer) => void) | undefined;
 }
 
-export function CustomersTable({ customers, isLoading, onEdit, onDelete }: CustomersTableProps) {
+export function CustomersTable({
+  customers,
+  isLoading,
+  onEdit,
+  onDelete,
+  onSharePortal,
+}: CustomersTableProps) {
   const columns: DataTableColumn<Customer>[] = [
     {
       key: 'name',
@@ -37,14 +45,27 @@ export function CustomersTable({ customers, isLoading, onEdit, onDelete }: Custo
     },
   ];
 
-  if (onEdit || onDelete) {
+  if (onEdit || onDelete || onSharePortal) {
     columns.push({
       key: 'actions',
       header: '',
       align: 'right',
-      width: 'w-24',
+      width: 'w-32',
       render: (customer) => (
         <div className="flex justify-end gap-1">
+          {onSharePortal ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Link del portal de ${customer.name}`}
+              title="Link del portal del cliente"
+              onClick={() => {
+                onSharePortal(customer);
+              }}
+            >
+              <LinkIcon />
+            </Button>
+          ) : null}
           {onEdit ? (
             <Button
               variant="ghost"

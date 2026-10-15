@@ -11,6 +11,14 @@ export {
 } from './maintenance';
 export { PartsPage, useParts } from './parts';
 export {
+  PortalAccountLayout,
+  PortalHomePage,
+  PortalLayout,
+  PortalLinkPage,
+  PortalVehicleCodePage,
+  PortalVehiclePage,
+} from './portal';
+export {
   ServiceOrderBoardPage,
   ServiceOrderPage,
   ServiceOrdersPage,
@@ -25,6 +33,7 @@ export type { SignInCredentials } from './auth';
 export type { Customer, CustomerFormData } from './customers';
 export type { MaintenanceDue, MaintenanceRule, RuleFormData } from './maintenance';
 export type { Part, PartFormData } from './parts';
+export type { PortalOverview, PortalVehicle, PortalVehicleDetail } from './portal';
 export type { ServiceOrder, ServiceOrderSummary } from './service-orders';
 export type { ServiceType, ServiceTypeFormData } from './service-types';
 export type { Vehicle, VehicleFormData } from './vehicles';

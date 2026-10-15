@@ -26,6 +26,16 @@ const ConfigSchema = z.object({
     .transform((value) => value === 'true'),
   // Long enough to look through an order; short enough that a shared link stops working.
   STORAGE_URL_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
+  // Customer portal: links in emails and QR stickers point to the web app at this address.
+  PORTAL_URL: z.string().url().default('http://localhost:3021'),
+  // A link lasts long enough to be opened from a chat a few days later.
+  PORTAL_LINK_TTL_DAYS: z.coerce.number().int().positive().default(7),
+  // Customers come back every few months; signing in again from email each time is friction.
+  PORTAL_SESSION_TTL_DAYS: z.coerce.number().int().positive().default(90),
+  // Email: any SMTP server (MailDev in development, on port 1025). Without it emails go to
+  // the log and the rest of the API works.
+  MAIL_SMTP_URL: z.string().url().optional(),
+  MAIL_FROM: z.string().default('CarStatus <no-reply@carstatus.local>'),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;

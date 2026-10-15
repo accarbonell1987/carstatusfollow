@@ -1,21 +1,27 @@
+import { InMemoryMailer } from '../mail/index.js';
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
 import { MaintenanceDueInMemoryRepository } from '../repositories/maintenance-dues/index.js';
 import { MaintenanceRuleInMemoryRepository } from '../repositories/maintenance-rules/index.js';
 import { MaintenanceSettingsInMemoryRepository } from '../repositories/maintenance-settings/index.js';
 import { PartInMemoryRepository } from '../repositories/parts/index.js';
+import { PortalInMemoryRepository } from '../repositories/portal/index.js';
 import { ServiceOrderPhotoInMemoryRepository } from '../repositories/service-order-photos/index.js';
 import { ServiceOrderInMemoryRepository } from '../repositories/service-orders/index.js';
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
 import { ShopInMemoryRepository } from '../repositories/shops/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
+import { CustomerNotificationService } from '../services/customer-notification.service.js';
 import { CustomerService } from '../services/customer.service.js';
 import { MaintenanceDueService } from '../services/maintenance-due.service.js';
 import { MaintenanceRuleService } from '../services/maintenance-rule.service.js';
 import { PartService } from '../services/part.service.js';
+import { PortalAccessService } from '../services/portal-access.service.js';
+import { PortalService } from '../services/portal.service.js';
 import { ServiceOrderPhotoService } from '../services/service-order-photo.service.js';
 import { ServiceOrderService } from '../services/service-order.service.js';
 import { ServiceTypeService } from '../services/service-type.service.js';
 import { VehicleHistoryService } from '../services/vehicle-history.service.js';
+import { VehicleStickerService } from '../services/vehicle-sticker.service.js';
 import { VehicleService } from '../services/vehicle.service.js';
 import { InMemoryPhotoStorage } from '../storage/index.js';
 
@@ -100,6 +106,22 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
     now,
   });
 
+  const shopRepository = new ShopInMemoryRepository();
+  const mailer = new InMemoryMailer();
+  const portalRepository = new PortalInMemoryRepository((shopId, vehicleId) => {
+    const vehicle = vehicleRepository.vehicles.find(
+      (stored) => stored.shopId === shopId && stored.id === vehicleId
+    );
+    return vehicle
+      ? { customerId: vehicle.customerId, make: vehicle.make, model: vehicle.model }
+      : undefined;
+  }, now);
+  const portalAccessService = new PortalAccessService(
+    portalRepository,
+    { customers: customerRepository, shops: shopRepository, mailer },
+    { portalUrl: 'https://portal.test', linkTtlDays: 7, sessionTtlDays: 90, now }
+  );
+
   return {
     customerService: new CustomerService(customerRepository, serviceOrderRepository),
     vehicleService: new VehicleService(
@@ -115,6 +137,12 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       parts: partRepository,
       photos: serviceOrderPhotoService,
       maintenance: maintenanceDueService,
+      notifications: new CustomerNotificationService({
+        customers: customerRepository,
+        shops: shopRepository,
+        portal: portalAccessService,
+        mailer,
+      }),
     }),
     serviceOrderPhotoService,
     maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
@@ -124,9 +152,23 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
     vehicleHistoryService: new VehicleHistoryService({
       vehicles: vehicleRepository,
       orders: serviceOrderRepository,
-      shops: new ShopInMemoryRepository(),
+      shops: shopRepository,
       maintenance: maintenanceDueService,
       now,
+    }),
+    vehicleStickerService: new VehicleStickerService({
+      vehicles: vehicleRepository,
+      shops: shopRepository,
+      portal: portalAccessService,
+    }),
+    portalAccessService,
+    portalService: new PortalService({
+      customers: customerRepository,
+      shops: shopRepository,
+      vehicles: vehicleRepository,
+      orders: serviceOrderRepository,
+      maintenance: maintenanceDueService,
+      photos: serviceOrderPhotoService,
     }),
     repositories: {
       customerRepository,
@@ -134,6 +176,8 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       photoRepository,
       photoStorage,
       maintenanceDueRepository,
+      portalRepository,
+      mailer,
     },
   };
 }

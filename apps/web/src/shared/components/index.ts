@@ -17,3 +17,7 @@ export { SearchPicker } from './search-picker';
 export type { SearchOption, SearchPickerProps } from './search-picker';
 
 export { WhatsAppButton } from './whatsapp-button';
+
+export { PhotoViewerDialog } from './photo-viewer-dialog';
+
+export { PortalLinkDialog } from './portal-link-dialog';
