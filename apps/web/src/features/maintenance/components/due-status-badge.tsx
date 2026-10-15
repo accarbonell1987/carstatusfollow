@@ -1,14 +1,9 @@
-import { Badge } from '@core/ui';
-
 import { dueStatusLabels } from '../maintenance.constants';
 import type { MaintenanceDueStatus } from '../maintenance.types';
 
-const variants: Record<MaintenanceDueStatus, 'destructive' | 'default' | 'secondary'> = {
-  overdue: 'destructive',
-  due: 'default',
-  upcoming: 'secondary',
-};
+import { dueStatusTones } from '@/shared';
+import { StatusBadge } from '@/shared/components';
 
 export function DueStatusBadge({ status }: { status: MaintenanceDueStatus }) {
-  return <Badge variant={variants[status]}>{dueStatusLabels[status]}</Badge>;
+  return <StatusBadge tone={dueStatusTones[status]}>{dueStatusLabels[status]}</StatusBadge>;
 }

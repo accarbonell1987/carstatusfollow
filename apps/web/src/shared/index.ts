@@ -9,3 +9,5 @@ export { roleDescriptions, roleLabels, staffRoles } from './roles';
 export { isPasswordLongEnough, looksLikeEmail, MIN_PASSWORD_LENGTH } from './credentials';
 export { getSectionText, splitEmphasis } from './help';
 export type { HelpBlock, HelpLink, HelpSection } from './help';
+export { appointmentStatusTones, dueStatusTones, orderStatusTones } from './status-tones';
+export type { StatusTone } from './status-tones';

@@ -1,15 +1,13 @@
-import { Badge } from '@core/ui';
-
 import { appointmentStatusLabels } from '../portal.constants';
 import type { AppointmentStatus } from '../portal.types';
 
-const variants: Record<AppointmentStatus, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  requested: 'secondary',
-  confirmed: 'default',
-  declined: 'destructive',
-  cancelled: 'outline',
-};
+import { appointmentStatusTones } from '@/shared';
+import { StatusBadge } from '@/shared/components';
 
 export function AppointmentStatusBadge({ status }: { status: AppointmentStatus }) {
-  return <Badge variant={variants[status]}>{appointmentStatusLabels[status]}</Badge>;
+  return (
+    <StatusBadge tone={appointmentStatusTones[status]}>
+      {appointmentStatusLabels[status]}
+    </StatusBadge>
+  );
 }
