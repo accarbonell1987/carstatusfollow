@@ -52,7 +52,7 @@ describe('order status emails', () => {
     const finished = testApp.mailer.sent.at(-1);
     expect(finished?.to).toBe('ana@example.com');
     expect(finished?.text).toContain('Fiat Cronos patente AB123CD está listo');
-    expect(finished?.text).toMatch(/\$\s15\.000,00/);
+    expect(finished?.text).toMatch(/15\.000,00 \$/);
     expect(finished?.text).toContain('https://portal.test/portal/link/');
   });
 

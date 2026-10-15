@@ -10,6 +10,7 @@
 import {
   createAccountExtensions,
   createAppointmentExtensions,
+  createCatalogExtensions,
   createCustomerExtensions,
   createMaintenanceExtensions,
   createShopExtensions,
@@ -17,9 +18,11 @@ import {
   createServiceOrderExtensions,
   createSessionExtensions,
   createStaffExtensions,
+  createVehicleCatalogExtensions,
   createVehicleExtensions,
   type AccountExtensions,
   type AppointmentExtensions,
+  type CatalogExtensions,
   type CustomerExtensions,
   type MaintenanceExtensions,
   type ShopExtensions,
@@ -27,6 +30,7 @@ import {
   type ServiceOrderExtensions,
   type SessionExtensions,
   type StaffExtensions,
+  type VehicleCatalogExtensions,
   type VehicleExtensions,
 } from './extensions';
 import type { DomainServices } from './types';
@@ -35,6 +39,7 @@ import { coreServices, getFile, portalClient, postForm } from '@/lib/services';
 import type {
   Account,
   Appointment,
+  CatalogResource,
   Customer,
   CustomerCreate,
   CustomerUpdate,
@@ -58,6 +63,7 @@ import type {
   StaffMemberUpdate,
   ShopResource,
   Vehicle,
+  VehicleCatalogResource,
   VehicleCreate,
   VehicleUpdate,
 } from '@/types/entities';
@@ -93,10 +99,18 @@ export function getDomainServices(): DomainServices {
         '/vehicles',
         createVehicleExtensions(getFile, postForm)
       ),
+      vehicleCatalog: createService<VehicleCatalogResource, never, never, VehicleCatalogExtensions>(
+        '/vehicle-catalog',
+        createVehicleCatalogExtensions
+      ),
       serviceTypes: createService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>(
         '/service-types'
       ),
       parts: createService<Part, PartCreate, PartUpdate>('/parts'),
+      catalog: createService<CatalogResource, never, never, CatalogExtensions>(
+        '/catalog',
+        createCatalogExtensions
+      ),
       serviceOrders: createService<
         ServiceOrderSummary,
         ServiceOrderCreate,

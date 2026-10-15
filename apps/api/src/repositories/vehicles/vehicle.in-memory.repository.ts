@@ -1,4 +1,5 @@
 import type { Page, PageQuery } from '../../domain/pagination.js';
+import type { CatalogMakeQuery, CatalogModelQuery } from '../../domain/vehicle-catalog.js';
 import {
   normalizePlate,
   type Vehicle,
@@ -107,6 +108,29 @@ export class VehicleInMemoryRepository implements VehicleRepository {
     return Promise.resolve();
   }
 
+  findUsedMakes(
+    shopId: string,
+    { vehicleType, search, limit }: CatalogMakeQuery
+  ): Promise<string[]> {
+    const makes = this.vehicles
+      .filter((vehicle) => vehicle.shopId === shopId)
+      .filter((vehicle) => !vehicleType || vehicle.type === vehicleType)
+      .map((vehicle) => vehicle.make);
+    return Promise.resolve(distinctMatching(makes, search, limit));
+  }
+
+  findUsedModels(
+    shopId: string,
+    { make, vehicleType, search, limit }: CatalogModelQuery
+  ): Promise<string[]> {
+    const models = this.vehicles
+      .filter((vehicle) => vehicle.shopId === shopId)
+      .filter((vehicle) => vehicle.make.toLowerCase() === make.toLowerCase())
+      .filter((vehicle) => !vehicleType || vehicle.type === vehicleType)
+      .map((vehicle) => vehicle.model);
+    return Promise.resolve(distinctMatching(models, search, limit));
+  }
+
   private find(shopId: string, id: string): StoredVehicle | undefined {
     return this.vehicles.find((vehicle) => vehicle.shopId === shopId && vehicle.id === id);
   }
@@ -119,4 +143,13 @@ export class VehicleInMemoryRepository implements VehicleRepository {
 
 function toVehicle({ shopId: _shopId, ...vehicle }: StoredVehicle): Vehicle {
   return { ...vehicle };
+}
+
+/** Exact-distinct, contains-search, sorted and capped, as the database query does. */
+function distinctMatching(values: string[], search: string | undefined, limit: number): string[] {
+  const needle = search?.toLowerCase();
+  return [...new Set(values)]
+    .filter((value) => !needle || value.toLowerCase().includes(needle))
+    .sort((first, second) => first.localeCompare(second))
+    .slice(0, limit);
 }

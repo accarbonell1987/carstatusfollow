@@ -1,20 +1,12 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
 import { CalendarPlusIcon } from 'lucide-react';
 
 import { dueStatusLabels } from '../portal.constants';
-import {
-  describeDueTarget,
-  type MaintenanceDueStatus,
-  type PortalUpcomingService,
-} from '../portal.types';
+import { describeDueTarget, type PortalUpcomingService } from '../portal.types';
 
+import { dueStatusTones } from '@/shared';
+import { StatusBadge } from '@/shared/components';
 import type { UsageUnit } from '@/types/entities';
-
-const variants: Record<MaintenanceDueStatus, 'destructive' | 'default' | 'secondary'> = {
-  overdue: 'destructive',
-  due: 'default',
-  upcoming: 'secondary',
-};
 
 interface UpcomingServicesCardProps {
   services: PortalUpcomingService[];
@@ -49,9 +41,9 @@ export function UpcomingServicesCard({
                   </span>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-2">
-                  <Badge variant={variants[service.status]}>
+                  <StatusBadge tone={dueStatusTones[service.status]}>
                     {dueStatusLabels[service.status]}
-                  </Badge>
+                  </StatusBadge>
                   <Button
                     variant="outline"
                     size="sm"

@@ -7,6 +7,7 @@ import { errorHandler } from './middleware/error-handler.js';
 import { createAccountRoutes } from './routes/account/account.routes.js';
 import { createAppointmentRoutes } from './routes/appointments/appointments.routes.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
+import { createCatalogRoutes } from './routes/catalog/catalog.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
 import { createHealthRoutes } from './routes/health/health.routes.js';
 import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes.js';
@@ -20,6 +21,7 @@ import { createServiceOrderRoutes } from './routes/service-orders/service-orders
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
 import { createShopRoutes } from './routes/shop/shop.routes.js';
 import { createStaffRoutes } from './routes/staff/staff.routes.js';
+import { createVehicleCatalogRoutes } from './routes/vehicle-catalog/vehicle-catalog.routes.js';
 import { createVehicleHistoryRoutes } from './routes/vehicle-history/vehicle-history.routes.js';
 import { createVehiclePhotoRoutes } from './routes/vehicle-photos/vehicle-photos.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
@@ -37,6 +39,8 @@ import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
 import type { ShopService } from './services/shop.service.js';
 import type { StaffService } from './services/staff.service.js';
+import type { StarterCatalogService } from './services/starter-catalog.service.js';
+import type { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
 import type { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import type { VehicleStickerService } from './services/vehicle-sticker.service.js';
@@ -47,8 +51,10 @@ export interface AppDependencies {
   customerService: CustomerService;
   vehicleService: VehicleService;
   vehiclePhotoService: VehiclePhotoService;
+  vehicleCatalogService: VehicleCatalogService;
   serviceTypeService: ServiceTypeService;
   partService: PartService;
+  starterCatalogService: StarterCatalogService;
   serviceOrderService: ServiceOrderService;
   serviceOrderPhotoService: ServiceOrderPhotoService;
   maintenanceRuleService: MaintenanceRuleService;
@@ -62,6 +68,8 @@ export interface AppDependencies {
   accountService: AccountService;
   shopService: ShopService;
   corsOrigin: string;
+  /** The deployed version, reported by /health; 'dev' outside a built image. */
+  appVersion?: string | undefined;
   /** Request logging is noise in tests. */
   isLoggingEnabled?: boolean | undefined;
 }
@@ -75,8 +83,10 @@ export function createApp({
   customerService,
   vehicleService,
   vehiclePhotoService,
+  vehicleCatalogService,
   serviceTypeService,
   partService,
+  starterCatalogService,
   serviceOrderService,
   serviceOrderPhotoService,
   maintenanceRuleService,
@@ -90,6 +100,7 @@ export function createApp({
   accountService,
   shopService,
   corsOrigin,
+  appVersion = 'dev',
   isLoggingEnabled = true,
 }: AppDependencies): OpenAPIHono {
   const app = new OpenAPIHono();
@@ -99,7 +110,7 @@ export function createApp({
   }
   app.use('*', cors({ origin: corsOrigin }));
 
-  app.route('/health', createHealthRoutes());
+  app.route('/health', createHealthRoutes({ version: appVersion }));
   app.route('/api/auth', createAuthRoutes(authService));
   app.route('/api/account', createAccountRoutes(accountService, authService));
   app.route('/api/staff', createStaffRoutes(staffService, authService));
@@ -108,8 +119,10 @@ export function createApp({
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));
   app.route('/api/vehicles', createVehicleHistoryRoutes(vehicleHistoryService, authService));
   app.route('/api/vehicles', createVehiclePhotoRoutes(vehiclePhotoService, authService));
+  app.route('/api/vehicle-catalog', createVehicleCatalogRoutes(vehicleCatalogService, authService));
   app.route('/api/service-types', createServiceTypeRoutes(serviceTypeService, authService));
   app.route('/api/parts', createPartRoutes(partService, authService));
+  app.route('/api/catalog', createCatalogRoutes(starterCatalogService, authService));
   app.route('/api/service-orders', createServiceOrderRoutes(serviceOrderService, authService));
   app.route(
     '/api/service-orders',

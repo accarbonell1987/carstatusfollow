@@ -63,3 +63,14 @@ export function isGroupActive(group: NavigationGroup, activeHref: string | null)
 export function getGroupBadge(group: NavigationGroup): number {
   return group.items.reduce((total, item) => total + (item.badge ?? 0), 0);
 }
+
+/** "Ana María Pérez" → "AP": the first and last word, for the avatar in the header. */
+export function getInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return '?';
+  }
+  const first = words[0] ?? '';
+  const last = words.length > 1 ? (words[words.length - 1] ?? '') : '';
+  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
+}

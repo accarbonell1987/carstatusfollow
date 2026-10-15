@@ -63,7 +63,7 @@ export const portalHelpSections: HelpSection[] = [
           'Las fotos que sacó el taller, con el botón **Ver fotos**.',
           'El historial de visitas anteriores.',
           'Los próximos services: **Vencido**, **Se acerca** o **Al día**.',
-          'Tus turnos, y los datos del taller: dirección, teléfono y el mapa para llegar.',
+          'Tus turnos, y los datos del taller: dirección, teléfono y el mapa. Con **Ir ahora** se abre Google Maps con el camino hasta el taller (también podés tocar **Abrir en Waze**). Lo ves al pie del inicio y de cada vehículo.',
         ],
       },
     ],
@@ -100,6 +100,17 @@ export const portalHelpSections: HelpSection[] = [
         text: 'Solo ves tus vehículos. Las notas internas del taller nunca se muestran, y las visitas canceladas tampoco.',
       },
     ],
+  },
+  {
+    id: 'your-data',
+    title: 'Tus datos',
+    blocks: [
+      {
+        kind: 'paragraph',
+        text: 'Al pedir el link aceptás la Política de privacidad: ahí dice qué datos guarda el taller, para qué y cómo pedir que los corrijan o borren. Los links a **Términos**, **Privacidad** y **Cookies** están al pie de cada pantalla.',
+      },
+    ],
+    links: [{ href: routes.legalPrivacy, label: 'Política de privacidad' }],
   },
   {
     id: 'contact',

@@ -8,7 +8,8 @@ import { routes } from '@/shared';
 export const shopSetupTopic: HelpTopic = {
   slug: 'shop-setup',
   title: 'Configurar el taller',
-  summary: 'Los datos que ve el cliente, sumar empleados y cargar servicios y repuestos.',
+  summary:
+    'Los datos que ve el cliente, sumar empleados y cargar servicios y repuestos (o el catálogo sugerido).',
   icon: StoreIcon,
   sections: [
     {
@@ -32,7 +33,7 @@ export const shopSetupTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Si dejás vacía la ubicación, el portal no muestra mapa. El cliente igual ve la dirección y puede tocar el teléfono para llamar.',
+          text: 'Si dejás vacía la ubicación, el portal no muestra el mapa ni el botón **Ir ahora**. El cliente igual ve la dirección y puede tocar el teléfono para llamar.',
         },
       ],
       links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],
@@ -100,6 +101,10 @@ export const shopSetupTopic: HelpTopic = {
           ],
         },
         {
+          kind: 'paragraph',
+          text: 'Donde el precio está en 0 la lista muestra **Sin precio**: editalo con el lápiz y cargá el tuyo.',
+        },
+        {
           kind: 'tip',
           text: 'Cada orden guarda su propio precio: si mañana cambiás el catálogo, las órdenes viejas no cambian. Cargar los services en el catálogo es lo que después permite los recordatorios de mantenimiento.',
         },
@@ -107,6 +112,53 @@ export const shopSetupTopic: HelpTopic = {
       links: [
         { href: routes.serviceTypes, label: 'Ir a Servicios' },
         { href: routes.parts, label: 'Ir a Repuestos' },
+      ],
+    },
+    {
+      id: 'starter-catalog',
+      title: 'Cargar el catálogo sugerido',
+      audience: 'Solo el dueño',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Para no arrancar de cero, podés cargar de una vez unos 30 servicios, 40 repuestos y los planes de mantenimiento más comunes para autos, camionetas, motos y camiones.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'En **Servicios**, **Repuestos** o **Mantenimiento > Planes** tocá **Cargar catálogo sugerido**.',
+            'Leé cuántos servicios, repuestos y planes se van a agregar.',
+            'Tocá **Cargar**. Si te arrepentiste, tocá **Cancelar** y no se agrega nada.',
+          ],
+        },
+        {
+          kind: 'terms',
+          items: [
+            {
+              term: 'No pisa lo tuyo',
+              description:
+                'Si ya tenés un servicio o repuesto con el mismo nombre (aunque esté en mayúsculas), se deja el tuyo. Si ya tenés un plan para ese service y ese tipo de vehículo, también.',
+            },
+            {
+              term: 'Sin precio',
+              description:
+                'Todo entra con precio 0, que la lista muestra como **Sin precio**. Poné los precios de tu taller.',
+            },
+            {
+              term: 'Planes apagados',
+              description:
+                'Los planes entran pausados. En **Mantenimiento > Planes** prendé con **Activo** los que quieras usar.',
+            },
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Lo que no uses lo podés borrar o renombrar. Si lo volvés a cargar, solo agrega lo que falte, incluso lo que hayas borrado.',
+        },
+      ],
+      links: [
+        { href: routes.serviceTypes, label: 'Ir a Servicios' },
+        { href: routes.maintenancePlans, label: 'Ir a Planes' },
       ],
     },
   ],

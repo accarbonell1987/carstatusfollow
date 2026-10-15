@@ -56,6 +56,10 @@ export const maintenanceTopic: HelpTopic = {
           kind: 'paragraph',
           text: 'En la lista de planes podés pausar uno con el interruptor de **Activo**, editarlo o borrarlo. Un plan pausado no agenda nada nuevo.',
         },
+        {
+          kind: 'tip',
+          text: 'Con **Cargar catálogo sugerido** se suman de una vez los planes más comunes para autos, camionetas, motos y camiones. Entran pausados: prendé con **Activo** los que vayas a usar, porque un plan activo agenda recordatorios para todos los vehículos de ese tipo.',
+        },
       ],
       links: [{ href: routes.maintenancePlans, label: 'Ir a Planes' }],
     },

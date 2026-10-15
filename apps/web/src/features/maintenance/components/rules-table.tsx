@@ -1,10 +1,10 @@
-import { Badge, Button, Switch } from '@core/ui';
+import { Button, Switch } from '@core/ui';
 import { PencilIcon, TrashIcon } from 'lucide-react';
 
 import { describeInterval, type MaintenanceRule } from '../maintenance.types';
 
 import { vehicleTypeLabels } from '@/shared';
-import { DataTable, type DataTableColumn } from '@/shared/components';
+import { DataTable, StatusBadge, type DataTableColumn } from '@/shared/components';
 
 interface RulesTableProps {
   rules: MaintenanceRule[];
@@ -60,9 +60,9 @@ export function RulesTable({
             aria-label={`${rule.active ? 'Pausar' : 'Activar'} el plan de ${rule.serviceType.name}`}
           />
         ) : (
-          <Badge variant={rule.active ? 'default' : 'secondary'}>
+          <StatusBadge tone={rule.active ? 'success' : 'muted'}>
             {rule.active ? 'Activo' : 'Pausado'}
-          </Badge>
+          </StatusBadge>
         ),
     },
   ];

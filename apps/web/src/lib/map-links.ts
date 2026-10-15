@@ -26,10 +26,21 @@ export function getMapEmbedUrl({ latitude, longitude }: Point): string {
   return `https://www.openstreetmap.org/export/embed.html?${query.toString()}`;
 }
 
+/** Google Maps straight into navigation: on a phone it opens the app ready to go. */
 export function getDirectionsUrl({ latitude, longitude }: Point): string {
   const query = new URLSearchParams({
     api: '1',
     destination: `${String(latitude)},${String(longitude)}`,
+    dir_action: 'navigate',
   });
   return `https://www.google.com/maps/dir/?${query.toString()}`;
+}
+
+/** The same trip in Waze, which many drivers in the region use instead. */
+export function getWazeUrl({ latitude, longitude }: Point): string {
+  const query = new URLSearchParams({
+    ll: `${String(latitude)},${String(longitude)}`,
+    navigate: 'yes',
+  });
+  return `https://waze.com/ul?${query.toString()}`;
 }

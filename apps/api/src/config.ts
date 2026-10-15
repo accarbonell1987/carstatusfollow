@@ -12,6 +12,12 @@ const optional = <T extends z.ZodTypeAny>(schema: T) =>
 const ConfigSchema = z.object({
   PORT: z.coerce.number().default(3011),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  // Baked into the image at build time (YYYY.MM.DD.N+sha7, docker/deploy-local.sh); /health
+  // reports it so a deploy can be checked against what is actually running.
+  APP_VERSION: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().default('dev')
+  ),
   CORS_ORIGIN: z.string().default('http://localhost:3021'),
   CARSTATUS_DATABASE_URL: z.string().min(1),
   // Short-lived access tokens limit the damage of a leaked token; the refresh token keeps

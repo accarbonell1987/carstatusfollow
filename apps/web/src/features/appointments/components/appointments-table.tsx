@@ -131,16 +131,6 @@ export function AppointmentsTable({
             ) : null}
             <Button
               size="sm"
-              variant={isConfirmed ? 'outline' : 'default'}
-              onClick={() => {
-                onConfirm(appointment);
-              }}
-            >
-              <CalendarCheckIcon />
-              {isConfirmed ? 'Cambiar hora' : 'Confirmar'}
-            </Button>
-            <Button
-              size="sm"
               variant="outline"
               onClick={() => {
                 onDecline(appointment);
@@ -148,6 +138,16 @@ export function AppointmentsTable({
             >
               <CalendarXIcon />
               {isConfirmed ? 'Cancelar' : 'Rechazar'}
+            </Button>
+            <Button
+              size="sm"
+              variant={isConfirmed ? 'outline' : 'default'}
+              onClick={() => {
+                onConfirm(appointment);
+              }}
+            >
+              <CalendarCheckIcon />
+              {isConfirmed ? 'Cambiar hora' : 'Confirmar'}
             </Button>
           </div>
         );

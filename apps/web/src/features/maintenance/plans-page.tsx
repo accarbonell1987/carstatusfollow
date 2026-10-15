@@ -12,13 +12,15 @@ import {
 import { useMaintenanceRules, useMaintenanceSettings } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
-import { DeleteConfirmationDialog } from '@/shared/components';
+import { useStarterCatalog } from '@/hooks/use-starter-catalog';
+import { DeleteConfirmationDialog, StarterCatalogButton } from '@/shared/components';
 
 /** How often each service comes back, and how early the shop wants to call. */
 export function MaintenancePlansPage() {
   const plans = useMaintenanceRules();
   const settings = useMaintenanceSettings();
-  const { canConfigureMaintenance } = usePermissions();
+  const { canConfigureMaintenance, canEditCatalog } = usePermissions();
+  const starterCatalog = useStarterCatalog({ onLoaded: plans.reload });
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -32,8 +34,9 @@ export function MaintenancePlansPage() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <MaintenanceViewSwitch active="plans" />
+          {canEditCatalog ? <StarterCatalogButton {...starterCatalog} /> : null}
           {canConfigureMaintenance ? (
             <Button onClick={plans.openCreate}>
               <PlusIcon className="mr-2 h-4 w-4" />

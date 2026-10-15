@@ -3,8 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { formatMoney, parseMoneyInput } from './money';
 
 describe('formatMoney', () => {
-  it('writes pesos the Argentine way', () => {
-    expect(formatMoney(15000.5, 'ARS').replace(/\s/g, ' ')).toBe('$ 15.000,50');
+  it('writes guaraníes without decimals and the symbol last', () => {
+    expect(formatMoney(10000, 'PYG')).toBe('10.000 Gs');
+    expect(formatMoney(1500000, 'PYG')).toBe('1.500.000 Gs');
+    expect(formatMoney(1000, 'PYG')).toBe('1.000 Gs');
+  });
+
+  it('keeps two decimals with a comma for currencies that have cents', () => {
+    expect(formatMoney(15000.5, 'ARS')).toBe('15.000,50 $');
+    expect(formatMoney(0, 'USD')).toBe('0,00 US$');
+  });
+
+  it('falls back to the currency code when it has no symbol', () => {
+    expect(formatMoney(10, 'CLP')).toBe('10 CLP');
   });
 });
 

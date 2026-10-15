@@ -15,6 +15,7 @@ import type { SyntheticEvent } from 'react';
 import type { ShopFormData } from '../shop-settings.types';
 
 import { LocationMap } from '@/components';
+import { FormActions } from '@/shared/components';
 import type { ShopLocation } from '@/types/entities';
 
 interface ShopProfileFormProps {
@@ -100,9 +101,11 @@ export function ShopProfileForm({
             />
           ) : null}
           {isReadOnly ? null : (
-            <Button type="submit" className="self-start" disabled={isSaving || !isValid}>
-              {isSaving ? 'Guardando…' : 'Guardar'}
-            </Button>
+            <FormActions>
+              <Button type="submit" disabled={isSaving || !isValid}>
+                {isSaving ? 'Guardando…' : 'Guardar'}
+              </Button>
+            </FormActions>
           )}
         </form>
       </CardContent>

@@ -17,6 +17,7 @@ import type { SyntheticEvent } from 'react';
 import type { PasswordFormData, PasswordFormIssue } from '../account.types';
 
 import { MIN_PASSWORD_LENGTH } from '@/shared';
+import { FormActions } from '@/shared/components';
 
 interface PasswordCardProps {
   formData: PasswordFormData;
@@ -104,11 +105,11 @@ export function PasswordCard({
               />
               {showMismatch ? <FieldError>Las dos contraseñas no coinciden.</FieldError> : null}
             </Field>
-            <div>
+            <FormActions>
               <Button type="submit" disabled={isSaving || issue !== null}>
                 {isSaving ? 'Guardando…' : 'Cambiar contraseña'}
               </Button>
-            </div>
+            </FormActions>
           </FieldGroup>
         </form>
       </CardContent>

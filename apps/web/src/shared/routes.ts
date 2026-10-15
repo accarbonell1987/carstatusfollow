@@ -28,4 +28,11 @@ export const routes = {
   /** How the portal works, for customers; open without a session so it can explain how to get in. */
   portalHelp: '/portal/help',
   portalVehicle: (vehicleId: string) => `/portal/vehicles/${encodeURIComponent(vehicleId)}`,
+  /**
+   * Legal pages, open without a session to staff and customers alike. The paths are in
+   * Spanish because people read and share them.
+   */
+  legalTerms: '/legal/terminos',
+  legalPrivacy: '/legal/privacidad',
+  legalCookies: '/legal/cookies',
 } as const;

@@ -13,7 +13,8 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { PendingAppointmentsProvider } from '@/providers/pending-appointments-provider';
 import { StaffSessionProvider } from '@/providers/staff-session-provider';
-import { routes } from '@/shared';
+import { roleLabels, routes } from '@/shared';
+import { SiteFooter } from '@/shared/components';
 
 /** Every signed-in screen: requires a session and shows the shop's navigation. */
 export function ShopLayout({ children }: { children: React.ReactNode }) {
@@ -66,12 +67,13 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="bg-muted/30 min-h-screen">
+    <div className="bg-muted/30 flex min-h-screen flex-col">
       <ShopHeader
         shopName={profile.shop.name}
         userName={profile.user.name}
+        userEmail={profile.user.email}
+        roleLabel={roleLabels[profile.role]}
         accountHref={routes.account}
-        isAccountActive={pathname.startsWith(routes.account)}
         groups={groups}
         helpHref={routes.help}
         isHelpActive={pathname.startsWith(routes.help)}
@@ -100,7 +102,9 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
           goTo(routes.customerHistory(customer.id));
         }}
       />
-      <main>{children}</main>
+      {/* The main area grows, so the footer sits at the bottom even on a short screen. */}
+      <main className="flex-1">{children}</main>
+      <SiteFooter />
     </div>
   );
 }

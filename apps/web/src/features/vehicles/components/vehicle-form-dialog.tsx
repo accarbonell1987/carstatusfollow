@@ -30,6 +30,9 @@ interface VehicleFormDialogProps {
   open: boolean;
   isEditing: boolean;
   formData: VehicleFormData;
+  /** Offered under Marca and Modelo; any other text is still accepted. */
+  makeSuggestions: string[];
+  modelSuggestions: string[];
   isSaving: boolean;
   /** The owner picker, already wired by the page. */
   ownerPicker: ReactNode;
@@ -42,6 +45,8 @@ export function VehicleFormDialog({
   open,
   isEditing,
   formData,
+  makeSuggestions,
+  modelSuggestions,
   isSaving,
   ownerPicker,
   onFormChange,
@@ -106,23 +111,29 @@ export function VehicleFormDialog({
                 <FieldLabel htmlFor="vehicle-make">Marca</FieldLabel>
                 <Input
                   id="vehicle-make"
+                  list="vehicle-make-suggestions"
+                  autoComplete="off"
                   value={formData.make}
                   onChange={(event) => {
                     setField('make', event.target.value);
                   }}
                   required
                 />
+                <SuggestionList id="vehicle-make-suggestions" names={makeSuggestions} />
               </Field>
               <Field>
                 <FieldLabel htmlFor="vehicle-model">Modelo</FieldLabel>
                 <Input
                   id="vehicle-model"
+                  list="vehicle-model-suggestions"
+                  autoComplete="off"
                   value={formData.model}
                   onChange={(event) => {
                     setField('model', event.target.value);
                   }}
                   required
                 />
+                <SuggestionList id="vehicle-model-suggestions" names={modelSuggestions} />
               </Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -243,5 +254,24 @@ export function VehicleFormDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+interface SuggestionListProps {
+  id: string;
+  names: string[];
+}
+
+/**
+ * A native datalist: the browser shows it as an accessible dropdown under the input and the
+ * input still takes any text, which a select-only picker would not.
+ */
+function SuggestionList({ id, names }: SuggestionListProps) {
+  return (
+    <datalist id={id}>
+      {names.map((name) => (
+        <option key={name} value={name} />
+      ))}
+    </datalist>
   );
 }

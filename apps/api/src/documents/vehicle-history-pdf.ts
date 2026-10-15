@@ -4,6 +4,7 @@ import type { MaintenanceDue } from '../domain/maintenance.js';
 import type { ServiceOrder } from '../domain/service-order.js';
 import type { ShopProfile } from '../domain/shop.js';
 import type { UsageUnit, Vehicle } from '../domain/vehicle.js';
+import { formatMoney } from '../lib/money.js';
 
 /** Everything the history document shows. Internal order notes are left out on purpose. */
 export interface VehicleHistory {
@@ -57,13 +58,12 @@ export function renderVehicleHistoryPdf(history: VehicleHistory): Promise<Buffer
 type Formatters = ReturnType<typeof createFormatters>;
 
 function createFormatters({ currency, timezone }: ShopProfile) {
-  const money = new Intl.NumberFormat('es-AR', { style: 'currency', currency });
   const number = new Intl.NumberFormat('es-AR');
   const date = new Intl.DateTimeFormat('es-AR', { timeZone: timezone });
   // Some ICU versions use narrow no-break spaces, which the built-in PDF fonts lack.
   const plain = (text: string) => text.replace(/\u202f/g, ' ');
   return {
-    money: (amount: number) => plain(money.format(amount)),
+    money: (amount: number) => formatMoney(amount, currency),
     number: (value: number) => number.format(value),
     date: (instant: Date) => plain(date.format(instant)),
     /** "2027-04-14" → "14/04/2027", without moving it through a timezone. */

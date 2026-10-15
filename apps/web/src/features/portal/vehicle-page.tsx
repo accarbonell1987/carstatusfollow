@@ -10,6 +10,7 @@ import {
   AppointmentsCard,
   OrderCard,
   RequestAppointmentDialog,
+  ShopContactCard,
   UpcomingServicesCard,
   type AppointmentFormData,
 } from './components';
@@ -183,6 +184,7 @@ export function PortalVehiclePage() {
           past.map((order) => renderOrder(order, false))
         )}
       </section>
+      <ShopContactCard shop={overview.shop} />
       {appointments.earliestDate && appointments.latestDate ? (
         <RequestAppointmentDialog
           key={requestCount}

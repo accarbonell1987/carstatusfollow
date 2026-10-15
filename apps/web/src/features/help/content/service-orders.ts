@@ -45,6 +45,10 @@ export const serviceOrdersTopic: HelpTopic = {
           text: 'Arriba de la orden están los botones para pasarla al estado siguiente. Solo aparecen los pasos posibles desde el estado actual.',
         },
         {
+          kind: 'tip',
+          text: 'Cada estado tiene su color, igual en las listas, el tablero y el portal del cliente: **Recibida** sin color, **En trabajo** con el color del sistema, **Esperando repuestos** en ámbar, **Terminada** en verde, **Entregada** en gris y **Cancelada** en rojo.',
+        },
+        {
           kind: 'terms',
           items: [
             {

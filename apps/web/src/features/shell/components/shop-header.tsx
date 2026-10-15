@@ -1,18 +1,20 @@
 import { Button, cn, Kbd } from '@core/ui';
-import { CircleHelpIcon, CircleUserIcon, LogOutIcon, SearchIcon, WrenchIcon } from 'lucide-react';
+import { CircleHelpIcon, SearchIcon, WrenchIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import type { NavigationGroup } from '../shell.types';
 
 import { DesktopNavigation } from './desktop-navigation';
 import { MobileNavigation } from './mobile-navigation';
+import { UserMenu } from './user-menu';
 
 interface ShopHeaderProps {
   shopName: string;
   userName: string;
+  userEmail: string;
+  roleLabel: string;
   /** The signed-in person's own account screen. */
   accountHref: string;
-  isAccountActive: boolean;
   groups: NavigationGroup[];
   /** The help center: how to use the system, step by step. */
   helpHref: string;
@@ -27,8 +29,9 @@ interface ShopHeaderProps {
 export function ShopHeader({
   shopName,
   userName,
+  userEmail,
+  roleLabel,
   accountHref,
-  isAccountActive,
   groups,
   helpHref,
   isHelpActive,
@@ -63,22 +66,15 @@ export function ShopHeader({
             <CircleHelpIcon className="h-4 w-4" />
             Ayuda
           </Link>
-          <Link
-            href={accountHref}
-            aria-current={isAccountActive ? 'page' : undefined}
-            aria-label={`Mi cuenta (${userName})`}
-            className={cn(
-              'text-muted-foreground hover:text-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1.5',
-              isAccountActive && 'bg-muted text-foreground font-medium'
-            )}
-          >
-            <CircleUserIcon className="h-4 w-4" />
-            <span className="hidden xl:inline">{userName}</span>
-          </Link>
-          <Button variant="ghost" size="sm" onClick={onSignOut} disabled={isSigningOut}>
-            <LogOutIcon />
-            Salir
-          </Button>
+          <UserMenu
+            userName={userName}
+            userEmail={userEmail}
+            roleLabel={roleLabel}
+            shopName={shopName}
+            accountHref={accountHref}
+            onSignOut={onSignOut}
+            isSigningOut={isSigningOut}
+          />
         </div>
       </div>
     </header>

@@ -1,17 +1,39 @@
 const formatters = new Map<string, Intl.NumberFormat>();
 
-/** A price in the shop's currency, as people in the shop write it ("$ 15.000,50"). */
-export function formatMoney(amount: number, currency: string): string {
+/**
+ * How each currency is written after the amount. The shops are in Paraguay, where prices
+ * read "10.000 Gs", so the symbol goes last instead of Intl's "PYG 10.000" or "Gs. 10.000".
+ */
+const currencySymbols: Record<string, string> = {
+  PYG: 'Gs',
+  ARS: '$',
+  USD: 'US$',
+  BRL: 'R$',
+  EUR: '€',
+};
+
+function getFormatter(currency: string): Intl.NumberFormat {
   let formatter = formatters.get(currency);
   if (!formatter) {
-    formatter = new Intl.NumberFormat('es-AR', { style: 'currency', currency });
+    // The currency's own decimals: none for guaraníes, two for pesos.
+    const { minimumFractionDigits, maximumFractionDigits } = new Intl.NumberFormat('es-PY', {
+      style: 'currency',
+      currency,
+    }).resolvedOptions();
+    // es-AR groups four-digit amounts too ("1.000"); es-PY does not in every browser.
+    formatter = new Intl.NumberFormat('es-AR', { minimumFractionDigits, maximumFractionDigits });
     formatters.set(currency, formatter);
   }
-  return formatter.format(amount);
+  return formatter;
+}
+
+/** A price in the shop's currency, as people in the shop write it ("10.000 Gs", "15.000,50 $"). */
+export function formatMoney(amount: number, currency: string): string {
+  return `${getFormatter(currency).format(amount)} ${currencySymbols[currency] ?? currency}`;
 }
 
 /**
- * What a price input holds, as a number, read the way it is written in Argentina:
+ * What a price input holds, as a number, read the way it is written in Paraguay and Argentina:
  * "15.000,50", "15000,50", "15.000" and "15000.5" all work. Blank is 0. Returns null when
  * the text is not a price, so the form can block saving.
  */

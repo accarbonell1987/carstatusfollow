@@ -8,6 +8,7 @@ import type { CrudService } from '@core/core/services';
 import type {
   AccountExtensions,
   AppointmentExtensions,
+  CatalogExtensions,
   CustomerExtensions,
   MaintenanceExtensions,
   PortalExtensions,
@@ -15,12 +16,14 @@ import type {
   SessionExtensions,
   StaffExtensions,
   ShopExtensions,
+  VehicleCatalogExtensions,
   VehicleExtensions,
 } from './extensions';
 
 import type {
   Account,
   Appointment,
+  CatalogResource,
   Customer,
   CustomerCreate,
   CustomerUpdate,
@@ -44,6 +47,7 @@ import type {
   StaffMemberUpdate,
   ShopResource,
   Vehicle,
+  VehicleCatalogResource,
   VehicleCreate,
   VehicleUpdate,
 } from '@/types/entities';
@@ -61,8 +65,12 @@ export interface DomainServices {
   shop: CrudService<ShopResource, never, never> & ShopExtensions;
   customers: CrudService<Customer, CustomerCreate, CustomerUpdate> & CustomerExtensions;
   vehicles: CrudService<Vehicle, VehicleCreate, VehicleUpdate> & VehicleExtensions;
+  /** Make and model suggestions for the vehicle form; the form still takes any text. */
+  vehicleCatalog: CrudService<VehicleCatalogResource, never, never> & VehicleCatalogExtensions;
   serviceTypes: CrudService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>;
   parts: CrudService<Part, PartCreate, PartUpdate>;
+  /** The suggested starter catalog; only owners may call it. */
+  catalog: CrudService<CatalogResource, never, never> & CatalogExtensions;
   serviceOrders: CrudService<ServiceOrderSummary, ServiceOrderCreate, ServiceOrderUpdate> &
     ServiceOrderExtensions;
   maintenanceRules: CrudService<MaintenanceRule, MaintenanceRuleCreate, MaintenanceRuleUpdate>;

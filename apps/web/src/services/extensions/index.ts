@@ -57,11 +57,16 @@ export {
 } from './service-order.extensions';
 export { createMaintenanceExtensions, type MaintenanceExtensions } from './maintenance.extensions';
 export { createShopExtensions, type ShopExtensions } from './shop.extensions';
+export { createCatalogExtensions, type CatalogExtensions } from './catalog.extensions';
 export {
   createVehicleExtensions,
   type FileGetter,
   type VehicleExtensions,
 } from './vehicle.extensions';
+export {
+  createVehicleCatalogExtensions,
+  type VehicleCatalogExtensions,
+} from './vehicle-catalog.extensions';
 export { createCustomerExtensions, type CustomerExtensions } from './customer.extensions';
 export {
   createPortalExtensions,

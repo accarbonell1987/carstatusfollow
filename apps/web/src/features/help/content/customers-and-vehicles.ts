@@ -45,12 +45,16 @@ export const customersAndVehiclesTopic: HelpTopic = {
           items: [
             'Entrá a **Vehículos** y tocá **Nuevo vehículo**.',
             'En **Dueño** buscá y elegí al cliente.',
-            'Elegí el **Tipo** (Auto, Moto, Camión, Utilitario, Colectivo, Maquinaria u Otro) y escribí **Marca** y **Modelo**, que son obligatorios.',
+            'Elegí el **Tipo** (Auto, Moto, Camión, Utilitario, Colectivo, Maquinaria u Otro) y escribí **Marca** y **Modelo**, que son obligatorios. Mientras escribís aparecen sugerencias: tocá una para completarla.',
             'Cargá la **Patente**: se guarda sin espacios ni guiones. También **Año**, **Color** y **VIN / número de chasis** si los tenés.',
             'En **Uso actual** poné el kilometraje de hoy y en **Se mide en** elegí **Kilómetros**, **Millas** u **Horas de motor** (para maquinaria).',
             'En **Fotos** tocá **Agregar fotos** y sacá o elegí al menos una: frente, costados, tablero, lo que sirva para dejar registrado cómo llegó. Sin foto no se puede guardar.',
             'Tocá **Guardar**.',
           ],
+        },
+        {
+          kind: 'tip',
+          text: 'Las sugerencias de **Marca** salen de una lista de marcas que se venden en Paraguay (autos, motos y camiones) y de las que el taller ya cargó; las de **Modelo** siguen a la marca y al **Tipo** elegidos. Elegir una sugerencia evita que la misma marca quede escrita de varias formas (Toyota, TOYOTA, Toyta). Si la marca o el modelo no aparece, escribilo igual: se guarda tal cual y la próxima vez ya se sugiere.',
         },
         {
           kind: 'tip',
