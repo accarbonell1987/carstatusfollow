@@ -25,6 +25,11 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   español rioplatense** porque los usuarios son talleres de habla hispana; es la
   única excepción a `.atl/code-standard.md` §3.1. Los textos de error se traducen en
   un solo lugar: `apps/web/src/shared/error-messages.ts`, por código estable.
+- **Botones.** En formularios y filas de acciones, la acción negativa (cancelar, rechazar)
+  va a la izquierda y la positiva (guardar, confirmar) a la derecha: `DialogFooter` en los
+  diálogos y `FormActions` (`apps/web/src/shared/components`) en los formularios de página.
+- **Colores de estado.** Los estados se pintan con `StatusBadge` y los mapas de
+  `apps/web/src/shared/status-tones.ts`, iguales en el taller y en el portal.
 - **Defaults abiertos.** Moneda configurable por taller (ARS por defecto), sin
   control de stock en el MVP, deploy en una VPS propia con Docker (`docker-compose.prod.yml`).
 

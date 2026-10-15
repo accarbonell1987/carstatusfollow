@@ -15,6 +15,8 @@ import type { SyntheticEvent } from 'react';
 
 import type { ProfileFormData } from '../account.types';
 
+import { FormActions } from '@/shared/components';
+
 interface ProfileCardProps {
   formData: ProfileFormData;
   canSave: boolean;
@@ -74,11 +76,11 @@ export function ProfileCard({
                 Si lo cambiás, la próxima vez entrás con el nuevo.
               </FieldDescription>
             </Field>
-            <div>
+            <FormActions>
               <Button type="submit" disabled={isSaving || !canSave}>
                 {isSaving ? 'Guardando…' : 'Guardar datos'}
               </Button>
-            </div>
+            </FormActions>
           </FieldGroup>
         </form>
       </CardContent>
