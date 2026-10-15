@@ -9,7 +9,7 @@ Todo CarStatus corre en un solo servidor con Docker (una VPS de Hostinger, por e
 | `web`          | La web del taller y el portal del cliente (Next.js)                            |
 | `api`          | La API; aplica las migraciones pendientes cada vez que arranca                 |
 | `postgres`     | La base `carstatus_app`                                                        |
-| `storage`      | Las fotos de las órdenes (RustFS, compatible con S3)                           |
+| `storage`      | Las fotos de las órdenes y de los vehículos (RustFS, compatible con S3)        |
 | `storage-init` | Crea el bucket de fotos y termina                                              |
 
 Todo sale por un mismo dominio: `/api` va a la API, `/carstatus-photos` a las fotos y el resto a
