@@ -67,3 +67,4 @@ export {
   type PortalClient,
   type PortalExtensions,
 } from './portal.extensions';
+export { createAppointmentExtensions, type AppointmentExtensions } from './appointment.extensions';

@@ -1,4 +1,5 @@
 import {
+  CalendarCheckIcon,
   CalendarClockIcon,
   CarIcon,
   ClipboardListIcon,
@@ -15,11 +16,14 @@ export interface NavigationItem {
   href: string;
   label: string;
   icon: LucideIcon;
+  /** A count worth a look, such as requests waiting for an answer. */
+  badge?: number | undefined;
 }
 
 export const navigationItems: NavigationItem[] = [
   { href: routes.home, label: 'Inicio', icon: HomeIcon },
   { href: routes.serviceOrders, label: 'Órdenes', icon: ClipboardListIcon },
+  { href: routes.appointments, label: 'Turnos', icon: CalendarCheckIcon },
   { href: routes.maintenance, label: 'Mantenimiento', icon: CalendarClockIcon },
   { href: routes.customers, label: 'Clientes', icon: UsersIcon },
   { href: routes.vehicles, label: 'Vehículos', icon: CarIcon },

@@ -1,8 +1,11 @@
+export { AppointmentStatusBadge } from './appointment-status-badge';
+export { AppointmentsCard } from './appointments-card';
 export { OrderCard } from './order-card';
 export { OrderProgress } from './order-progress';
 export { OrderStatusBadge } from './order-status-badge';
 export { PortalHeader } from './portal-header';
 export { PortalMessage } from './portal-message';
+export { RequestAppointmentDialog, type AppointmentFormData } from './request-appointment-dialog';
 export { RequestLinkForm } from './request-link-form';
 export { UpcomingServicesCard } from './upcoming-services-card';
 export { VehicleCard } from './vehicle-card';

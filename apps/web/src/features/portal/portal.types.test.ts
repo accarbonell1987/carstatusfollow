@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeDueTarget, progressStepOf, splitOrders } from './portal.types';
+import {
+  describeAppointmentTime,
+  describeDueTarget,
+  isStillAhead,
+  progressStepOf,
+  splitOrders,
+} from './portal.types';
 import type { PortalOrder, PortalUpcomingService } from './portal.types';
 
 const service: PortalUpcomingService = {
@@ -42,5 +48,36 @@ describe('splitOrders', () => {
       past: [{ id: 'before' }],
     });
     expect(splitOrders(orders, null)).toEqual({ current: null, past: orders });
+  });
+});
+
+describe('describeAppointmentTime', () => {
+  it('shows the day and part of it while the shop has not answered', () => {
+    expect(
+      describeAppointmentTime({
+        scheduledAt: null,
+        preferredDate: '2026-10-20',
+        preferredSlot: 'morning',
+      })
+    ).toBe('Martes, 20 de octubre, a la mañana');
+  });
+});
+
+describe('isStillAhead', () => {
+  const now = new Date('2026-10-15T12:00:00Z');
+
+  it('keeps requests and visits confirmed for later', () => {
+    expect(isStillAhead({ status: 'requested', scheduledAt: null }, now)).toBe(true);
+    expect(isStillAhead({ status: 'confirmed', scheduledAt: '2026-10-20T12:00:00Z' }, now)).toBe(
+      true
+    );
+  });
+
+  it('drops visits already held, declined or cancelled', () => {
+    expect(isStillAhead({ status: 'confirmed', scheduledAt: '2026-10-14T12:00:00Z' }, now)).toBe(
+      false
+    );
+    expect(isStillAhead({ status: 'declined', scheduledAt: null }, now)).toBe(false);
+    expect(isStillAhead({ status: 'cancelled', scheduledAt: null }, now)).toBe(false);
   });
 });

@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 
 import { errorHandler } from './middleware/error-handler.js';
+import { createAppointmentRoutes } from './routes/appointments/appointments.routes.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
 import { createHealthRoutes } from './routes/health/health.routes.js';
@@ -11,12 +12,14 @@ import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes
 import { createMaintenanceRuleRoutes } from './routes/maintenance-rules/maintenance-rules.routes.js';
 import { createPartRoutes } from './routes/parts/parts.routes.js';
 import { createPortalRoutes } from './routes/portal/portal.routes.js';
+import { createPortalAppointmentRoutes } from './routes/portal-appointments/portal-appointments.routes.js';
 import { createPortalSharingRoutes } from './routes/portal-sharing/portal-sharing.routes.js';
 import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/service-order-photos.routes.js';
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
 import { createVehicleHistoryRoutes } from './routes/vehicle-history/vehicle-history.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
+import type { AppointmentService } from './services/appointment.service.js';
 import type { AuthService } from './services/auth.service.js';
 import type { CustomerService } from './services/customer.service.js';
 import type { MaintenanceDueService } from './services/maintenance-due.service.js';
@@ -45,6 +48,7 @@ export interface AppDependencies {
   vehicleStickerService: VehicleStickerService;
   portalAccessService: PortalAccessService;
   portalService: PortalService;
+  appointmentService: AppointmentService;
   corsOrigin: string;
   /** Request logging is noise in tests. */
   isLoggingEnabled?: boolean | undefined;
@@ -68,6 +72,7 @@ export function createApp({
   vehicleStickerService,
   portalAccessService,
   portalService,
+  appointmentService,
   corsOrigin,
   isLoggingEnabled = true,
 }: AppDependencies): OpenAPIHono {
@@ -99,7 +104,12 @@ export function createApp({
     '/api',
     createPortalSharingRoutes(portalAccessService, vehicleStickerService, authService)
   );
+  app.route('/api/appointments', createAppointmentRoutes(appointmentService, authService));
   app.route('/api/portal', createPortalRoutes(portalAccessService, portalService));
+  app.route(
+    '/api/portal/appointments',
+    createPortalAppointmentRoutes(portalAccessService, appointmentService)
+  );
 
   app.get('/', (c) => c.json({ name: 'carstatusfollow-api', version: '0.0.0', docs: '/docs' }));
 

@@ -1,17 +1,8 @@
 import { z } from '@hono/zod-openapi';
 
 import type { MaintenanceDue, MaintenanceSettings } from '../../domain/maintenance.js';
-import { pageSchema } from '../../lib/shared-schemas.js';
+import { CalendarDateSchema, pageSchema } from '../../lib/shared-schemas.js';
 import { UsageUnitSchema } from '../vehicles/vehicles.schemas.js';
-
-/** A real calendar day: "2026-02-30" matches the pattern but is rejected. */
-const CalendarDateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((value) => new Date(`${value}T00:00:00Z`).toISOString().startsWith(value), {
-    message: 'Not a valid date',
-  })
-  .openapi({ example: '2026-11-15' });
 
 const DueStatusSchema = z.enum(['overdue', 'due', 'upcoming']);
 

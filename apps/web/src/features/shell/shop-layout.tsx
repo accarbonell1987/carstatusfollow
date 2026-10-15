@@ -7,7 +7,9 @@ import { GlobalSearchDialog, ShopHeader } from './components';
 import { navigationItems } from './shell.constants';
 
 import { useGlobalSearch } from '@/hooks/use-global-search';
+import { usePendingAppointments } from '@/hooks/use-pending-appointments';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { PendingAppointmentsProvider } from '@/providers/pending-appointments-provider';
 import { StaffSessionProvider } from '@/providers/staff-session-provider';
 import { routes } from '@/shared';
 
@@ -15,7 +17,9 @@ import { routes } from '@/shared';
 export function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <StaffSessionProvider>
-      <ShopFrame>{children}</ShopFrame>
+      <PendingAppointmentsProvider>
+        <ShopFrame>{children}</ShopFrame>
+      </PendingAppointmentsProvider>
     </StaffSessionProvider>
   );
 }
@@ -26,6 +30,10 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   const { profile, signOut, isSigningOut } = useStaffSession();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const globalSearch = useGlobalSearch(isSearchOpen);
+  const pendingAppointments = usePendingAppointments();
+  const items = navigationItems.map((item) =>
+    item.href === routes.appointments ? { ...item, badge: pendingAppointments.count } : item
+  );
 
   // Ctrl+K (Cmd+K on a Mac) opens the search from any screen.
   useEffect(() => {
@@ -59,7 +67,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
       <ShopHeader
         shopName={profile.shop.name}
         userName={profile.user.name}
-        items={navigationItems}
+        items={items}
         activeHref={activeHref}
         onSearchClick={() => {
           setIsSearchOpen(true);

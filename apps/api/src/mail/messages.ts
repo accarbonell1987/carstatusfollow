@@ -1,3 +1,4 @@
+import type { Appointment, AppointmentSlot } from '../domain/appointment.js';
 import type { ServiceOrder, ServiceOrderStatus } from '../domain/service-order.js';
 
 import type { MailMessage } from './mailer.js';
@@ -84,7 +85,76 @@ export function orderStatusMessage(
   });
 }
 
-function describeVehicle({ vehicle }: Pick<OrderForMessage, 'vehicle'>): string {
+/** Answers that reach the customer: the shop confirmed a time, or cannot take the visit. */
+export type AnsweredAppointment = Pick<
+  Appointment,
+  'vehicle' | 'preferredDate' | 'preferredSlot' | 'scheduledAt' | 'shopMessage'
+> & { status: 'confirmed' | 'declined' };
+
+const slotCopy: Record<AppointmentSlot, string> = {
+  morning: 'a la mañana',
+  afternoon: 'a la tarde',
+};
+
+export function appointmentAnsweredMessage(
+  { shopName, customerName, portalUrl }: CustomerMessageContext,
+  { to }: Recipient,
+  appointment: AnsweredAppointment,
+  timezone: string
+): MailMessage {
+  const vehicle = describeVehicle(appointment);
+  const lines = [`Hola ${customerName}:`];
+  let subject: string;
+  if (appointment.status === 'confirmed' && appointment.scheduledAt) {
+    subject = `Turno confirmado para el ${formatDay(appointment.scheduledAt, timezone)}`;
+    lines.push(
+      `Te esperamos el ${formatDay(appointment.scheduledAt, timezone)} a las ${formatTime(appointment.scheduledAt, timezone)} con tu ${vehicle}.`
+    );
+  } else {
+    subject = 'No podemos darte el turno que pediste';
+    const when = appointment.scheduledAt
+      ? `el ${formatDay(appointment.scheduledAt, timezone)} a las ${formatTime(appointment.scheduledAt, timezone)}`
+      : `el ${formatDay(new Date(`${appointment.preferredDate}T12:00:00Z`), 'UTC')} ${slotCopy[appointment.preferredSlot]}`;
+    lines.push(`No vamos a poder recibir tu ${vehicle} ${when}.`);
+  }
+  if (appointment.shopMessage) {
+    lines.push(`Mensaje del taller: ${appointment.shopMessage}`);
+  }
+  if (appointment.status === 'declined') {
+    lines.push('Si querés, pedí otro día desde el portal.');
+  }
+  return compose({
+    to,
+    subject: `${subject} · ${shopName}`,
+    lines,
+    action: { label: 'Ver mis turnos', url: portalUrl },
+    footer: `Te escribimos por el turno que pediste en el portal de ${shopName}.`,
+  });
+}
+
+function formatDay(instant: Date, timezone: string): string {
+  return new Intl.DateTimeFormat('es-AR', {
+    timeZone: timezone,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(instant);
+}
+
+function formatTime(instant: Date, timezone: string): string {
+  return new Intl.DateTimeFormat('es-AR', {
+    timeZone: timezone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(instant);
+}
+
+function describeVehicle({
+  vehicle,
+}: {
+  vehicle: Pick<ServiceOrder['vehicle'], 'make' | 'model' | 'plate'>;
+}): string {
   const name = `${vehicle.make} ${vehicle.model}`;
   return vehicle.plate ? `${name} patente ${vehicle.plate}` : name;
 }

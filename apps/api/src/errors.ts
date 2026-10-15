@@ -198,3 +198,38 @@ export class PortalSessionRequiredError extends AppError {
     super(401, 'PORTAL_SESSION_REQUIRED', 'Open a portal link to continue');
   }
 }
+
+// ─── Appointments ──────────────────────────────────────
+
+export class AppointmentDateOutOfRangeError extends AppError {
+  constructor(earliestDate: string, latestDate: string) {
+    super(
+      400,
+      'APPOINTMENT_DATE_OUT_OF_RANGE',
+      `Pick a day between ${earliestDate} and ${latestDate}`,
+      { earliestDate, latestDate }
+    );
+  }
+}
+
+export class AppointmentLimitReachedError extends AppError {
+  constructor(limit: number) {
+    super(
+      409,
+      'APPOINTMENT_LIMIT_REACHED',
+      `A customer can have up to ${String(limit)} open appointment requests`
+    );
+  }
+}
+
+export class AppointmentClosedError extends AppError {
+  constructor() {
+    super(409, 'APPOINTMENT_CLOSED', 'The appointment was already declined, cancelled or held');
+  }
+}
+
+export class AppointmentTimePassedError extends AppError {
+  constructor() {
+    super(400, 'APPOINTMENT_TIME_PASSED', 'Pick a time that has not passed yet');
+  }
+}

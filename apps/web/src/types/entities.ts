@@ -378,3 +378,59 @@ export interface PortalVehicleDetail {
   orders: PortalOrder[];
   upcoming: PortalUpcomingService[];
 }
+
+// ─── Appointments ──────────────────────────────────────
+
+export type AppointmentStatus = 'requested' | 'confirmed' | 'declined' | 'cancelled';
+
+/** The part of the day the customer prefers; the shop picks the exact time. */
+export type AppointmentSlot = 'morning' | 'afternoon';
+
+/** pending: waiting for an answer. upcoming: confirmed for today or later. past: the rest. */
+export type AppointmentView = 'pending' | 'upcoming' | 'past';
+
+/** Mirrors the API's Appointment schema (`/appointments`). */
+export interface Appointment {
+  id: string;
+  status: AppointmentStatus;
+  customer: { id: string; name: string; phone: string | null; email: string | null };
+  vehicle: { id: string; make: string; model: string; plate: string | null };
+  serviceType: { id: string; name: string } | null;
+  reason: string | null;
+  /** "YYYY-MM-DD" in the shop calendar. */
+  preferredDate: string;
+  preferredSlot: AppointmentSlot;
+  scheduledAt: string | null;
+  shopMessage: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AppointmentQuery {
+  view: AppointmentView;
+  page: number;
+  pageSize: number;
+}
+
+export interface AppointmentConfirmation {
+  scheduledAt: string;
+  message: string | null;
+}
+
+/** An appointment as its customer sees it. */
+export type PortalAppointment = Omit<Appointment, 'customer'>;
+
+/** Mirrors `GET /portal/appointments`: theirs, and the days they can ask for now. */
+export interface PortalAppointments {
+  appointments: PortalAppointment[];
+  earliestDate: string;
+  latestDate: string;
+}
+
+export interface AppointmentRequest {
+  vehicleId: string;
+  serviceTypeId: string | null;
+  reason: string | null;
+  preferredDate: string;
+  preferredSlot: AppointmentSlot;
+}

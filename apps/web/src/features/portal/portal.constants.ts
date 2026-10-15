@@ -1,4 +1,9 @@
-import type { MaintenanceDueStatus, ServiceOrderStatus } from './portal.types';
+import type {
+  AppointmentSlot,
+  AppointmentStatus,
+  MaintenanceDueStatus,
+  ServiceOrderStatus,
+} from '@/types/entities';
 
 /** Customer wording, not the shop's: "Listo para retirar" says what to do next. */
 export const orderStatusLabels: Record<ServiceOrderStatus, string> = {
@@ -17,3 +22,18 @@ export const dueStatusLabels: Record<MaintenanceDueStatus, string> = {
   due: 'Se acerca',
   upcoming: 'Al día',
 };
+
+export const appointmentStatusLabels: Record<AppointmentStatus, string> = {
+  requested: 'Esperando respuesta',
+  confirmed: 'Confirmado',
+  declined: 'No disponible',
+  cancelled: 'Cancelado',
+};
+
+export const appointmentSlotLabels: Record<AppointmentSlot, string> = {
+  morning: 'A la mañana',
+  afternoon: 'A la tarde',
+};
+
+/** The newest appointments shown; older ones are history the customer rarely needs. */
+export const APPOINTMENTS_SHOWN = 5;

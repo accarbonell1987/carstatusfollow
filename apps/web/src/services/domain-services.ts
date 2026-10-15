@@ -8,12 +8,14 @@
  * @see ./extensions/ for examples
  */
 import {
+  createAppointmentExtensions,
   createCustomerExtensions,
   createMaintenanceExtensions,
   createPortalExtensions,
   createServiceOrderExtensions,
   createSessionExtensions,
   createVehicleExtensions,
+  type AppointmentExtensions,
   type CustomerExtensions,
   type MaintenanceExtensions,
   type PortalExtensions,
@@ -25,6 +27,7 @@ import type { DomainServices } from './types';
 
 import { coreServices, getFile, portalClient, postForm } from '@/lib/services';
 import type {
+  Appointment,
   Customer,
   CustomerCreate,
   CustomerUpdate,
@@ -97,6 +100,10 @@ export function getDomainServices(): DomainServices {
       portal: createService<PortalResource, never, never, PortalExtensions>(
         '/portal',
         createPortalExtensions(portalClient)
+      ),
+      appointments: createService<Appointment, never, never, AppointmentExtensions>(
+        '/appointments',
+        createAppointmentExtensions
       ),
     };
   }

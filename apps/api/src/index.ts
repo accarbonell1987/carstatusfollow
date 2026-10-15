@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { config } from './config.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
+import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
 import { MaintenanceDuePrismaRepository } from './repositories/maintenance-dues/index.js';
@@ -16,6 +17,7 @@ import { ServiceOrderPrismaRepository } from './repositories/service-orders/inde
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
 import { ShopPrismaRepository } from './repositories/shops/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
+import { AppointmentService } from './services/appointment.service.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerNotificationService } from './services/customer-notification.service.js';
 import { CustomerService } from './services/customer.service.js';
@@ -84,6 +86,13 @@ const portalAccessService = new PortalAccessService(
   }
 );
 
+const customerNotificationService = new CustomerNotificationService({
+  customers: customerRepository,
+  shops: shopRepository,
+  portal: portalAccessService,
+  mailer,
+});
+
 const maintenanceRuleRepository = new MaintenanceRulePrismaRepository(prisma);
 const maintenanceDueService = new MaintenanceDueService(
   new MaintenanceDuePrismaRepository(prisma),
@@ -112,12 +121,7 @@ const app = createApp({
     parts: partRepository,
     photos: serviceOrderPhotoService,
     maintenance: maintenanceDueService,
-    notifications: new CustomerNotificationService({
-      customers: customerRepository,
-      shops: shopRepository,
-      portal: portalAccessService,
-      mailer,
-    }),
+    notifications: customerNotificationService,
   }),
   serviceOrderPhotoService,
   maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
@@ -143,6 +147,12 @@ const app = createApp({
     orders: serviceOrderRepository,
     maintenance: maintenanceDueService,
     photos: serviceOrderPhotoService,
+  }),
+  appointmentService: new AppointmentService(new AppointmentPrismaRepository(prisma), {
+    vehicles: vehicleRepository,
+    serviceTypes: serviceTypeRepository,
+    shops: shopRepository,
+    notifications: customerNotificationService,
   }),
   corsOrigin: config.CORS_ORIGIN,
 });

@@ -1,8 +1,11 @@
 'use client';
 
 import { CarIcon } from 'lucide-react';
+import { useState } from 'react';
 
-import { PortalMessage, VehicleCard } from './components';
+import { AppointmentsCard, PortalMessage, VehicleCard } from './components';
+import { usePortalAppointments } from './hooks';
+import { APPOINTMENTS_SHOWN } from './portal.constants';
 
 import { usePortalSession } from '@/hooks/use-portal-session';
 
@@ -10,6 +13,10 @@ import { usePortalSession } from '@/hooks/use-portal-session';
 export function PortalHomePage() {
   const { overview } = usePortalSession();
   const firstName = overview.customer.name.split(' ')[0] ?? overview.customer.name;
+  const appointments = usePortalAppointments();
+  // One "now" per visit, so every row agrees on what can still be cancelled.
+  const [now] = useState(() => new Date());
+  const shown = appointments.appointments.slice(0, APPOINTMENTS_SHOWN);
 
   if (overview.vehicles.length === 0) {
     return (
@@ -29,9 +36,22 @@ export function PortalHomePage() {
           Tus vehículos en {overview.shop.name}: cómo van y qué se les hizo.
         </p>
       </div>
+      {shown.length > 0 ? (
+        <AppointmentsCard
+          title="Tus turnos"
+          appointments={shown}
+          now={now}
+          showVehicle={overview.vehicles.length > 1}
+          cancellingId={appointments.cancellingId}
+          onCancel={(appointment) => {
+            void appointments.cancel(appointment.id);
+          }}
+        />
+      ) : null}
       {overview.vehicles.map((vehicle) => (
         <VehicleCard key={vehicle.id} vehicle={vehicle} />
       ))}
+      <p className="text-muted-foreground text-sm">Para pedir un turno, entrá a tu vehículo.</p>
     </>
   );
 }

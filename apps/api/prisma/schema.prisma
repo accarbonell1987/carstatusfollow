@@ -45,6 +45,7 @@ model Shop {
   maintenanceDues        MaintenanceDue[]
   portalLinks            PortalLink[]
   portalSessions         PortalSession[]
+  appointments           Appointment[]
 
   @@map("shops")
 }
@@ -137,6 +138,7 @@ model Customer {
   serviceOrders  ServiceOrder[]
   portalLinks    PortalLink[]
   portalSessions PortalSession[]
+  appointments   Appointment[]
 
   @@index([shopId, name])
   @@map("customers")
@@ -167,6 +169,7 @@ model Vehicle {
   customer        Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
   serviceOrders   ServiceOrder[]
   maintenanceDues MaintenanceDue[]
+  appointments    Appointment[]
 
   // Postgres treats NULLs as distinct, so vehicles without plate or VIN never collide.
   @@unique([shopId, plate])
@@ -189,6 +192,7 @@ model ServiceType {
   orderItems        ServiceOrderItem[]
   maintenanceRules  MaintenanceRule[]
   maintenanceDues   MaintenanceDue[]
+  appointments      Appointment[]
 
   @@unique([shopId, name])
   @@map("service_types")
@@ -382,4 +386,47 @@ model PortalSession {
 
   @@index([customerId])
   @@map("portal_sessions")
+}
+
+enum AppointmentStatus {
+  requested
+  confirmed
+  declined
+  cancelled
+}
+
+enum AppointmentSlot {
+  morning
+  afternoon
+}
+
+/// A visit the customer asked for from the portal: a day and a part of it they prefer.
+/// The shop answers with the exact time (confirmed) or says no (declined); the customer can
+/// cancel while it is still ahead.
+model Appointment {
+  id            String            @id @default(cuid())
+  shopId        String            @map("shop_id")
+  customerId    String            @map("customer_id")
+  vehicleId     String            @map("vehicle_id")
+  // Picked from the vehicle's upcoming services, when the visit is for one of them.
+  serviceTypeId String?           @map("service_type_id")
+  status        AppointmentStatus @default(requested)
+  reason        String?
+  preferredDate DateTime          @map("preferred_date") @db.Date
+  preferredSlot AppointmentSlot   @map("preferred_slot")
+  // Set by the shop when it confirms.
+  scheduledAt   DateTime?         @map("scheduled_at")
+  // What the shop tells the customer when it confirms or declines.
+  shopMessage   String?           @map("shop_message")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  shop          Shop              @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer      Customer          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  vehicle       Vehicle           @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  serviceType   ServiceType?      @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, status, preferredDate])
+  @@index([shopId, status, scheduledAt])
+  @@index([customerId, createdAt(sort: Desc)])
+  @@map("appointments")
 }
