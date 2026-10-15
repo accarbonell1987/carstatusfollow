@@ -178,6 +178,7 @@ const app = createApp({
   accountService: new AccountService(staffRepository),
   shopService: new ShopService(shopRepository),
   corsOrigin: config.CORS_ORIGIN,
+  appVersion: config.APP_VERSION,
 });
 
 serve({ fetch: app.fetch, port: config.PORT });

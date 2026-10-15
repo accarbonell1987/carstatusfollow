@@ -53,7 +53,9 @@ git pull
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 ```
 
-La API aplica las migraciones nuevas al arrancar. Los datos viven en volúmenes de Docker y no
+La API aplica las migraciones nuevas al arrancar. Así compilada, la versión que muestran el pie
+y `/health` es `dev`; para otra, pasala al compilar (`APP_VERSION=2026.10.15.1+9bb7a9f docker
+compose ... up -d --build`). Los datos viven en volúmenes de Docker y no
 se pierden al reconstruir.
 
 ## Día a día
@@ -81,7 +83,7 @@ tar czf /backup/fotos.tgz -C /data .`).
 Con `SITE_ADDRESS=:80` y `PUBLIC_URL=http://IP-del-servidor`, Caddy sirve HTTP plano sin
 certificado. Sirve para una prueba, no para usar con clientes: los tokens viajan sin cifrar.
 
-## Servidor compartido: deploy desde `develop`
+## Servidor compartido: deploy desde `main`
 
 Cuando la VPS ya corre otros sistemas, CarStatus no toca nada de lo que hay:
 
@@ -148,10 +150,16 @@ a mano. Es a propósito, porque ese script es lo único que la llave puede hacer
 
 ### 5. Publicar
 
-Cada push a `develop` corre el workflow _Deploy develop_, que hace lo siguiente:
+El trabajo va a `develop`; a producción llega solo `main`. Cada push a `main` (el merge de
+`develop` → `main`) corre el workflow _Deploy main_, que hace lo siguiente:
 
-1. Arma las imágenes y las sube a GitHub, con el commit como tag.
-2. Llama a `deploy.sh` en el servidor. El script baja los archivos de compose de ese commit,
+1. Le da al deploy una versión `AAAA.MM.DD.N+sha7`, por ejemplo `2026.10.15.2+9bb7a9f`: la fecha
+   en Asunción, `N` cuenta los deploys de ese día y al final va el commit.
+2. Arma las imágenes con esa versión adentro (la muestran el pie de cada pantalla y `/health`) y
+   las sube a GitHub con tres tags: el commit, `v2026.10.15.2` y `main`.
+3. Crea el tag git anotado `v2026.10.15.2` en el commit: los tags `v*` son el historial de
+   deploys.
+4. Llama a `deploy.sh` en el servidor. El script baja los archivos de compose de ese commit,
    descarga sus imágenes, reinicia CarStatus y espera a que `/health` responda.
 
 También se puede correr a mano desde la pestaña _Actions_.
@@ -164,10 +172,16 @@ git checkout main && git pull
 sh docker/deploy-local.sh            # usa el alias SSH `hostinger`; pasale otro como argumento
 ```
 
-Hace lo mismo que el workflow: arma las dos imágenes para x86-64 (en una Mac con Apple Silicon
+Se niega si no estás en la punta de `origin/main`. Para una urgencia desde otro commit,
+`ALLOW_NON_MAIN=1 sh docker/deploy-local.sh` (no mueve el tag `main` de las imágenes).
+
+Hace lo mismo que el workflow: numera el deploy y empuja su tag git (si la compilación falla,
+lo borra), arma las dos imágenes para x86-64 (en una Mac con Apple Silicon
 tarda más, porque compila para otra arquitectura), las sube a GitHub y corre `deploy.sh` en el
 servidor con tu propia llave SSH. Necesita Docker y el CLI de GitHub con permiso para subir
-imágenes (`gh auth refresh -s write:packages`).
+imágenes (`gh auth refresh -s write:packages`), y permiso para empujar tags al repo.
+
+Para ver qué versión está corriendo: `curl https://tu-dominio/health` devuelve `version`.
 
 Después del primer deploy, creá el taller:
 
@@ -177,5 +191,7 @@ docker compose -f docker-compose.prod.yml -f docker-compose.vps.yml --env-file .
   run --rm api node dist/scripts/seed.js
 ```
 
-Para volver a una versión anterior, corré el workflow sobre ese commit, o en el servidor
-`IMAGE_TAG=<sha> docker compose ... up -d`: cada imagen queda guardada también con el commit.
+Para volver a una versión anterior, en el servidor `IMAGE_TAG=<sha> docker compose ... up -d`
+(o `IMAGE_TAG=v2026.10.15.2`): cada imagen queda guardada también con el commit y con su
+versión, y el tag git `v2026.10.15.2` dice de qué commit es. Sin `IMAGE_TAG`, el compose usa
+`main`, lo último que llegó a producción.

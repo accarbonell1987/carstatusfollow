@@ -118,6 +118,9 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+      args:
+        # What /health and the footer report; deploys set YYYY.MM.DD.N+sha7.
+        APP_VERSION: ${APP_VERSION:-dev}
     container_name: carstatus-api
     # Migrations first, so the container never serves a schema the database lacks.
     command: ['sh', '-c', './node_modules/.bin/prisma migrate deploy && node dist/index.js']
@@ -153,6 +156,7 @@ services:
       args:
         # Without the production proxy the browser calls the API on its own port.
         NEXT_PUBLIC_API_URL: http://localhost:3011/api
+        APP_VERSION: ${APP_VERSION:-dev}
     container_name: carstatus-web
     ports:
       - '3021:3021'
