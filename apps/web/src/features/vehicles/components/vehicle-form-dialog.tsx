@@ -24,6 +24,7 @@ import type { ReactNode, SyntheticEvent } from 'react';
 import { MAX_VEHICLE_PHOTOS, usageUnitLabels, vehicleTypeLabels } from '../vehicles.constants';
 import { isVehicleFormComplete, type VehicleFormData } from '../vehicles.types';
 
+import { VehicleColorField } from './vehicle-color-field';
 import { VehiclePhotosField } from './vehicle-photos-field';
 
 interface VehicleFormDialogProps {
@@ -136,7 +137,7 @@ export function VehicleFormDialog({
                 <SuggestionList id="vehicle-model-suggestions" names={modelSuggestions} />
               </Field>
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="vehicle-plate">Patente</FieldLabel>
                 <Input
@@ -160,17 +161,13 @@ export function VehicleFormDialog({
                   }}
                 />
               </Field>
-              <Field>
-                <FieldLabel htmlFor="vehicle-color">Color</FieldLabel>
-                <Input
-                  id="vehicle-color"
-                  value={formData.color}
-                  onChange={(event) => {
-                    setField('color', event.target.value);
-                  }}
-                />
-              </Field>
             </div>
+            <VehicleColorField
+              value={formData.color}
+              onChange={(color) => {
+                setField('color', color);
+              }}
+            />
             <Field>
               <FieldLabel htmlFor="vehicle-vin">VIN / número de chasis</FieldLabel>
               <Input
