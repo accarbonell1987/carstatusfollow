@@ -12,6 +12,7 @@ import { PartPrismaRepository } from './repositories/parts/index.js';
 import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-photos/index.js';
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
+import { ShopPrismaRepository } from './repositories/shops/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerService } from './services/customer.service.js';
@@ -21,6 +22,7 @@ import { PartService } from './services/part.service.js';
 import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
+import { VehicleHistoryService } from './services/vehicle-history.service.js';
 import { VehicleService } from './services/vehicle.service.js';
 import { S3PhotoStorage, UnconfiguredPhotoStorage, type PhotoStorage } from './storage/index.js';
 
@@ -90,6 +92,12 @@ const app = createApp({
     serviceTypes: serviceTypeRepository,
   }),
   maintenanceDueService,
+  vehicleHistoryService: new VehicleHistoryService({
+    vehicles: vehicleRepository,
+    orders: serviceOrderRepository,
+    shops: new ShopPrismaRepository(prisma),
+    maintenance: maintenanceDueService,
+  }),
   corsOrigin: config.CORS_ORIGIN,
 });
 

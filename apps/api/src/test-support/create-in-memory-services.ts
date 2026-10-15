@@ -6,6 +6,7 @@ import { PartInMemoryRepository } from '../repositories/parts/index.js';
 import { ServiceOrderPhotoInMemoryRepository } from '../repositories/service-order-photos/index.js';
 import { ServiceOrderInMemoryRepository } from '../repositories/service-orders/index.js';
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
+import { ShopInMemoryRepository } from '../repositories/shops/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
 import { CustomerService } from '../services/customer.service.js';
 import { MaintenanceDueService } from '../services/maintenance-due.service.js';
@@ -14,6 +15,7 @@ import { PartService } from '../services/part.service.js';
 import { ServiceOrderPhotoService } from '../services/service-order-photo.service.js';
 import { ServiceOrderService } from '../services/service-order.service.js';
 import { ServiceTypeService } from '../services/service-type.service.js';
+import { VehicleHistoryService } from '../services/vehicle-history.service.js';
 import { VehicleService } from '../services/vehicle.service.js';
 import { InMemoryPhotoStorage } from '../storage/index.js';
 
@@ -119,6 +121,13 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       serviceTypes: serviceTypeRepository,
     }),
     maintenanceDueService,
+    vehicleHistoryService: new VehicleHistoryService({
+      vehicles: vehicleRepository,
+      orders: serviceOrderRepository,
+      shops: new ShopInMemoryRepository(),
+      maintenance: maintenanceDueService,
+      now,
+    }),
     repositories: {
       customerRepository,
       vehicleRepository,

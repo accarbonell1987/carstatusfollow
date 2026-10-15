@@ -16,7 +16,12 @@ import {
   PhotoViewerDialog,
 } from './components';
 import { useItemDialog, useOrderDetailsForm, useOrderPhotos, useServiceOrder } from './hooks';
-import { isOrderEditable, toItemCreate, toItemUpdate } from './service-orders.types';
+import {
+  describeOrderForCustomer,
+  isOrderEditable,
+  toItemCreate,
+  toItemUpdate,
+} from './service-orders.types';
 
 import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
@@ -75,7 +80,10 @@ export function ServiceOrderPage() {
   return (
     <div className="container mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
       {backLink}
-      <OrderSummaryCard order={order} />
+      <OrderSummaryCard
+        order={order}
+        customerMessage={describeOrderForCustomer(order, profile.shop.name, currency)}
+      />
       <OrderStatusActions
         status={order.status}
         isSaving={isSaving}

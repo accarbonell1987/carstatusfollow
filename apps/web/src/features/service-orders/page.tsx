@@ -16,6 +16,7 @@ import { ALL_STATUSES, statusLabels, statusOrder } from './service-orders.consta
 import type { ServiceOrderStatus } from './service-orders.types';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
+import { useHistoryDownload } from '@/hooks/use-history-download';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
@@ -43,6 +44,7 @@ function ServiceOrdersList() {
   const { state, loadError, actions, save, isSaving, status, changeStatusFilter, party } =
     useServiceOrders();
   const { canWriteRecords } = usePermissions();
+  const history = useHistoryDownload();
   const { profile } = useStaffSession();
   const { vehicles } = useDomainServices();
   const [isVehiclePickerOpen, setIsVehiclePickerOpen] = useState(false);
@@ -102,6 +104,17 @@ function ServiceOrdersList() {
           <OrderHistoryBanner
             kind={'vehicleId' in party ? 'vehicle' : 'customer'}
             sample={state.items[0]}
+            {...('vehicleId' in party
+              ? {
+                  onDownload: () => {
+                    void history.download({
+                      id: party.vehicleId,
+                      plate: state.items[0]?.vehicle.plate ?? null,
+                    });
+                  },
+                  isDownloading: history.downloadingId === party.vehicleId,
+                }
+              : {})}
           />
         ) : null}
         <ServiceOrdersTable

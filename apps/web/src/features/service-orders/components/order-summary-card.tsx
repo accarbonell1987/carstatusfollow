@@ -4,6 +4,8 @@ import { describeVehicle, type ServiceOrder } from '../service-orders.types';
 
 import { OrderStatusBadge } from './order-status-badge';
 
+import { WhatsAppButton } from '@/shared/components';
+
 const dateFormat = new Intl.DateTimeFormat('es-AR', {
   day: 'numeric',
   month: 'short',
@@ -13,7 +15,13 @@ const dateFormat = new Intl.DateTimeFormat('es-AR', {
 
 const numberFormat = new Intl.NumberFormat('es-AR');
 
-export function OrderSummaryCard({ order }: { order: ServiceOrder }) {
+interface OrderSummaryCardProps {
+  order: ServiceOrder;
+  /** What to tell the customer about the order; the button opens WhatsApp with it. */
+  customerMessage: string;
+}
+
+export function OrderSummaryCard({ order, customerMessage }: OrderSummaryCardProps) {
   const facts = [
     { label: 'Vehículo', value: describeVehicle(order.vehicle) },
     {
@@ -39,7 +47,10 @@ export function OrderSummaryCard({ order }: { order: ServiceOrder }) {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-4">
         <CardTitle className="text-2xl">Orden #{order.number}</CardTitle>
-        <OrderStatusBadge status={order.status} />
+        <div className="flex items-center gap-2">
+          <WhatsAppButton phone={order.customer.phone} message={customerMessage} />
+          <OrderStatusBadge status={order.status} />
+        </div>
       </CardHeader>
       <CardContent>
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -10,12 +10,14 @@ import { dueViews } from './maintenance.constants';
 import { localToday, type MaintenanceDue, type MaintenanceDueView } from './maintenance.types';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { useStaffSession } from '@/hooks/use-staff-session';
 import { Pagination } from '@/shared/components';
 
 /** Who to call: services overdue or about to be, most urgent first. */
 export function MaintenancePage() {
   const due = useMaintenanceDue();
   const { canWriteRecords } = usePermissions();
+  const { profile } = useStaffSession();
   // One "today" per visit, so the quick snooze picks agree with each other.
   const [today] = useState(() => localToday(new Date()));
   const [pickingDateFor, setPickingDateFor] = useState<MaintenanceDue | null>(null);
@@ -77,6 +79,7 @@ export function MaintenancePage() {
       <div className="rounded-lg border">
         <DueTable
           items={due.items}
+          shopName={profile.shop.name}
           today={today}
           isLoading={due.isLoading}
           emptyMessage={activeView?.emptyMessage ?? ''}

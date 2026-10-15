@@ -34,6 +34,12 @@ export async function postForm<R>(path: string, form: FormData): Promise<R> {
   return response.data;
 }
 
+/** Files the API sends back (PDFs), through the authenticated client. */
+export async function getFile(path: string): Promise<Blob> {
+  const response = await coreServices.httpClient.get<Blob>(path, { responseType: 'blob' });
+  return response.data;
+}
+
 // ─── Zustand store + hooks ─────────────────────────────
 
 export const { store, useServices, useServicesStore } = createServicesStore();

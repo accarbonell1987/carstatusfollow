@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  describeOrderForCustomer,
   describeTimeInShop,
   parseOdometer,
   parseQuantity,
@@ -54,5 +55,27 @@ describe('describeTimeInShop', () => {
   it('counts whole days after that', () => {
     expect(describeTimeInShop('2026-10-14T11:00:00Z', now)).toBe('Hace 1 día');
     expect(describeTimeInShop('2026-10-10T12:00:00Z', now)).toBe('Hace 5 días');
+  });
+});
+
+describe('describeOrderForCustomer', () => {
+  const order = {
+    number: 128,
+    status: 'finished' as const,
+    total: 45000,
+    vehicle: { id: 'vehicle-1', make: 'Fiat', model: 'Cronos', plate: 'AB123CD' },
+    customer: { id: 'customer-1', name: 'Ana', phone: null },
+  };
+
+  it('tells the customer the vehicle is ready, with the total', () => {
+    expect(describeOrderForCustomer(order, 'Taller Norte', 'ARS')).toMatch(
+      /^Hola Ana, te escribimos de Taller Norte\. Tu Fiat Cronos patente AB123CD ya está listo para retirar \(orden #128\)\. Total: \$\s45\.000,00\.$/
+    );
+  });
+
+  it('changes the news with the status', () => {
+    expect(
+      describeOrderForCustomer({ ...order, status: 'waiting_parts' }, 'Taller Norte', 'ARS')
+    ).toContain('está esperando repuestos');
   });
 });

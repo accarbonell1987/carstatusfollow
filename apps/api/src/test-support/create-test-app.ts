@@ -93,7 +93,7 @@ export async function createTestApp({ now }: { now?: () => Date } = {}) {
     };
   };
 
-  return { app, signInAs, uploadAs, ...repositories };
+  return { app, signInAs, uploadAs, accessTokenFor, ...repositories };
 }
 
 export type ApiCaller = Awaited<ReturnType<Awaited<ReturnType<typeof createTestApp>>['signInAs']>>;
