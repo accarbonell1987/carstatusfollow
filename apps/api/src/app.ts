@@ -10,6 +10,8 @@ import { createHealthRoutes } from './routes/health/health.routes.js';
 import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes.js';
 import { createMaintenanceRuleRoutes } from './routes/maintenance-rules/maintenance-rules.routes.js';
 import { createPartRoutes } from './routes/parts/parts.routes.js';
+import { createPortalRoutes } from './routes/portal/portal.routes.js';
+import { createPortalSharingRoutes } from './routes/portal-sharing/portal-sharing.routes.js';
 import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/service-order-photos.routes.js';
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
@@ -20,10 +22,13 @@ import type { CustomerService } from './services/customer.service.js';
 import type { MaintenanceDueService } from './services/maintenance-due.service.js';
 import type { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import type { PartService } from './services/part.service.js';
+import type { PortalAccessService } from './services/portal-access.service.js';
+import type { PortalService } from './services/portal.service.js';
 import type { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
+import type { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import type { VehicleService } from './services/vehicle.service.js';
 
 export interface AppDependencies {
@@ -37,6 +42,9 @@ export interface AppDependencies {
   maintenanceRuleService: MaintenanceRuleService;
   maintenanceDueService: MaintenanceDueService;
   vehicleHistoryService: VehicleHistoryService;
+  vehicleStickerService: VehicleStickerService;
+  portalAccessService: PortalAccessService;
+  portalService: PortalService;
   corsOrigin: string;
   /** Request logging is noise in tests. */
   isLoggingEnabled?: boolean | undefined;
@@ -57,6 +65,9 @@ export function createApp({
   maintenanceRuleService,
   maintenanceDueService,
   vehicleHistoryService,
+  vehicleStickerService,
+  portalAccessService,
+  portalService,
   corsOrigin,
   isLoggingEnabled = true,
 }: AppDependencies): OpenAPIHono {
@@ -84,12 +95,22 @@ export function createApp({
     createMaintenanceRuleRoutes(maintenanceRuleService, authService)
   );
   app.route('/api/maintenance', createMaintenanceRoutes(maintenanceDueService, authService));
+  app.route(
+    '/api',
+    createPortalSharingRoutes(portalAccessService, vehicleStickerService, authService)
+  );
+  app.route('/api/portal', createPortalRoutes(portalAccessService, portalService));
 
   app.get('/', (c) => c.json({ name: 'carstatusfollow-api', version: '0.0.0', docs: '/docs' }));
 
   app.openAPIRegistry.registerComponent('securitySchemes', 'bearerAuth', {
     type: 'http',
     scheme: 'bearer',
+  });
+  app.openAPIRegistry.registerComponent('securitySchemes', 'portalToken', {
+    type: 'apiKey',
+    in: 'header',
+    name: 'X-Portal-Token',
   });
   app.doc('/openapi.json', {
     openapi: '3.0.0',

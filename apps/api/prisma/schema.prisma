@@ -43,6 +43,8 @@ model Shop {
   photos                 ServiceOrderPhoto[]
   maintenanceRules       MaintenanceRule[]
   maintenanceDues        MaintenanceDue[]
+  portalLinks            PortalLink[]
+  portalSessions         PortalSession[]
 
   @@map("shops")
 }
@@ -116,23 +118,25 @@ enum UsageUnit {
 }
 
 model Customer {
-  id             String         @id @default(cuid())
-  shopId         String         @map("shop_id")
-  kind           CustomerKind   @default(person)
+  id             String          @id @default(cuid())
+  shopId         String          @map("shop_id")
+  kind           CustomerKind    @default(person)
   name           String
-  documentId     String?        @map("document_id")
+  documentId     String?         @map("document_id")
   phone          String?
   email          String?
   address        String?
   notes          String?
   // Consent is stored from day one: reminders and promotions need it before they can be sent.
-  notifyOptIn    Boolean        @default(true) @map("notify_opt_in")
-  marketingOptIn Boolean        @default(false) @map("marketing_opt_in")
-  createdAt      DateTime       @default(now()) @map("created_at")
-  updatedAt      DateTime       @updatedAt @map("updated_at")
-  shop           Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  notifyOptIn    Boolean         @default(true) @map("notify_opt_in")
+  marketingOptIn Boolean         @default(false) @map("marketing_opt_in")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  shop           Shop            @relation(fields: [shopId], references: [id], onDelete: Cascade)
   vehicles       Vehicle[]
   serviceOrders  ServiceOrder[]
+  portalLinks    PortalLink[]
+  portalSessions PortalSession[]
 
   @@index([shopId, name])
   @@map("customers")
@@ -153,6 +157,9 @@ model Vehicle {
   usageUnit       UsageUnit        @default(km) @map("usage_unit")
   currentOdometer Int              @default(0) @map("current_odometer")
   notes           String?
+  // What the QR sticker on the vehicle points to. Assigned the first time a sticker is
+  // printed; random, so stickers cannot be guessed by counting.
+  portalCode      String?          @unique @map("portal_code")
   createdAt       DateTime         @default(now()) @map("created_at")
   updatedAt       DateTime         @updatedAt @map("updated_at")
   shop            Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
@@ -339,4 +346,40 @@ model MaintenanceDue {
   @@unique([vehicleId, serviceTypeId])
   @@index([shopId, dueDate])
   @@map("maintenance_dues")
+}
+
+/// A passwordless link to the customer portal, sent by email or WhatsApp. It can be opened
+/// more than once until it expires: chat apps fetch links to draw previews, and a single-use
+/// link would be spent before the customer taps it. Only the token's hash is stored.
+model PortalLink {
+  id         String   @id @default(cuid())
+  shopId     String   @map("shop_id")
+  customerId String   @map("customer_id")
+  tokenHash  String   @unique @map("token_hash")
+  // Asked for from the QR sticker page, as opposed to sent by the shop or a status email.
+  // Those requests are rate limited so the page cannot flood a customer's inbox.
+  requested  Boolean  @default(false)
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  shop       Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, customerId, createdAt(sort: Desc)])
+  @@map("portal_links")
+}
+
+/// A customer signed in to the portal on one device, opened from a PortalLink.
+model PortalSession {
+  id         String    @id @default(cuid())
+  shopId     String    @map("shop_id")
+  customerId String    @map("customer_id")
+  tokenHash  String    @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  shop       Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("portal_sessions")
 }

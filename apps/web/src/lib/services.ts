@@ -1,7 +1,11 @@
 import { createServicesStore } from '@core/core/react';
 import { createCoreServices } from '@core/core/services';
 
-import { createBrowserTokenStorage, createSessionAuthStrategy } from './api';
+import {
+  createBrowserTokenStorage,
+  createPortalTokenStorage,
+  createSessionAuthStrategy,
+} from './api';
 
 // ─── Auth strategy ─────────────────────────────────────
 
@@ -40,8 +44,34 @@ export async function getFile(path: string): Promise<Blob> {
   return response.data;
 }
 
+// ─── Customer portal ───────────────────────────────────
+
+/** The customer's portal session on this device. */
+const portalTokenStorage = createPortalTokenStorage();
+
+/**
+ * The API reads the portal session from its own header: the shared client sets Authorization
+ * to the staff token whenever one is stored, and staff may open a customer's link themselves.
+ */
+const PORTAL_TOKEN_HEADER = 'X-Portal-Token';
+
+function withPortalToken() {
+  const token = portalTokenStorage.get();
+  return { headers: token ? { [PORTAL_TOKEN_HEADER]: token } : {} };
+}
+
+/** Calls to `/portal`, through the shared client, as the customer signed in on this device. */
+const portalClient = {
+  get: async <R>(path: string): Promise<R> =>
+    (await coreServices.httpClient.get<R>(path, withPortalToken())).data,
+  post: async <R>(path: string, body?: unknown): Promise<R> =>
+    (await coreServices.httpClient.post<R>(path, body, withPortalToken())).data,
+  delete: async <R>(path: string): Promise<R> =>
+    (await coreServices.httpClient.delete<R>(path, withPortalToken())).data,
+};
+
 // ─── Zustand store + hooks ─────────────────────────────
 
 export const { store, useServices, useServicesStore } = createServicesStore();
 
-export { coreServices, sessionAuthStrategy };
+export { coreServices, portalClient, portalTokenStorage, sessionAuthStrategy };

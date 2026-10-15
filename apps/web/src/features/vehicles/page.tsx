@@ -10,6 +10,7 @@ import { useDomainServices } from '@/hooks/use-domain-services';
 import { useHistoryDownload } from '@/hooks/use-history-download';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useSearchOptions } from '@/hooks/use-search-options';
+import { useStickerDownload } from '@/hooks/use-sticker-download';
 import {
   CrudPageLayout,
   DeleteConfirmationDialog,
@@ -29,6 +30,7 @@ export function VehiclesPage() {
   const { state, loadError, actions, save, remove, isSaving } = useVehicles();
   const { canWriteRecords, canDeleteRecords } = usePermissions();
   const history = useHistoryDownload();
+  const sticker = useStickerDownload();
   const [isOwnerPickerOpen, setIsOwnerPickerOpen] = useState(false);
   const { customers } = useDomainServices();
   const ownerOptions = useSearchOptions(customers, toOwnerOption, isOwnerPickerOpen);
@@ -85,6 +87,10 @@ export function VehiclesPage() {
             void history.download(vehicle);
           }}
           downloadingId={history.downloadingId}
+          onDownloadSticker={(vehicle) => {
+            void sticker.download(vehicle);
+          }}
+          downloadingStickerId={sticker.downloadingId}
         />
       </CrudPageLayout>
 

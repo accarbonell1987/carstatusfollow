@@ -1,4 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@core/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
+import { LinkIcon } from 'lucide-react';
 
 import { describeVehicle, type ServiceOrder } from '../service-orders.types';
 
@@ -19,9 +20,11 @@ interface OrderSummaryCardProps {
   order: ServiceOrder;
   /** What to tell the customer about the order; the button opens WhatsApp with it. */
   customerMessage: string;
+  /** Opens the customer's portal link to copy or send. */
+  onSharePortal?: (() => void) | undefined;
 }
 
-export function OrderSummaryCard({ order, customerMessage }: OrderSummaryCardProps) {
+export function OrderSummaryCard({ order, customerMessage, onSharePortal }: OrderSummaryCardProps) {
   const facts = [
     { label: 'Vehículo', value: describeVehicle(order.vehicle) },
     {
@@ -47,7 +50,13 @@ export function OrderSummaryCard({ order, customerMessage }: OrderSummaryCardPro
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-4">
         <CardTitle className="text-2xl">Orden #{order.number}</CardTitle>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {onSharePortal ? (
+            <Button variant="outline" size="sm" onClick={onSharePortal}>
+              <LinkIcon />
+              Link del portal
+            </Button>
+          ) : null}
           <WhatsAppButton phone={order.customer.phone} message={customerMessage} />
           <OrderStatusBadge status={order.status} />
         </div>

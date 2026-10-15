@@ -9,5 +9,4 @@ export { OrderStatusActions } from './order-status-actions';
 export { OrderStatusBadge } from './order-status-badge';
 export { OrderSummaryCard } from './order-summary-card';
 export { OrdersViewSwitch } from './orders-view-switch';
-export { PhotoViewerDialog } from './photo-viewer-dialog';
 export { ServiceOrdersTable } from './service-orders-table';
