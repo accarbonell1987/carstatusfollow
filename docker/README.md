@@ -83,7 +83,7 @@ tar czf /backup/fotos.tgz -C /data .`).
 Con `SITE_ADDRESS=:80` y `PUBLIC_URL=http://IP-del-servidor`, Caddy sirve HTTP plano sin
 certificado. Sirve para una prueba, no para usar con clientes: los tokens viajan sin cifrar.
 
-## Servidor compartido: deploy desde `main`
+## Servidor compartido: deploy desde `develop`
 
 Cuando la VPS ya corre otros sistemas, CarStatus no toca nada de lo que hay:
 
@@ -150,13 +150,14 @@ a mano. Es a propósito, porque ese script es lo único que la llave puede hacer
 
 ### 5. Publicar
 
-El trabajo va a `develop`; a producción llega solo `main`. Cada push a `main` (el merge de
-`develop` → `main`) corre el workflow _Deploy main_, que hace lo siguiente:
+carstatus.guay.pro es el ambiente de pruebas y publica `develop`; `main` queda para un ambiente
+de producción aparte, más adelante. Cada push a `develop` corre el workflow _Deploy develop_,
+que hace lo siguiente:
 
 1. Le da al deploy una versión `AAAA.MM.DD.N+sha7`, por ejemplo `2026.10.15.2+9bb7a9f`: la fecha
    en Asunción, `N` cuenta los deploys de ese día y al final va el commit.
 2. Arma las imágenes con esa versión adentro (la muestran el pie de cada pantalla y `/health`) y
-   las sube a GitHub con tres tags: el commit, `v2026.10.15.2` y `main`.
+   las sube a GitHub con tres tags: el commit, `v2026.10.15.2` y `develop`.
 3. Crea el tag git anotado `v2026.10.15.2` en el commit: los tags `v*` son el historial de
    deploys.
 4. Llama a `deploy.sh` en el servidor. El script baja los archivos de compose de ese commit,
@@ -168,12 +169,14 @@ También se puede correr a mano desde la pestaña _Actions_.
 publicá desde tu computadora con el commit ya subido a GitHub:
 
 ```bash
-git checkout main && git pull
+git checkout develop && git pull
 sh docker/deploy-local.sh            # usa el alias SSH `hostinger`; pasale otro como argumento
 ```
 
-Se niega si no estás en la punta de `origin/main`. Para una urgencia desde otro commit,
-`ALLOW_NON_MAIN=1 sh docker/deploy-local.sh` (no mueve el tag `main` de las imágenes).
+Se niega si no estás en la punta de `origin/develop`. Para otra rama (el día que haya un
+servidor de producción con `main`), `DEPLOY_BRANCH=main sh docker/deploy-local.sh mi-servidor`.
+Para una urgencia desde un commit que no es la punta de la rama,
+`ALLOW_ANY_COMMIT=1 sh docker/deploy-local.sh` (no mueve el tag de rama de las imágenes).
 
 Hace lo mismo que el workflow: numera el deploy y empuja su tag git (si la compilación falla,
 lo borra), arma las dos imágenes para x86-64 (en una Mac con Apple Silicon
@@ -194,4 +197,4 @@ docker compose -f docker-compose.prod.yml -f docker-compose.vps.yml --env-file .
 Para volver a una versión anterior, en el servidor `IMAGE_TAG=<sha> docker compose ... up -d`
 (o `IMAGE_TAG=v2026.10.15.2`): cada imagen queda guardada también con el commit y con su
 versión, y el tag git `v2026.10.15.2` dice de qué commit es. Sin `IMAGE_TAG`, el compose usa
-`main`, lo último que llegó a producción.
+`develop`, lo último que se publicó.
