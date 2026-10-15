@@ -460,3 +460,30 @@ model Appointment {
   @@index([customerId, createdAt(sort: Desc)])
   @@map("appointments")
 }
+
+/// A make the vehicle form suggests. Global, not per shop: the same brands are sold to every
+/// shop, and one curated list (src/domain/vehicle-catalog.data.ts) keeps them spelled alike.
+/// The form still accepts any text, so no vehicle references these rows.
+model VehicleMake {
+  id           String         @id @default(cuid())
+  name         String         @unique
+  // Which kinds of vehicle the make builds, so a motorcycle form does not suggest Scania.
+  vehicleTypes VehicleType[]  @map("vehicle_types")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  models       VehicleModel[]
+
+  @@map("vehicle_makes")
+}
+
+/// A model of a catalog make, for one kind of vehicle.
+model VehicleModel {
+  id          String      @id @default(cuid())
+  makeId      String      @map("make_id")
+  name        String
+  vehicleType VehicleType @map("vehicle_type")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  make        VehicleMake @relation(fields: [makeId], references: [id], onDelete: Cascade)
+
+  @@unique([makeId, name])
+  @@map("vehicle_models")
+}

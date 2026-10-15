@@ -172,6 +172,21 @@ export interface VehicleCreate {
 
 export type VehicleUpdate = Partial<VehicleCreate>;
 
+/** The resource behind `/vehicle-catalog`. Like Session, it has no CRUD; every call is an extension. */
+export interface VehicleCatalogResource {
+  id: string;
+}
+
+/** What the make suggestions answer for: the vehicle's type and the text typed so far. */
+export interface MakeSuggestionQuery {
+  type: VehicleType;
+  search: string;
+}
+
+export interface ModelSuggestionQuery extends MakeSuggestionQuery {
+  make: string;
+}
+
 // ─── Catalog ───────────────────────────────────────────
 
 /** Mirrors the API's ServiceType schema (`/service-types`). */

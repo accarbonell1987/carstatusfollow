@@ -1,4 +1,5 @@
 import type { Page, PageQuery } from '../../domain/pagination.js';
+import type { CatalogMakeQuery, CatalogModelQuery } from '../../domain/vehicle-catalog.js';
 import {
   normalizePlate,
   type Vehicle,
@@ -99,6 +100,43 @@ export class VehiclePrismaRepository implements VehicleRepository {
       where: { id, shopId, currentOdometer: { lt: reading } },
       data: { currentOdometer: reading },
     });
+  }
+
+  async findUsedMakes(
+    shopId: string,
+    { vehicleType, search, limit }: CatalogMakeQuery
+  ): Promise<string[]> {
+    const rows = await this.database.vehicle.findMany({
+      where: {
+        shopId,
+        ...(vehicleType ? { type: vehicleType } : {}),
+        ...(search ? { make: { contains: search, mode: 'insensitive' as const } } : {}),
+      },
+      distinct: ['make'],
+      select: { make: true },
+      orderBy: { make: 'asc' },
+      take: limit,
+    });
+    return rows.map((row) => row.make);
+  }
+
+  async findUsedModels(
+    shopId: string,
+    { make, vehicleType, search, limit }: CatalogModelQuery
+  ): Promise<string[]> {
+    const rows = await this.database.vehicle.findMany({
+      where: {
+        shopId,
+        make: { equals: make, mode: 'insensitive' },
+        ...(vehicleType ? { type: vehicleType } : {}),
+        ...(search ? { model: { contains: search, mode: 'insensitive' as const } } : {}),
+      },
+      distinct: ['model'],
+      select: { model: true },
+      orderBy: { model: 'asc' },
+      take: limit,
+    });
+    return rows.map((row) => row.model);
   }
 }
 

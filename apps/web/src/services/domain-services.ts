@@ -17,6 +17,7 @@ import {
   createServiceOrderExtensions,
   createSessionExtensions,
   createStaffExtensions,
+  createVehicleCatalogExtensions,
   createVehicleExtensions,
   type AccountExtensions,
   type AppointmentExtensions,
@@ -27,6 +28,7 @@ import {
   type ServiceOrderExtensions,
   type SessionExtensions,
   type StaffExtensions,
+  type VehicleCatalogExtensions,
   type VehicleExtensions,
 } from './extensions';
 import type { DomainServices } from './types';
@@ -58,6 +60,7 @@ import type {
   StaffMemberUpdate,
   ShopResource,
   Vehicle,
+  VehicleCatalogResource,
   VehicleCreate,
   VehicleUpdate,
 } from '@/types/entities';
@@ -92,6 +95,10 @@ export function getDomainServices(): DomainServices {
       vehicles: createService<Vehicle, VehicleCreate, VehicleUpdate, VehicleExtensions>(
         '/vehicles',
         createVehicleExtensions(getFile, postForm)
+      ),
+      vehicleCatalog: createService<VehicleCatalogResource, never, never, VehicleCatalogExtensions>(
+        '/vehicle-catalog',
+        createVehicleCatalogExtensions
       ),
       serviceTypes: createService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>(
         '/service-types'
