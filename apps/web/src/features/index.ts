@@ -3,6 +3,12 @@
 export { SignInPage, useSignIn } from './auth';
 export { CustomersPage, useCustomers } from './customers';
 export { DashboardPage } from './dashboard';
+export {
+  MaintenancePage,
+  MaintenancePlansPage,
+  useMaintenanceDue,
+  useMaintenanceRules,
+} from './maintenance';
 export { PartsPage, useParts } from './parts';
 export {
   ServiceOrderBoardPage,
@@ -17,6 +23,7 @@ export { VehiclesPage, useVehicles } from './vehicles';
 
 export type { SignInCredentials } from './auth';
 export type { Customer, CustomerFormData } from './customers';
+export type { MaintenanceDue, MaintenanceRule, RuleFormData } from './maintenance';
 export type { Part, PartFormData } from './parts';
 export type { ServiceOrder, ServiceOrderSummary } from './service-orders';
 export type { ServiceType, ServiceTypeFormData } from './service-types';

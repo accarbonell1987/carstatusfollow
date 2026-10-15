@@ -3,7 +3,7 @@ import { z } from '@hono/zod-openapi';
 import type { Vehicle, VehicleInput } from '../../domain/vehicle.js';
 import { optionalText, PageQuerySchema, pageSchema, toChanges } from '../../lib/shared-schemas.js';
 
-const VehicleTypeSchema = z.enum([
+export const VehicleTypeSchema = z.enum([
   'car',
   'motorcycle',
   'truck',
@@ -12,7 +12,7 @@ const VehicleTypeSchema = z.enum([
   'machinery',
   'other',
 ]);
-const UsageUnitSchema = z.enum(['km', 'mi', 'hours']);
+export const UsageUnitSchema = z.enum(['km', 'mi', 'hours']);
 
 const currentYear = new Date().getFullYear();
 

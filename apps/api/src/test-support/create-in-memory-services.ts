@@ -1,10 +1,15 @@
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
+import { MaintenanceDueInMemoryRepository } from '../repositories/maintenance-dues/index.js';
+import { MaintenanceRuleInMemoryRepository } from '../repositories/maintenance-rules/index.js';
+import { MaintenanceSettingsInMemoryRepository } from '../repositories/maintenance-settings/index.js';
 import { PartInMemoryRepository } from '../repositories/parts/index.js';
 import { ServiceOrderPhotoInMemoryRepository } from '../repositories/service-order-photos/index.js';
 import { ServiceOrderInMemoryRepository } from '../repositories/service-orders/index.js';
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
 import { CustomerService } from '../services/customer.service.js';
+import { MaintenanceDueService } from '../services/maintenance-due.service.js';
+import { MaintenanceRuleService } from '../services/maintenance-rule.service.js';
 import { PartService } from '../services/part.service.js';
 import { ServiceOrderPhotoService } from '../services/service-order-photo.service.js';
 import { ServiceOrderService } from '../services/service-order.service.js';
@@ -16,7 +21,7 @@ import { InMemoryPhotoStorage } from '../storage/index.js';
  * Every domain service over in-memory repositories, wired the way index.ts wires the Prisma
  * ones. The repositories come back too, so tests can arrange data the API cannot.
  */
-export function createInMemoryServices() {
+export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
   const customerRepository = new CustomerInMemoryRepository();
   const vehicleRepository = new VehicleInMemoryRepository((shopId, customerId) => {
     const owner = customerRepository.customers.find(
@@ -50,6 +55,49 @@ export function createInMemoryServices() {
     photoStorage
   );
 
+  const findServiceType = async (shopId: string, id: string) => {
+    const serviceType = await serviceTypeRepository.findById(shopId, id);
+    return serviceType ? { id: serviceType.id, name: serviceType.name } : null;
+  };
+  const maintenanceRuleRepository = new MaintenanceRuleInMemoryRepository(findServiceType);
+  const maintenanceDueRepository = new MaintenanceDueInMemoryRepository(
+    async (shopId, vehicleId, serviceTypeId) => {
+      const vehicle = vehicleRepository.vehicles.find(
+        (stored) => stored.shopId === shopId && stored.id === vehicleId
+      );
+      const customer = customerRepository.customers.find(
+        (stored) => stored.shopId === shopId && stored.id === vehicle?.customerId
+      );
+      const serviceType = await findServiceType(shopId, serviceTypeId);
+      if (!vehicle || !customer || !serviceType) {
+        return null;
+      }
+      return {
+        vehicle: {
+          id: vehicle.id,
+          make: vehicle.make,
+          model: vehicle.model,
+          plate: vehicle.plate,
+          usageUnit: vehicle.usageUnit,
+          currentOdometer: vehicle.currentOdometer,
+        },
+        customer: {
+          id: customer.id,
+          name: customer.name,
+          phone: customer.phone,
+          notifyOptIn: customer.notifyOptIn,
+        },
+        serviceType,
+      };
+    }
+  );
+  const maintenanceDueService = new MaintenanceDueService(maintenanceDueRepository, {
+    rules: maintenanceRuleRepository,
+    settings: new MaintenanceSettingsInMemoryRepository(),
+    vehicles: vehicleRepository,
+    now,
+  });
+
   return {
     customerService: new CustomerService(customerRepository, serviceOrderRepository),
     vehicleService: new VehicleService(
@@ -64,8 +112,19 @@ export function createInMemoryServices() {
       serviceTypes: serviceTypeRepository,
       parts: partRepository,
       photos: serviceOrderPhotoService,
+      maintenance: maintenanceDueService,
     }),
     serviceOrderPhotoService,
-    repositories: { customerRepository, vehicleRepository, photoRepository, photoStorage },
+    maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
+      serviceTypes: serviceTypeRepository,
+    }),
+    maintenanceDueService,
+    repositories: {
+      customerRepository,
+      vehicleRepository,
+      photoRepository,
+      photoStorage,
+      maintenanceDueRepository,
+    },
   };
 }

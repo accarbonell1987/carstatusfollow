@@ -1,4 +1,5 @@
 import {
+  CalendarClockIcon,
   CarIcon,
   ClipboardListIcon,
   HomeIcon,
@@ -19,6 +20,7 @@ export interface NavigationItem {
 export const navigationItems: NavigationItem[] = [
   { href: routes.home, label: 'Inicio', icon: HomeIcon },
   { href: routes.serviceOrders, label: 'Órdenes', icon: ClipboardListIcon },
+  { href: routes.maintenance, label: 'Mantenimiento', icon: CalendarClockIcon },
   { href: routes.customers, label: 'Clientes', icon: UsersIcon },
   { href: routes.vehicles, label: 'Vehículos', icon: CarIcon },
   { href: routes.serviceTypes, label: 'Servicios', icon: WrenchIcon },

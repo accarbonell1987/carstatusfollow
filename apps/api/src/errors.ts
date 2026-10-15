@@ -162,3 +162,25 @@ export class PhotoStorageUnavailableError extends AppError {
     super(503, 'PHOTO_STORAGE_UNAVAILABLE', 'Photo storage is not configured on this server');
   }
 }
+
+// ─── Maintenance ───────────────────────────────────────
+
+export class MaintenanceRuleScopeTakenError extends AppError {
+  constructor() {
+    super(
+      409,
+      'MAINTENANCE_RULE_SCOPE_TAKEN',
+      'Another rule already covers this service for that vehicle type'
+    );
+  }
+}
+
+export class MaintenanceRuleNoIntervalError extends AppError {
+  constructor() {
+    super(
+      400,
+      'MAINTENANCE_RULE_NO_INTERVAL',
+      'A rule needs a distance, a number of months, or both'
+    );
+  }
+}

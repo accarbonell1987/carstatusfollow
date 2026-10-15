@@ -5,12 +5,20 @@
  */
 import type { CrudService } from '@core/core/services';
 
-import type { ServiceOrderExtensions, SessionExtensions } from './extensions';
+import type {
+  MaintenanceExtensions,
+  ServiceOrderExtensions,
+  SessionExtensions,
+} from './extensions';
 
 import type {
   Customer,
   CustomerCreate,
   CustomerUpdate,
+  MaintenanceDue,
+  MaintenanceRule,
+  MaintenanceRuleCreate,
+  MaintenanceRuleUpdate,
   Part,
   PartCreate,
   PartUpdate,
@@ -42,4 +50,6 @@ export interface DomainServices {
   parts: CrudService<Part, PartCreate, PartUpdate>;
   serviceOrders: CrudService<ServiceOrderSummary, ServiceOrderCreate, ServiceOrderUpdate> &
     ServiceOrderExtensions;
+  maintenanceRules: CrudService<MaintenanceRule, MaintenanceRuleCreate, MaintenanceRuleUpdate>;
+  maintenance: CrudService<MaintenanceDue, never, never> & MaintenanceExtensions;
 }

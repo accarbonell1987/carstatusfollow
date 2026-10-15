@@ -12,5 +12,7 @@ export function usePermissions() {
     canDeleteRecords: isOwner,
     /** Prices are the owner's call. */
     canEditCatalog: isOwner,
+    /** Maintenance plans and when to call, like prices, are the owner's call. */
+    canConfigureMaintenance: isOwner,
   };
 }

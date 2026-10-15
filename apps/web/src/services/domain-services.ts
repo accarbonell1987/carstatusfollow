@@ -8,8 +8,10 @@
  * @see ./extensions/ for examples
  */
 import {
+  createMaintenanceExtensions,
   createServiceOrderExtensions,
   createSessionExtensions,
+  type MaintenanceExtensions,
   type ServiceOrderExtensions,
   type SessionExtensions,
 } from './extensions';
@@ -20,6 +22,10 @@ import type {
   Customer,
   CustomerCreate,
   CustomerUpdate,
+  MaintenanceDue,
+  MaintenanceRule,
+  MaintenanceRuleCreate,
+  MaintenanceRuleUpdate,
   Part,
   PartCreate,
   PartUpdate,
@@ -66,6 +72,15 @@ export function getDomainServices(): DomainServices {
         ServiceOrderUpdate,
         ServiceOrderExtensions
       >('/service-orders', createServiceOrderExtensions(postForm)),
+      maintenanceRules: createService<
+        MaintenanceRule,
+        MaintenanceRuleCreate,
+        MaintenanceRuleUpdate
+      >('/maintenance-rules'),
+      maintenance: createService<MaintenanceDue, never, never, MaintenanceExtensions>(
+        '/maintenance',
+        createMaintenanceExtensions
+      ),
     };
   }
 

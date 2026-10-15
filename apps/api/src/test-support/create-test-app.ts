@@ -12,7 +12,7 @@ const PASSWORD = 'secret-password';
  * The real app over in-memory repositories, with one user per role in `shop-1` and an owner
  * in `shop-2`, so tests can drive HTTP end to end and check shop isolation.
  */
-export async function createTestApp() {
+export async function createTestApp({ now }: { now?: () => Date } = {}) {
   const authRepository = new AuthInMemoryRepository();
   const passwordHash = await hashPassword(PASSWORD);
   const staff: { email: string; shopId: string; role: MembershipRole }[] = [
@@ -35,7 +35,7 @@ export async function createTestApp() {
     accessTokenTtlSeconds: 900,
     refreshTokenTtlDays: 30,
   });
-  const { repositories, ...services } = createInMemoryServices();
+  const { repositories, ...services } = createInMemoryServices(now ? { now } : {});
   const app = createApp({
     authService,
     ...services,
