@@ -1,6 +1,9 @@
+import { appointmentSlotLabels } from './portal.constants';
+
 import { usageUnitShortLabels } from '@/shared';
 import type {
   MaintenanceDueStatus,
+  PortalAppointment,
   PortalOrder,
   PortalUpcomingService,
   ServiceOrderStatus,
@@ -8,6 +11,11 @@ import type {
 } from '@/types/entities';
 
 export type {
+  AppointmentRequest,
+  AppointmentSlot,
+  AppointmentStatus,
+  PortalAppointment,
+  PortalAppointments,
   PortalOrder,
   PortalOverview,
   PortalUpcomingService,
@@ -69,4 +77,53 @@ export function progressStepOf(status: ServiceOrderStatus): number {
     case 'cancelled':
       return 3;
   }
+}
+
+const dayFormat = new Intl.DateTimeFormat('es-AR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+const timeFormat = new Intl.DateTimeFormat('es-AR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** "martes 20 de octubre", from a "YYYY-MM-DD" day without moving it through a timezone. */
+export function formatDay(day: string): string {
+  return dayFormat.format(new Date(`${day}T12:00:00`));
+}
+
+/** When the visit is: the confirmed time, or the day and part of it the customer asked for. */
+export function describeAppointmentTime(
+  appointment: Pick<PortalAppointment, 'scheduledAt' | 'preferredDate' | 'preferredSlot'>
+): string {
+  if (appointment.scheduledAt) {
+    const instant = new Date(appointment.scheduledAt);
+    return `${capitalize(dayFormat.format(instant))}, ${timeFormat.format(instant)} h`;
+  }
+  return `${capitalize(formatDay(appointment.preferredDate))}, ${appointmentSlotLabels[appointment.preferredSlot].toLowerCase()}`;
+}
+
+/**
+ * Waiting for the shop, or confirmed for later: what the customer has coming, and what they
+ * can still cancel.
+ */
+export function isStillAhead(
+  appointment: Pick<PortalAppointment, 'status' | 'scheduledAt'>,
+  now: Date
+): boolean {
+  if (appointment.status === 'requested') {
+    return true;
+  }
+  return (
+    appointment.status === 'confirmed' &&
+    appointment.scheduledAt !== null &&
+    new Date(appointment.scheduledAt) > now
+  );
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

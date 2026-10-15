@@ -1,4 +1,4 @@
-import { Button, cn, Kbd } from '@core/ui';
+import { Badge, Button, cn, Kbd } from '@core/ui';
 import { LogOutIcon, SearchIcon, WrenchIcon } from 'lucide-react';
 import Link from 'next/link';
 
@@ -31,7 +31,7 @@ export function ShopHeader({
           <span>{shopName}</span>
         </div>
         <nav className="flex flex-1 items-center gap-1" aria-label="Secciones">
-          {items.map(({ href, label, icon: Icon }) => (
+          {items.map(({ href, label, icon: Icon, badge }) => (
             <Link
               key={href}
               href={href}
@@ -43,6 +43,14 @@ export function ShopHeader({
             >
               <Icon className="h-4 w-4" />
               {label}
+              {badge ? (
+                <Badge
+                  className="h-5 min-w-5 px-1.5 tabular-nums"
+                  aria-label={`${String(badge)} por responder`}
+                >
+                  {badge}
+                </Badge>
+              ) : null}
             </Link>
           ))}
         </nav>

@@ -61,3 +61,12 @@ export function toChanges<T extends object>(
     [K in keyof T]?: Exclude<T[K], undefined>;
   };
 }
+
+/** A real calendar day: "2026-02-30" matches the pattern but is rejected. */
+export const CalendarDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((value) => new Date(`${value}T00:00:00Z`).toISOString().startsWith(value), {
+    message: 'Not a valid date',
+  })
+  .openapi({ example: '2026-11-15' });

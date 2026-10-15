@@ -36,6 +36,11 @@ const messagesByCode: Record<string, string> = {
   PORTAL_LINK_INVALID:
     'El link venció o ya no sirve. Pedí uno nuevo desde el QR de tu vehículo o al taller.',
   PORTAL_SESSION_REQUIRED: 'Abrí el link que te mandó el taller para ver tus vehículos.',
+  APPOINTMENT_DATE_OUT_OF_RANGE: 'Elegí un día entre mañana y los próximos dos meses.',
+  APPOINTMENT_LIMIT_REACHED:
+    'Ya tenés 3 turnos pedidos o confirmados. Esperá la respuesta del taller o cancelá alguno.',
+  APPOINTMENT_CLOSED: 'Ese turno ya fue rechazado, cancelado o ya pasó.',
+  APPOINTMENT_TIME_PASSED: 'Ese horario ya pasó. Elegí uno más adelante.',
 };
 
 const fallbackMessage = 'Algo salió mal. Probá de nuevo en un momento.';

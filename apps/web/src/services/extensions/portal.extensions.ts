@@ -1,6 +1,9 @@
 import type { HttpHelpers } from '@core/core/services';
 
 import type {
+  AppointmentRequest,
+  PortalAppointment,
+  PortalAppointments,
   PortalOverview,
   PortalSessionToken,
   PortalVehicleDetail,
@@ -27,6 +30,9 @@ export type PortalExtensions = {
   getOverview: () => Promise<PortalOverview>;
   getVehicle: (id: string) => Promise<PortalVehicleDetail>;
   listOrderPhotos: (orderId: string) => Promise<ServiceOrderPhoto[]>;
+  listAppointments: () => Promise<PortalAppointments>;
+  requestAppointment: (request: AppointmentRequest) => Promise<PortalAppointment>;
+  cancelAppointment: (id: string) => Promise<PortalAppointment>;
 };
 
 /**
@@ -49,5 +55,10 @@ export function createPortalExtensions(client: PortalClient) {
     getVehicle: (id) => client.get<PortalVehicleDetail>(`${basePath}/vehicles/${id}`),
     listOrderPhotos: (orderId) =>
       client.get<ServiceOrderPhoto[]>(`${basePath}/orders/${orderId}/photos`),
+    listAppointments: () => client.get<PortalAppointments>(`${basePath}/appointments`),
+    requestAppointment: (request) =>
+      client.post<PortalAppointment>(`${basePath}/appointments`, request),
+    cancelAppointment: (id) =>
+      client.post<PortalAppointment>(`${basePath}/appointments/${id}/cancel`),
   });
 }

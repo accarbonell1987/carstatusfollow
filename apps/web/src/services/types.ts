@@ -6,6 +6,7 @@
 import type { CrudService } from '@core/core/services';
 
 import type {
+  AppointmentExtensions,
   CustomerExtensions,
   MaintenanceExtensions,
   PortalExtensions,
@@ -15,6 +16,7 @@ import type {
 } from './extensions';
 
 import type {
+  Appointment,
   Customer,
   CustomerCreate,
   CustomerUpdate,
@@ -58,4 +60,6 @@ export interface DomainServices {
   maintenance: CrudService<MaintenanceDue, never, never> & MaintenanceExtensions;
   /** The customer portal: signed in with a link, not with the staff session. */
   portal: CrudService<PortalResource, never, never> & PortalExtensions;
+  /** Visits customers ask for from the portal; the shop answers them. */
+  appointments: CrudService<Appointment, never, never> & AppointmentExtensions;
 }

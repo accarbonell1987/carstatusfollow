@@ -1,4 +1,5 @@
-import { Badge, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
+import { CalendarPlusIcon } from 'lucide-react';
 
 import { dueStatusLabels } from '../portal.constants';
 import {
@@ -18,9 +19,15 @@ const variants: Record<MaintenanceDueStatus, 'destructive' | 'default' | 'second
 interface UpcomingServicesCardProps {
   services: PortalUpcomingService[];
   usageUnit: UsageUnit;
+  /** Asks for a visit for this service. */
+  onRequest: (service: PortalUpcomingService) => void;
 }
 
-export function UpcomingServicesCard({ services, usageUnit }: UpcomingServicesCardProps) {
+export function UpcomingServicesCard({
+  services,
+  usageUnit,
+  onRequest,
+}: UpcomingServicesCardProps) {
   return (
     <Card>
       <CardHeader>
@@ -41,7 +48,21 @@ export function UpcomingServicesCard({ services, usageUnit }: UpcomingServicesCa
                     {describeDueTarget(service, usageUnit)}
                   </span>
                 </div>
-                <Badge variant={variants[service.status]}>{dueStatusLabels[service.status]}</Badge>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <Badge variant={variants[service.status]}>
+                    {dueStatusLabels[service.status]}
+                  </Badge>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      onRequest(service);
+                    }}
+                  >
+                    <CalendarPlusIcon />
+                    Pedir turno
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>

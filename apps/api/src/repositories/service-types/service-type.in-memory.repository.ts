@@ -9,7 +9,7 @@ interface StoredServiceType extends ServiceType {
 
 /** In-memory implementation for tests. */
 export class ServiceTypeInMemoryRepository implements ServiceTypeRepository {
-  private serviceTypes: StoredServiceType[] = [];
+  serviceTypes: StoredServiceType[] = [];
   private nextId = 1;
 
   list(shopId: string, { page, pageSize, search }: PageQuery): Promise<Page<ServiceType>> {

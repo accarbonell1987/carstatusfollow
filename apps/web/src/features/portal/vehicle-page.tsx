@@ -1,17 +1,25 @@
 'use client';
 
 import { Alert, AlertDescription, Button } from '@core/ui';
-import { ArrowLeftIcon } from 'lucide-react';
+import { ArrowLeftIcon, CalendarPlusIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { OrderCard, UpcomingServicesCard } from './components';
-import { usePortalOrderPhotos, usePortalVehicle } from './hooks';
+import {
+  AppointmentsCard,
+  OrderCard,
+  RequestAppointmentDialog,
+  UpcomingServicesCard,
+  type AppointmentFormData,
+} from './components';
+import { usePortalAppointments, usePortalOrderPhotos, usePortalVehicle } from './hooks';
+import { APPOINTMENTS_SHOWN } from './portal.constants';
 import {
   formatOdometer,
   splitOrders,
   type PortalOrder,
+  type PortalUpcomingService,
   type ServiceOrderPhoto,
 } from './portal.types';
 
@@ -26,6 +34,13 @@ export function PortalVehiclePage() {
   const { detail, loadError } = usePortalVehicle(id);
   const orderPhotos = usePortalOrderPhotos();
   const [viewedPhoto, setViewedPhoto] = useState<ServiceOrderPhoto | null>(null);
+  const appointments = usePortalAppointments();
+  // One "now" per visit, so every row agrees on what can still be cancelled.
+  const [now] = useState(() => new Date());
+  // Which service the visit is for; undefined while the dialog is closed.
+  const [requestFor, setRequestFor] = useState<PortalUpcomingService | null | undefined>(undefined);
+  // A fresh form each time the dialog opens.
+  const [requestCount, setRequestCount] = useState(0);
 
   const backLink = (
     <Button variant="ghost" size="sm" asChild className="self-start">
@@ -53,6 +68,31 @@ export function PortalVehiclePage() {
 
   const { vehicle } = detail;
   const { current, past } = splitOrders(detail.orders, vehicle.currentOrder?.id ?? null);
+  const vehicleAppointments = appointments.appointments
+    .filter((appointment) => appointment.vehicle.id === vehicle.id)
+    .slice(0, APPOINTMENTS_SHOWN);
+
+  const openRequest = (service: PortalUpcomingService | null) => {
+    appointments.clearRequestError();
+    setRequestCount((count) => count + 1);
+    setRequestFor(service);
+  };
+
+  const submitRequest = (form: AppointmentFormData) => {
+    void appointments
+      .request({
+        vehicleId: vehicle.id,
+        serviceTypeId: requestFor?.serviceType.id ?? null,
+        reason: form.reason.trim() === '' ? null : form.reason.trim(),
+        preferredDate: form.preferredDate,
+        preferredSlot: form.preferredSlot,
+      })
+      .then((isRequested) => {
+        if (isRequested) {
+          setRequestFor(undefined);
+        }
+      });
+  };
 
   const renderOrder = (order: PortalOrder, isCurrent: boolean) => (
     <OrderCard
@@ -88,13 +128,40 @@ export function PortalVehiclePage() {
             .join(' · ')}
         </p>
       </div>
+      {appointments.earliestDate ? (
+        <Button
+          className="self-start"
+          onClick={() => {
+            openRequest(null);
+          }}
+        >
+          <CalendarPlusIcon />
+          Pedir turno
+        </Button>
+      ) : null}
+      {vehicleAppointments.length > 0 ? (
+        <AppointmentsCard
+          title="Tus turnos"
+          appointments={vehicleAppointments}
+          now={now}
+          showVehicle={false}
+          cancellingId={appointments.cancellingId}
+          onCancel={(appointment) => {
+            void appointments.cancel(appointment.id);
+          }}
+        />
+      ) : null}
       {current ? (
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold">En el taller ahora</h2>
           {renderOrder(current, true)}
         </section>
       ) : null}
-      <UpcomingServicesCard services={detail.upcoming} usageUnit={vehicle.usageUnit} />
+      <UpcomingServicesCard
+        services={detail.upcoming}
+        usageUnit={vehicle.usageUnit}
+        onRequest={openRequest}
+      />
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-semibold">Historial</h2>
         {past.length === 0 ? (
@@ -103,6 +170,27 @@ export function PortalVehiclePage() {
           past.map((order) => renderOrder(order, false))
         )}
       </section>
+      {appointments.earliestDate && appointments.latestDate ? (
+        <RequestAppointmentDialog
+          key={requestCount}
+          target={
+            requestFor === undefined
+              ? null
+              : {
+                  vehicleName: `${vehicle.make} ${vehicle.model}`,
+                  serviceName: requestFor?.serviceType.name ?? null,
+                }
+          }
+          earliestDate={appointments.earliestDate}
+          latestDate={appointments.latestDate}
+          isSubmitting={appointments.isRequesting}
+          errorMessage={appointments.requestError}
+          onSubmit={submitRequest}
+          onClose={() => {
+            setRequestFor(undefined);
+          }}
+        />
+      ) : null}
       <PhotoViewerDialog
         photo={viewedPhoto}
         canRemove={false}
