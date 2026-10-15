@@ -3,9 +3,14 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
 import { ClipboardListIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 
-import { OpenOrderDialog, ServiceOrdersTable } from './components';
+import {
+  OpenOrderDialog,
+  OrderHistoryBanner,
+  OrdersViewSwitch,
+  ServiceOrdersTable,
+} from './components';
 import { useServiceOrders } from './hooks';
 import { ALL_STATUSES, statusLabels, statusOrder } from './service-orders.constants';
 import type { ServiceOrderStatus } from './service-orders.types';
@@ -24,9 +29,18 @@ const toVehicleOption = (vehicle: Vehicle) => ({
   detail: vehicle.customer.name,
 });
 
+/** Suspense: the list reads its history filter from the URL. */
 export function ServiceOrdersPage() {
+  return (
+    <Suspense>
+      <ServiceOrdersList />
+    </Suspense>
+  );
+}
+
+function ServiceOrdersList() {
   const router = useRouter();
-  const { state, loadError, actions, save, isSaving, status, changeStatusFilter } =
+  const { state, loadError, actions, save, isSaving, status, changeStatusFilter, party } =
     useServiceOrders();
   const { canWriteRecords } = usePermissions();
   const { profile } = useStaffSession();
@@ -43,6 +57,7 @@ export function ServiceOrdersPage() {
         total={state.total}
         countLabel={state.total === 1 ? 'orden' : 'órdenes'}
         createLabel="Nueva orden"
+        headerActions={<OrdersViewSwitch active="list" />}
         onCreateClick={canWriteRecords ? actions.openCreate : undefined}
         error={loadError}
         onClearError={actions.clearError}
@@ -83,6 +98,12 @@ export function ServiceOrdersPage() {
           />
         }
       >
+        {party ? (
+          <OrderHistoryBanner
+            kind={'vehicleId' in party ? 'vehicle' : 'customer'}
+            sample={state.items[0]}
+          />
+        ) : null}
         <ServiceOrdersTable
           orders={state.items}
           currency={profile.shop.currency}

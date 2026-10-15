@@ -1,8 +1,11 @@
 export { ItemFormDialog } from './item-form-dialog';
 export { OpenOrderDialog } from './open-order-dialog';
+export { OrderBoardColumn } from './order-board-column';
+export { OrderHistoryBanner } from './order-history-banner';
 export { OrderItemsCard } from './order-items-card';
 export { OrderNotesCard } from './order-notes-card';
 export { OrderStatusActions } from './order-status-actions';
 export { OrderStatusBadge } from './order-status-badge';
 export { OrderSummaryCard } from './order-summary-card';
+export { OrdersViewSwitch } from './orders-view-switch';
 export { ServiceOrdersTable } from './service-orders-table';

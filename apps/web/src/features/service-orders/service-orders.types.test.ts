@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseOdometer, parseQuantity, toItemCreate } from './service-orders.types';
+import {
+  describeTimeInShop,
+  parseOdometer,
+  parseQuantity,
+  toItemCreate,
+} from './service-orders.types';
 
 describe('parseOdometer', () => {
   it('reads thousands separators and blanks', () => {
@@ -36,5 +41,18 @@ describe('toItemCreate', () => {
       quantity: 2,
       unitPrice: 8500,
     });
+  });
+});
+
+describe('describeTimeInShop', () => {
+  const now = new Date('2026-10-15T12:00:00Z');
+
+  it('says today for an order opened less than a day ago', () => {
+    expect(describeTimeInShop('2026-10-15T01:00:00Z', now)).toBe('Hoy');
+  });
+
+  it('counts whole days after that', () => {
+    expect(describeTimeInShop('2026-10-14T11:00:00Z', now)).toBe('Hace 1 día');
+    expect(describeTimeInShop('2026-10-10T12:00:00Z', now)).toBe('Hace 5 días');
   });
 });

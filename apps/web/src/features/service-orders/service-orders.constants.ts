@@ -54,3 +54,14 @@ export const itemKindLabels: Record<ServiceOrderItemKind, string> = {
 };
 
 export const ALL_STATUSES = 'all';
+
+/** The board shows work still in the shop; delivered and cancelled orders live in the list. */
+export const boardStatuses: ServiceOrderStatus[] = [
+  'received',
+  'in_progress',
+  'waiting_parts',
+  'finished',
+];
+
+/** Enough for a busy shop's open work; a column with more says so and links to the list. */
+export const BOARD_COLUMN_LIMIT = 100;

@@ -5,6 +5,7 @@ export { CustomersPage, useCustomers } from './customers';
 export { DashboardPage } from './dashboard';
 export { PartsPage, useParts } from './parts';
 export {
+  ServiceOrderBoardPage,
   ServiceOrderPage,
   ServiceOrdersPage,
   useServiceOrder,
