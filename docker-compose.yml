@@ -9,6 +9,9 @@
 #   API:        http://localhost:3011 (applies migrations on start)
 #   Web:        http://localhost:3021
 #
+# `pnpm docker:local` does the same from origin/develop plus every open pull request against
+# it, built from a copy so this checkout stays as it is (docker/local-preview.sh).
+#
 #   PostgreSQL: localhost:5432 (user: app)
 #               databases: carstatus_development, carstatus_payments — see docker/init-db.sql
 #   Adminer:    http://localhost:8081
