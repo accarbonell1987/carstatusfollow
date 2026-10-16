@@ -31,3 +31,13 @@ export const dueStatusTones: Record<'overdue' | 'due' | 'upcoming', StatusTone> 
   due: 'warning',
   upcoming: 'info',
 };
+
+export const repairStatusTones: Record<
+  'active' | 'on_hold' | 'finished' | 'cancelled',
+  StatusTone
+> = {
+  active: 'info',
+  on_hold: 'warning',
+  finished: 'success',
+  cancelled: 'danger',
+};

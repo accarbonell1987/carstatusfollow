@@ -76,3 +76,4 @@ export {
 export { createAppointmentExtensions, type AppointmentExtensions } from './appointment.extensions';
 export { createStaffExtensions, type StaffExtensions } from './staff.extensions';
 export { createAccountExtensions, type AccountExtensions } from './account.extensions';
+export { createRepairJobExtensions, type RepairJobExtensions } from './repair-job.extensions';

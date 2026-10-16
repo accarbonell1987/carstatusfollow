@@ -16,16 +16,18 @@ import {
   type ServiceOrderSummary,
 } from '../service-orders.types';
 
-import { routes } from '@/shared';
+import { routes, type RepairStageLink as StageLink } from '@/shared';
+import { RepairStageLink } from '@/shared/components';
 
 interface OrderBoardCardProps {
   order: ServiceOrderSummary;
   now: Date;
   isMoving: boolean;
+  stageLink?: StageLink | undefined;
   onMove: (status: ServiceOrderStatus) => void;
 }
 
-export function OrderBoardCard({ order, now, isMoving, onMove }: OrderBoardCardProps) {
+export function OrderBoardCard({ order, now, isMoving, stageLink, onMove }: OrderBoardCardProps) {
   const actions = statusActions[order.status];
 
   return (
@@ -68,6 +70,11 @@ export function OrderBoardCard({ order, now, isMoving, onMove }: OrderBoardCardP
           </DropdownMenu>
         ) : null}
       </div>
+      {stageLink ? (
+        <div className="mt-2">
+          <RepairStageLink link={stageLink} variant="chip" />
+        </div>
+      ) : null}
       {order.complaint ? <p className="mt-2 line-clamp-2 text-xs">{order.complaint}</p> : null}
       <p className="text-muted-foreground mt-2 text-xs">
         {describeTimeInShop(order.openedAt, now)}

@@ -1,5 +1,6 @@
 export { appVersion } from './app-version';
 export { formatMoney, parseMoneyInput } from './money';
+export { parseOdometer } from './odometer';
 export { getErrorMessage } from './error-messages';
 export { routes } from './routes';
 export { shrinkPhoto } from './image';
@@ -11,10 +12,28 @@ export { roleDescriptions, roleLabels, staffRoles } from './roles';
 export { isPasswordLongEnough, looksLikeEmail, MIN_PASSWORD_LENGTH } from './credentials';
 export { getSectionText, splitEmphasis } from './help';
 export type { HelpBlock, HelpLink, HelpSection } from './help';
-export { appointmentStatusTones, dueStatusTones, orderStatusTones } from './status-tones';
+export {
+  appointmentStatusTones,
+  dueStatusTones,
+  orderStatusTones,
+  repairStatusTones,
+} from './status-tones';
 export type { StatusTone } from './status-tones';
 export {
   describeStarterCatalogPreview,
   describeStarterCatalogResult,
   hasStarterCatalogAdditions,
 } from './starter-catalog';
+export {
+  daysInShop,
+  describeRepairVehicle,
+  describeStagePosition,
+  formatCalendarDate,
+  isStageActive,
+  isStageLate,
+  repairStatusLabels,
+  stageStateLabels,
+  todayCalendarDate,
+  toStageLinks,
+} from './repairs';
+export type { RepairStageLink } from './repairs';

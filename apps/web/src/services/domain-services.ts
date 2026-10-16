@@ -15,6 +15,7 @@ import {
   createMaintenanceExtensions,
   createShopExtensions,
   createPortalExtensions,
+  createRepairJobExtensions,
   createServiceOrderExtensions,
   createSessionExtensions,
   createStaffExtensions,
@@ -27,6 +28,7 @@ import {
   type MaintenanceExtensions,
   type ShopExtensions,
   type PortalExtensions,
+  type RepairJobExtensions,
   type ServiceOrderExtensions,
   type SessionExtensions,
   type StaffExtensions,
@@ -51,6 +53,9 @@ import type {
   PartCreate,
   PartUpdate,
   PortalResource,
+  RepairJob,
+  RepairJobCreate,
+  RepairJobUpdate,
   ServiceOrderCreate,
   ServiceOrderSummary,
   ServiceOrderUpdate,
@@ -117,6 +122,10 @@ export function getDomainServices(): DomainServices {
         ServiceOrderUpdate,
         ServiceOrderExtensions
       >('/service-orders', createServiceOrderExtensions(postForm)),
+      repairJobs: createService<RepairJob, RepairJobCreate, RepairJobUpdate, RepairJobExtensions>(
+        '/repair-jobs',
+        createRepairJobExtensions
+      ),
       maintenanceRules: createService<
         MaintenanceRule,
         MaintenanceRuleCreate,

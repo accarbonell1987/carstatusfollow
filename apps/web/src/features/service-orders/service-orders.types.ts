@@ -1,4 +1,4 @@
-import { formatMoney, parseMoneyInput } from '@/shared';
+import { formatMoney, parseMoneyInput, parseOdometer } from '@/shared';
 import type { SearchOption } from '@/shared/components';
 import type {
   ServiceOrder,
@@ -10,6 +10,8 @@ import type {
   ServiceOrderStatus,
   ServiceOrderSummary,
 } from '@/types/entities';
+
+export { parseOdometer } from '@/shared';
 
 export type {
   ServiceOrder,
@@ -84,15 +86,6 @@ export function toItemFormData(item: ServiceOrderItem): ItemFormData {
     quantity: formatDecimalInput(item.quantity),
     unitPrice: formatDecimalInput(item.unitPrice),
   };
-}
-
-/** "45.200" or "45200" → 45200; blank → null; anything else → undefined (invalid). */
-export function parseOdometer(text: string): number | null | undefined {
-  const digits = text.trim().replace(/\./g, '');
-  if (digits === '') {
-    return null;
-  }
-  return /^\d{1,8}$/.test(digits) ? Number(digits) : undefined;
 }
 
 /** A positive quantity with up to two decimals ("1,5"); null when it is not one. */

@@ -7,6 +7,7 @@ import {
   CalendarClockIcon,
   CarIcon,
   ClipboardListIcon,
+  HammerIcon,
   HomeIcon,
   PackageIcon,
   UserCogIcon,
@@ -30,6 +31,7 @@ export const navigationGroups: NavigationGroup[] = [
     label: 'Trabajo',
     items: [
       { href: routes.serviceOrders, label: 'Órdenes', icon: ClipboardListIcon },
+      { href: routes.repairJobs, label: 'Reparaciones', icon: HammerIcon },
       { href: routes.appointments, label: 'Turnos', icon: CalendarCheckIcon },
       { href: routes.maintenance, label: 'Mantenimiento', icon: CalendarClockIcon },
     ],

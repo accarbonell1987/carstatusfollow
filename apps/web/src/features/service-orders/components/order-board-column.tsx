@@ -6,16 +6,24 @@ import type { ServiceOrderStatus, ServiceOrderSummary } from '../service-orders.
 
 import { OrderBoardCard } from './order-board-card';
 
-import { routes } from '@/shared';
+import { routes, type RepairStageLink } from '@/shared';
 
 interface OrderBoardColumnProps {
   column: BoardColumn;
   now: Date;
   movingId: string | null;
+  /** Orders that are a stage of an open repair; their cards say which. */
+  stageLinks: ReadonlyMap<string, RepairStageLink>;
   onMove: (order: ServiceOrderSummary, status: ServiceOrderStatus) => void;
 }
 
-export function OrderBoardColumn({ column, now, movingId, onMove }: OrderBoardColumnProps) {
+export function OrderBoardColumn({
+  column,
+  now,
+  movingId,
+  stageLinks,
+  onMove,
+}: OrderBoardColumnProps) {
   const hidden = column.total - column.orders.length;
 
   return (
@@ -36,6 +44,7 @@ export function OrderBoardColumn({ column, now, movingId, onMove }: OrderBoardCo
             order={order}
             now={now}
             isMoving={movingId === order.id}
+            stageLink={stageLinks.get(order.id)}
             onMove={(status) => {
               onMove(order, status);
             }}
