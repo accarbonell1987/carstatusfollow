@@ -7,9 +7,18 @@ import type {
   RepairStage,
   RepairStageCreate,
   RepairStageUpdate,
+  RepairTemplate,
+  RepairTemplateCreate,
+  RepairTemplateStage,
 } from '@/types/entities';
 
-export type { RepairJob, RepairJobStatus, RepairStage } from '@/types/entities';
+export type {
+  RepairJob,
+  RepairJobStatus,
+  RepairStage,
+  RepairTemplate,
+  RepairTemplateStage,
+} from '@/types/entities';
 
 /** A stage as typed in a form. Plain strings keep every input controlled. */
 export interface StageFormData {
@@ -79,8 +88,7 @@ export function toStageFormData(stage: RepairStage): StageFormData {
     title: stage.title,
     customerNote: stage.customerNote ?? '',
     isExternal: stage.isExternal,
-    estimatedAmount:
-      stage.estimatedAmount === null ? '' : String(stage.estimatedAmount).replace('.', ','),
+    estimatedAmount: formatAmount(stage.estimatedAmount),
     estimatedEndDate: stage.estimatedEndDate ?? '',
   };
 }
@@ -112,6 +120,92 @@ export function toRepairJobUpdate(form: RepairDetailsFormData): RepairJobUpdate 
     estimatedEndDate: form.estimatedEndDate || null,
     areCostsVisible: form.areCostsVisible,
   };
+}
+
+/** The template dialog: a name and the stages a repair starts with. */
+export interface RepairTemplateFormData {
+  name: string;
+  summary: string;
+  stages: StageFormData[];
+}
+
+export const EMPTY_TEMPLATE_FORM: RepairTemplateFormData = {
+  name: '',
+  summary: '',
+  stages: [EMPTY_STAGE_FORM],
+};
+
+export function isTemplateFormComplete(form: RepairTemplateFormData): boolean {
+  return (
+    form.name.trim() !== '' && form.stages.length > 0 && form.stages.every(isStageFormComplete)
+  );
+}
+
+function toTemplateStageForm(stage: RepairTemplateStage): StageFormData {
+  return {
+    title: stage.title,
+    customerNote: stage.customerNote ?? '',
+    isExternal: stage.isExternal,
+    estimatedAmount: formatAmount(stage.estimatedAmount),
+    estimatedEndDate: '',
+  };
+}
+
+export function toTemplateFormData(template: RepairTemplate): RepairTemplateFormData {
+  return {
+    name: template.name,
+    summary: template.summary ?? '',
+    stages: template.stages.map(toTemplateStageForm),
+  };
+}
+
+export function toRepairTemplateCreate(form: RepairTemplateFormData): RepairTemplateCreate {
+  return {
+    name: form.name.trim(),
+    summary: form.summary.trim() || null,
+    // Dates belong to each repair, so a template keeps none.
+    stages: form.stages.map((stage) => {
+      const { estimatedEndDate: _date, ...rest } = toStageCreate(stage);
+      return rest;
+    }),
+  };
+}
+
+/**
+ * Starts the new-repair form from a template: its name, explanation and stages. The vehicle,
+ * dates and the costs switch are the repair's own and stay as they are.
+ */
+export function applyTemplate(
+  form: RepairJobFormData,
+  template: RepairTemplate
+): RepairJobFormData {
+  return {
+    ...form,
+    title: template.name,
+    summary: template.summary ?? form.summary,
+    stages: template.stages.map(toTemplateStageForm),
+  };
+}
+
+/** A template from a repair the shop already planned. Skipped stages were not part of the job. */
+export function toTemplateFromRepair(job: RepairJob, name: string): RepairTemplateCreate {
+  return {
+    name: name.trim(),
+    summary: job.summary,
+    stages: job.stages
+      .filter((stage) => !stage.isSkipped)
+      .map((stage) => ({
+        title: stage.title,
+        customerNote: stage.customerNote,
+        isExternal: stage.isExternal,
+        estimatedAmount: stage.estimatedAmount,
+      })),
+  };
+}
+
+/** "1500,5" for the money inputs, "" without an estimate. */
+function formatAmount(amount: number | null): string {
+  return amount === null ? '' : String(amount).replace('.', ',');
 }
 
 /** A blank amount means "no estimate", not zero. */

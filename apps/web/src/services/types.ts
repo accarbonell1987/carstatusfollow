@@ -39,6 +39,9 @@ import type {
   RepairJob,
   RepairJobCreate,
   RepairJobUpdate,
+  RepairTemplate,
+  RepairTemplateCreate,
+  RepairTemplateUpdate,
   ServiceOrderCreate,
   ServiceOrderSummary,
   ServiceOrderUpdate,
@@ -79,6 +82,8 @@ export interface DomainServices {
     ServiceOrderExtensions;
   /** Long repairs split into stages, each with its own order. */
   repairJobs: CrudService<RepairJob, RepairJobCreate, RepairJobUpdate> & RepairJobExtensions;
+  /** Plans of stages a new repair can start from. */
+  repairTemplates: CrudService<RepairTemplate, RepairTemplateCreate, RepairTemplateUpdate>;
   maintenanceRules: CrudService<MaintenanceRule, MaintenanceRuleCreate, MaintenanceRuleUpdate>;
   maintenance: CrudService<MaintenanceDue, never, never> & MaintenanceExtensions;
   /** The customer portal: signed in with a link, not with the staff session. */

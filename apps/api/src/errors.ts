@@ -334,6 +334,12 @@ export class LastRepairStageError extends AppError {
   }
 }
 
+export class RepairTemplateNameTakenError extends AppError {
+  constructor(name: string) {
+    super(409, 'REPAIR_TEMPLATE_NAME_TAKEN', `Another repair template is already called ${name}`);
+  }
+}
+
 export class RepairStageLimitReachedError extends AppError {
   constructor(limit: number) {
     super(409, 'REPAIR_STAGE_LIMIT_REACHED', `A repair can have up to ${String(limit)} stages`, {

@@ -13,6 +13,7 @@ import { MaintenanceSettingsPrismaRepository } from './repositories/maintenance-
 import { PartPrismaRepository } from './repositories/parts/index.js';
 import { PortalPrismaRepository } from './repositories/portal/index.js';
 import { RepairJobPrismaRepository } from './repositories/repair-jobs/index.js';
+import { RepairTemplatePrismaRepository } from './repositories/repair-templates/index.js';
 import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-photos/index.js';
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
@@ -33,6 +34,7 @@ import { PartService } from './services/part.service.js';
 import { PortalAccessService } from './services/portal-access.service.js';
 import { PortalService } from './services/portal.service.js';
 import { RepairJobService } from './services/repair-job.service.js';
+import { RepairTemplateService } from './services/repair-template.service.js';
 import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
@@ -180,6 +182,7 @@ const app = createApp({
     vehicles: vehicleRepository,
     orders: serviceOrderService,
   }),
+  repairTemplateService: new RepairTemplateService(new RepairTemplatePrismaRepository(prisma)),
   maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
     serviceTypes: serviceTypeRepository,
   }),

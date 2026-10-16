@@ -19,11 +19,12 @@ import {
   RepairCostsCard,
   RepairDetailsDialog,
   RepairJobHeader,
+  SaveTemplateDialog,
   StageActions,
   StageFormDialog,
   StageOrderDialog,
 } from './components';
-import { useRepairDialogs, useRepairJob } from './hooks';
+import { useRepairDialogs, useRepairJob, useSaveTemplate } from './hooks';
 import {
   describeRepairForCustomer,
   moveStage,
@@ -73,6 +74,7 @@ export function RepairJobPage() {
   const dialogs = useRepairDialogs();
   const { canWriteRecords, canDeleteRecords } = usePermissions();
   const portalLink = usePortalLink();
+  const saveTemplate = useSaveTemplate();
   const { serviceOrders } = useDomainServices();
   const [isOrderPickerOpen, setIsOrderPickerOpen] = useState(false);
   const vehicleId = job?.vehicle.id;
@@ -209,6 +211,9 @@ export function RepairJobPage() {
               onSharePortal: () => {
                 void portalLink.open(job.customer);
               },
+              onSaveAsTemplate: () => {
+                saveTemplate.open(job);
+              },
             }
           : {})}
         onDelete={
@@ -343,6 +348,18 @@ export function RepairJobPage() {
           void handleDeleteConfirm();
         }}
         loading={isSaving}
+      />
+
+      <SaveTemplateDialog
+        open={saveTemplate.isOpen}
+        name={saveTemplate.name}
+        stageCount={job.stages.filter((stage) => !stage.isSkipped).length}
+        isSaving={saveTemplate.isSaving}
+        onNameChange={saveTemplate.setName}
+        onSubmit={() => {
+          void saveTemplate.save(job);
+        }}
+        onClose={saveTemplate.close}
       />
 
       <PortalLinkDialog

@@ -13,6 +13,8 @@ export const routes = {
   /** Long repairs split into stages, each with its own order. */
   repairJobs: '/repairs',
   repairJob: (id: string) => `/repairs/${encodeURIComponent(id)}`,
+  /** The plans of stages a new repair can start from. */
+  repairTemplates: '/repairs/templates',
   /** The repair list, narrowed to one vehicle and ready to open a new repair for it. */
   vehicleRepairJobs: (vehicleId: string) => `/repairs?vehicleId=${encodeURIComponent(vehicleId)}`,
   /** The vehicle's repairs with the dialog to open a new one already up. */

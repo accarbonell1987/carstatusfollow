@@ -13,14 +13,14 @@ import {
   Skeleton,
   Button,
 } from '@core/ui';
-import { HammerIcon, XIcon } from 'lucide-react';
+import { HammerIcon, ListChecksIcon, XIcon } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense, useState } from 'react';
 
 import { RepairJobCard, RepairJobFormDialog } from './components';
-import { useRepairJobs } from './hooks';
+import { useRepairJobs, useTemplateOptions } from './hooks';
 import { statusFilterOptions, type RepairStatusFilter } from './repair-jobs.constants';
-import { sortByAttention, type RepairJob } from './repair-jobs.types';
+import { applyTemplate, sortByAttention, type RepairJob } from './repair-jobs.types';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { usePermissions } from '@/hooks/use-permissions';
@@ -62,6 +62,7 @@ function RepairJobsList() {
   const { vehicles } = useDomainServices();
   const [isVehiclePickerOpen, setIsVehiclePickerOpen] = useState(false);
   const vehicleOptions = useSearchOptions(vehicles, toVehicleOption, isVehiclePickerOpen);
+  const templates = useTemplateOptions(state.createOpen);
   // One "now" per visit, so every card counts days the same way.
   const [now] = useState(() => new Date());
   const today = todayCalendarDate(now);
@@ -84,6 +85,14 @@ function RepairJobsList() {
                 void openCreate();
               }
             : undefined
+        }
+        headerActions={
+          <Button variant="outline" asChild>
+            <Link href={routes.repairTemplates}>
+              <ListChecksIcon />
+              Plantillas
+            </Link>
+          </Button>
         }
         error={loadError}
         onClearError={actions.clearError}
@@ -178,6 +187,10 @@ function RepairJobsList() {
           void save();
         }}
         onClose={actions.closeDialogs}
+        templates={templates}
+        onTemplatePick={(template) => {
+          actions.setFormData(applyTemplate(state.formData, template));
+        }}
         vehiclePicker={
           <SearchPicker
             id="repair-vehicle"

@@ -20,7 +20,7 @@ import {
   RepairStageLimitReachedError,
   ValidationError,
 } from '../errors.js';
-import { blankToNull } from '../lib/text.js';
+import { blankToNull, requiredText } from '../lib/text.js';
 import type { RepairJobRepository } from '../repositories/repair-jobs/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
@@ -308,12 +308,4 @@ function toStageInput(request: RepairStageRequest): RepairStageInput {
     estimatedAmount: request.estimatedAmount ?? null,
     estimatedEndDate: request.estimatedEndDate ?? null,
   };
-}
-
-function requiredText(value: string, message: string): string {
-  const text = blankToNull(value);
-  if (text === null) {
-    throw new ValidationError(message);
-  }
-  return text;
 }

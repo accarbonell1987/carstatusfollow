@@ -391,6 +391,34 @@ export interface RepairJobCreate {
   stages: RepairStageCreate[];
 }
 
+/** A stage a repair opened from a template starts with. Mirrors the API's RepairTemplate. */
+export interface RepairTemplateStage {
+  title: string;
+  customerNote: string | null;
+  isExternal: boolean;
+  estimatedAmount: number | null;
+}
+
+/** A plan of stages the shop reuses (`/repair-templates`). */
+export interface RepairTemplate {
+  id: string;
+  /** Also the title a repair opened from it starts with. */
+  name: string;
+  summary: string | null;
+  stages: RepairTemplateStage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RepairTemplateCreate {
+  name: string;
+  summary: string | null;
+  stages: Omit<RepairStageCreate, 'estimatedEndDate'>[];
+}
+
+/** Stages, when sent, replace the whole list. */
+export type RepairTemplateUpdate = Partial<RepairTemplateCreate>;
+
 export interface RepairJobUpdate {
   title?: string | undefined;
   summary?: string | null | undefined;

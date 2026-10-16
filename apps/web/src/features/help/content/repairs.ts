@@ -38,6 +38,7 @@ export const repairsTopic: HelpTopic = {
           kind: 'steps',
           items: [
             'Entrá a **Reparaciones** y tocá **Nueva reparación**. También podés hacerlo desde la pantalla del vehículo, con **Nueva reparación** en la tarjeta **Reparaciones**: el vehículo ya viene elegido.',
+            'Si ya tenés una plantilla para este trabajo, elegila en **Empezar desde una plantilla**: completa qué se repara, la explicación y las etapas. Después podés cambiar lo que haga falta.',
             'Elegí el **Vehículo** y escribí **Qué se repara** (por ejemplo "Motor: cigüeñal fundido").',
             'En **Explicación para el cliente** contá el trabajo con palabras simples: es lo que ve en el portal.',
             'Cargá las **Etapas** en orden, con un monto estimado si ya lo tenés. Vienen tres de ejemplo que podés cambiar o quitar.',
@@ -47,6 +48,30 @@ export const repairsTopic: HelpTopic = {
         },
       ],
       links: [{ href: routes.repairJobs, label: 'Ir a Reparaciones' }],
+    },
+    {
+      id: 'templates',
+      title: 'Plantillas de etapas',
+      audience: 'Dueño y recepción',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Una **plantilla** guarda las etapas de un trabajo que hacés seguido, con sus montos estimados, notas para el cliente y cuáles se hacen afuera del taller. Al abrir una reparación la elegís y arranca con esas etapas. Las fechas y las órdenes no van en la plantilla: son de cada reparación.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Desde una reparación ya cargada, abrí el menú **…** y tocá **Guardar como plantilla**. Ponele un nombre y tocá **Guardar plantilla**. Las etapas salteadas quedan afuera.',
+            'O entrá a **Reparaciones**, tocá **Plantillas** y después **Nueva plantilla** para armarla desde cero.',
+            'En **Plantillas** podés editar o borrar cada una con los botones de su tarjeta.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Cambiar o borrar una plantilla no toca las reparaciones que ya abriste con ella: las etapas se copian al abrirla.',
+        },
+      ],
+      links: [{ href: routes.repairTemplates, label: 'Ir a Plantillas' }],
     },
     {
       id: 'stages',
