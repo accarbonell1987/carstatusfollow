@@ -1,4 +1,5 @@
 import type { Appointment, AppointmentSlot } from '../domain/appointment.js';
+import type { RepairJob } from '../domain/repair-job.js';
 import type { ServiceOrder, ServiceOrderStatus } from '../domain/service-order.js';
 import { formatMoney } from '../lib/money.js';
 
@@ -82,6 +83,73 @@ export function orderStatusMessage(
     subject: `${copy.subject.replace('{vehicle}', vehicle)} · ${shopName}`,
     lines,
     action: { label: 'Ver el detalle', url: portalUrl },
+    footer: `${shopName} te escribe porque aceptaste recibir avisos. Si no los querés más, avisale al taller.`,
+  });
+}
+
+/**
+ * A status change on an order that is a stage of a repair. It replaces the plain order email,
+ * so the customer reads where the whole job stands and not only this visit.
+ */
+export function repairStageMessage(
+  { shopName, customerName, portalUrl }: CustomerMessageContext,
+  { to }: Recipient,
+  job: Pick<
+    RepairJob,
+    'title' | 'status' | 'stages' | 'progress' | 'currentStageId' | 'costs' | 'areCostsVisible'
+  > & { vehicle: Pick<RepairJob['vehicle'], 'make' | 'model' | 'plate'> },
+  stageId: string,
+  status: NotifiedOrderStatus,
+  currency: string
+): MailMessage {
+  const index = job.stages.findIndex((stage) => stage.id === stageId);
+  const stage = job.stages[index];
+  const vehicle = describeVehicle(job);
+  const shortVehicle = `${job.vehicle.make} ${job.vehicle.model}`;
+  const position = `la etapa ${String(index + 1)} de ${String(job.stages.length)}`;
+  const stageName = stage ? `${position}: ${stage.title}` : position;
+  const progress = `Van ${String(job.progress.done)} de ${String(job.progress.total)} etapas hechas.`;
+  const lines = [`Hola ${customerName}:`];
+  let subject: string;
+
+  if (status === 'finished' && job.status === 'finished') {
+    subject = `Tu ${shortVehicle} está listo para retirar`;
+    lines.push(
+      `Terminamos la reparación de tu ${vehicle} (${job.title}). Podés pasar a retirarlo cuando quieras.`
+    );
+    if (job.areCostsVisible && job.costs.spent > 0) {
+      lines.push(`El total de la reparación es ${formatMoney(job.costs.spent, currency)}.`);
+    }
+  } else if (status === 'finished') {
+    subject = `Avanza la reparación de tu ${shortVehicle}`;
+    lines.push(`Terminamos ${stageName}.`, progress);
+    const next = job.stages.find((candidate) => candidate.id === job.currentStageId);
+    if (next) {
+      lines.push(
+        next.isExternal
+          ? `Sigue: ${next.title}. Esta etapa se hace afuera del taller.`
+          : `Sigue: ${next.title}.`
+      );
+    }
+  } else if (status === 'waiting_parts') {
+    subject = `La reparación de tu ${shortVehicle} espera repuestos`;
+    lines.push(
+      `En ${stageName} estamos esperando repuestos. Te avisamos apenas sigamos.`,
+      progress
+    );
+  } else {
+    subject = `Empezamos una etapa de la reparación de tu ${shortVehicle}`;
+    lines.push(`Empezamos ${stageName}.`, progress);
+    if (stage?.customerNote) {
+      lines.push(stage.customerNote);
+    }
+  }
+
+  return compose({
+    to,
+    subject: `${subject} · ${shopName}`,
+    lines,
+    action: { label: 'Ver la reparación', url: portalUrl },
     footer: `${shopName} te escribe porque aceptaste recibir avisos. Si no los querés más, avisale al taller.`,
   });
 }

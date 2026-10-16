@@ -140,48 +140,6 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
     { portalUrl: 'https://portal.test', linkTtlDays: 7, sessionTtlDays: 90, now }
   );
 
-  const customerNotificationService = new CustomerNotificationService({
-    customers: customerRepository,
-    shops: shopRepository,
-    portal: portalAccessService,
-    mailer,
-  });
-
-  const appointmentRepository = new AppointmentInMemoryRepository((shopId, input) => {
-    const vehicle = vehicleRepository.vehicles.find(
-      (stored) => stored.shopId === shopId && stored.id === input.vehicleId
-    );
-    const customer = customerRepository.customers.find(
-      (stored) => stored.shopId === shopId && stored.id === input.customerId
-    );
-    if (!vehicle || !customer) {
-      return null;
-    }
-    const serviceType = input.serviceTypeId
-      ? serviceTypeRepository.serviceTypes.find((stored) => stored.id === input.serviceTypeId)
-      : undefined;
-    return {
-      customer: {
-        id: customer.id,
-        name: customer.name,
-        phone: customer.phone,
-        email: customer.email,
-      },
-      vehicle: { id: vehicle.id, make: vehicle.make, model: vehicle.model, plate: vehicle.plate },
-      serviceType: serviceType ? { id: serviceType.id, name: serviceType.name } : null,
-    };
-  }, now);
-
-  const vehicleCatalogRepository = new VehicleCatalogInMemoryRepository();
-
-  const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
-    vehicles: vehicleRepository,
-    serviceTypes: serviceTypeRepository,
-    parts: partRepository,
-    photos: serviceOrderPhotoService,
-    maintenance: maintenanceDueService,
-    notifications: customerNotificationService,
-  });
   const repairJobRepository = new RepairJobInMemoryRepository(
     (shopId, input) => {
       const vehicle = vehicleRepository.vehicles.find(
@@ -221,6 +179,50 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       };
     }
   );
+
+  const customerNotificationService = new CustomerNotificationService({
+    customers: customerRepository,
+    shops: shopRepository,
+    repairJobs: repairJobRepository,
+    portal: portalAccessService,
+    mailer,
+  });
+
+  const appointmentRepository = new AppointmentInMemoryRepository((shopId, input) => {
+    const vehicle = vehicleRepository.vehicles.find(
+      (stored) => stored.shopId === shopId && stored.id === input.vehicleId
+    );
+    const customer = customerRepository.customers.find(
+      (stored) => stored.shopId === shopId && stored.id === input.customerId
+    );
+    if (!vehicle || !customer) {
+      return null;
+    }
+    const serviceType = input.serviceTypeId
+      ? serviceTypeRepository.serviceTypes.find((stored) => stored.id === input.serviceTypeId)
+      : undefined;
+    return {
+      customer: {
+        id: customer.id,
+        name: customer.name,
+        phone: customer.phone,
+        email: customer.email,
+      },
+      vehicle: { id: vehicle.id, make: vehicle.make, model: vehicle.model, plate: vehicle.plate },
+      serviceType: serviceType ? { id: serviceType.id, name: serviceType.name } : null,
+    };
+  }, now);
+
+  const vehicleCatalogRepository = new VehicleCatalogInMemoryRepository();
+
+  const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
+    vehicles: vehicleRepository,
+    serviceTypes: serviceTypeRepository,
+    parts: partRepository,
+    photos: serviceOrderPhotoService,
+    maintenance: maintenanceDueService,
+    notifications: customerNotificationService,
+  });
 
   return {
     customerService: new CustomerService(customerRepository, serviceOrderRepository),
@@ -269,6 +271,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       shops: shopRepository,
       vehicles: vehicleRepository,
       orders: serviceOrderRepository,
+      repairJobs: repairJobRepository,
       maintenance: maintenanceDueService,
       photos: serviceOrderPhotoService,
       vehiclePhotos: vehiclePhotoService,

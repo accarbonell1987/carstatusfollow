@@ -5,6 +5,7 @@ export { OrderProgress } from './order-progress';
 export { OrderStatusBadge } from './order-status-badge';
 export { PortalHeader } from './portal-header';
 export { PortalMessage } from './portal-message';
+export { RepairCard } from './repair-card';
 export { RequestAppointmentDialog, type AppointmentFormData } from './request-appointment-dialog';
 export { RequestLinkForm } from './request-link-form';
 export { ShopContactCard } from './shop-contact-card';

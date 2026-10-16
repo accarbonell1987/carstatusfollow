@@ -3,10 +3,16 @@ import { z } from '@hono/zod-openapi';
 import type {
   PortalOrder,
   PortalOverview,
+  PortalRepair,
   PortalVehicle,
   PortalVehicleDetail,
 } from '../../domain/portal.js';
+import { CalendarDateSchema } from '../../lib/shared-schemas.js';
 import type { PortalSessionToken } from '../../services/portal-access.service.js';
+import {
+  RepairProgressSchema,
+  RepairStageStateSchema,
+} from '../repair-jobs/repair-jobs.schemas.js';
 import {
   ServiceOrderItemSchema,
   ServiceOrderStatusSchema,
@@ -77,6 +83,45 @@ const PortalOrderSchema = z
   })
   .openapi('PortalOrder');
 
+const PortalRepairStatusSchema = z.enum(['active', 'on_hold', 'finished']);
+
+const PortalRepairSchema = z
+  .object({
+    id: z.string(),
+    number: z.number().int(),
+    title: z.string(),
+    summary: z.string().nullable(),
+    status: PortalRepairStatusSchema,
+    holdReason: z.string().nullable(),
+    estimatedEndDate: CalendarDateSchema.nullable(),
+    startedAt: z.string().datetime(),
+    finishedAt: z.string().datetime().nullable(),
+    currentStageId: z.string().nullable(),
+    progress: RepairProgressSchema,
+    costs: z.object({ estimated: z.number(), spent: z.number() }).nullable(),
+    stages: z.array(
+      z.object({
+        id: z.string(),
+        position: z.number().int(),
+        title: z.string(),
+        customerNote: z.string().nullable(),
+        isExternal: z.boolean(),
+        estimatedEndDate: CalendarDateSchema.nullable(),
+        state: RepairStageStateSchema,
+        order: z
+          .object({
+            id: z.string(),
+            number: z.number().int(),
+            finishedAt: z.string().datetime().nullable(),
+          })
+          .nullable(),
+        estimatedAmount: z.number().nullable(),
+        spent: z.number().nullable(),
+      })
+    ),
+  })
+  .openapi('PortalRepair');
+
 const PortalVehicleSchema = z
   .object({
     id: z.string(),
@@ -93,6 +138,17 @@ const PortalVehicleSchema = z
         number: z.number().int(),
         status: ServiceOrderStatusSchema,
         openedAt: z.string().datetime(),
+      })
+      .nullable(),
+    currentRepair: z
+      .object({
+        id: z.string(),
+        number: z.number().int(),
+        title: z.string(),
+        status: PortalRepairStatusSchema,
+        progress: RepairProgressSchema,
+        currentStageId: z.string().nullable(),
+        currentStageTitle: z.string().nullable(),
       })
       .nullable(),
   })
@@ -115,6 +171,7 @@ export const PortalVehicleResponseSchema = z
     data: z.object({
       vehicle: PortalVehicleSchema,
       orders: z.array(PortalOrderSchema),
+      repairs: z.array(PortalRepairSchema),
       upcoming: z.array(
         z.object({
           id: z.string(),
@@ -143,6 +200,20 @@ function toPortalOrderDto(order: PortalOrder) {
   };
 }
 
+function toPortalRepairDto(repair: PortalRepair) {
+  return {
+    ...repair,
+    startedAt: repair.startedAt.toISOString(),
+    finishedAt: repair.finishedAt?.toISOString() ?? null,
+    stages: repair.stages.map((stage) => ({
+      ...stage,
+      order: stage.order
+        ? { ...stage.order, finishedAt: stage.order.finishedAt?.toISOString() ?? null }
+        : null,
+    })),
+  };
+}
+
 function toPortalVehicleDto(vehicle: PortalVehicle) {
   const { currentOrder } = vehicle;
   return {
@@ -157,10 +228,16 @@ export function toPortalOverviewDto(overview: PortalOverview) {
   return { ...overview, vehicles: overview.vehicles.map(toPortalVehicleDto) };
 }
 
-export function toPortalVehicleDetailDto({ vehicle, orders, upcoming }: PortalVehicleDetail) {
+export function toPortalVehicleDetailDto({
+  vehicle,
+  orders,
+  repairs,
+  upcoming,
+}: PortalVehicleDetail) {
   return {
     vehicle: toPortalVehicleDto(vehicle),
     orders: orders.map(toPortalOrderDto),
+    repairs: repairs.map(toPortalRepairDto),
     upcoming,
   };
 }

@@ -1,5 +1,5 @@
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
-import { ImageIcon } from 'lucide-react';
+import { HammerIcon, ImageIcon } from 'lucide-react';
 
 import type { OrderPhotosState } from '../hooks/use-portal-order-photos';
 import { formatDate, formatOdometer, type PortalOrder, type Photo } from '../portal.types';
@@ -8,6 +8,7 @@ import { OrderProgress } from './order-progress';
 import { OrderStatusBadge } from './order-status-badge';
 
 import { formatMoney } from '@/shared';
+import { StatusBadge } from '@/shared/components';
 import type { UsageUnit } from '@/types/entities';
 
 interface OrderCardProps {
@@ -16,6 +17,8 @@ interface OrderCardProps {
   usageUnit: UsageUnit;
   /** The visit in progress shows where it stands; past ones show only their status. */
   isCurrent: boolean;
+  /** Set when the order is a stage of a repair: it says which, and its end is not "ready". */
+  stageLabel?: string | undefined;
   photos: OrderPhotosState;
   onShowPhotos: () => void;
   onOpenPhoto: (photo: Photo) => void;
@@ -27,6 +30,7 @@ export function OrderCard({
   currency,
   usageUnit,
   isCurrent,
+  stageLabel,
   photos,
   onShowPhotos,
   onOpenPhoto,
@@ -42,9 +46,20 @@ export function OrderCard({
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
         <CardTitle className="text-base">{heading.join(' · ')}</CardTitle>
-        {isCurrent ? null : <OrderStatusBadge status={order.status} />}
+        {isCurrent ? null : stageLabel &&
+          (order.status === 'finished' || order.status === 'delivered') ? (
+          <StatusBadge tone="neutral">Etapa hecha</StatusBadge>
+        ) : (
+          <OrderStatusBadge status={order.status} />
+        )}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
+        {stageLabel ? (
+          <p className="text-primary -mt-2 flex items-center gap-1.5 text-xs font-semibold">
+            <HammerIcon className="size-3.5" />
+            {stageLabel}
+          </p>
+        ) : null}
         {isCurrent ? <OrderProgress status={order.status} /> : null}
         {order.complaint || order.diagnosis ? (
           <dl className="flex flex-col gap-2 text-sm">

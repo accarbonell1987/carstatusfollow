@@ -84,6 +84,72 @@ describe('customer portal routes', () => {
     });
   });
 
+  it('shows a repair split into stages, with costs only when the shop allows it', async () => {
+    const created = await owner('POST', '/api/repair-jobs', {
+      vehicleId,
+      title: 'Motor: cigüeñal fundido',
+      summary: 'Hay que rectificar el cigüeñal.',
+      stages: [
+        { title: 'Diagnóstico', estimatedAmount: 50000 },
+        { title: 'Rectificado', isExternal: true, customerNote: 'Va a la rectificadora.' },
+      ],
+    });
+    const repairId = idOf(created.body);
+    const stageId = (created.body.data as { stages: { id: string }[] }).stages[0]?.id ?? '';
+    await owner('POST', `/api/repair-jobs/${repairId}/stages/${stageId}/order`, {
+      serviceOrderId: orderId,
+    });
+    await owner('PUT', `/api/repair-jobs/${repairId}`, { holdReason: 'Esperando aprobación' });
+    const token = await signInCustomer();
+
+    const overview = await portal('GET', '/me', token);
+    const detail = await portal('GET', `/vehicles/${vehicleId}`, token);
+
+    expect(overview.body.data).toMatchObject({
+      vehicles: [
+        {
+          // The stage's order is followed through the repair, not as a visit of its own.
+          currentOrder: null,
+          currentRepair: {
+            title: 'Motor: cigüeñal fundido',
+            status: 'on_hold',
+            currentStageTitle: 'Diagnóstico',
+          },
+        },
+      ],
+    });
+    expect(detail.body.data).toMatchObject({
+      repairs: [
+        {
+          number: 1,
+          status: 'on_hold',
+          holdReason: 'Esperando aprobación',
+          progress: { done: 0, total: 2 },
+          costs: { estimated: 50000, spent: 30000 },
+          stages: [
+            { title: 'Diagnóstico', state: 'in_progress', order: { id: orderId }, spent: 30000 },
+            {
+              title: 'Rectificado',
+              isExternal: true,
+              customerNote: 'Va a la rectificadora.',
+              order: null,
+            },
+          ],
+        },
+      ],
+    });
+
+    await owner('PUT', `/api/repair-jobs/${repairId}`, { areCostsVisible: false });
+    const hidden = await portal('GET', `/vehicles/${vehicleId}`, token);
+    expect(hidden.body.data).toMatchObject({
+      repairs: [{ costs: null, stages: [{ spent: null, estimatedAmount: null }, {}] }],
+    });
+
+    await owner('PUT', `/api/repair-jobs/${repairId}`, { isCancelled: true });
+    const cancelled = await portal('GET', `/vehicles/${vehicleId}`, token);
+    expect(cancelled.body.data).toMatchObject({ repairs: [] });
+  });
+
   it('shows the customer how to reach the shop', async () => {
     const location = { latitude: -25.30401914925887, longitude: -57.631874731940364 };
     await owner('PUT', '/api/shop', {

@@ -6,6 +6,7 @@ import {
   formatCalendarDate,
   isStageLate,
   todayCalendarDate,
+  toShopTimelineStage,
   toStageLinks,
 } from './repairs';
 
@@ -89,5 +90,41 @@ describe('toStageLinks', () => {
       position: 'Etapa 2 de 2',
     });
     expect(describeStagePosition(job, 'a')).toBe('Etapa 1 de 2');
+  });
+});
+
+describe('toShopTimelineStage', () => {
+  const order = {
+    id: 'o1',
+    number: 3,
+    status: 'finished' as const,
+    total: 1200,
+    laborTotal: 1200,
+    partsTotal: 0,
+    openedAt: '2026-10-01T00:00:00.000Z',
+    finishedAt: '2026-10-05T00:00:00.000Z',
+  };
+
+  it('shows the order total once there is one, else the estimate', () => {
+    expect(toShopTimelineStage(stage('a', { state: 'done', order })).amount).toEqual({
+      value: 1200,
+      isEstimate: false,
+    });
+    expect(toShopTimelineStage(stage('a', { estimatedAmount: 900 })).amount).toEqual({
+      value: 900,
+      isEstimate: true,
+    });
+    expect(toShopTimelineStage(stage('a')).amount).toBeNull();
+  });
+
+  it('dates only the stages that are done', () => {
+    expect(toShopTimelineStage(stage('a', { state: 'done', order })).finishedAt).toBe(
+      '2026-10-05T00:00:00.000Z'
+    );
+    expect(
+      toShopTimelineStage(
+        stage('a', { state: 'in_progress', order: { ...order, status: 'in_progress' } })
+      ).finishedAt
+    ).toBeNull();
   });
 });

@@ -99,9 +99,11 @@ const portalAccessService = new PortalAccessService(
   }
 );
 
+const repairJobRepository = new RepairJobPrismaRepository(prisma);
 const customerNotificationService = new CustomerNotificationService({
   customers: customerRepository,
   shops: shopRepository,
+  repairJobs: repairJobRepository,
   portal: portalAccessService,
   mailer,
 });
@@ -174,7 +176,7 @@ const app = createApp({
   starterCatalogService: new StarterCatalogService(new StarterCatalogPrismaRepository(prisma)),
   serviceOrderService,
   serviceOrderPhotoService,
-  repairJobService: new RepairJobService(new RepairJobPrismaRepository(prisma), {
+  repairJobService: new RepairJobService(repairJobRepository, {
     vehicles: vehicleRepository,
     orders: serviceOrderService,
   }),
@@ -199,6 +201,7 @@ const app = createApp({
     shops: shopRepository,
     vehicles: vehicleRepository,
     orders: serviceOrderRepository,
+    repairJobs: repairJobRepository,
     maintenance: maintenanceDueService,
     photos: serviceOrderPhotoService,
     vehiclePhotos: vehiclePhotoService,

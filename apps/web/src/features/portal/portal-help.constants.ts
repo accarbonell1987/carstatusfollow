@@ -69,6 +69,31 @@ export const portalHelpSections: HelpSection[] = [
     ],
   },
   {
+    id: 'repairs',
+    title: 'Reparaciones por etapas',
+    blocks: [
+      {
+        kind: 'paragraph',
+        text: 'Cuando el trabajo es largo, como un motor que hay que desarmar y rectificar, el taller lo arma como una **reparación** con varias **etapas**. La ves arriba de todo en la página de tu vehículo, en **Tu reparación**.',
+      },
+      {
+        kind: 'list',
+        items: [
+          'La barra de **Avance** cuenta las etapas hechas sobre las que hay que hacer.',
+          'Cada etapa dice si está hecha (con la fecha), en curso, esperando repuestos o pendiente, y la fecha estimada si el taller la cargó.',
+          '**Afuera del taller** marca las etapas que se hacen en otro lado, como la rectificadora: el vehículo no avanza en el taller mientras tanto.',
+          'Si la reparación está **Pausada**, arriba se ve el motivo.',
+          'Si el taller lo muestra, ves cuánto lleva gastado cada etapa, el total y el presupuesto estimado. Los montos con **~** son estimados.',
+          'Cada etapa tiene su orden, con sus trabajos y repuestos, en el **Historial**: ahí dice de qué etapa es.',
+        ],
+      },
+      {
+        kind: 'tip',
+        text: 'Si le diste tu email al taller, te llega un aviso cuando una etapa empieza, cuando espera repuestos y cuando termina, y otro cuando tu vehículo está listo para retirar.',
+      },
+    ],
+  },
+  {
     id: 'appointments',
     title: 'Pedir un turno',
     blocks: [

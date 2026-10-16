@@ -1,12 +1,15 @@
 import type { Appointment } from '../domain/appointment.js';
+import { describeRepairJob, type RepairJob } from '../domain/repair-job.js';
 import type { ServiceOrder } from '../domain/service-order.js';
 import {
   appointmentAnsweredMessage,
   isNotifiedStatus,
   orderStatusMessage,
+  repairStageMessage,
   type Mailer,
 } from '../mail/index.js';
 import type { CustomerRepository } from '../repositories/customers/index.js';
+import type { RepairJobRepository } from '../repositories/repair-jobs/index.js';
 import type { ShopRepository } from '../repositories/shops/index.js';
 
 import type { PortalAccessService } from './portal-access.service.js';
@@ -14,6 +17,7 @@ import type { PortalAccessService } from './portal-access.service.js';
 interface CustomerNotificationDependencies {
   customers: Pick<CustomerRepository, 'findById'>;
   shops: Pick<ShopRepository, 'findProfile'>;
+  repairJobs: Pick<RepairJobRepository, 'list'>;
   portal: Pick<PortalAccessService, 'shareLink'>;
   mailer: Mailer;
 }
@@ -29,22 +33,44 @@ export class CustomerNotificationService {
       return;
     }
     const { customers, shops, portal, mailer } = this.dependencies;
-    const [customer, shop] = await Promise.all([
+    const [customer, shop, repair] = await Promise.all([
       customers.findById(shopId, order.customer.id),
       shops.findProfile(shopId),
+      this.repairOf(shopId, order.id),
     ]);
     if (!customer?.email || !customer.notifyOptIn || !shop) {
       return;
     }
     const link = await portal.shareLink(shopId, customer.id);
+    const context = { shopName: shop.name, customerName: customer.name, portalUrl: link.url };
+    const stage = repair?.stages.find((candidate) => candidate.order?.id === order.id);
     await mailer.send(
-      orderStatusMessage(
-        { shopName: shop.name, customerName: customer.name, portalUrl: link.url },
-        { to: customer.email },
-        { ...order, status },
-        shop.currency
-      )
+      repair && stage
+        ? repairStageMessage(
+            context,
+            { to: customer.email },
+            repair,
+            stage.id,
+            status,
+            shop.currency
+          )
+        : orderStatusMessage(context, { to: customer.email }, { ...order, status }, shop.currency)
     );
+  }
+
+  /** The repair this order is a stage of, unless it was cancelled: then it is a plain order. */
+  private async repairOf(shopId: string, orderId: string): Promise<RepairJob | null> {
+    const page = await this.dependencies.repairJobs.list(shopId, {
+      serviceOrderId: orderId,
+      page: 1,
+      pageSize: 1,
+    });
+    const record = page.data[0];
+    if (!record) {
+      return null;
+    }
+    const repair = describeRepairJob(record);
+    return repair.status === 'cancelled' ? null : repair;
   }
 
   /**

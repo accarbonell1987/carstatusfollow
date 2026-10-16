@@ -11,15 +11,21 @@ import {
 } from '../../lib/shared-schemas.js';
 import { ServiceOrderStatusSchema } from '../service-orders/service-orders.schemas.js';
 
-const RepairJobStatusSchema = z.enum(['active', 'on_hold', 'finished', 'cancelled']);
+export const RepairJobStatusSchema = z.enum(['active', 'on_hold', 'finished', 'cancelled']);
 
-const RepairStageStateSchema = z.enum([
+export const RepairStageStateSchema = z.enum([
   'pending',
   'in_progress',
   'waiting_parts',
   'done',
   'skipped',
 ]);
+
+export const RepairProgressSchema = z.object({
+  done: z.number().int(),
+  total: z.number().int(),
+  percent: z.number(),
+});
 
 const TitleSchema = z.string().trim().min(1).max(200);
 
@@ -80,7 +86,7 @@ export const RepairJobSchema = z
     areCostsVisible: z.boolean(),
     holdReason: z.string().nullable(),
     currentStageId: z.string().nullable(),
-    progress: z.object({ done: z.number().int(), total: z.number().int(), percent: z.number() }),
+    progress: RepairProgressSchema,
     costs: z.object({
       estimated: z.number(),
       spent: z.number(),

@@ -6,8 +6,11 @@ import {
   isStillAhead,
   progressStepOf,
   splitOrders,
+  splitRepairs,
+  stageLabelsOf,
+  toPortalTimelineStage,
 } from './portal.types';
-import type { PortalOrder, PortalUpcomingService } from './portal.types';
+import type { PortalOrder, PortalRepair, PortalUpcomingService } from './portal.types';
 
 const service: PortalUpcomingService = {
   id: 'due-1',
@@ -79,5 +82,59 @@ describe('isStillAhead', () => {
     );
     expect(isStillAhead({ status: 'declined', scheduledAt: null }, now)).toBe(false);
     expect(isStillAhead({ status: 'cancelled', scheduledAt: null }, now)).toBe(false);
+  });
+});
+
+describe('toPortalTimelineStage', () => {
+  const stage = {
+    id: 's1',
+    position: 0,
+    title: 'Rectificado',
+    customerNote: null,
+    isExternal: true,
+    estimatedEndDate: null,
+    state: 'done' as const,
+    order: { id: 'o1', number: 4, finishedAt: '2026-10-10T15:00:00.000Z' },
+    estimatedAmount: 300000,
+    spent: 280000,
+  };
+
+  it('shows what the order cost and when it closed', () => {
+    expect(toPortalTimelineStage(stage)).toMatchObject({
+      finishedAt: '2026-10-10T15:00:00.000Z',
+      amount: { value: 280000, isEstimate: false },
+    });
+  });
+
+  it('falls back to the estimate, and to nothing when the shop hides costs', () => {
+    expect(
+      toPortalTimelineStage({ ...stage, state: 'pending', order: null, spent: null })
+    ).toMatchObject({ finishedAt: null, amount: { value: 300000, isEstimate: true } });
+    expect(
+      toPortalTimelineStage({ ...stage, spent: null, estimatedAmount: null }).amount
+    ).toBeNull();
+  });
+});
+
+describe('splitRepairs', () => {
+  it('keeps open repairs apart from finished ones', () => {
+    const repair = (id: string, status: PortalRepair['status']) => ({ id, status }) as PortalRepair;
+    const { open, finished } = splitRepairs([
+      repair('a', 'active'),
+      repair('b', 'finished'),
+      repair('c', 'on_hold'),
+    ]);
+    expect(open.map((item) => item.id)).toEqual(['a', 'c']);
+    expect(finished.map((item) => item.id)).toEqual(['b']);
+  });
+});
+
+describe('stageLabelsOf', () => {
+  it('names the stage and repair of each linked order', () => {
+    const repair = {
+      number: 3,
+      stages: [{ order: null }, { order: { id: 'o7' } }, { order: null }],
+    } as unknown as PortalRepair;
+    expect(stageLabelsOf([repair]).get('o7')).toBe('Etapa 2 de 3 · Reparación 03');
   });
 });
