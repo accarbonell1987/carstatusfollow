@@ -63,6 +63,7 @@ export const repairsTopic: HelpTopic = {
           items: [
             'Desde una reparación ya cargada, abrí el menú **…** y tocá **Guardar como plantilla**. Ponele un nombre y tocá **Guardar plantilla**. Las etapas salteadas quedan afuera.',
             'O entrá a **Reparaciones**, tocá **Plantillas** y después **Nueva plantilla** para armarla desde cero.',
+            'El dueño también puede tocar **Cargar catálogo sugerido** en **Plantillas** para sumar las de los trabajos más comunes, sin montos para que pongas los tuyos.',
             'En **Plantillas** podés editar o borrar cada una con los botones de su tarjeta.',
           ],
         },

@@ -14,7 +14,7 @@ interface UseStarterCatalogOptions {
 }
 
 /**
- * Previewing and loading the suggested catalog. Services, parts and plans all offer it, so
+ * Previewing and loading the suggested catalog. Services, parts, plans and repair templates all offer it, so
  * it lives here and not in one of those features.
  */
 export function useStarterCatalog({ onLoaded }: UseStarterCatalogOptions) {
