@@ -8,6 +8,7 @@ import { MaintenanceSettingsInMemoryRepository } from '../repositories/maintenan
 import { PartInMemoryRepository } from '../repositories/parts/index.js';
 import { PortalInMemoryRepository } from '../repositories/portal/index.js';
 import { RepairJobInMemoryRepository } from '../repositories/repair-jobs/index.js';
+import { RepairTemplateInMemoryRepository } from '../repositories/repair-templates/index.js';
 import { ServiceOrderPhotoInMemoryRepository } from '../repositories/service-order-photos/index.js';
 import { ServiceOrderInMemoryRepository } from '../repositories/service-orders/index.js';
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
@@ -25,6 +26,7 @@ import { PartService } from '../services/part.service.js';
 import { PortalAccessService } from '../services/portal-access.service.js';
 import { PortalService } from '../services/portal.service.js';
 import { RepairJobService } from '../services/repair-job.service.js';
+import { RepairTemplateService } from '../services/repair-template.service.js';
 import { ServiceOrderPhotoService } from '../services/service-order-photo.service.js';
 import { ServiceOrderService } from '../services/service-order.service.js';
 import { ServiceTypeService } from '../services/service-type.service.js';
@@ -249,6 +251,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       vehicles: vehicleRepository,
       orders: serviceOrderService,
     }),
+    repairTemplateService: new RepairTemplateService(new RepairTemplateInMemoryRepository()),
     maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
       serviceTypes: serviceTypeRepository,
     }),

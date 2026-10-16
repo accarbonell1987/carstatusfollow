@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   EMPTY_STAGE_FORM,
+  applyTemplate,
   costsByStage,
   describeRepairForCustomer,
   isRepairJobFormComplete,
@@ -10,8 +11,13 @@ import {
   toRepairJobCreate,
   toStageCreate,
   toStageFormData,
+  toRepairTemplateCreate,
+  toTemplateFormData,
+  toTemplateFromRepair,
   type RepairJob,
+  type RepairJobFormData,
   type RepairStage,
+  type RepairTemplate,
 } from './repair-jobs.types';
 
 const stage = (id: string, overrides: Partial<RepairStage> = {}): RepairStage => ({
@@ -168,5 +174,93 @@ describe('describeRepairForCustomer', () => {
         'Taller Sur'
       )
     ).toContain('está pausada: esperamos la rectificadora.');
+  });
+});
+
+const template: RepairTemplate = {
+  id: 'tpl-1',
+  name: 'Cigüeñal fundido',
+  summary: 'Desarmamos, rectificamos y armamos.',
+  stages: [
+    { title: 'Desarme', customerNote: null, isExternal: false, estimatedAmount: 1500.5 },
+    {
+      title: 'Rectificado',
+      customerNote: 'Lo hace la rectificadora.',
+      isExternal: true,
+      estimatedAmount: null,
+    },
+  ],
+  createdAt: '2026-10-01T00:00:00.000Z',
+  updatedAt: '2026-10-01T00:00:00.000Z',
+};
+
+describe('applyTemplate', () => {
+  it('fills the title, explanation and stages, keeping the vehicle and the costs switch', () => {
+    const form: RepairJobFormData = {
+      vehicle: { id: 'v1', label: 'Ford Focus' },
+      title: '',
+      summary: '',
+      estimatedEndDate: '2026-11-01',
+      areCostsVisible: false,
+      stages: [EMPTY_STAGE_FORM],
+    };
+
+    const applied = applyTemplate(form, template);
+
+    expect(applied).toMatchObject({
+      vehicle: form.vehicle,
+      title: 'Cigüeñal fundido',
+      summary: 'Desarmamos, rectificamos y armamos.',
+      estimatedEndDate: '2026-11-01',
+      areCostsVisible: false,
+    });
+    expect(applied.stages).toEqual([
+      {
+        title: 'Desarme',
+        customerNote: '',
+        isExternal: false,
+        estimatedAmount: '1500,5',
+        estimatedEndDate: '',
+      },
+      {
+        title: 'Rectificado',
+        customerNote: 'Lo hace la rectificadora.',
+        isExternal: true,
+        estimatedAmount: '',
+        estimatedEndDate: '',
+      },
+    ]);
+  });
+});
+
+describe('toRepairTemplateCreate', () => {
+  it('round-trips a template through its form without dates', () => {
+    expect(toRepairTemplateCreate(toTemplateFormData(template))).toEqual({
+      name: template.name,
+      summary: template.summary,
+      stages: template.stages,
+    });
+  });
+});
+
+describe('toTemplateFromRepair', () => {
+  it('keeps the planned stages in order and leaves the skipped ones out', () => {
+    const planned = job({
+      summary: 'Motor fundido.',
+      stages: [
+        stage('a', { title: 'Desarme', estimatedAmount: 100 }),
+        stage('b', { title: 'Pintura', isSkipped: true, state: 'skipped' }),
+        stage('c', { title: 'Rectificado', isExternal: true, customerNote: 'Afuera.' }),
+      ],
+    });
+
+    expect(toTemplateFromRepair(planned, ' Cigüeñal ')).toEqual({
+      name: 'Cigüeñal',
+      summary: 'Motor fundido.',
+      stages: [
+        { title: 'Desarme', customerNote: null, isExternal: false, estimatedAmount: 100 },
+        { title: 'Rectificado', customerNote: 'Afuera.', isExternal: true, estimatedAmount: null },
+      ],
+    });
   });
 });

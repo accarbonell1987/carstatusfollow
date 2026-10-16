@@ -56,6 +56,9 @@ import type {
   RepairJob,
   RepairJobCreate,
   RepairJobUpdate,
+  RepairTemplate,
+  RepairTemplateCreate,
+  RepairTemplateUpdate,
   ServiceOrderCreate,
   ServiceOrderSummary,
   ServiceOrderUpdate,
@@ -125,6 +128,9 @@ export function getDomainServices(): DomainServices {
       repairJobs: createService<RepairJob, RepairJobCreate, RepairJobUpdate, RepairJobExtensions>(
         '/repair-jobs',
         createRepairJobExtensions
+      ),
+      repairTemplates: createService<RepairTemplate, RepairTemplateCreate, RepairTemplateUpdate>(
+        '/repair-templates'
       ),
       maintenanceRules: createService<
         MaintenanceRule,

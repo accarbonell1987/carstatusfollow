@@ -16,15 +16,16 @@ import {
   Label,
   Textarea,
 } from '@core/ui';
-import { PlusIcon, Trash2Icon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
 
 import {
-  EMPTY_STAGE_FORM,
   isRepairJobFormComplete,
   type RepairJobFormData,
-  type StageFormData,
+  type RepairTemplate,
 } from '../repair-jobs.types';
+
+import { StageListEditor } from './stage-list-editor';
+import { TemplatePicker } from './template-picker';
 
 interface RepairJobFormDialogProps {
   open: boolean;
@@ -32,6 +33,9 @@ interface RepairJobFormDialogProps {
   isSaving: boolean;
   /** The vehicle picker, built by the page so this dialog stays presentational. */
   vehiclePicker: ReactNode;
+  /** The shop's templates; picking one fills the title, explanation and stages. */
+  templates: RepairTemplate[];
+  onTemplatePick: (template: RepairTemplate) => void;
   onFormChange: (formData: RepairJobFormData) => void;
   onSubmit: () => void;
   onClose: () => void;
@@ -43,6 +47,8 @@ export function RepairJobFormDialog({
   formData,
   isSaving,
   vehiclePicker,
+  templates,
+  onTemplatePick,
   onFormChange,
   onSubmit,
   onClose,
@@ -50,13 +56,6 @@ export function RepairJobFormDialog({
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit();
-  };
-
-  const setStage = (index: number, stage: StageFormData) => {
-    onFormChange({
-      ...formData,
-      stages: formData.stages.map((current, position) => (position === index ? stage : current)),
-    });
   };
 
   return (
@@ -78,6 +77,9 @@ export function RepairJobFormDialog({
             </DialogDescription>
           </DialogHeader>
           <FieldGroup className="py-4">
+            {templates.length > 0 ? (
+              <TemplatePicker templates={templates} onPick={onTemplatePick} />
+            ) : null}
             <Field>
               <FieldLabel htmlFor="repair-vehicle">Vehículo</FieldLabel>
               {vehiclePicker}
@@ -117,64 +119,12 @@ export function RepairJobFormDialog({
                 }}
               />
             </Field>
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-medium">Etapas</legend>
-              {formData.stages.map((stage, index) => (
-                <div
-                  key={index}
-                  className="grid grid-cols-[1.5rem_1fr_8rem_auto] items-center gap-2"
-                >
-                  <span className="text-muted-foreground text-right text-xs tabular-nums">
-                    {index + 1}.
-                  </span>
-                  <Input
-                    aria-label={`Etapa ${String(index + 1)}`}
-                    value={stage.title}
-                    maxLength={200}
-                    placeholder="Desarme del motor"
-                    onChange={(event) => {
-                      setStage(index, { ...stage, title: event.target.value });
-                    }}
-                  />
-                  <Input
-                    aria-label={`Monto estimado de la etapa ${String(index + 1)}`}
-                    inputMode="decimal"
-                    value={stage.estimatedAmount}
-                    placeholder="Monto est."
-                    onChange={(event) => {
-                      setStage(index, { ...stage, estimatedAmount: event.target.value });
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Quitar la etapa ${String(index + 1)}`}
-                    disabled={formData.stages.length === 1}
-                    onClick={() => {
-                      onFormChange({
-                        ...formData,
-                        stages: formData.stages.filter((_, position) => position !== index),
-                      });
-                    }}
-                  >
-                    <Trash2Icon />
-                  </Button>
-                </div>
-              ))}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="self-start"
-                onClick={() => {
-                  onFormChange({ ...formData, stages: [...formData.stages, EMPTY_STAGE_FORM] });
-                }}
-              >
-                <PlusIcon />
-                Agregar etapa
-              </Button>
-            </fieldset>
+            <StageListEditor
+              stages={formData.stages}
+              onChange={(stages) => {
+                onFormChange({ ...formData, stages });
+              }}
+            />
             <div className="flex items-center gap-2">
               <Checkbox
                 id="repair-costs-visible"

@@ -19,3 +19,8 @@ export const statusFilterOptions: { value: RepairStatusFilter; label: string }[]
 
 /** The stages a new repair starts with when the shop does not type its own. */
 export const DEFAULT_STAGE_TITLES = ['Diagnóstico y presupuesto', 'Reparación', 'Prueba y entrega'];
+
+export const TEMPLATE_PAGE_SIZE = 24;
+
+/** Templates the new-repair dialog offers; a shop keeps a handful, not hundreds. */
+export const TEMPLATE_OPTION_LIMIT = 100;

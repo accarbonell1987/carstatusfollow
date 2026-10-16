@@ -56,6 +56,7 @@ model Shop {
   portalSessions         PortalSession[]
   appointments           Appointment[]
   repairJobs             RepairJob[]
+  repairTemplates        RepairTemplate[]
 
   @@map("shops")
 }
@@ -552,4 +553,37 @@ model RepairStage {
 
   @@index([repairJobId, position])
   @@map("repair_stages")
+}
+
+/// A plan of stages the shop reuses for repairs it does often, like a seized crankshaft.
+model RepairTemplate {
+  id        String                @id @default(cuid())
+  shopId    String                @map("shop_id")
+  // Also the title a repair opened from it starts with.
+  name      String
+  // What the shop tells the customer about this kind of repair.
+  summary   String?
+  createdAt DateTime              @default(now()) @map("created_at")
+  updatedAt DateTime              @updatedAt @map("updated_at")
+  shop      Shop                  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  stages    RepairTemplateStage[]
+
+  @@unique([shopId, name])
+  @@map("repair_templates")
+}
+
+/// A stage a repair opened from the template starts with. Dates and orders belong to the repair.
+model RepairTemplateStage {
+  id               String         @id @default(cuid())
+  shopId           String         @map("shop_id")
+  repairTemplateId String         @map("repair_template_id")
+  position         Int
+  title            String
+  customerNote     String?        @map("customer_note")
+  isExternal       Boolean        @default(false) @map("is_external")
+  estimatedAmount  Decimal?       @map("estimated_amount") @db.Decimal(12, 2)
+  repairTemplate   RepairTemplate @relation(fields: [repairTemplateId], references: [id], onDelete: Cascade)
+
+  @@index([repairTemplateId, position])
+  @@map("repair_template_stages")
 }

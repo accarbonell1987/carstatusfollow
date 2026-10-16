@@ -61,6 +61,7 @@ const messagesByCode: Record<string, string> = {
   REPAIR_ORDER_OTHER_VEHICLE: 'Esa orden es de otro vehículo.',
   LAST_REPAIR_STAGE: 'La reparación tiene que tener al menos una etapa.',
   REPAIR_STAGE_LIMIT_REACHED: 'Una reparación puede tener hasta 30 etapas.',
+  REPAIR_TEMPLATE_NAME_TAKEN: 'Ya hay una plantilla con ese nombre.',
 };
 
 const fallbackMessage = 'Algo salió mal. Probá de nuevo en un momento.';

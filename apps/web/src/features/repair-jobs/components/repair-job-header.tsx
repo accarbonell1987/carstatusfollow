@@ -40,6 +40,7 @@ interface RepairJobHeaderProps {
   onReopen?: (() => void) | undefined;
   onDelete?: (() => void) | undefined;
   onSharePortal?: (() => void) | undefined;
+  onSaveAsTemplate?: (() => void) | undefined;
 }
 
 /** The top of a repair: what it is, for whom, how far along, and what can be done with it. */
@@ -55,10 +56,14 @@ export function RepairJobHeader({
   onReopen,
   onDelete,
   onSharePortal,
+  onSaveAsTemplate,
 }: RepairJobHeaderProps) {
   const isOpen = job.status === 'active' || job.status === 'on_hold';
   const days = daysInShop(job.startedAt, job.finishedAt ? new Date(job.finishedAt) : now);
   const menuItems = [
+    onSaveAsTemplate
+      ? { label: 'Guardar como plantilla', onSelect: onSaveAsTemplate, isDestructive: false }
+      : null,
     isOpen && onCancel
       ? { label: 'Cancelar reparación', onSelect: onCancel, isDestructive: true }
       : null,
