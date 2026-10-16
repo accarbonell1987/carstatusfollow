@@ -134,5 +134,20 @@ export const repairsTopic: HelpTopic = {
         },
       ],
     },
+    {
+      id: 'customer',
+      title: 'Lo que ve el cliente',
+      blocks: [
+        {
+          kind: 'list',
+          items: [
+            'En el portal, la página de su vehículo muestra la reparación arriba de todo: el avance, cada etapa con su estado y fecha estimada, la **Explicación para el cliente**, la **Nota para el cliente** de cada etapa y las que se hacen afuera del taller.',
+            'Ve lo gastado por etapa y el presupuesto solo si la reparación tiene marcado **Mostrarle los costos al cliente en el portal**. Lo cambiás con **Editar**.',
+            'Si la pausás, ve el motivo. Las reparaciones canceladas no le aparecen.',
+            'Cuando la orden de una etapa pasa a **En trabajo**, **Esperando repuestos** o **Terminada**, le llega un mail que dice en qué etapa va, en lugar del mail de la orden. Con la última etapa le avisa que el vehículo está listo. Igual que con las órdenes, solo si tiene email y acepta avisos.',
+          ],
+        },
+      ],
+    },
   ],
 };

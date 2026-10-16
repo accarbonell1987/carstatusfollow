@@ -27,6 +27,7 @@ export const customerPortalTopic: HelpTopic = {
           items: [
             'Sus vehículos, y cuál está ahora en el taller.',
             'La visita en curso, con su avance: Recibido, En reparación (avisa si está esperando repuestos) y Listo para retirar.',
+            'Sus reparaciones por etapas, con el avance, cada etapa y su fecha estimada. Lo gastado y el presupuesto, solo si la reparación tiene marcado **Mostrarle los costos al cliente en el portal**.',
             'El motivo, el diagnóstico, los trabajos y repuestos con sus precios, los impuestos y el total.',
             'Las fotos de cada visita, con el botón **Ver fotos**.',
             'El historial de visitas terminadas.',
@@ -36,7 +37,7 @@ export const customerPortalTopic: HelpTopic = {
         },
         {
           kind: 'warning',
-          text: 'Nunca ve las **Notas internas** de la orden, ni quién trabajó, ni las órdenes canceladas. Todo lo demás de la orden sí: escribí el diagnóstico pensando que lo va a leer.',
+          text: 'Nunca ve las **Notas internas** de la orden, ni quién trabajó, ni las órdenes o reparaciones canceladas. Todo lo demás de la orden sí: escribí el diagnóstico pensando que lo va a leer.',
         },
       ],
     },

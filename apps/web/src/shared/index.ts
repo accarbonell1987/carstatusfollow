@@ -34,6 +34,7 @@ export {
   repairStatusLabels,
   stageStateLabels,
   todayCalendarDate,
+  toShopTimelineStage,
   toStageLinks,
 } from './repairs';
-export type { RepairStageLink } from './repairs';
+export type { RepairStageLink, TimelineStage } from './repairs';

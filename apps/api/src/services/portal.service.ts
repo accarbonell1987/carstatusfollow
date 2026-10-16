@@ -1,16 +1,21 @@
 import {
   currentOrderStatuses,
   portalOrderStatuses,
+  toCurrentRepair,
+  toPortalRepair,
   type PortalContext,
   type PortalOrder,
   type PortalOverview,
+  type PortalRepair,
   type PortalVehicle,
   type PortalVehicleDetail,
 } from '../domain/portal.js';
+import { describeRepairJob } from '../domain/repair-job.js';
 import type { ServiceOrder } from '../domain/service-order.js';
 import type { Vehicle } from '../domain/vehicle.js';
 import { NotFoundError } from '../errors.js';
 import type { CustomerRepository } from '../repositories/customers/index.js';
+import type { RepairJobRepository } from '../repositories/repair-jobs/index.js';
 import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
 import type { ShopRepository } from '../repositories/shops/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
@@ -30,6 +35,7 @@ interface PortalDependencies {
   shops: Pick<ShopRepository, 'findProfile'>;
   vehicles: Pick<VehicleRepository, 'list' | 'findById'>;
   orders: Pick<ServiceOrderRepository, 'listForVehicle' | 'findById'>;
+  repairJobs: Pick<RepairJobRepository, 'list'>;
   maintenance: Pick<MaintenanceDueService, 'list'>;
   photos: Pick<ServiceOrderPhotoService, 'list'>;
   vehiclePhotos: Pick<VehiclePhotoService, 'list'>;
@@ -63,17 +69,22 @@ export class PortalService {
       },
       customer: { name: customer.name },
       vehicles: await Promise.all(
-        owned.data.map(async (vehicle) =>
-          toPortalVehicle(vehicle, await this.ordersOf({ shopId, customerId }, vehicle.id))
-        )
+        owned.data.map(async (vehicle) => {
+          const [orders, repairs] = await Promise.all([
+            this.ordersOf({ shopId, customerId }, vehicle.id),
+            this.repairsOf({ shopId, customerId }, vehicle.id, 'open'),
+          ]);
+          return toPortalVehicle(vehicle, orders, repairs);
+        })
       ),
     };
   }
 
   async vehicle(context: PortalContext, vehicleId: string): Promise<PortalVehicleDetail> {
     const vehicle = await this.ownVehicle(context, vehicleId);
-    const [orders, upcoming] = await Promise.all([
+    const [orders, repairs, upcoming] = await Promise.all([
       this.ordersOf(context, vehicleId),
+      this.repairsOf(context, vehicleId),
       this.dependencies.maintenance.list(context.shopId, {
         view: 'all',
         vehicleId,
@@ -82,8 +93,9 @@ export class PortalService {
       }),
     ]);
     return {
-      vehicle: toPortalVehicle(vehicle, orders),
+      vehicle: toPortalVehicle(vehicle, orders, repairs),
       orders,
+      repairs,
       upcoming: upcoming.data.map(
         ({ id, status, serviceType, dueOdometer, dueDate, distanceLeft, daysLeft }) => ({
           id,
@@ -134,6 +146,24 @@ export class PortalService {
     return orders.filter((order) => this.isOwnOrder(context, order)).map(toPortalOrder);
   }
 
+  /** Newest first; only the ones this customer brought in, like their orders. */
+  private async repairsOf(
+    { shopId, customerId }: Pick<PortalContext, 'shopId' | 'customerId'>,
+    vehicleId: string,
+    status?: 'open'
+  ): Promise<PortalRepair[]> {
+    const page = await this.dependencies.repairJobs.list(shopId, {
+      vehicleId,
+      ...(status ? { status } : {}),
+      page: 1,
+      pageSize: MAX_ITEMS,
+    });
+    return page.data.flatMap((record) => {
+      const repair = toPortalRepair(describeRepairJob(record), customerId);
+      return repair ? [repair] : [];
+    });
+  }
+
   private isOwnOrder({ customerId }: Pick<PortalContext, 'customerId'>, order: ServiceOrder) {
     return order.customer.id === customerId && order.status !== 'cancelled';
   }
@@ -159,9 +189,25 @@ function toPortalOrder(order: ServiceOrder): PortalOrder {
   };
 }
 
-/** `orders` newest first: the first one still in progress is the current visit. */
-function toPortalVehicle(vehicle: Vehicle, orders: PortalOrder[]): PortalVehicle {
-  const current = orders.find((order) => currentOrderStatuses.includes(order.status));
+/**
+ * `orders` and `repairs` newest first: the first repair still open is the current repair, and
+ * the first order still in progress that is not one of its stages is the current visit. A
+ * finished stage order would otherwise read "ready to pick up" while the repair goes on.
+ */
+function toPortalVehicle(
+  vehicle: Vehicle,
+  orders: PortalOrder[],
+  repairs: PortalRepair[]
+): PortalVehicle {
+  const currentRepair = repairs.find((repair) => repair.status !== 'finished');
+  const stageOrderIds = new Set(
+    repairs
+      .filter((repair) => repair.status !== 'finished')
+      .flatMap((repair) => repair.stages.flatMap((stage) => (stage.order ? [stage.order.id] : [])))
+  );
+  const current = orders.find(
+    (order) => currentOrderStatuses.includes(order.status) && !stageOrderIds.has(order.id)
+  );
   const { id, type, make, model, year, plate, usageUnit, currentOdometer } = vehicle;
   return {
     id,
@@ -180,5 +226,6 @@ function toPortalVehicle(vehicle: Vehicle, orders: PortalOrder[]): PortalVehicle
           openedAt: current.openedAt,
         }
       : null,
+    currentRepair: currentRepair ? toCurrentRepair(currentRepair) : null,
   };
 }

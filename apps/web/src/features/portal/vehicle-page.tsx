@@ -9,6 +9,7 @@ import { useState } from 'react';
 import {
   AppointmentsCard,
   OrderCard,
+  RepairCard,
   RequestAppointmentDialog,
   ShopContactCard,
   UpcomingServicesCard,
@@ -24,16 +25,22 @@ import { APPOINTMENTS_SHOWN } from './portal.constants';
 import {
   formatOdometer,
   splitOrders,
+  splitRepairs,
+  stageLabelsOf,
   type PortalOrder,
+  type PortalRepair,
   type PortalUpcomingService,
   type Photo,
 } from './portal.types';
 
 import { usePortalSession } from '@/hooks/use-portal-session';
-import { routes } from '@/shared';
+import { routes, todayCalendarDate } from '@/shared';
 import { PhotosCard, PhotoViewerDialog } from '@/shared/components';
 
-/** One vehicle: the visit in progress, the services coming up and what was done before. */
+/**
+ * One vehicle: the repair or visit in progress, the services coming up and what was done
+ * before.
+ */
 export function PortalVehiclePage() {
   const { id } = useParams<{ id: string }>();
   const { overview } = usePortalSession();
@@ -75,6 +82,9 @@ export function PortalVehiclePage() {
 
   const { vehicle } = detail;
   const { current, past } = splitOrders(detail.orders, vehicle.currentOrder?.id ?? null);
+  const repairs = splitRepairs(detail.repairs);
+  const stageLabels = stageLabelsOf(detail.repairs);
+  const today = todayCalendarDate(now);
   const vehicleAppointments = appointments.appointments
     .filter((appointment) => appointment.vehicle.id === vehicle.id)
     .slice(0, APPOINTMENTS_SHOWN);
@@ -108,12 +118,17 @@ export function PortalVehiclePage() {
       currency={overview.shop.currency}
       usageUnit={vehicle.usageUnit}
       isCurrent={isCurrent}
+      stageLabel={stageLabels.get(order.id)}
       photos={orderPhotos.photosOf(order.id)}
       onShowPhotos={() => {
         void orderPhotos.load(order.id);
       }}
       onOpenPhoto={setViewedPhoto}
     />
+  );
+
+  const renderRepair = (repair: PortalRepair) => (
+    <RepairCard key={repair.id} repair={repair} currency={overview.shop.currency} today={today} />
   );
 
   return (
@@ -165,6 +180,14 @@ export function PortalVehiclePage() {
           }}
         />
       ) : null}
+      {repairs.open.length > 0 ? (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold">
+            {repairs.open.length === 1 ? 'Tu reparación' : 'Tus reparaciones'}
+          </h2>
+          {repairs.open.map(renderRepair)}
+        </section>
+      ) : null}
       {current ? (
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold">En el taller ahora</h2>
@@ -176,6 +199,12 @@ export function PortalVehiclePage() {
         usageUnit={vehicle.usageUnit}
         onRequest={openRequest}
       />
+      {repairs.finished.length > 0 ? (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold">Reparaciones terminadas</h2>
+          {repairs.finished.map(renderRepair)}
+        </section>
+      ) : null}
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-semibold">Historial</h2>
         {past.length === 0 ? (

@@ -43,8 +43,42 @@ export function daysInShop(startedAt: string, until: Date): number {
   return Math.max(1, Math.floor((until.getTime() - new Date(startedAt).getTime()) / DAY_MS) + 1);
 }
 
+/**
+ * What the stage timeline draws, shared by the shop and the portal: each side says what the
+ * stage cost (or is estimated to) and when it closed.
+ */
+export interface TimelineStage {
+  id: string;
+  title: string;
+  customerNote: string | null;
+  isExternal: boolean;
+  estimatedEndDate: string | null;
+  state: RepairStageState;
+  order: { id: string; number: number } | null;
+  finishedAt: string | null;
+  /** What the order cost, or the estimate while there is none; null to show no amount. */
+  amount: { value: number; isEstimate: boolean } | null;
+}
+
+/** The shop sees every amount: the order's total once it has one, else the estimate. */
+export function toShopTimelineStage<T extends RepairStage>(stage: T): T & TimelineStage {
+  const hasOrderTotal = stage.order !== null && stage.order.status !== 'cancelled';
+  return {
+    ...stage,
+    finishedAt: stage.state === 'done' ? (stage.order?.finishedAt ?? null) : null,
+    amount: hasOrderTotal
+      ? { value: stage.order?.total ?? 0, isEstimate: false }
+      : stage.estimatedAmount === null
+        ? null
+        : { value: stage.estimatedAmount, isEstimate: true },
+  };
+}
+
 /** A stage still ahead whose estimated day already passed. */
-export function isStageLate(stage: RepairStage, today: string): boolean {
+export function isStageLate(
+  stage: Pick<RepairStage, 'estimatedEndDate' | 'state'>,
+  today: string
+): boolean {
   return (
     stage.estimatedEndDate !== null &&
     stage.estimatedEndDate < today &&

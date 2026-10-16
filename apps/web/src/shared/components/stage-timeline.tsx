@@ -5,8 +5,9 @@ import type { ReactNode } from 'react';
 
 import { formatMoney } from '../money';
 import { formatCalendarDate, isStageActive, isStageLate, stageStateLabels } from '../repairs';
+import type { TimelineStage } from '../repairs';
 
-import type { RepairStage, RepairStageState } from '@/types/entities';
+import type { RepairStageState } from '@/types/entities';
 
 /**
  * How each state draws its dot, title and the line down to the next stage. Done stages are
@@ -40,8 +41,8 @@ const stateStyles: Record<RepairStageState, { dot: string; title: string; line: 
   },
 };
 
-interface StageTimelineProps {
-  stages: RepairStage[];
+interface StageTimelineProps<T extends TimelineStage> {
+  stages: T[];
   /** The first stage still ahead, drawn as the one in progress even before its order starts. */
   currentStageId: string | null;
   /** Today as a calendar day, to flag stages past their estimated day. */
@@ -53,11 +54,11 @@ interface StageTimelineProps {
   /** Whether a late stage says so; the shop wants to know, the customer reads the date. */
   isLateShown?: boolean | undefined;
   /** Buttons for one stage, such as opening its order or a menu, built by the page. */
-  renderActions?: ((stage: RepairStage) => ReactNode) | undefined;
+  renderActions?: ((stage: T) => ReactNode) | undefined;
 }
 
 /** The stages of a repair top to bottom, the way build logs show milestones. */
-export function StageTimeline({
+export function StageTimeline<T extends TimelineStage>({
   stages,
   currentStageId,
   today,
@@ -65,7 +66,7 @@ export function StageTimeline({
   orderHref,
   isLateShown = false,
   renderActions,
-}: StageTimelineProps) {
+}: StageTimelineProps<T>) {
   return (
     <ol aria-label="Etapas de la reparación">
       {stages.map((stage, index) => {
@@ -75,11 +76,6 @@ export function StageTimeline({
           isCurrent && stage.state === 'pending' ? 'in_progress' : stage.state;
         const style = stateStyles[state];
         const isLast = index === stages.length - 1;
-        const date = stage.state === 'done' ? stage.order?.finishedAt : null;
-        const amount =
-          stage.order && stage.order.status !== 'cancelled'
-            ? stage.order.total
-            : stage.estimatedAmount;
 
         return (
           <li
@@ -104,7 +100,7 @@ export function StageTimeline({
                   {stage.title}
                 </h3>
                 <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-                  {describeWhen(stage, state, date ?? null)}
+                  {describeWhen(stage, state)}
                 </span>
               </div>
               {stage.customerNote ? (
@@ -133,10 +129,10 @@ export function StageTimeline({
                     <Tag tone="muted">Orden #{stage.order.number}</Tag>
                   )
                 ) : null}
-                {currency && amount !== null ? (
+                {currency && stage.amount ? (
                   <Tag tone="accent">
-                    {stage.order ? '' : '~'}
-                    {formatMoney(amount, currency)}
+                    {stage.amount.isEstimate ? '~' : ''}
+                    {formatMoney(stage.amount.value, currency)}
                   </Tag>
                 ) : null}
               </div>
@@ -150,9 +146,9 @@ export function StageTimeline({
 }
 
 /** The day a stage closed, or the day it is expected; "En curso" when there is neither. */
-function describeWhen(stage: RepairStage, state: RepairStageState, finishedAt: string | null) {
-  if (finishedAt) {
-    return formatInstant(finishedAt);
+function describeWhen(stage: TimelineStage, state: RepairStageState) {
+  if (stage.finishedAt) {
+    return formatInstant(stage.finishedAt);
   }
   if (stage.state === 'skipped') {
     return '';

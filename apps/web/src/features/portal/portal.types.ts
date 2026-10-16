@@ -1,10 +1,12 @@
 import { appointmentSlotLabels } from './portal.constants';
 
-import { usageUnitShortLabels } from '@/shared';
+import { usageUnitShortLabels, type TimelineStage } from '@/shared';
 import type {
   MaintenanceDueStatus,
   PortalAppointment,
   PortalOrder,
+  PortalRepair,
+  PortalRepairStage,
   PortalUpcomingService,
   ServiceOrderStatus,
   UsageUnit,
@@ -18,6 +20,7 @@ export type {
   PortalAppointments,
   PortalOrder,
   PortalOverview,
+  PortalRepair,
   PortalUpcomingService,
   PortalVehicle,
   PortalVehicleDetail,
@@ -50,6 +53,47 @@ export function describeDueTarget(service: PortalUpcomingService, unit: UsageUni
   ].filter((target): target is string => target !== null);
   const text = targets.join(' o ');
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * The customer sees an amount only when the shop shows costs: what the stage's order cost, or
+ * the estimate before it has one.
+ */
+export function toPortalTimelineStage(stage: PortalRepairStage): PortalRepairStage & TimelineStage {
+  return {
+    ...stage,
+    finishedAt: stage.state === 'done' ? (stage.order?.finishedAt ?? null) : null,
+    amount:
+      stage.spent !== null
+        ? { value: stage.spent, isEstimate: false }
+        : stage.estimatedAmount === null
+          ? null
+          : { value: stage.estimatedAmount, isEstimate: true },
+  };
+}
+
+/** "Etapa 2 de 5 · Reparación 01" for every order that is a stage, keyed by order id. */
+export function stageLabelsOf(repairs: PortalRepair[]): Map<string, string> {
+  const labels = new Map<string, string>();
+  for (const repair of repairs) {
+    repair.stages.forEach((stage, index) => {
+      if (stage.order) {
+        labels.set(
+          stage.order.id,
+          `Etapa ${String(index + 1)} de ${String(repair.stages.length)} · Reparación ${String(repair.number).padStart(2, '0')}`
+        );
+      }
+    });
+  }
+  return labels;
+}
+
+/** Repairs newest first: the ones still in the shop go on top, finished ones below. */
+export function splitRepairs(repairs: PortalRepair[]) {
+  return {
+    open: repairs.filter((repair) => repair.status !== 'finished'),
+    finished: repairs.filter((repair) => repair.status === 'finished'),
+  };
 }
 
 /** Visits newest first; the current one is still in the shop or waiting to be picked up. */

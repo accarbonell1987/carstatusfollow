@@ -542,6 +542,45 @@ export interface PortalVehicle {
   currentOdometer: number;
   /** The visit in progress, or one finished and waiting to be picked up. */
   currentOrder: Pick<PortalOrder, 'id' | 'number' | 'status' | 'openedAt'> | null;
+  /** A long repair still in the shop, active or on hold. */
+  currentRepair:
+    | (Pick<PortalRepair, 'id' | 'number' | 'title' | 'status' | 'progress' | 'currentStageId'> & {
+        currentStageTitle: string | null;
+      })
+    | null;
+}
+
+/** One stage as the customer sees it; amounts are null when the shop hides the costs. */
+export interface PortalRepairStage {
+  id: string;
+  position: number;
+  title: string;
+  customerNote: string | null;
+  isExternal: boolean;
+  /** A calendar day, "2026-10-30". */
+  estimatedEndDate: string | null;
+  state: RepairStageState;
+  order: { id: string; number: number; finishedAt: string | null } | null;
+  estimatedAmount: number | null;
+  spent: number | null;
+}
+
+/** Mirrors the API's PortalRepair: cancelled repairs never reach the portal. */
+export interface PortalRepair {
+  id: string;
+  number: number;
+  title: string;
+  summary: string | null;
+  status: Exclude<RepairJobStatus, 'cancelled'>;
+  holdReason: string | null;
+  estimatedEndDate: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+  currentStageId: string | null;
+  progress: RepairJob['progress'];
+  /** Null when the shop chose not to show costs. */
+  costs: { estimated: number; spent: number } | null;
+  stages: PortalRepairStage[];
 }
 
 /** Mirrors `GET /portal/me`. */
@@ -560,6 +599,8 @@ export type PortalUpcomingService = Pick<
 export interface PortalVehicleDetail {
   vehicle: PortalVehicle;
   orders: PortalOrder[];
+  /** Newest first. */
+  repairs: PortalRepair[];
   upcoming: PortalUpcomingService[];
 }
 

@@ -38,7 +38,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { usePortalLink } from '@/hooks/use-portal-link';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
-import { parseOdometer, routes, todayCalendarDate } from '@/shared';
+import { parseOdometer, routes, todayCalendarDate, toShopTimelineStage } from '@/shared';
 import {
   DeleteConfirmationDialog,
   PortalLinkDialog,
@@ -233,7 +233,7 @@ export function RepairJobPage() {
           </CardHeader>
           <CardContent>
             <StageTimeline
-              stages={job.stages}
+              stages={job.stages.map(toShopTimelineStage)}
               currentStageId={job.status === 'cancelled' ? null : job.currentStageId}
               today={todayCalendarDate(now)}
               currency={currency}

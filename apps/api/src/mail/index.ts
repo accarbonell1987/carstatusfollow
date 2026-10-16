@@ -7,6 +7,7 @@ export {
   isNotifiedStatus,
   orderStatusMessage,
   portalLinkMessage,
+  repairStageMessage,
   type AnsweredAppointment,
   type CustomerMessageContext,
 } from './messages.js';
