@@ -12,6 +12,7 @@ export const StarterCatalogSummarySchema = z
     serviceTypes: StarterCatalogCountSchema,
     parts: StarterCatalogCountSchema,
     rules: StarterCatalogCountSchema,
+    repairTemplates: StarterCatalogCountSchema,
   })
   .openapi('StarterCatalogSummary');
 

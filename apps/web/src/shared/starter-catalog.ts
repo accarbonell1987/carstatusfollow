@@ -4,12 +4,18 @@ function countOf(amount: number, singular: string, plural: string): string {
   return `${String(amount)} ${amount === 1 ? singular : plural}`;
 }
 
-/** "30 servicios, 38 repuestos y 40 planes (apagados)", for what a load adds. */
-function describeAdditions({ serviceTypes, parts, rules }: StarterCatalogSummary): string {
+/** "30 servicios, 38 repuestos, 40 planes (apagados) y 9 plantillas de reparación". */
+function describeAdditions({
+  serviceTypes,
+  parts,
+  rules,
+  repairTemplates,
+}: StarterCatalogSummary): string {
   return [
     `${countOf(serviceTypes.added, 'servicio', 'servicios')}, `,
-    `${countOf(parts.added, 'repuesto', 'repuestos')} y `,
-    `${countOf(rules.added, 'plan', 'planes')} (apagados)`,
+    `${countOf(parts.added, 'repuesto', 'repuestos')}, `,
+    `${countOf(rules.added, 'plan', 'planes')} (apagados) y `,
+    countOf(repairTemplates.added, 'plantilla de reparación', 'plantillas de reparación'),
   ].join('');
 }
 
@@ -18,8 +24,9 @@ export function hasStarterCatalogAdditions({
   serviceTypes,
   parts,
   rules,
+  repairTemplates,
 }: StarterCatalogSummary): boolean {
-  return serviceTypes.added + parts.added + rules.added > 0;
+  return serviceTypes.added + parts.added + rules.added + repairTemplates.added > 0;
 }
 
 /** The confirmation text: what will be added, and the promise that nothing is overwritten. */

@@ -1,5 +1,6 @@
 import type { PartInput, ServiceTypeInput } from '../../domain/catalog.js';
 import type { MaintenanceRuleInput } from '../../domain/maintenance.js';
+import type { RepairTemplateInput } from '../../domain/repair-template.js';
 import type { VehicleType } from '../../domain/vehicle.js';
 
 /** What the shop already has that the starter catalog could duplicate. */
@@ -7,6 +8,7 @@ export interface ExistingCatalog {
   serviceTypes: { id: string; name: string }[];
   partNames: string[];
   ruleScopes: { serviceTypeId: string; vehicleType: VehicleType | null }[];
+  repairTemplateNames: string[];
 }
 
 /** A rule that names its service, because the service may be created in the same load. */
@@ -18,6 +20,7 @@ export interface StarterCatalogAdditions {
   serviceTypes: ServiceTypeInput[];
   parts: PartInput[];
   rules: StarterRuleInput[];
+  repairTemplates: RepairTemplateInput[];
 }
 
 /** Every method takes the shop first: no query exists without it. */

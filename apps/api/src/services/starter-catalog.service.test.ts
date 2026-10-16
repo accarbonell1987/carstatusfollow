@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   STARTER_MAINTENANCE_RULES,
   STARTER_PART_NAMES,
+  STARTER_REPAIR_TEMPLATES,
   STARTER_SERVICE_TYPES,
 } from '../domain/default-catalog.js';
 import { MaintenanceRuleInMemoryRepository } from '../repositories/maintenance-rules/index.js';
 import { PartInMemoryRepository } from '../repositories/parts/index.js';
+import { RepairTemplateInMemoryRepository } from '../repositories/repair-templates/index.js';
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
 import { StarterCatalogInMemoryRepository } from '../repositories/starter-catalog/index.js';
 
@@ -19,6 +21,7 @@ describe('StarterCatalogService', () => {
   let serviceTypes: ServiceTypeInMemoryRepository;
   let parts: PartInMemoryRepository;
   let rules: MaintenanceRuleInMemoryRepository;
+  let repairTemplates: RepairTemplateInMemoryRepository;
   let service: StarterCatalogService;
 
   beforeEach(() => {
@@ -28,8 +31,9 @@ describe('StarterCatalogService', () => {
       const found = await serviceTypes.findById(shopId, id);
       return found ? { id: found.id, name: found.name } : null;
     });
+    repairTemplates = new RepairTemplateInMemoryRepository();
     service = new StarterCatalogService(
-      new StarterCatalogInMemoryRepository({ serviceTypes, parts, rules })
+      new StarterCatalogInMemoryRepository({ serviceTypes, parts, rules, repairTemplates })
     );
   });
 
@@ -40,8 +44,10 @@ describe('StarterCatalogService', () => {
       serviceTypes: { added: STARTER_SERVICE_TYPES.length, skipped: 0 },
       parts: { added: STARTER_PART_NAMES.length, skipped: 0 },
       rules: { added: STARTER_MAINTENANCE_RULES.length, skipped: 0 },
+      repairTemplates: { added: STARTER_REPAIR_TEMPLATES.length, skipped: 0 },
     });
     expect((await serviceTypes.list(SHOP, EVERYTHING)).total).toBe(0);
+    expect((await repairTemplates.list(SHOP, EVERYTHING)).total).toBe(0);
   });
 
   it('loads services and parts at price 0 and every plan switched off', async () => {
@@ -69,7 +75,11 @@ describe('StarterCatalogService', () => {
       serviceTypes: { added: 0, skipped: STARTER_SERVICE_TYPES.length },
       parts: { added: 0, skipped: STARTER_PART_NAMES.length },
       rules: { added: 0, skipped: STARTER_MAINTENANCE_RULES.length },
+      repairTemplates: { added: 0, skipped: STARTER_REPAIR_TEMPLATES.length },
     });
+    expect((await repairTemplates.list(SHOP, EVERYTHING)).total).toBe(
+      STARTER_REPAIR_TEMPLATES.length
+    );
     expect((await serviceTypes.list(SHOP, EVERYTHING)).total).toBe(STARTER_SERVICE_TYPES.length);
     expect((await parts.list(SHOP, EVERYTHING)).total).toBe(STARTER_PART_NAMES.length);
     expect(await rules.list(SHOP)).toHaveLength(STARTER_MAINTENANCE_RULES.length);

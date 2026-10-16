@@ -9,19 +9,22 @@ import { useRepairTemplates } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { useStarterCatalog } from '@/hooks/use-starter-catalog';
 import { routes } from '@/shared';
 import {
   CrudPageLayout,
   DeleteConfirmationDialog,
   Pagination,
   SearchInput,
+  StarterCatalogButton,
 } from '@/shared/components';
 
 /** The plans of stages the shop starts repairs from, like "Cigüeñal fundido". */
 export function RepairTemplatesPage() {
   const { state, loadError, actions, save, remove, isSaving } = useRepairTemplates();
-  const { canWriteRecords } = usePermissions();
+  const { canWriteRecords, canEditCatalog } = usePermissions();
   const { profile } = useStaffSession();
+  const starterCatalog = useStarterCatalog({ onLoaded: actions.refresh });
 
   return (
     <>
@@ -34,12 +37,15 @@ export function RepairTemplatesPage() {
         createLabel="Nueva plantilla"
         onCreateClick={canWriteRecords ? actions.openCreate : undefined}
         headerActions={
-          <Button variant="outline" asChild>
-            <Link href={routes.repairJobs}>
-              <ArrowLeftIcon />
-              Reparaciones
-            </Link>
-          </Button>
+          <>
+            <Button variant="outline" asChild>
+              <Link href={routes.repairJobs}>
+                <ArrowLeftIcon />
+                Reparaciones
+              </Link>
+            </Button>
+            {canEditCatalog ? <StarterCatalogButton {...starterCatalog} /> : null}
+          </>
         }
         error={loadError}
         onClearError={actions.clearError}
@@ -71,8 +77,8 @@ export function RepairTemplatesPage() {
             <EmptyHeader>
               <EmptyTitle>Todavía no hay plantillas</EmptyTitle>
               <EmptyDescription>
-                Creá una acá o, desde una reparación ya cargada, usá «Guardar como plantilla» en el
-                menú de acciones.
+                Creá una acá, cargá las del catálogo sugerido o, desde una reparación ya cargada,
+                usá «Guardar como plantilla» en el menú de acciones.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

@@ -1,5 +1,6 @@
 import type { MaintenanceRuleRepository } from '../maintenance-rules/index.js';
 import type { PartRepository } from '../parts/index.js';
+import type { RepairTemplateRepository } from '../repair-templates/index.js';
 import type { ServiceTypeRepository } from '../service-types/index.js';
 
 import type {
@@ -21,14 +22,16 @@ export class StarterCatalogInMemoryRepository implements StarterCatalogRepositor
       serviceTypes: ServiceTypeRepository;
       parts: PartRepository;
       rules: MaintenanceRuleRepository;
+      repairTemplates: RepairTemplateRepository;
     }
   ) {}
 
   async findExisting(shopId: string): Promise<ExistingCatalog> {
-    const [serviceTypes, parts, rules] = await Promise.all([
+    const [serviceTypes, parts, rules, repairTemplates] = await Promise.all([
       this.repositories.serviceTypes.list(shopId, EVERYTHING),
       this.repositories.parts.list(shopId, EVERYTHING),
       this.repositories.rules.list(shopId),
+      this.repositories.repairTemplates.list(shopId, EVERYTHING),
     ]);
     return {
       serviceTypes: serviceTypes.data.map(({ id, name }) => ({ id, name })),
@@ -37,6 +40,7 @@ export class StarterCatalogInMemoryRepository implements StarterCatalogRepositor
         serviceTypeId: rule.serviceType.id,
         vehicleType: rule.vehicleType,
       })),
+      repairTemplateNames: repairTemplates.data.map((template) => template.name),
     };
   }
 
@@ -46,6 +50,9 @@ export class StarterCatalogInMemoryRepository implements StarterCatalogRepositor
     }
     for (const part of additions.parts) {
       await this.repositories.parts.create(shopId, part);
+    }
+    for (const template of additions.repairTemplates) {
+      await this.repositories.repairTemplates.create(shopId, template);
     }
     const { serviceTypes } = await this.findExisting(shopId);
     for (const { serviceTypeName, ...rule } of additions.rules) {

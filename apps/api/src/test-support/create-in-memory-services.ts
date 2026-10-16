@@ -88,6 +88,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
     return serviceType ? { id: serviceType.id, name: serviceType.name } : null;
   };
   const maintenanceRuleRepository = new MaintenanceRuleInMemoryRepository(findServiceType);
+  const repairTemplateRepository = new RepairTemplateInMemoryRepository();
   const maintenanceDueRepository = new MaintenanceDueInMemoryRepository(
     async (shopId, vehicleId, serviceTypeId) => {
       const vehicle = vehicleRepository.vehicles.find(
@@ -243,6 +244,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
         serviceTypes: serviceTypeRepository,
         parts: partRepository,
         rules: maintenanceRuleRepository,
+        repairTemplates: repairTemplateRepository,
       })
     ),
     serviceOrderService,
@@ -251,7 +253,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       vehicles: vehicleRepository,
       orders: serviceOrderService,
     }),
-    repairTemplateService: new RepairTemplateService(new RepairTemplateInMemoryRepository()),
+    repairTemplateService: new RepairTemplateService(repairTemplateRepository),
     maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
       serviceTypes: serviceTypeRepository,
     }),

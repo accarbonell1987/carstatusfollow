@@ -121,13 +121,13 @@ export const shopSetupTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Para no arrancar de cero, podés cargar de una vez unos 30 servicios, 40 repuestos y los planes de mantenimiento más comunes para autos, camionetas, motos y camiones.',
+          text: 'Para no arrancar de cero, podés cargar de una vez unos 30 servicios, 40 repuestos, los planes de mantenimiento más comunes para autos, camionetas, motos y camiones, y plantillas de reparación para los trabajos largos (cigüeñal fundido, junta de tapa, embrague y otros).',
         },
         {
           kind: 'steps',
           items: [
-            'En **Servicios**, **Repuestos** o **Mantenimiento > Planes** tocá **Cargar catálogo sugerido**.',
-            'Leé cuántos servicios, repuestos y planes se van a agregar.',
+            'En **Servicios**, **Repuestos**, **Mantenimiento > Planes** o **Reparaciones > Plantillas** tocá **Cargar catálogo sugerido**.',
+            'Leé cuántos servicios, repuestos, planes y plantillas se van a agregar.',
             'Tocá **Cargar**. Si te arrepentiste, tocá **Cancelar** y no se agrega nada.',
           ],
         },
@@ -137,7 +137,7 @@ export const shopSetupTopic: HelpTopic = {
             {
               term: 'No pisa lo tuyo',
               description:
-                'Si ya tenés un servicio o repuesto con el mismo nombre (aunque esté en mayúsculas), se deja el tuyo. Si ya tenés un plan para ese service y ese tipo de vehículo, también.',
+                'Si ya tenés un servicio, repuesto o plantilla con el mismo nombre (aunque esté en mayúsculas), se deja el tuyo. Si ya tenés un plan para ese service y ese tipo de vehículo, también.',
             },
             {
               term: 'Sin precio',

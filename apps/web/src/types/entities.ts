@@ -242,6 +242,7 @@ export interface StarterCatalogSummary {
   serviceTypes: StarterCatalogCount;
   parts: StarterCatalogCount;
   rules: StarterCatalogCount;
+  repairTemplates: StarterCatalogCount;
 }
 
 // ─── Service orders ────────────────────────────────────

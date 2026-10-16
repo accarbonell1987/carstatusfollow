@@ -30,7 +30,7 @@ interface StarterCatalogButtonProps {
 
 /**
  * "Cargar catálogo sugerido" and its confirmation, which says how much it will add before
- * anything is written. Services, parts and plans all show it.
+ * anything is written. Services, parts, plans and repair templates all show it.
  */
 export function StarterCatalogButton({
   isOpen,
@@ -62,8 +62,8 @@ export function StarterCatalogButton({
           <DialogHeader>
             <DialogTitle>Cargar catálogo sugerido</DialogTitle>
             <DialogDescription>
-              Servicios, repuestos y planes de mantenimiento comunes en talleres, sin precio para
-              que pongas los tuyos.
+              Servicios, repuestos, planes de mantenimiento y plantillas de reparación comunes en
+              talleres, sin precio para que pongas los tuyos.
             </DialogDescription>
           </DialogHeader>
           {isPreviewing ? <Spinner className="mx-auto" /> : null}
