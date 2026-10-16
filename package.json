@@ -13,6 +13,7 @@
     "infra:reset": "bash dev.sh reset",
     "infra:logs": "bash dev.sh logs",
     "infra:status": "bash dev.sh ps",
+    "docker:local": "bash docker/local-preview.sh",
     "///// DEVELOPMENT /////": "",
     "dev": "turbo dev",
     "dev:apps": "turbo dev --filter=./apps/*",
