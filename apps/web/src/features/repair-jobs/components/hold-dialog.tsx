@@ -1,0 +1,82 @@
+'use client';
+
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Field,
+  FieldLabel,
+  Textarea,
+} from '@core/ui';
+import type { SyntheticEvent } from 'react';
+
+interface HoldDialogProps {
+  open: boolean;
+  reason: string;
+  isSaving: boolean;
+  onReasonChange: (reason: string) => void;
+  onSubmit: () => void;
+  onClose: () => void;
+}
+
+/** Pausing asks why: the customer reads the reason in the portal. */
+export function HoldDialog({
+  open,
+  reason,
+  isSaving,
+  onReasonChange,
+  onSubmit,
+  onClose,
+}: HoldDialogProps) {
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSubmit();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onClose();
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-md">
+        <form onSubmit={handleSubmit}>
+          <DialogHeader>
+            <DialogTitle>Pausar la reparación</DialogTitle>
+            <DialogDescription>
+              Las órdenes no cambian. El cliente ve el motivo hasta que la reanudes.
+            </DialogDescription>
+          </DialogHeader>
+          <Field className="py-4">
+            <FieldLabel htmlFor="hold-reason">Motivo</FieldLabel>
+            <Textarea
+              id="hold-reason"
+              rows={2}
+              maxLength={300}
+              value={reason}
+              placeholder="Esperando la aprobación del seguro"
+              onChange={(event) => {
+                onReasonChange(event.target.value);
+              }}
+            />
+          </Field>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={isSaving || reason.trim() === ''}>
+              {isSaving ? 'Pausando…' : 'Pausar'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

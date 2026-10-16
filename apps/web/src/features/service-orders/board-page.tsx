@@ -7,9 +7,12 @@ import { useState } from 'react';
 import { OrderBoardColumn, OrdersViewSwitch } from './components';
 import { useOrderBoard } from './hooks';
 
+import { useOpenRepairStageLinks } from '@/hooks/use-repair-links';
+
 /** Open work by status, so the shop sees at a glance what is waiting and what is done. */
 export function ServiceOrderBoardPage() {
   const { columns, isLoading, loadError, movingId, moveOrder, reload } = useOrderBoard();
+  const stageLinks = useOpenRepairStageLinks();
   // One clock per visit: every card's "Hace N días" agrees with its neighbors.
   const [now] = useState(() => new Date());
 
@@ -55,6 +58,7 @@ export function ServiceOrderBoardPage() {
               column={column}
               now={now}
               movingId={movingId}
+              stageLinks={stageLinks}
               onMove={(order, status) => {
                 void moveOrder(order, status);
               }}

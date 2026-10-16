@@ -23,9 +23,16 @@ import {
 
 import { usePermissions } from '@/hooks/use-permissions';
 import { usePortalLink } from '@/hooks/use-portal-link';
+import { useOrderRepairStage } from '@/hooks/use-repair-links';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { routes } from '@/shared';
-import { PhotosCard, PhotoViewerDialog, PortalLinkDialog, SearchPicker } from '@/shared/components';
+import {
+  PhotosCard,
+  PhotoViewerDialog,
+  PortalLinkDialog,
+  RepairStageLink,
+  SearchPicker,
+} from '@/shared/components';
 import type { Photo } from '@/types/entities';
 
 export function ServiceOrderPage() {
@@ -40,6 +47,7 @@ export function ServiceOrderPage() {
   const { canWriteRecords } = usePermissions();
   const portalLink = usePortalLink();
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
+  const stageLink = useOrderRepairStage(id);
 
   const backLink = (
     <Button variant="ghost" size="sm" asChild className="self-start">
@@ -80,6 +88,7 @@ export function ServiceOrderPage() {
   return (
     <div className="container mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
       {backLink}
+      {stageLink ? <RepairStageLink link={stageLink} variant="banner" /> : null}
       <OrderSummaryCard
         order={order}
         customerMessage={describeOrderForCustomer(order, profile.shop.name, currency)}

@@ -6,20 +6,22 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { VehicleSummaryCard } from './components';
+import { VehicleRepairsCard, VehicleSummaryCard } from './components';
 import { useVehicle, useVehiclePhotos } from './hooks';
-import { MIN_VEHICLE_PHOTOS } from './vehicles.constants';
+import { MIN_VEHICLE_PHOTOS, RECENT_REPAIRS_SHOWN } from './vehicles.constants';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { useVehicleRepairJobs } from '@/hooks/use-repair-links';
 import { routes } from '@/shared';
 import { PhotosCard, PhotoViewerDialog } from '@/shared/components';
 import type { Photo } from '@/types/entities';
 
-/** One vehicle: what it is, who owns it and its photos. */
+/** One vehicle: what it is, who owns it, its long repairs and its photos. */
 export function VehiclePage() {
   const { id } = useParams<{ id: string }>();
   const { vehicle, loadError } = useVehicle(id);
   const photos = useVehiclePhotos(id);
+  const repairs = useVehicleRepairJobs(id, RECENT_REPAIRS_SHOWN);
   const { canWriteRecords } = usePermissions();
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
 
@@ -54,6 +56,13 @@ export function VehiclePage() {
     <div className="container mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
       {backLink}
       <VehicleSummaryCard vehicle={vehicle} historyHref={routes.vehicleHistory(vehicle.id)} />
+      <VehicleRepairsCard
+        jobs={repairs.jobs}
+        total={repairs.total}
+        isLoading={repairs.isLoading}
+        newRepairHref={canWriteRecords ? routes.newVehicleRepairJob(vehicle.id) : undefined}
+        allRepairsHref={routes.vehicleRepairJobs(vehicle.id)}
+      />
       <PhotosCard
         photos={photos.photos}
         loadError={photos.loadError}

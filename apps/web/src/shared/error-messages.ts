@@ -52,6 +52,15 @@ const messagesByCode: Record<string, string> = {
     'Esa cuenta también se usa en otro taller: solo la persona puede cambiar su contraseña.',
   EMAIL_TAKEN: 'Ya hay otra cuenta con ese email.',
   CURRENT_PASSWORD_INCORRECT: 'La contraseña actual no es correcta.',
+  REPAIR_JOB_CLOSED: 'La reparación está cancelada. Reabrila para cambiarla.',
+  REPAIR_JOB_HAS_ORDERS:
+    'Hay etapas con órdenes. Cancelá la reparación o desvinculá las órdenes antes de borrarla.',
+  REPAIR_STAGE_HAS_ORDER:
+    'La etapa ya tiene una orden. Para saltearla, cancelá la orden; para borrarla, desvinculala.',
+  REPAIR_ORDER_ALREADY_LINKED: 'Esa orden ya está en una etapa de otra reparación.',
+  REPAIR_ORDER_OTHER_VEHICLE: 'Esa orden es de otro vehículo.',
+  LAST_REPAIR_STAGE: 'La reparación tiene que tener al menos una etapa.',
+  REPAIR_STAGE_LIMIT_REACHED: 'Una reparación puede tener hasta 30 etapas.',
 };
 
 const fallbackMessage = 'Algo salió mal. Probá de nuevo en un momento.';

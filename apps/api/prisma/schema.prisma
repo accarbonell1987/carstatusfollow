@@ -37,6 +37,8 @@ model Shop {
   reminderDaysWindow     Int                 @default(15) @map("reminder_days_window")
   // Last service order number handed out; incremented atomically when an order opens.
   orderCounter           Int                 @default(0) @map("order_counter")
+  // Last repair job number handed out, kept apart so orders stay numbered 1, 2, 3...
+  repairJobCounter       Int                 @default(0) @map("repair_job_counter")
   createdAt              DateTime            @default(now()) @map("created_at")
   updatedAt              DateTime            @updatedAt @map("updated_at")
   memberships            Membership[]
@@ -53,6 +55,7 @@ model Shop {
   portalLinks            PortalLink[]
   portalSessions         PortalSession[]
   appointments           Appointment[]
+  repairJobs             RepairJob[]
 
   @@map("shops")
 }
@@ -147,6 +150,7 @@ model Customer {
   portalLinks    PortalLink[]
   portalSessions PortalSession[]
   appointments   Appointment[]
+  repairJobs     RepairJob[]
 
   @@index([shopId, name])
   @@map("customers")
@@ -179,6 +183,7 @@ model Vehicle {
   maintenanceDues MaintenanceDue[]
   appointments    Appointment[]
   photos          VehiclePhoto[]
+  repairJobs      RepairJob[]
 
   // Postgres treats NULLs as distinct, so vehicles without plate or VIN never collide.
   @@unique([shopId, plate])
@@ -266,6 +271,7 @@ model ServiceOrder {
   customer    Customer            @relation(fields: [customerId], references: [id], onDelete: Restrict)
   items       ServiceOrderItem[]
   photos      ServiceOrderPhoto[]
+  repairStage RepairStage?
 
   @@unique([shopId, number])
   @@index([shopId, status])
@@ -486,4 +492,64 @@ model VehicleModel {
 
   @@unique([makeId, name])
   @@map("vehicle_models")
+}
+
+/// A long repair split into stages, like an engine rebuild: the customer follows it stage by
+/// stage. Its status is not stored; it follows from the stages (see src/domain/repair-job.ts),
+/// so moving an order on the board never leaves the repair out of date.
+model RepairJob {
+  id               String        @id @default(cuid())
+  shopId           String        @map("shop_id")
+  // Correlative per shop, apart from orders: "la reparación 12".
+  number           Int
+  vehicleId        String        @map("vehicle_id")
+  // Copied from the vehicle when the repair opens, like an order.
+  customerId       String        @map("customer_id")
+  title            String
+  // What the shop tells the customer about the whole repair.
+  summary          String?
+  estimatedEndDate DateTime?     @map("estimated_end_date") @db.Date
+  // Whether the portal shows estimated and spent amounts.
+  areCostsVisible  Boolean       @default(true) @map("are_costs_visible")
+  // Set while the shop paused the repair (waiting on the customer, an insurer, an import).
+  holdReason       String?       @map("hold_reason")
+  cancelledAt      DateTime?     @map("cancelled_at")
+  startedAt        DateTime      @default(now()) @map("started_at")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  shop             Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  // Cascade: a repair whose stages had orders keeps its vehicle, since orders restrict deletes.
+  vehicle          Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  customer         Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  stages           RepairStage[]
+
+  @@unique([shopId, number])
+  @@index([shopId, vehicleId])
+  @@map("repair_jobs")
+}
+
+/// One step of a repair. Its progress comes from its service order; a stage without an order
+/// is still ahead, unless the shop skipped it.
+model RepairStage {
+  id               String        @id @default(cuid())
+  shopId           String        @map("shop_id")
+  repairJobId      String        @map("repair_job_id")
+  position         Int
+  title            String
+  // What the customer reads about this stage in the portal.
+  customerNote     String?       @map("customer_note")
+  // Done outside the shop, like grinding a crankshaft at a machine shop.
+  isExternal       Boolean       @default(false) @map("is_external")
+  estimatedAmount  Decimal?      @map("estimated_amount") @db.Decimal(12, 2)
+  estimatedEndDate DateTime?     @map("estimated_end_date") @db.Date
+  isSkipped        Boolean       @default(false) @map("is_skipped")
+  // One order per stage; a second visit is another stage.
+  serviceOrderId   String?       @unique @map("service_order_id")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  repairJob        RepairJob     @relation(fields: [repairJobId], references: [id], onDelete: Cascade)
+  serviceOrder     ServiceOrder? @relation(fields: [serviceOrderId], references: [id], onDelete: SetNull)
+
+  @@index([repairJobId, position])
+  @@map("repair_stages")
 }

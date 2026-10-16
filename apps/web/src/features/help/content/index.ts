@@ -6,6 +6,7 @@ import { customersAndVehiclesTopic } from './customers-and-vehicles';
 import { faqTopic } from './faq';
 import { gettingStartedTopic } from './getting-started';
 import { maintenanceTopic } from './maintenance';
+import { repairsTopic } from './repairs';
 import { serviceOrdersTopic } from './service-orders';
 import { shopSetupTopic } from './shop-setup';
 
@@ -15,6 +16,7 @@ export const helpTopics: HelpTopic[] = [
   shopSetupTopic,
   customersAndVehiclesTopic,
   serviceOrdersTopic,
+  repairsTopic,
   appointmentsTopic,
   maintenanceTopic,
   customerPortalTopic,

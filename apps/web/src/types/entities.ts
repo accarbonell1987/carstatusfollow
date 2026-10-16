@@ -319,6 +319,88 @@ export interface ServiceOrderItemUpdate {
   unitPrice?: number | undefined;
 }
 
+// ─── Repair jobs ───────────────────────────────────────
+
+export type RepairJobStatus = 'active' | 'on_hold' | 'finished' | 'cancelled';
+
+export type RepairStageState = 'pending' | 'in_progress' | 'waiting_parts' | 'done' | 'skipped';
+
+/** One step of a repair; its state follows its order, which the API reads for us. */
+export interface RepairStage {
+  id: string;
+  position: number;
+  title: string;
+  customerNote: string | null;
+  isExternal: boolean;
+  estimatedAmount: number | null;
+  /** A calendar day, "2026-10-30". */
+  estimatedEndDate: string | null;
+  isSkipped: boolean;
+  state: RepairStageState;
+  order: {
+    id: string;
+    number: number;
+    status: ServiceOrderStatus;
+    total: number;
+    laborTotal: number;
+    partsTotal: number;
+    openedAt: string;
+    finishedAt: string | null;
+  } | null;
+}
+
+/** Mirrors the API's RepairJob schema (`/repair-jobs`): list rows carry everything. */
+export interface RepairJob {
+  id: string;
+  number: number;
+  status: RepairJobStatus;
+  vehicle: { id: string; make: string; model: string; plate: string | null };
+  customer: { id: string; name: string; phone: string | null };
+  title: string;
+  summary: string | null;
+  estimatedEndDate: string | null;
+  areCostsVisible: boolean;
+  holdReason: string | null;
+  currentStageId: string | null;
+  progress: { done: number; total: number; percent: number };
+  costs: { estimated: number; spent: number; labor: number; parts: number };
+  startedAt: string;
+  finishedAt: string | null;
+  cancelledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  stages: RepairStage[];
+}
+
+export interface RepairStageCreate {
+  title: string;
+  customerNote?: string | null | undefined;
+  isExternal?: boolean | undefined;
+  estimatedAmount?: number | null | undefined;
+  estimatedEndDate?: string | null | undefined;
+}
+
+export type RepairStageUpdate = Partial<RepairStageCreate> & { isSkipped?: boolean | undefined };
+
+export interface RepairJobCreate {
+  vehicleId: string;
+  title: string;
+  summary?: string | null | undefined;
+  estimatedEndDate?: string | null | undefined;
+  areCostsVisible?: boolean | undefined;
+  stages: RepairStageCreate[];
+}
+
+export interface RepairJobUpdate {
+  title?: string | undefined;
+  summary?: string | null | undefined;
+  estimatedEndDate?: string | null | undefined;
+  areCostsVisible?: boolean | undefined;
+  /** A reason pauses the repair; null resumes it. */
+  holdReason?: string | null | undefined;
+  isCancelled?: boolean | undefined;
+}
+
 /** A photo of an order or of a vehicle: the API sends both with the same shape. */
 export interface Photo {
   id: string;

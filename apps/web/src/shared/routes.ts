@@ -10,6 +10,14 @@ export const routes = {
   serviceOrders: '/orders',
   serviceOrderBoard: '/orders/board',
   serviceOrder: (id: string) => `/orders/${id}`,
+  /** Long repairs split into stages, each with its own order. */
+  repairJobs: '/repairs',
+  repairJob: (id: string) => `/repairs/${encodeURIComponent(id)}`,
+  /** The repair list, narrowed to one vehicle and ready to open a new repair for it. */
+  vehicleRepairJobs: (vehicleId: string) => `/repairs?vehicleId=${encodeURIComponent(vehicleId)}`,
+  /** The vehicle's repairs with the dialog to open a new one already up. */
+  newVehicleRepairJob: (vehicleId: string) =>
+    `/repairs?vehicleId=${encodeURIComponent(vehicleId)}&new=1`,
   maintenance: '/maintenance',
   maintenancePlans: '/maintenance/plans',
   appointments: '/appointments',

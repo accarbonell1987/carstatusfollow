@@ -1,0 +1,138 @@
+'use client';
+
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  Label,
+  Textarea,
+} from '@core/ui';
+import type { SyntheticEvent } from 'react';
+
+import { isStageFormComplete, type StageFormData } from '../repair-jobs.types';
+
+interface StageFormDialogProps {
+  open: boolean;
+  isEditing: boolean;
+  formData: StageFormData;
+  isSaving: boolean;
+  onFormChange: (formData: StageFormData) => void;
+  onSubmit: () => void;
+  onClose: () => void;
+}
+
+export function StageFormDialog({
+  open,
+  isEditing,
+  formData,
+  isSaving,
+  onFormChange,
+  onSubmit,
+  onClose,
+}: StageFormDialogProps) {
+  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSubmit();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onClose();
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-lg">
+        <form onSubmit={handleSubmit}>
+          <DialogHeader>
+            <DialogTitle>{isEditing ? 'Editar etapa' : 'Nueva etapa'}</DialogTitle>
+            <DialogDescription>
+              El título y la nota los ve el cliente en el portal. Una etapa nueva va al final.
+            </DialogDescription>
+          </DialogHeader>
+          <FieldGroup className="py-4">
+            <Field>
+              <FieldLabel htmlFor="stage-title">Título</FieldLabel>
+              <Input
+                id="stage-title"
+                value={formData.title}
+                maxLength={200}
+                placeholder="Rectificado del cigüeñal"
+                onChange={(event) => {
+                  onFormChange({ ...formData, title: event.target.value });
+                }}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="stage-note">Nota para el cliente</FieldLabel>
+              <Textarea
+                id="stage-note"
+                rows={2}
+                value={formData.customerNote}
+                placeholder="El cigüeñal va a la rectificadora; tarda unos 5 días hábiles."
+                onChange={(event) => {
+                  onFormChange({ ...formData, customerNote: event.target.value });
+                }}
+              />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="stage-amount">Monto estimado</FieldLabel>
+                <Input
+                  id="stage-amount"
+                  inputMode="decimal"
+                  value={formData.estimatedAmount}
+                  onChange={(event) => {
+                    onFormChange({ ...formData, estimatedAmount: event.target.value });
+                  }}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="stage-end">Fecha estimada</FieldLabel>
+                <Input
+                  id="stage-end"
+                  type="date"
+                  value={formData.estimatedEndDate}
+                  onChange={(event) => {
+                    onFormChange({ ...formData, estimatedEndDate: event.target.value });
+                  }}
+                />
+              </Field>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="stage-external"
+                checked={formData.isExternal}
+                onCheckedChange={(checked) => {
+                  onFormChange({ ...formData, isExternal: checked === true });
+                }}
+              />
+              <Label htmlFor="stage-external">
+                Se hace afuera del taller (tornería, rectificadora)
+              </Label>
+            </div>
+          </FieldGroup>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={isSaving || !isStageFormComplete(formData)}>
+              {isSaving ? 'Guardando…' : isEditing ? 'Guardar etapa' : 'Agregar etapa'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

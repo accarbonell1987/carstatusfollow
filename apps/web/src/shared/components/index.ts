@@ -37,3 +37,11 @@ export { StarterCatalogButton } from './starter-catalog-button';
 export { CatalogPrice } from './catalog-price';
 
 export { SiteFooter } from './site-footer';
+
+export { StageTimeline } from './stage-timeline';
+
+export { RepairProgress } from './repair-progress';
+
+export { costShadeOf, RepairCostsBar } from './repair-costs-bar';
+
+export { RepairStageLink } from './repair-stage-link';

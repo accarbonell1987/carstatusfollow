@@ -12,6 +12,7 @@ import type {
   CustomerExtensions,
   MaintenanceExtensions,
   PortalExtensions,
+  RepairJobExtensions,
   ServiceOrderExtensions,
   SessionExtensions,
   StaffExtensions,
@@ -35,6 +36,9 @@ import type {
   PartCreate,
   PartUpdate,
   PortalResource,
+  RepairJob,
+  RepairJobCreate,
+  RepairJobUpdate,
   ServiceOrderCreate,
   ServiceOrderSummary,
   ServiceOrderUpdate,
@@ -73,6 +77,8 @@ export interface DomainServices {
   catalog: CrudService<CatalogResource, never, never> & CatalogExtensions;
   serviceOrders: CrudService<ServiceOrderSummary, ServiceOrderCreate, ServiceOrderUpdate> &
     ServiceOrderExtensions;
+  /** Long repairs split into stages, each with its own order. */
+  repairJobs: CrudService<RepairJob, RepairJobCreate, RepairJobUpdate> & RepairJobExtensions;
   maintenanceRules: CrudService<MaintenanceRule, MaintenanceRuleCreate, MaintenanceRuleUpdate>;
   maintenance: CrudService<MaintenanceDue, never, never> & MaintenanceExtensions;
   /** The customer portal: signed in with a link, not with the staff session. */
