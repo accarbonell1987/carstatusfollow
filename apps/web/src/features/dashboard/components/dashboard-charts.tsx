@@ -79,9 +79,14 @@ function StackedShare({
   const total = Object.values(row).reduce((sum, value) => sum + value, 0);
   return (
     <ChartContainer config={config} className="aspect-auto h-24 w-full">
-      <BarChart data={[row]} layout="vertical" margin={{ left: 0, right: 0 }}>
+      <BarChart
+        data={[{ name: 'share', ...row }]}
+        layout="vertical"
+        barSize={28}
+        margin={{ left: 0, right: 0, top: 0, bottom: 0 }}
+      >
         <XAxis type="number" hide domain={[0, Math.max(total, 1)]} />
-        <YAxis type="category" hide dataKey={() => ''} />
+        <YAxis type="category" dataKey="name" hide />
         <ChartTooltip
           cursor={false}
           content={
@@ -186,7 +191,7 @@ export function DashboardCharts({ stats, counts, currency }: DashboardChartsProp
               <BarChart data={weeks}>
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="label" {...axis} />
-                <YAxis width={64} tickFormatter={(value: number) => money(value)} {...axis} />
+                <YAxis width={84} tickFormatter={(value: number) => money(value)} {...axis} />
                 <ChartTooltip
                   content={
                     <ChartTooltipContent formatter={(value) => money(Number(value))} hideLabel />
