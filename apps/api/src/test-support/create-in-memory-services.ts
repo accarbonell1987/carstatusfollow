@@ -2,6 +2,7 @@ import { roundMoney } from '../domain/service-order.js';
 import { InMemoryMailer } from '../mail/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
+import { DashboardListRepository } from '../repositories/dashboard/index.js';
 import { MaintenanceDueInMemoryRepository } from '../repositories/maintenance-dues/index.js';
 import { MaintenanceRuleInMemoryRepository } from '../repositories/maintenance-rules/index.js';
 import { MaintenanceSettingsInMemoryRepository } from '../repositories/maintenance-settings/index.js';
@@ -20,6 +21,7 @@ import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
 import { AppointmentService } from '../services/appointment.service.js';
 import { CustomerNotificationService } from '../services/customer-notification.service.js';
 import { CustomerService } from '../services/customer.service.js';
+import { DashboardService } from '../services/dashboard.service.js';
 import { MaintenanceDueService } from '../services/maintenance-due.service.js';
 import { MaintenanceRuleService } from '../services/maintenance-rule.service.js';
 import { PartService } from '../services/part.service.js';
@@ -228,6 +230,15 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
   });
 
   return {
+    dashboardService: new DashboardService(
+      new DashboardListRepository(
+        serviceOrderRepository,
+        appointmentRepository,
+        repairJobRepository
+      ),
+      shopRepository,
+      now
+    ),
     customerService: new CustomerService(customerRepository, serviceOrderRepository),
     vehicleService: new VehicleService(
       vehicleRepository,
@@ -299,6 +310,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       maintenanceDueRepository,
       portalRepository,
       appointmentRepository,
+      serviceOrderRepository,
       mailer,
     },
   };
