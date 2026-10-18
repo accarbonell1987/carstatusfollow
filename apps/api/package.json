@@ -17,6 +17,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
     "db:seed": "tsx src/scripts/seed.ts",
+    "db:seed:demo": "tsx src/scripts/seed-demo.ts",
     "db:catalog:vehicles": "tsx src/scripts/import-vehicle-catalog.ts"
   },
   "dependencies": {

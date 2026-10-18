@@ -7,6 +7,7 @@ import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
+import { DashboardPrismaRepository } from './repositories/dashboard/index.js';
 import { MaintenanceDuePrismaRepository } from './repositories/maintenance-dues/index.js';
 import { MaintenanceRulePrismaRepository } from './repositories/maintenance-rules/index.js';
 import { MaintenanceSettingsPrismaRepository } from './repositories/maintenance-settings/index.js';
@@ -28,6 +29,7 @@ import { AppointmentService } from './services/appointment.service.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerNotificationService } from './services/customer-notification.service.js';
 import { CustomerService } from './services/customer.service.js';
+import { DashboardService } from './services/dashboard.service.js';
 import { MaintenanceDueService } from './services/maintenance-due.service.js';
 import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { PartService } from './services/part.service.js';
@@ -164,6 +166,11 @@ const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
 
 const app = createApp({
   authService,
+  dashboardService: new DashboardService(
+    new DashboardPrismaRepository(prisma, repairJobRepository),
+    shopRepository,
+    maintenanceDueService
+  ),
   customerService: new CustomerService(customerRepository, serviceOrderRepository),
   vehicleService: new VehicleService(
     vehicleRepository,

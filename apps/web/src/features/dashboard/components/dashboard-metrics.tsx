@@ -1,0 +1,62 @@
+import { Card, CardContent, CardDescription, CardHeader } from '@core/ui';
+import Link from 'next/link';
+import React from 'react';
+
+import { VehicleScene } from './vehicle-scene';
+import type { VehicleSceneState } from './vehicle-scene';
+
+import { routes } from '@/shared';
+import type { DashboardSummary } from '@/types/dashboard';
+
+interface DashboardMetricsProps {
+  counts: DashboardSummary['counts'];
+}
+
+/** Exact shop-wide counts, independent of the bounded lists below. */
+export function DashboardMetrics({ counts }: DashboardMetricsProps) {
+  const metrics: { label: string; value: number; href: string; scene?: VehicleSceneState }[] = [
+    { label: 'Órdenes abiertas', value: counts.openOrders, href: routes.serviceOrders },
+    {
+      label: 'En trabajo',
+      value: counts.inProgressOrders,
+      href: routes.serviceOrderBoard,
+      scene: 'working',
+    },
+    {
+      label: 'Esperando repuestos',
+      value: counts.waitingPartsOrders,
+      href: routes.serviceOrderBoard,
+      scene: 'waiting',
+    },
+    {
+      label: 'Listas para entregar',
+      value: counts.readyForDeliveryOrders,
+      href: routes.serviceOrders,
+      scene: 'ready',
+    },
+    { label: 'Turnos confirmados hoy', value: counts.todayAppointments, href: routes.appointments },
+    { label: 'Pedidos por responder', value: counts.pendingRequests, href: routes.appointments },
+  ];
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {metrics.map((metric) => (
+        <Link
+          key={metric.label}
+          href={metric.href}
+          className="group focus-visible:outline-ring rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <Card className="group-hover:border-primary/60 h-full transition-colors">
+            <CardHeader className="pb-2">
+              <CardDescription>{metric.label}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-end justify-between gap-2">
+              <span className="text-3xl font-semibold tabular-nums">{metric.value}</span>
+              {metric.scene ? <VehicleScene state={metric.scene} /> : null}
+            </CardContent>
+          </Card>
+        </Link>
+      ))}
+    </div>
+  );
+}

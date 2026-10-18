@@ -9,6 +9,7 @@ import { createAppointmentRoutes } from './routes/appointments/appointments.rout
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCatalogRoutes } from './routes/catalog/catalog.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
+import { createDashboardRoutes } from './routes/dashboard/dashboard.routes.js';
 import { createHealthRoutes } from './routes/health/health.routes.js';
 import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes.js';
 import { createMaintenanceRuleRoutes } from './routes/maintenance-rules/maintenance-rules.routes.js';
@@ -31,6 +32,7 @@ import type { AccountService } from './services/account.service.js';
 import type { AppointmentService } from './services/appointment.service.js';
 import type { AuthService } from './services/auth.service.js';
 import type { CustomerService } from './services/customer.service.js';
+import type { DashboardService } from './services/dashboard.service.js';
 import type { MaintenanceDueService } from './services/maintenance-due.service.js';
 import type { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import type { PartService } from './services/part.service.js';
@@ -52,6 +54,7 @@ import type { VehicleService } from './services/vehicle.service.js';
 
 export interface AppDependencies {
   authService: AuthService;
+  dashboardService: DashboardService;
   customerService: CustomerService;
   vehicleService: VehicleService;
   vehiclePhotoService: VehiclePhotoService;
@@ -86,6 +89,7 @@ export interface AppDependencies {
  */
 export function createApp({
   authService,
+  dashboardService,
   customerService,
   vehicleService,
   vehiclePhotoService,
@@ -116,10 +120,15 @@ export function createApp({
   if (isLoggingEnabled) {
     app.use('*', logger());
   }
-  app.use('*', cors({ origin: corsOrigin }));
+  // Bearer tokens are accepted by the API, so a wildcard must never be reflected as CORS permission.
+  const allowedOrigins = (Array.isArray(corsOrigin) ? corsOrigin : [corsOrigin]).filter(
+    (origin) => origin !== '*'
+  );
+  app.use(cors({ origin: (origin) => (allowedOrigins.includes(origin) ? origin : null) }));
 
   app.route('/health', createHealthRoutes({ version: appVersion }));
   app.route('/api/auth', createAuthRoutes(authService));
+  app.route('/api/dashboard', createDashboardRoutes(dashboardService, authService));
   app.route('/api/account', createAccountRoutes(accountService, authService));
   app.route('/api/staff', createStaffRoutes(staffService, authService));
   app.route('/api/shop', createShopRoutes(shopService, authService));

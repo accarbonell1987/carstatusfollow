@@ -10,6 +10,7 @@ import type {
   AppointmentExtensions,
   CatalogExtensions,
   CustomerExtensions,
+  DashboardExtensions,
   MaintenanceExtensions,
   PortalExtensions,
   RepairJobExtensions,
@@ -68,6 +69,7 @@ import type {
  * `getDomainServices()`. For custom methods beyond CRUD, see ./extensions/
  */
 export interface DomainServices {
+  dashboard: CrudService<{ id: string }, never, never> & DashboardExtensions;
   session: CrudService<Session, never, never> & SessionExtensions;
   shop: CrudService<ShopResource, never, never> & ShopExtensions;
   customers: CrudService<Customer, CustomerCreate, CustomerUpdate> & CustomerExtensions;

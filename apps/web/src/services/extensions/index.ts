@@ -49,6 +49,7 @@
  * ```
  */
 
+export { createDashboardExtensions, type DashboardExtensions } from './dashboard.extensions';
 export { createSessionExtensions, type SessionExtensions } from './session.extensions';
 export { createPhotoMethods, type FormPoster, type PhotoMethods } from './photo.extensions';
 export {

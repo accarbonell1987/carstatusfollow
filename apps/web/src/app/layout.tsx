@@ -1,22 +1,23 @@
 import { ThemeProvider } from '@core/shared/providers';
 import { Toaster, TooltipProvider } from '@core/ui';
 import type { Metadata } from 'next';
-import { Inter, Sora } from 'next/font/google';
+import localFont from 'next/font/local';
 
 import { ServicesProvider } from '@/providers/services-provider';
 
 import './globals.css';
 
-const inter = Inter({
-  subsets: ['latin'],
+const inter = localFont({
+  src: './fonts/inter-variable.ttf',
+  weight: '100 900',
   variable: '--font-sans',
   display: 'swap',
 });
 
-const sora = Sora({
-  subsets: ['latin'],
+const sora = localFont({
+  src: './fonts/sora-variable.ttf',
   variable: '--font-display',
-  weight: ['400', '500', '600', '700', '800'],
+  weight: '100 800',
   display: 'swap',
 });
 
