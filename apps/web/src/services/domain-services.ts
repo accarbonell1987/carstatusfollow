@@ -12,6 +12,7 @@ import {
   createAppointmentExtensions,
   createCatalogExtensions,
   createCustomerExtensions,
+  createDashboardExtensions,
   createMaintenanceExtensions,
   createShopExtensions,
   createPortalExtensions,
@@ -25,6 +26,7 @@ import {
   type AppointmentExtensions,
   type CatalogExtensions,
   type CustomerExtensions,
+  type DashboardExtensions,
   type MaintenanceExtensions,
   type ShopExtensions,
   type PortalExtensions,
@@ -91,6 +93,10 @@ export function getDomainServices(): DomainServices {
     const { createService } = coreServices;
 
     _services = {
+      dashboard: createService<{ id: string }, never, never, DashboardExtensions>(
+        '/dashboard',
+        createDashboardExtensions
+      ),
       session: createService<Session, never, never, SessionExtensions>(
         '/auth',
         createSessionExtensions
