@@ -16,10 +16,10 @@ export function formatShopDate(
 
 /** "24 ago": the Monday a chart column stands for. */
 export function formatWeekLabel(weekStart: string): string {
-  return formatShopDate(`${weekStart}T12:00:00Z`, 'UTC', { day: 'numeric', month: 'short' }).replace(
-    '.',
-    ''
-  );
+  return formatShopDate(`${weekStart}T12:00:00Z`, 'UTC', {
+    day: 'numeric',
+    month: 'short',
+  }).replace('.', '');
 }
 
 /** "vie 16": a day of the coming week. */

@@ -44,7 +44,7 @@ export const dashboardTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Los autitos de las tarjetas son decorativos: el del elevador acompaña a “En trabajo”, el de la llave a “Esperando repuestos” y el que anda a “Listas para entregar”. Si tu sistema tiene activado reducir el movimiento, quedan quietos.',
+          text: 'Las animaciones de las tarjetas son decorativas: el mecánico con el auto en el elevador acompaña a “En trabajo”, la llave a “Esperando repuestos” y el auto que anda a “Listas para entregar”. Si tu sistema tiene activado reducir el movimiento, quedan quietos.',
         },
       ],
     },

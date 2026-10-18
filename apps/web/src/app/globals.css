@@ -50,59 +50,6 @@
 }
 
 /**
- * Dashboard vehicle scenes: ambient, slow and small, so the number stays the point.
- * Reduced motion keeps the drawing and drops the movement.
- */
-@keyframes vehicle-lift {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-5px);
-  }
-}
-@keyframes vehicle-wrench {
-  from {
-    transform: translate(84px, 10px) rotate(-14deg);
-  }
-  to {
-    transform: translate(84px, 10px) rotate(14deg);
-  }
-}
-@keyframes vehicle-road {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -18;
-  }
-}
-@keyframes vehicle-wheel {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.vehicle-scene--working .vehicle-scene__lift {
-  animation: vehicle-lift 2.8s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate;
-}
-.vehicle-scene--waiting .vehicle-scene__wrench {
-  animation: vehicle-wrench 1.4s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate;
-}
-.vehicle-scene--ready .vehicle-scene__road {
-  animation: vehicle-road 0.9s linear infinite;
-}
-.vehicle-scene--ready .vehicle-scene__wheel {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: vehicle-wheel 0.9s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .vehicle-scene * {
-    animation: none;
-  }
-}
-
-/**
  * Base Layer - Applied to all elements
  */
 @layer base {
