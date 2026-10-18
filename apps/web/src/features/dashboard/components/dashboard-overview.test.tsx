@@ -19,6 +19,13 @@ const summary: DashboardSummary = {
   generatedAt: '2026-05-12T12:00:00.000Z',
   today: '2026-05-12',
   timezone: 'America/Asuncion',
+  stats: {
+    weeks: [],
+    workload: [],
+    agenda: null,
+    maintenance: null,
+    mix: null,
+  },
   counts: {
     openOrders: 3,
     inProgressOrders: 2,
@@ -35,7 +42,7 @@ const summary: DashboardSummary = {
 describe('operational dashboard', () => {
   it('shows exact counts, shop date and meaningful empty-list links', () => {
     const html = renderToStaticMarkup(
-      <DashboardOverview summary={summary} canWriteRecords={false} />
+      <DashboardOverview summary={summary} canWriteRecords={false} currency="PYG" />
     );
     expect(html).toContain('America/Asuncion');
     expect(html).toContain('12');
@@ -88,7 +95,7 @@ describe('operational dashboard', () => {
       ],
     };
     const html = renderToStaticMarkup(
-      <DashboardOverview summary={populated} canWriteRecords={false} />
+      <DashboardOverview summary={populated} canWriteRecords={false} currency="PYG" />
     );
     expect(html).toContain('09:30');
     expect(html).toContain('Reparación en pausa');
@@ -164,7 +171,7 @@ describe('operational dashboard', () => {
       ],
     };
     const html = renderToStaticMarkup(
-      <DashboardOverview summary={populated} canWriteRecords={false} />
+      <DashboardOverview summary={populated} canWriteRecords={false} currency="PYG" />
     );
     expect(html).toContain('Abierta el 11/5/2026');
     expect(html).toContain('Solicitado el 11/5/2026');
@@ -180,7 +187,9 @@ describe('operational dashboard', () => {
   });
 
   it('only shows creation navigation to staff allowed to write records', () => {
-    const html = renderToStaticMarkup(<DashboardOverview summary={summary} canWriteRecords />);
+    const html = renderToStaticMarkup(
+      <DashboardOverview summary={summary} canWriteRecords currency="PYG" />
+    );
     expect(html).toContain('Nuevo cliente');
     expect(html).toContain('href="/customers"');
   });

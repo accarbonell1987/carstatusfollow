@@ -2,6 +2,9 @@ import { Card, CardContent, CardDescription, CardHeader } from '@core/ui';
 import Link from 'next/link';
 import React from 'react';
 
+import { VehicleScene } from './vehicle-scene';
+import type { VehicleSceneState } from './vehicle-scene';
+
 import { routes } from '@/shared';
 import type { DashboardSummary } from '@/types/dashboard';
 
@@ -11,18 +14,25 @@ interface DashboardMetricsProps {
 
 /** Exact shop-wide counts, independent of the bounded lists below. */
 export function DashboardMetrics({ counts }: DashboardMetricsProps) {
-  const metrics = [
+  const metrics: { label: string; value: number; href: string; scene?: VehicleSceneState }[] = [
     { label: 'Órdenes abiertas', value: counts.openOrders, href: routes.serviceOrders },
-    { label: 'En trabajo', value: counts.inProgressOrders, href: routes.serviceOrderBoard },
+    {
+      label: 'En trabajo',
+      value: counts.inProgressOrders,
+      href: routes.serviceOrderBoard,
+      scene: 'working',
+    },
     {
       label: 'Esperando repuestos',
       value: counts.waitingPartsOrders,
       href: routes.serviceOrderBoard,
+      scene: 'waiting',
     },
     {
       label: 'Listas para entregar',
       value: counts.readyForDeliveryOrders,
       href: routes.serviceOrders,
+      scene: 'ready',
     },
     { label: 'Turnos confirmados hoy', value: counts.todayAppointments, href: routes.appointments },
     { label: 'Pedidos por responder', value: counts.pendingRequests, href: routes.appointments },
@@ -40,8 +50,9 @@ export function DashboardMetrics({ counts }: DashboardMetricsProps) {
             <CardHeader className="pb-2">
               <CardDescription>{metric.label}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex items-end justify-between gap-2">
               <span className="text-3xl font-semibold tabular-nums">{metric.value}</span>
+              {metric.scene ? <VehicleScene state={metric.scene} /> : null}
             </CardContent>
           </Card>
         </Link>

@@ -11,10 +11,22 @@ export interface DashboardCustomer {
   name: string;
 }
 
+export type OrderAgeBucket = '0-2' | '3-7' | '8-14' | '15+';
+
+/** Chart figures. A block is `null` when the signed-in role may not see it. */
+export interface DashboardStats {
+  weeks: { weekStart: string; opened: number; delivered: number; revenue: number | null }[];
+  workload: { bucket: OrderAgeBucket; inProgress: number; waitingParts: number }[];
+  agenda: { date: string; morning: number; afternoon: number }[] | null;
+  maintenance: { overdue: number; due: number; upcoming: number } | null;
+  mix: { labor: number; parts: number } | null;
+}
+
 export interface DashboardSummary {
   generatedAt: string;
   today: string;
   timezone: string;
+  stats: DashboardStats;
   counts: {
     openOrders: number;
     inProgressOrders: number;

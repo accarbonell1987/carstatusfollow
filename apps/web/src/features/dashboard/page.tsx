@@ -64,7 +64,13 @@ export function DashboardPage() {
           ))}
         </div>
       ) : null}
-      {summary ? <DashboardOverview summary={summary} canWriteRecords={canWriteRecords} /> : null}
+      {summary ? (
+        <DashboardOverview
+          summary={summary}
+          canWriteRecords={canWriteRecords}
+          currency={profile.shop.currency}
+        />
+      ) : null}
     </main>
   );
 }

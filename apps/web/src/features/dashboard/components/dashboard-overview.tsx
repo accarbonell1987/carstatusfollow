@@ -3,6 +3,7 @@ import React from 'react';
 
 import { DashboardAgenda } from './dashboard-agenda';
 import { DashboardAttention } from './dashboard-attention';
+import { DashboardCharts } from './dashboard-charts';
 import { formatShopDate } from './dashboard-display';
 import { DashboardMetrics } from './dashboard-metrics';
 import { DashboardRepairs } from './dashboard-repairs';
@@ -13,13 +14,15 @@ import type { DashboardSummary } from '@/types/dashboard';
 interface DashboardOverviewProps {
   summary: DashboardSummary;
   canWriteRecords: boolean;
+  currency: string;
 }
 
-/** Props-only composition of the four operational sections. */
-export function DashboardOverview({ summary, canWriteRecords }: DashboardOverviewProps) {
+/** Props-only composition of the operational sections and the charts. */
+export function DashboardOverview({ summary, canWriteRecords, currency }: DashboardOverviewProps) {
   return (
     <div className="space-y-8">
       <DashboardMetrics counts={summary.counts} />
+      <DashboardCharts stats={summary.stats} counts={summary.counts} currency={currency} />
       <div className="grid gap-6 lg:grid-cols-2">
         <DashboardAttention attention={summary.attention} timezone={summary.timezone} />
         <DashboardAgenda appointments={summary.appointments} timezone={summary.timezone} />

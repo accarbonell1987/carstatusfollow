@@ -31,6 +31,24 @@ export const dashboardTopic: HelpTopic = {
       links: [{ href: routes.home, label: 'Ir al resumen' }],
     },
     {
+      id: 'charts',
+      title: 'Gráficos y estadísticas',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Debajo de los números hay gráficos. **Estado de las órdenes** reparte las abiertas y las listas para entregar en una sola barra. **Carga de trabajo** cuenta las órdenes en trabajo y esperando repuestos según cuántos días llevan en el taller. **Órdenes por semana** compara abiertas y entregadas en las últimas ocho semanas. Pasá el puntero por una barra para ver el detalle.',
+        },
+        {
+          kind: 'paragraph',
+          text: 'Lo que ve cada rol cambia. El dueño ve además **Facturación por semana** y **Mano de obra y repuestos**, armados con el total de las órdenes entregadas. Recepción y el dueño ven **Turnos de la semana** (confirmados para los próximos siete días, mañana o tarde según la hora del taller) y **Mantenimientos** (avisos vencidos, por vencer y próximos, sin contar los pospuestos). El mecánico ve solo los gráficos de órdenes: la API no le envía montos ni agenda.',
+        },
+        {
+          kind: 'tip',
+          text: 'Los autitos de las tarjetas son decorativos: el del elevador acompaña a “En trabajo”, el de la llave a “Esperando repuestos” y el que anda a “Listas para entregar”. Si tu sistema tiene activado reducir el movimiento, quedan quietos.',
+        },
+      ],
+    },
+    {
       id: 'refresh',
       title: 'Actualizar y solucionar errores',
       blocks: [
