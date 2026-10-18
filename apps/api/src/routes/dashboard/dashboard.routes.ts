@@ -14,10 +14,35 @@ const vehicle = z.object({
   plate: z.string().nullable(),
 });
 const customer = z.object({ id: z.string(), name: z.string() });
+const stats = z.object({
+  weeks: z.array(
+    z.object({
+      weekStart: z.string(),
+      opened: z.number(),
+      delivered: z.number(),
+      revenue: z.number().nullable(),
+    })
+  ),
+  workload: z.array(
+    z.object({
+      bucket: z.enum(['0-2', '3-7', '8-14', '15+']),
+      inProgress: z.number(),
+      waitingParts: z.number(),
+    })
+  ),
+  agenda: z
+    .array(z.object({ date: z.string(), morning: z.number(), afternoon: z.number() }))
+    .nullable(),
+  maintenance: z
+    .object({ overdue: z.number(), due: z.number(), upcoming: z.number() })
+    .nullable(),
+  mix: z.object({ labor: z.number(), parts: z.number() }).nullable(),
+});
 const summary = z.object({
   generatedAt: z.string(),
   today: z.string(),
   timezone: z.string(),
+  stats,
   counts: z.object({
     openOrders: z.number(),
     inProgressOrders: z.number(),
@@ -92,14 +117,12 @@ export function createDashboardRoutes(
 ): OpenAPIHono<AuthEnv> {
   const routes = createApiRouter<AuthEnv>();
   routes.use('*', requireAuth(authService));
-  routes.openapi(getDashboard, async (context) =>
-    context.json(
-      {
-        success: true as const,
-        data: await dashboardService.getSummary(context.get('auth').shopId),
-      },
+  routes.openapi(getDashboard, async (context) => {
+    const { shopId, role } = context.get('auth');
+    return context.json(
+      { success: true as const, data: await dashboardService.getSummary(shopId, role) },
       200
-    )
-  );
+    );
+  });
   return routes;
 }

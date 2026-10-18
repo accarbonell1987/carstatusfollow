@@ -5,7 +5,21 @@ import type { AppointmentRepository } from '../appointments/appointment.reposito
 import type { RepairJobRepository } from '../repair-jobs/repair-job.repository.js';
 import type { ServiceOrderRepository } from '../service-orders/service-order.repository.js';
 
+/** What the week and workload figures are built from: one row per order, no joins. */
+export interface OrderActivity {
+  status: ServiceOrderStatus;
+  openedAt: Date;
+  deliveredAt: Date | null;
+  total: number;
+}
+
 export interface DashboardRepository {
+  /** Every open order, plus the ones opened or delivered since `since`. */
+  orderActivity(shopId: string, since: Date): Promise<OrderActivity[]>;
+  /** Line totals by kind of the orders delivered since `since`. */
+  deliveredItemTotals(shopId: string, since: Date): Promise<{ labor: number; parts: number }>;
+  /** When each confirmed visit between `start` and `end` happens. */
+  confirmedVisits(shopId: string, start: Date, end: Date): Promise<Date[]>;
   orders(
     shopId: string,
     status: ServiceOrderStatus,
@@ -29,6 +43,73 @@ export class DashboardListRepository implements DashboardRepository {
     private readonly appointmentRepository: AppointmentRepository,
     private readonly repairRepository: RepairJobRepository
   ) {}
+
+  private async *allOrders(shopId: string): AsyncIterable<ServiceOrderSummary> {
+    const pageSize = 32;
+    for (let page = 1; ; page++) {
+      const batch = await this.ordersRepository.list(shopId, { page, pageSize });
+      yield* batch.data;
+      if (page * pageSize >= batch.total) {
+        return;
+      }
+    }
+  }
+
+  async orderActivity(shopId: string, since: Date) {
+    const activity: OrderActivity[] = [];
+    for await (const row of this.allOrders(shopId)) {
+      const order = await this.ordersRepository.findById(shopId, row.id);
+      if (!order) {
+        continue;
+      }
+      const isOpen = ['received', 'in_progress', 'waiting_parts'].includes(order.status);
+      const deliveredSince = order.deliveredAt !== null && order.deliveredAt >= since;
+      if (isOpen || order.openedAt >= since || deliveredSince) {
+        activity.push({
+          status: order.status,
+          openedAt: order.openedAt,
+          deliveredAt: order.deliveredAt,
+          total: order.total,
+        });
+      }
+    }
+    return activity;
+  }
+
+  async deliveredItemTotals(shopId: string, since: Date) {
+    const totals = { labor: 0, parts: 0 };
+    for await (const row of this.allOrders(shopId)) {
+      const order = await this.ordersRepository.findById(shopId, row.id);
+      if (order?.status !== 'delivered' || !order.deliveredAt || order.deliveredAt < since) {
+        continue;
+      }
+      for (const item of order.items) {
+        totals[item.kind === 'labor' ? 'labor' : 'parts'] += item.lineTotal;
+      }
+    }
+    return totals;
+  }
+
+  async confirmedVisits(shopId: string, start: Date, end: Date) {
+    const pageSize = 32;
+    const visits: Date[] = [];
+    for (let page = 1; ; page++) {
+      const batch = await this.appointmentRepository.list(shopId, {
+        view: 'upcoming',
+        startOfToday: start,
+        page,
+        pageSize,
+      });
+      for (const row of batch.data) {
+        if (row.scheduledAt !== null && row.scheduledAt >= start && row.scheduledAt < end) {
+          visits.push(row.scheduledAt);
+        }
+      }
+      if (page * pageSize >= batch.total) {
+        return visits;
+      }
+    }
+  }
 
   async orders(shopId: string, status: ServiceOrderStatus, limit: number, oldest = false) {
     const pageSize = 32;

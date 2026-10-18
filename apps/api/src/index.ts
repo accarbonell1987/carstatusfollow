@@ -168,7 +168,8 @@ const app = createApp({
   authService,
   dashboardService: new DashboardService(
     new DashboardPrismaRepository(prisma, repairJobRepository),
-    shopRepository
+    shopRepository,
+    maintenanceDueService
   ),
   customerService: new CustomerService(customerRepository, serviceOrderRepository),
   vehicleService: new VehicleService(

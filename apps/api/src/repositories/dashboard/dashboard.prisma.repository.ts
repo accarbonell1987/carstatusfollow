@@ -12,6 +12,42 @@ export class DashboardPrismaRepository implements DashboardRepository {
     private readonly repairs: RepairJobRepository
   ) {}
 
+  async orderActivity(shopId: string, since: Date) {
+    const rows = await this.database.serviceOrder.findMany({
+      where: {
+        shopId,
+        OR: [
+          { status: { in: ['received', 'in_progress', 'waiting_parts'] } },
+          { openedAt: { gte: since } },
+          { deliveredAt: { gte: since } },
+        ],
+      },
+      select: { status: true, openedAt: true, deliveredAt: true, total: true },
+    });
+    return rows.map((row) => ({ ...row, total: row.total.toNumber() }));
+  }
+
+  async deliveredItemTotals(shopId: string, since: Date) {
+    const groups = await this.database.serviceOrderItem.groupBy({
+      by: ['kind'],
+      where: { shopId, serviceOrder: { status: 'delivered', deliveredAt: { gte: since } } },
+      _sum: { lineTotal: true },
+    });
+    const totals = { labor: 0, parts: 0 };
+    for (const group of groups) {
+      totals[group.kind === 'labor' ? 'labor' : 'parts'] = group._sum.lineTotal?.toNumber() ?? 0;
+    }
+    return totals;
+  }
+
+  async confirmedVisits(shopId: string, start: Date, end: Date) {
+    const rows = await this.database.appointment.findMany({
+      where: { shopId, status: 'confirmed', scheduledAt: { gte: start, lt: end } },
+      select: { scheduledAt: true },
+    });
+    return rows.flatMap((row) => (row.scheduledAt === null ? [] : [row.scheduledAt]));
+  }
+
   async orders(shopId: string, status: ServiceOrderStatus, limit: number, oldest = false) {
     const where = { shopId, status };
     const [total, rows] = await Promise.all([

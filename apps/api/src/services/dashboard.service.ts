@@ -1,11 +1,22 @@
 import { startOfDayIn } from '../domain/appointment.js';
-import type { DashboardCustomer, DashboardVehicle, DashboardSummary } from '../domain/dashboard.js';
-import { addDays, calendarDateIn } from '../domain/maintenance.js';
+import { orderAgeBuckets } from '../domain/dashboard.js';
+import type {
+  DashboardCustomer,
+  DashboardStats,
+  DashboardVehicle,
+  DashboardSummary,
+  OrderAgeBucket,
+} from '../domain/dashboard.js';
+import { addDays, calendarDateIn, daysBetween } from '../domain/maintenance.js';
+import type { CalendarDate } from '../domain/maintenance.js';
 import { describeRepairJob } from '../domain/repair-job.js';
 import type { RepairJob } from '../domain/repair-job.js';
 import { NotFoundError } from '../errors.js';
-import type { DashboardRepository } from '../repositories/dashboard/index.js';
+import type { MembershipRole } from '../generated/prisma/client.js';
+import type { DashboardRepository, OrderActivity } from '../repositories/dashboard/index.js';
 import type { ShopRepository } from '../repositories/shops/shop.repository.js';
+
+import type { MaintenanceDueService } from './maintenance-due.service.js';
 
 const projectVehicle = ({ id, make, model, plate }: DashboardVehicle): DashboardVehicle => ({
   id,
@@ -15,14 +26,86 @@ const projectVehicle = ({ id, make, model, plate }: DashboardVehicle): Dashboard
 });
 const projectCustomer = ({ id, name }: DashboardCustomer): DashboardCustomer => ({ id, name });
 
+const WEEKS = 8;
+
+/** The Monday of the week `date` falls in. */
+function mondayOf(date: CalendarDate): CalendarDate {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return addDays(date, -((weekday + 6) % 7));
+}
+
+function hourIn(instant: Date, timezone: string): number {
+  return Number(
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone, hourCycle: 'h23', hour: '2-digit' })
+      .formatToParts(instant)
+      .find((part) => part.type === 'hour')?.value ?? '0'
+  );
+}
+
+function ageBucket(days: number): OrderAgeBucket {
+  if (days <= 2) {
+    return '0-2';
+  }
+  if (days <= 7) {
+    return '3-7';
+  }
+  if (days <= 14) {
+    return '8-14';
+  }
+  return '15+';
+}
+
+/** Pure: weeks and workload from the activity rows, in the shop's calendar. */
+export function buildOrderStats(
+  activity: OrderActivity[],
+  today: CalendarDate,
+  timezone: string,
+  firstMonday: CalendarDate,
+  withRevenue: boolean
+): Pick<DashboardStats, 'weeks' | 'workload'> {
+  const weeks = Array.from({ length: WEEKS }, (_, index) => ({
+    weekStart: addDays(firstMonday, index * 7),
+    opened: 0,
+    delivered: 0,
+    revenue: withRevenue ? 0 : null,
+  }));
+  const workload = orderAgeBuckets.map((bucket) => ({ bucket, inProgress: 0, waitingParts: 0 }));
+  const weekOf = (instant: Date) =>
+    weeks[Math.floor(daysBetween(firstMonday, calendarDateIn(instant, timezone)) / 7)];
+  for (const order of activity) {
+    const openedWeek = weekOf(order.openedAt);
+    if (openedWeek) {
+      openedWeek.opened++;
+    }
+    const deliveredWeek =
+      order.status === 'delivered' && order.deliveredAt ? weekOf(order.deliveredAt) : undefined;
+    if (deliveredWeek) {
+      deliveredWeek.delivered++;
+      if (deliveredWeek.revenue !== null) {
+        deliveredWeek.revenue += order.total;
+      }
+    }
+    if (order.status === 'in_progress' || order.status === 'waiting_parts') {
+      const age = daysBetween(calendarDateIn(order.openedAt, timezone), today);
+      const row = workload.find((entry) => entry.bucket === ageBucket(age));
+      if (row) {
+        row[order.status === 'in_progress' ? 'inProgress' : 'waitingParts']++;
+      }
+    }
+  }
+  return { weeks, workload };
+}
+
 export class DashboardService {
   constructor(
     private readonly repository: DashboardRepository,
     private readonly shops: ShopRepository,
+    private readonly maintenance: Pick<MaintenanceDueService, 'list'>,
     private readonly now: () => Date = () => new Date()
   ) {}
 
-  async getSummary(shopId: string): Promise<DashboardSummary> {
+  /** The role decides which figures come back: money for the owner, none of the agenda for the mechanic. */
+  async getSummary(shopId: string, role: MembershipRole): Promise<DashboardSummary> {
     const generatedAt = this.now();
     const shop = await this.shops.findProfile(shopId);
     if (!shop) {
@@ -32,14 +115,55 @@ export class DashboardService {
     const today = calendarDateIn(generatedAt, timezone);
     const start = startOfDayIn(today, timezone);
     const end = startOfDayIn(addDays(today, 1), timezone);
-    const [received, inProgress, waiting, finished, pending, agenda] = await Promise.all([
-      this.repository.orders(shopId, 'received', 8, true),
-      this.repository.orders(shopId, 'in_progress', 8, true),
-      this.repository.orders(shopId, 'waiting_parts', 8, true),
-      this.repository.orders(shopId, 'finished', 1),
-      this.repository.appointments(shopId, 'pending', start, end, 8),
-      this.repository.appointments(shopId, 'upcoming', start, end, 8),
-    ]);
+    const firstMonday = addDays(mondayOf(today), -(WEEKS - 1) * 7);
+    const since = startOfDayIn(firstMonday, timezone);
+    const isOwner = role === 'owner';
+    const seesAgenda = role !== 'mechanic';
+    const [received, inProgress, waiting, finished, pending, agenda, activity, mix, visits, dues] =
+      await Promise.all([
+        this.repository.orders(shopId, 'received', 8, true),
+        this.repository.orders(shopId, 'in_progress', 8, true),
+        this.repository.orders(shopId, 'waiting_parts', 8, true),
+        this.repository.orders(shopId, 'finished', 1),
+        this.repository.appointments(shopId, 'pending', start, end, 8),
+        this.repository.appointments(shopId, 'upcoming', start, end, 8),
+        this.repository.orderActivity(shopId, since),
+        isOwner ? this.repository.deliveredItemTotals(shopId, since) : null,
+        seesAgenda
+          ? this.repository.confirmedVisits(
+              shopId,
+              start,
+              startOfDayIn(addDays(today, 7), timezone)
+            )
+          : null,
+        // ponytail: one page covers any real shop; paginate if a shop ever tracks thousands of reminders.
+        seesAgenda ? this.maintenance.list(shopId, { view: 'all', page: 1, pageSize: 5000 }) : null,
+      ]);
+    const stats: DashboardStats = {
+      ...buildOrderStats(activity, today, timezone, firstMonday, isOwner),
+      agenda:
+        visits === null
+          ? null
+          : Array.from({ length: 7 }, (_, index) => {
+              const date = addDays(today, index);
+              const ofDay = visits.filter((visit) => calendarDateIn(visit, timezone) === date);
+              const morning = ofDay.filter((visit) => hourIn(visit, timezone) < 12).length;
+              return { date, morning, afternoon: ofDay.length - morning };
+            }),
+      maintenance:
+        dues === null
+          ? null
+          : dues.data.reduce(
+              (counts, due) => {
+                if (!due.snoozed) {
+                  counts[due.status]++;
+                }
+                return counts;
+              },
+              { overdue: 0, due: 0, upcoming: 0 }
+            ),
+      mix,
+    };
     const overdue: RepairJob[] = [];
     const paused: RepairJob[] = [];
     const repairs: RepairJob[] = [];
@@ -159,6 +283,7 @@ export class DashboardService {
       generatedAt: generatedAt.toISOString(),
       today,
       timezone,
+      stats,
       counts: {
         openOrders: received.total + inProgress.total + waiting.total,
         inProgressOrders: inProgress.total,

@@ -237,6 +237,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
         repairJobRepository
       ),
       shopRepository,
+      maintenanceDueService,
       now
     ),
     customerService: new CustomerService(customerRepository, serviceOrderRepository),

@@ -43,6 +43,32 @@ describe('GET /api/dashboard', () => {
     });
   });
 
+  it('keeps money and the agenda figures away from roles that may not see them', async () => {
+    const fixture = await createTestApp({ now: () => new Date('2026-10-15T12:00:00Z') });
+    const owner = await fixture.signInAs('owner@shop-1.test');
+    const desk = await fixture.signInAs('desk@shop-1.test');
+    const mechanic = await fixture.signInAs('mechanic@shop-1.test');
+    interface Stats {
+      stats: { weeks: { revenue: number | null }[] } & Record<
+        'mix' | 'agenda' | 'maintenance' | 'workload',
+        unknown
+      >;
+    }
+    const ownerStats = ((await owner('GET', '/api/dashboard')).body.data as Stats).stats;
+    const deskStats = ((await desk('GET', '/api/dashboard')).body.data as Stats).stats;
+    const mechanicStats = ((await mechanic('GET', '/api/dashboard')).body.data as Stats).stats;
+    expect(ownerStats.weeks).toHaveLength(8);
+    expect(ownerStats.weeks[0]?.revenue).toBe(0);
+    expect(ownerStats.mix).toEqual({ labor: 0, parts: 0 });
+    expect(ownerStats.agenda).toHaveLength(7);
+    expect(deskStats.weeks[0]?.revenue).toBeNull();
+    expect(deskStats.mix).toBeNull();
+    expect(deskStats.maintenance).toEqual({ overdue: 0, due: 0, upcoming: 0 });
+    expect(mechanicStats.agenda).toBeNull();
+    expect(mechanicStats.maintenance).toBeNull();
+    expect(mechanicStats.workload).toHaveLength(4);
+  });
+
   it('orders >40 tied cases deterministically, counts beyond limits and projects only DTO fields', async () => {
     const fixture = await createTestApp({ now: () => new Date('2026-10-15T12:00:00Z') });
     const owner = await fixture.signInAs('owner@shop-1.test');
