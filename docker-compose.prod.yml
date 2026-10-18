@@ -88,6 +88,8 @@ services:
       STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID}
       STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY}
       PORTAL_URL: ${PUBLIC_URL}
+      # Shop logos in emails and the portal load from here, through Caddy.
+      PUBLIC_API_URL: ${PUBLIC_URL}/api
       MAIL_SMTP_URL: ${MAIL_SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-CarStatus <no-reply@carstatus.local>}
       # Read only by `node dist/scripts/seed.js`, which creates the first shop.

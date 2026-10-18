@@ -33,7 +33,13 @@ export const ProfileResponseSchema = z
     success: z.literal(true),
     data: z.object({
       user: z.object({ id: z.string(), email: z.string(), name: z.string() }),
-      shop: z.object({ id: z.string(), name: z.string(), slug: z.string(), currency: z.string() }),
+      shop: z.object({
+        id: z.string(),
+        name: z.string(),
+        slug: z.string(),
+        currency: z.string(),
+        logoUrl: z.string().nullable(),
+      }),
       role: RoleSchema,
     }),
   })

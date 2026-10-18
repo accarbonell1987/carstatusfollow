@@ -22,7 +22,7 @@ import { createRepairTemplateRoutes } from './routes/repair-templates/repair-tem
 import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/service-order-photos.routes.js';
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
-import { createShopRoutes } from './routes/shop/shop.routes.js';
+import { createShopLogoRoutes, createShopRoutes } from './routes/shop/shop.routes.js';
 import { createStaffRoutes } from './routes/staff/staff.routes.js';
 import { createVehicleCatalogRoutes } from './routes/vehicle-catalog/vehicle-catalog.routes.js';
 import { createVehicleHistoryRoutes } from './routes/vehicle-history/vehicle-history.routes.js';
@@ -132,6 +132,7 @@ export function createApp({
   app.route('/api/account', createAccountRoutes(accountService, authService));
   app.route('/api/staff', createStaffRoutes(staffService, authService));
   app.route('/api/shop', createShopRoutes(shopService, authService));
+  app.route('/api/shop-logos', createShopLogoRoutes(shopService));
   app.route('/api/customers', createCustomerRoutes(customerService, authService));
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));
   app.route('/api/vehicles', createVehicleHistoryRoutes(vehicleHistoryService, authService));

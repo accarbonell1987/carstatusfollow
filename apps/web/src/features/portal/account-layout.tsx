@@ -45,6 +45,7 @@ function AccountFrame({ children }: { children: React.ReactNode }) {
     <>
       <PortalHeader
         title={overview.shop.name}
+        logoUrl={overview.shop.logoUrl}
         onSignOut={() => {
           void signOut();
         }}

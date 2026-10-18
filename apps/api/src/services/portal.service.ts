@@ -64,8 +64,11 @@ export class PortalService {
         slogan: shop.slogan,
         address: shop.address,
         phone: shop.phone,
+        email: shop.email,
+        website: shop.website,
         location: shop.location,
         currency: shop.currency,
+        logoUrl: shop.logoUrl,
       },
       customer: { name: customer.name },
       vehicles: await Promise.all(

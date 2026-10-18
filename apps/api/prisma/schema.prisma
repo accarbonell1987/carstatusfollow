@@ -29,6 +29,10 @@ model Shop {
   slogan                 String?
   address                String?
   phone                  String?
+  email                  String?
+  website                String?
+  // The logo file in photo storage (shops/{id}/logo/...); emails and the portal link to it.
+  logoKey                String?             @map("logo_key")
   latitude               Float?
   longitude              Float?
   distanceUnit           String              @default("km") @map("distance_unit")

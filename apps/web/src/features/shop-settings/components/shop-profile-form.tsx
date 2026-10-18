@@ -9,10 +9,16 @@ import {
   FieldDescription,
   FieldLabel,
   Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@core/ui';
 import type { SyntheticEvent } from 'react';
 
-import type { ShopFormData } from '../shop-settings.types';
+import { currencyOptions, timezoneOptions, withCurrent } from '../shop-settings.constants';
+import { isValidEmail, type ShopFormData } from '../shop-settings.types';
 
 import { LocationMap } from '@/components';
 import { FormActions } from '@/shared/components';
@@ -30,11 +36,38 @@ interface ShopProfileFormProps {
 }
 
 const fields = [
-  { key: 'name', label: 'Nombre', placeholder: 'Taller Ejemplo' },
-  { key: 'slogan', label: 'Slogan', placeholder: 'Todo en un solo lugar' },
-  { key: 'address', label: 'Dirección', placeholder: 'Calle 123 casi Otra' },
-  { key: 'phone', label: 'Teléfono', placeholder: '0981 123-456' },
-] as const satisfies readonly { key: keyof ShopFormData; label: string; placeholder: string }[];
+  { key: 'name', label: 'Nombre', placeholder: 'Taller Ejemplo', type: 'text' },
+  { key: 'slogan', label: 'Slogan', placeholder: 'Todo en un solo lugar', type: 'text' },
+  { key: 'address', label: 'Dirección', placeholder: 'Calle 123 casi Otra', type: 'text' },
+  { key: 'phone', label: 'Teléfono', placeholder: '0981 123-456', type: 'tel' },
+  { key: 'email', label: 'Email de contacto', placeholder: 'hola@taller.com', type: 'email' },
+  { key: 'website', label: 'Sitio web', placeholder: 'taller.com', type: 'url' },
+] as const satisfies readonly {
+  key: keyof ShopFormData;
+  label: string;
+  placeholder: string;
+  type: string;
+}[];
+
+const selects = [
+  {
+    key: 'currency',
+    label: 'Moneda',
+    options: currencyOptions,
+    description: 'Cómo se escriben los montos de órdenes, reparaciones y el PDF.',
+  },
+  {
+    key: 'timezone',
+    label: 'Zona horaria',
+    options: timezoneOptions,
+    description: 'La hora de los turnos en los emails y el día de hoy en el tablero.',
+  },
+] as const satisfies readonly {
+  key: keyof ShopFormData;
+  label: string;
+  options: readonly { value: string; label: string }[];
+  description: string;
+}[];
 
 export function ShopProfileForm({
   formData,
@@ -56,19 +89,21 @@ export function ShopProfileForm({
       <CardHeader>
         <CardTitle>Lo que ven tus clientes</CardTitle>
         <CardDescription>
-          Aparece en el portal de clientes y en el historial en PDF.
+          Aparece en el portal de clientes, al pie de los emails y en el historial en PDF.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {fields.map(({ key, label, placeholder }) => (
+          {fields.map(({ key, label, placeholder, type }) => (
             <Field key={key}>
               <FieldLabel htmlFor={`shop-${key}`}>{label}</FieldLabel>
               <Input
                 id={`shop-${key}`}
+                type={type}
                 value={formData[key]}
                 placeholder={placeholder}
                 disabled={isReadOnly}
+                aria-invalid={key === 'email' && !isValidEmail(formData.email)}
                 onChange={(event) => {
                   onFormChange?.({ ...formData, [key]: event.target.value });
                 }}
@@ -100,6 +135,30 @@ export function ShopProfileForm({
               label={formData.name}
             />
           ) : null}
+          {selects.map(({ key, label, options, description }) => (
+            <Field key={key}>
+              <FieldLabel htmlFor={`shop-${key}`}>{label}</FieldLabel>
+              <Select
+                value={formData[key]}
+                disabled={isReadOnly}
+                onValueChange={(value) => {
+                  onFormChange?.({ ...formData, [key]: value });
+                }}
+              >
+                <SelectTrigger id={`shop-${key}`}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {withCurrent(options, formData[key]).map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldDescription>{description}</FieldDescription>
+            </Field>
+          ))}
           {isReadOnly ? null : (
             <FormActions>
               <Button type="submit" disabled={isSaving || !isValid}>

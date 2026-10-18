@@ -147,7 +147,7 @@ describe('AuthService', () => {
     it('returns the user, shop and role', async () => {
       const profile: Profile = {
         user: { id: 'user-1', email: 'owner@example.com', name: 'Owner' },
-        shop: { id: 'shop-1', name: 'Taller', slug: 'taller', currency: 'ARS' },
+        shop: { id: 'shop-1', name: 'Taller', slug: 'taller', currency: 'ARS', logoUrl: null },
         role: 'owner',
       };
       repository.profiles.push(profile);

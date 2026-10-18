@@ -39,7 +39,7 @@ export function PortalVehicleCodePage() {
 
   return (
     <>
-      <PortalHeader title={summary.shop.name} />
+      <PortalHeader title={summary.shop.name} logoUrl={summary.shop.logoUrl} />
       <main className="px-4">
         {isRequested ? (
           <PortalMessage

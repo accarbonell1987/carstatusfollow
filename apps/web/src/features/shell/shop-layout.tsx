@@ -70,6 +70,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
     <div className="bg-muted/30 flex min-h-screen flex-col">
       <ShopHeader
         shopName={profile.shop.name}
+        shopLogoUrl={profile.shop.logoUrl}
         userName={profile.user.name}
         userEmail={profile.user.email}
         roleLabel={roleLabels[profile.role]}

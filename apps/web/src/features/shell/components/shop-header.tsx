@@ -1,5 +1,5 @@
 import { Button, cn, Kbd } from '@core/ui';
-import { CircleHelpIcon, SearchIcon, WrenchIcon } from 'lucide-react';
+import { CircleHelpIcon, SearchIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import type { NavigationGroup } from '../shell.types';
@@ -8,8 +8,12 @@ import { DesktopNavigation } from './desktop-navigation';
 import { MobileNavigation } from './mobile-navigation';
 import { UserMenu } from './user-menu';
 
+import { ShopBrand } from '@/shared/components';
+
 interface ShopHeaderProps {
   shopName: string;
+  /** Shown next to the name once the owner uploads one. */
+  shopLogoUrl: string | null;
   userName: string;
   userEmail: string;
   roleLabel: string;
@@ -28,6 +32,7 @@ interface ShopHeaderProps {
 
 export function ShopHeader({
   shopName,
+  shopLogoUrl,
   userName,
   userEmail,
   roleLabel,
@@ -45,8 +50,7 @@ export function ShopHeader({
       <div className="container mx-auto flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <div className="flex flex-1 items-center gap-2 font-semibold lg:flex-none">
           <MobileNavigation shopName={shopName} groups={groups} activeHref={activeHref} />
-          <WrenchIcon className="text-primary h-5 w-5" />
-          <span>{shopName}</span>
+          <ShopBrand name={shopName} logoUrl={shopLogoUrl} />
         </div>
         <DesktopNavigation groups={groups} activeHref={activeHref} />
         <div className="flex items-center gap-2 text-sm">

@@ -50,7 +50,7 @@ describe('auth routes', () => {
     });
     repository.profiles.push({
       user: { id: 'user-1', email: 'owner@example.com', name: 'Owner' },
-      shop: { id: 'shop-1', name: 'Taller', slug: 'taller', currency: 'ARS' },
+      shop: { id: 'shop-1', name: 'Taller', slug: 'taller', currency: 'ARS', logoUrl: null },
       role: 'owner',
     });
     const authService = new AuthService(repository, {

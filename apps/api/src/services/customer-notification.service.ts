@@ -42,7 +42,7 @@ export class CustomerNotificationService {
       return;
     }
     const link = await portal.shareLink(shopId, customer.id);
-    const context = { shopName: shop.name, customerName: customer.name, portalUrl: link.url };
+    const context = { shop, customerName: customer.name, portalUrl: link.url };
     const stage = repair?.stages.find((candidate) => candidate.order?.id === order.id);
     await mailer.send(
       repair && stage
@@ -90,7 +90,7 @@ export class CustomerNotificationService {
     const link = await portal.shareLink(shopId, customer.id);
     await mailer.send(
       appointmentAnsweredMessage(
-        { shopName: shop.name, customerName: customer.name, portalUrl: link.url },
+        { shop, customerName: customer.name, portalUrl: link.url },
         { to: customer.email },
         { ...appointment, status },
         shop.timezone

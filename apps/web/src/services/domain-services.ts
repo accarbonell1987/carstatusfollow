@@ -103,7 +103,7 @@ export function getDomainServices(): DomainServices {
       ),
       shop: createService<ShopResource, never, never, ShopExtensions>(
         '/shop',
-        createShopExtensions
+        createShopExtensions(postForm)
       ),
       customers: createService<Customer, CustomerCreate, CustomerUpdate, CustomerExtensions>(
         '/customers',

@@ -32,7 +32,7 @@ export const VehicleCodeSummaryResponseSchema = z
   .object({
     success: z.literal(true),
     data: z.object({
-      shop: z.object({ name: z.string() }),
+      shop: z.object({ name: z.string(), logoUrl: z.string().nullable() }),
       vehicle: z.object({ make: z.string(), model: z.string() }),
       emailOnFile: z.boolean(),
     }),

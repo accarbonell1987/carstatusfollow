@@ -1,0 +1,40 @@
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+/** The currencies the API accepts (SHOP_CURRENCIES), named the way the owner knows them. */
+export const currencyOptions = [
+  { value: 'ARS', label: 'Peso argentino (ARS)' },
+  { value: 'PYG', label: 'Guaraní (PYG)' },
+  { value: 'UYU', label: 'Peso uruguayo (UYU)' },
+  { value: 'BOB', label: 'Boliviano (BOB)' },
+  { value: 'BRL', label: 'Real (BRL)' },
+  { value: 'CLP', label: 'Peso chileno (CLP)' },
+  { value: 'COP', label: 'Peso colombiano (COP)' },
+  { value: 'PEN', label: 'Sol (PEN)' },
+  { value: 'MXN', label: 'Peso mexicano (MXN)' },
+  { value: 'USD', label: 'Dólar (USD)' },
+  { value: 'EUR', label: 'Euro (EUR)' },
+] as const;
+
+/** The region's timezones, by the city people recognize. */
+export const timezoneOptions = [
+  { value: 'America/Argentina/Buenos_Aires', label: 'Argentina (Buenos Aires)' },
+  { value: 'America/Asuncion', label: 'Paraguay (Asunción)' },
+  { value: 'America/Montevideo', label: 'Uruguay (Montevideo)' },
+  { value: 'America/La_Paz', label: 'Bolivia (La Paz)' },
+  { value: 'America/Sao_Paulo', label: 'Brasil (San Pablo)' },
+  { value: 'America/Santiago', label: 'Chile (Santiago)' },
+  { value: 'America/Bogota', label: 'Colombia (Bogotá)' },
+  { value: 'America/Lima', label: 'Perú (Lima)' },
+  { value: 'America/Mexico_City', label: 'México (Ciudad de México)' },
+  { value: 'Europe/Madrid', label: 'España (Madrid)' },
+] as const;
+
+/** A saved value outside the list still shows as itself, so opening the form never changes it. */
+export function withCurrent(options: readonly SelectOption[], current: string): SelectOption[] {
+  return options.some((option) => option.value === current)
+    ? [...options]
+    : [...options, { value: current, label: current }];
+}

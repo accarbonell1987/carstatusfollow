@@ -1,14 +1,21 @@
 import type { Appointment, AppointmentSlot } from '../domain/appointment.js';
 import type { RepairJob } from '../domain/repair-job.js';
 import type { ServiceOrder, ServiceOrderStatus } from '../domain/service-order.js';
+import type { ShopProfile } from '../domain/shop.js';
 import { formatMoney } from '../lib/money.js';
 
 import type { MailMessage } from './mailer.js';
 
 // Customers read these, so the copy is Spanish like the web UI (see the project CLAUDE.md).
 
+/** What an email shows of the shop: its logo on top, its contact details at the bottom. */
+export type MailShop = Pick<
+  ShopProfile,
+  'name' | 'logoUrl' | 'address' | 'phone' | 'email' | 'website'
+>;
+
 export interface CustomerMessageContext {
-  shopName: string;
+  shop: MailShop;
   customerName: string;
   /** A portal link that signs the customer in. */
   portalUrl: string;
@@ -18,14 +25,16 @@ type Recipient = Pick<MailMessage, 'to'>;
 
 /** The answer to "send me the link" from the QR sticker page. */
 export function portalLinkMessage(
-  { shopName, customerName, portalUrl }: CustomerMessageContext,
+  { shop, customerName, portalUrl }: CustomerMessageContext,
   { to }: Recipient
 ): MailMessage {
+  const shopName = shop.name;
   const lines = [
     `Hola ${customerName}:`,
     `Este es tu acceso al historial de tus vehículos en ${shopName}. Ahí ves el estado de cada visita, lo que se hizo y los próximos services.`,
   ];
   return compose({
+    shop,
     to,
     subject: `Tu acceso a ${shopName}`,
     lines,
@@ -65,11 +74,12 @@ const statusCopy: Record<NotifiedOrderStatus, { subject: string; line: string }>
 };
 
 export function orderStatusMessage(
-  { shopName, customerName, portalUrl }: CustomerMessageContext,
+  { shop, customerName, portalUrl }: CustomerMessageContext,
   { to }: Recipient,
   order: OrderForMessage,
   currency: string
 ): MailMessage {
+  const shopName = shop.name;
   const vehicle = `${order.vehicle.make} ${order.vehicle.model}`;
   const copy = statusCopy[order.status];
   const lines = [`Hola ${customerName}:`, copy.line.replace('{vehicle}', describeVehicle(order))];
@@ -79,6 +89,7 @@ export function orderStatusMessage(
     );
   }
   return compose({
+    shop,
     to,
     subject: `${copy.subject.replace('{vehicle}', vehicle)} · ${shopName}`,
     lines,
@@ -92,7 +103,7 @@ export function orderStatusMessage(
  * so the customer reads where the whole job stands and not only this visit.
  */
 export function repairStageMessage(
-  { shopName, customerName, portalUrl }: CustomerMessageContext,
+  { shop, customerName, portalUrl }: CustomerMessageContext,
   { to }: Recipient,
   job: Pick<
     RepairJob,
@@ -102,6 +113,7 @@ export function repairStageMessage(
   status: NotifiedOrderStatus,
   currency: string
 ): MailMessage {
+  const shopName = shop.name;
   const index = job.stages.findIndex((stage) => stage.id === stageId);
   const stage = job.stages[index];
   const vehicle = describeVehicle(job);
@@ -146,6 +158,7 @@ export function repairStageMessage(
   }
 
   return compose({
+    shop,
     to,
     subject: `${subject} · ${shopName}`,
     lines,
@@ -166,11 +179,12 @@ const slotCopy: Record<AppointmentSlot, string> = {
 };
 
 export function appointmentAnsweredMessage(
-  { shopName, customerName, portalUrl }: CustomerMessageContext,
+  { shop, customerName, portalUrl }: CustomerMessageContext,
   { to }: Recipient,
   appointment: AnsweredAppointment,
   timezone: string
 ): MailMessage {
+  const shopName = shop.name;
   const vehicle = describeVehicle(appointment);
   const lines = [`Hola ${customerName}:`];
   let subject: string;
@@ -193,6 +207,7 @@ export function appointmentAnsweredMessage(
     lines.push('Si querés, pedí otro día desde el portal.');
   }
   return compose({
+    shop,
     to,
     subject: `${subject} · ${shopName}`,
     lines,
@@ -229,6 +244,7 @@ function describeVehicle({
 }
 
 interface Composition {
+  shop: MailShop;
   to: string;
   subject: string;
   lines: string[];
@@ -236,16 +252,43 @@ interface Composition {
   footer: string;
 }
 
+/** How to reach the shop, one detail per line; only what the owner filled in. */
+function contactLines(shop: MailShop): string[] {
+  return [shop.address, shop.phone, shop.email, shop.website].filter(
+    (detail): detail is string => detail !== null
+  );
+}
+
+/**
+ * The logo heads the email when the shop has one; otherwise its name does. Clients that block
+ * images show the alt text, which is the name too.
+ */
+function brandHtml(shop: MailShop): string {
+  const name = escapeHtml(shop.name);
+  if (!shop.logoUrl) {
+    return `<p style="margin:0 0 24px;font-size:20px;font-weight:bold">${name}</p>`;
+  }
+  return `<p style="margin:0 0 24px"><img src="${escapeHtml(shop.logoUrl)}" alt="${name}" style="display:block;max-width:200px;max-height:72px;width:auto;height:auto;border:0"></p>`;
+}
+
+function signatureHtml(shop: MailShop): string {
+  const details = contactLines(shop).map((detail) => `<br>${escapeHtml(detail)}`);
+  return `<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #e4e4e7;color:#52525b;font-size:13px"><strong>${escapeHtml(shop.name)}</strong>${details.join('')}</p>`;
+}
+
 /** The same content as plain text and as minimal HTML with one button. */
-function compose({ to, subject, lines, action, footer }: Composition): MailMessage {
-  const text = [...lines, `${action.label}: ${action.url}`, footer].join('\n\n');
+function compose({ shop, to, subject, lines, action, footer }: Composition): MailMessage {
+  const signature = [shop.name, ...contactLines(shop)].join('\n');
+  const text = [...lines, `${action.label}: ${action.url}`, footer, signature].join('\n\n');
   const paragraphs = lines.map((line) => `<p style="margin:0 0 16px">${escapeHtml(line)}</p>`);
   const html = `<!doctype html>
 <html lang="es"><body style="margin:0;padding:24px;background:#f4f4f5;font-family:Arial,sans-serif;color:#18181b">
 <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:8px;padding:24px;font-size:15px;line-height:1.5">
+${brandHtml(shop)}
 ${paragraphs.join('\n')}
 <p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="background:#18181b;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">${escapeHtml(action.label)}</a></p>
 <p style="margin:0;color:#71717a;font-size:13px">${escapeHtml(footer)}</p>
+${signatureHtml(shop)}
 </div></body></html>`;
   return { to, subject, text, html };
 }

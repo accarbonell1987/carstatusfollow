@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseLocation, toShopContact, toShopFormData } from './shop-settings.types';
+import { withCurrent } from './shop-settings.constants';
+import { isValidEmail, parseLocation, toShopFormData, toShopSettings } from './shop-settings.types';
 
 const formData = {
   name: 'CBEN Service',
   slogan: 'Todo en un solo lugar',
   address: 'Félix Bogado 545 casi Haití',
   phone: '0974 110-217',
+  email: 'hola@cben.com.py',
+  website: 'cben.com.py',
   location: '-25.30401914925887, -57.631874731940364',
+  currency: 'PYG',
+  timezone: 'America/Asuncion',
 };
 
 describe('shop settings form', () => {
@@ -27,28 +32,41 @@ describe('shop settings form', () => {
     expect(parseLocation('-25.3, 190')).toBeUndefined();
   });
 
-  it('builds the payload, and none while the name or the point is wrong', () => {
-    expect(toShopContact(formData)).toEqual({
+  it('accepts a blank email or a whole one', () => {
+    expect(isValidEmail('')).toBe(true);
+    expect(isValidEmail(' hola@cben.com.py ')).toBe(true);
+    expect(isValidEmail('hola@')).toBe(false);
+    expect(isValidEmail('hola@cben')).toBe(false);
+  });
+
+  it('builds the payload, and none while the name, the email or the point is wrong', () => {
+    expect(toShopSettings(formData)).toEqual({
       ...formData,
       location: { latitude: -25.30401914925887, longitude: -57.631874731940364 },
     });
-    expect(toShopContact({ ...formData, location: '' })).toMatchObject({ location: null });
-    expect(toShopContact({ ...formData, name: ' ' })).toBeNull();
-    expect(toShopContact({ ...formData, location: '-25.3' })).toBeNull();
+    expect(toShopSettings({ ...formData, location: '' })).toMatchObject({ location: null });
+    expect(toShopSettings({ ...formData, name: ' ' })).toBeNull();
+    expect(toShopSettings({ ...formData, email: 'hola@' })).toBeNull();
+    expect(toShopSettings({ ...formData, location: '-25.3' })).toBeNull();
   });
 
   it('round-trips a saved shop into the form', () => {
     const shop = {
       ...formData,
       location: { latitude: -25.30401914925887, longitude: -57.631874731940364 },
-      currency: 'PYG',
-      timezone: 'America/Asuncion',
+      logoUrl: null,
     };
 
     expect(toShopFormData(shop)).toEqual(formData);
-    expect(toShopFormData({ ...shop, slogan: null, location: null })).toMatchObject({
-      slogan: '',
-      location: '',
-    });
+    expect(
+      toShopFormData({ ...shop, slogan: null, email: null, website: null, location: null })
+    ).toMatchObject({ slogan: '', email: '', website: '', location: '' });
+  });
+
+  it('keeps a saved value the list does not have', () => {
+    const options = [{ value: 'ARS', label: 'Peso argentino (ARS)' }];
+
+    expect(withCurrent(options, 'ARS')).toEqual(options);
+    expect(withCurrent(options, 'GBP')).toEqual([...options, { value: 'GBP', label: 'GBP' }]);
   });
 });

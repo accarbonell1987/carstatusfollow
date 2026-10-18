@@ -47,6 +47,6 @@ export interface AuthContext {
 
 export interface Profile {
   user: { id: string; email: string; name: string };
-  shop: { id: string; name: string; slug: string; currency: string };
+  shop: { id: string; name: string; slug: string; currency: string; logoUrl: string | null };
   role: MembershipRole;
 }

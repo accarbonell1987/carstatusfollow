@@ -1,12 +1,13 @@
 import {
   DeleteObjectsCommand,
   GetObjectCommand,
+  NoSuchKey,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
-import type { PhotoStorage } from './photo-storage.js';
+import type { PhotoStorage, StoredFile } from './photo-storage.js';
 
 export interface S3PhotoStorageOptions {
   /** Empty for AWS itself; the account URL for R2; http://localhost:9000 for MinIO. */
@@ -55,6 +56,27 @@ export class S3PhotoStorage implements PhotoStorage {
         ContentType: contentType,
       })
     );
+  }
+
+  async get(key: string): Promise<StoredFile | null> {
+    try {
+      const object = await this.client.send(
+        new GetObjectCommand({ Bucket: this.options.bucket, Key: key })
+      );
+      if (!object.Body) {
+        return null;
+      }
+      return {
+        body: await object.Body.transformToByteArray(),
+        contentType: object.ContentType ?? 'application/octet-stream',
+      };
+    } catch (error) {
+      // A missing file is an answer, not a failure: the caller turns it into a 404.
+      if (error instanceof NoSuchKey) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   urlFor(key: string): Promise<string> {
