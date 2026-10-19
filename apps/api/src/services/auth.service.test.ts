@@ -147,6 +147,16 @@ describe('AuthService (core-platform IAM tokens)', () => {
         }),
     ],
     ['a token that is not a JWT', () => Promise.resolve('opaque-token')],
+    [
+      'a token that never expires',
+      () =>
+        iam.signAccessToken({
+          sub: 'iam-ana',
+          tenantUuid: 'tenant-1',
+          tenantSlug: 'centro',
+          expiresIn: null,
+        }),
+    ],
   ])('rejects %s without touching the shop', async (_label, makeToken) => {
     const context = await service.authenticate(await makeToken());
 

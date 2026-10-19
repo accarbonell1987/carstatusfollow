@@ -4,6 +4,8 @@ import type { PrismaClient } from '../../generated/prisma/client.js';
 
 import type { AuthRepository } from './auth.repository.js';
 
+type Transaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+
 export class AuthPrismaRepository implements AuthRepository {
   constructor(
     private readonly database: PrismaClient,
@@ -19,30 +21,19 @@ export class AuthPrismaRepository implements AuthRepository {
   }
 
   /**
-   * One transaction, so two first requests racing for the same tenant cannot leave half a
-   * shop. A shop or a user from before the IAM is linked rather than duplicated: the shop by
-   * the tenant slug it was seeded with, the user by email.
+   * One transaction, so a first request never leaves half a shop. The shop is found only by
+   * tenant id: a shop is never linked to a tenant by its slug, because the IAM lets whoever
+   * signs up first pick a slug, and that would hand them a shop with someone else's
+   * customers. A shop seeded before its tenant is linked by the seed (SEED_TENANT_ID).
    */
   provisionMember(member: NewMember): Promise<MemberRecord & { isNewShop: boolean }> {
     return this.database.$transaction(async (transaction) => {
       const linked = await transaction.shop.findUnique({ where: { tenantId: member.tenantId } });
       const { shop, isNewShop } = linked
         ? { shop: linked, isNewShop: false }
-        : await this.linkOrCreateShop(transaction, member);
+        : { shop: await this.createShop(transaction, member), isNewShop: true };
 
-      const email = member.email.toLowerCase();
-      const existingUser =
-        (await transaction.user.findUnique({ where: { iamUserId: member.iamUserId } })) ??
-        (await transaction.user.findUnique({ where: { email } }));
-      const user = existingUser
-        ? await transaction.user.update({
-            where: { id: existingUser.id },
-            data: { iamUserId: member.iamUserId },
-          })
-        : await transaction.user.create({
-            data: { iamUserId: member.iamUserId, email, name: member.name },
-          });
-
+      const user = await this.findOrCreateUser(transaction, member);
       await transaction.membership.upsert({
         where: { userId_shopId: { userId: user.id, shopId: shop.id } },
         update: { role: member.role },
@@ -81,24 +72,39 @@ export class AuthPrismaRepository implements AuthRepository {
     };
   }
 
-  private async linkOrCreateShop(
-    transaction: Parameters<Parameters<PrismaClient['$transaction']>[0]>[0],
-    member: NewMember
-  ) {
-    const bySlug = await transaction.shop.findUnique({ where: { slug: member.tenantSlug } });
-    if (bySlug?.tenantId === null) {
-      const shop = await transaction.shop.update({
-        where: { id: bySlug.id },
-        data: { tenantId: member.tenantId },
-      });
-      return { shop, isNewShop: false };
-    }
-    // A slug already taken by another tenant's shop gets the tenant id appended: slugs are
-    // unique here but the IAM only guarantees uniqueness among its own tenants.
-    const slug = bySlug ? `${member.tenantSlug}-${member.tenantId.slice(0, 8)}` : member.tenantSlug;
-    const shop = await transaction.shop.create({
+  private async createShop(transaction: Transaction, member: NewMember) {
+    // Slugs are unique here but the IAM only guarantees that among its own tenants, so a
+    // taken one gets the tenant id appended.
+    const isSlugTaken =
+      (await transaction.shop.findUnique({ where: { slug: member.tenantSlug } })) !== null;
+    const slug = isSlugTaken
+      ? `${member.tenantSlug}-${member.tenantId.slice(0, 8)}`
+      : member.tenantSlug;
+    return transaction.shop.create({
       data: { tenantId: member.tenantId, name: member.shopName, slug },
     });
-    return { shop, isNewShop: true };
+  }
+
+  /**
+   * One local account per IAM user. IAM emails are unique per tenant, not globally, so an
+   * email only links an account from before the IAM (no iamUserId yet); otherwise the same
+   * address in another tenant is another person and gets its own account.
+   */
+  private async findOrCreateUser(transaction: Transaction, member: NewMember) {
+    const email = member.email.toLowerCase();
+    const byIamUser = await transaction.user.findUnique({ where: { iamUserId: member.iamUserId } });
+    if (byIamUser) {
+      return byIamUser;
+    }
+    const legacy = await transaction.user.findFirst({ where: { email, iamUserId: null } });
+    if (legacy) {
+      return transaction.user.update({
+        where: { id: legacy.id },
+        data: { iamUserId: member.iamUserId },
+      });
+    }
+    return transaction.user.create({
+      data: { iamUserId: member.iamUserId, email, name: member.name },
+    });
   }
 }

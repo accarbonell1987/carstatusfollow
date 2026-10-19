@@ -1,9 +1,10 @@
 /**
  * Creates a shop ahead of its tenant, with the suggested starter catalog (prices at 0,
- * plans off). People sign in through the core-platform IAM: the first sign-in of the
- * tenant whose slug matches this shop's links them, and its users join from there. A
- * tenant without a seeded shop gets one created on its first sign-in instead.
- * Idempotent: running it again leaves an existing shop and its catalog alone.
+ * plans off), and links it to a core-platform tenant when SEED_TENANT_ID is given (the
+ * tenant uuid from the IAM backoffice). Linking is only ever done here, by someone who
+ * knows which tenant owns the shop: never by matching slugs at sign-in. A tenant without
+ * a seeded shop gets one created on its first sign-in instead.
+ * Idempotent: running it again leaves the catalog alone; it only (re)sets the tenant link.
  *
  *   pnpm --filter @app/api db:seed
  */
@@ -18,6 +19,10 @@ import { StarterCatalogService } from '../services/starter-catalog.service.js';
 const SeedSchema = z.object({
   CARSTATUS_DATABASE_URL: z.string().min(1),
   SEED_SHOP_NAME: z.string().min(1),
+  SEED_TENANT_ID: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().uuid().optional()
+  ),
 });
 
 function toSlug(name: string): string {
@@ -37,8 +42,8 @@ async function seed(): Promise<void> {
   const isNewShop = (await prisma.shop.findUnique({ where: { slug } })) === null;
   const shop = await prisma.shop.upsert({
     where: { slug },
-    update: {},
-    create: { name: settings.SEED_SHOP_NAME, slug },
+    update: settings.SEED_TENANT_ID ? { tenantId: settings.SEED_TENANT_ID } : {},
+    create: { name: settings.SEED_SHOP_NAME, slug, tenantId: settings.SEED_TENANT_ID ?? null },
   });
   if (isNewShop) {
     // Only on creation: a shop that already exists may have deleted entries on purpose.
@@ -52,7 +57,9 @@ async function seed(): Promise<void> {
   await prisma.$disconnect();
 
   console.log(
-    `Shop "${shop.name}" (${shop.slug}) is ready; it links to the IAM tenant with that slug.`
+    shop.tenantId
+      ? `Shop "${shop.name}" (${shop.slug}) is ready for tenant ${shop.tenantId}.`
+      : `Shop "${shop.name}" (${shop.slug}) is ready; set SEED_TENANT_ID to link it to its tenant.`
   );
 }
 

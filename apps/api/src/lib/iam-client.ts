@@ -30,7 +30,12 @@ export function createAccessTokenVerifier({
   issuer: string;
 }): (token: string) => Promise<IamClaims | null> {
   return async (token) => {
-    const payload = await jwtVerify<AccessTokenPayload>(token, keySet, { issuer }).then(
+    const payload = await jwtVerify<AccessTokenPayload>(token, keySet, {
+      issuer,
+      algorithms: ['RS256'],
+      // Without these a token missing exp would never expire.
+      requiredClaims: ['exp', 'sub', 'jti'],
+    }).then(
       (result) => result.payload,
       () => null
     );

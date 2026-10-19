@@ -98,8 +98,10 @@ services:
       IAM_JWT_ISSUER: ${IAM_JWT_ISSUER:?set IAM_JWT_ISSUER}
       # Same secret as core-platform: the IAM sends it on /api/internal and expects it back.
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?set INTERNAL_API_TOKEN}
-      # Read only by `node dist/scripts/seed.js`, which creates a shop ahead of its tenant.
+      # Read only by `node dist/scripts/seed.js`, which creates a shop ahead of its tenant
+      # and links it to SEED_TENANT_ID (the tenant uuid in the IAM).
       SEED_SHOP_NAME: ${SEED_SHOP_NAME:-}
+      SEED_TENANT_ID: ${SEED_TENANT_ID:-}
     depends_on:
       postgres:
         condition: service_healthy

@@ -14,3 +14,9 @@ CREATE UNIQUE INDEX "shops_tenant_id_key" ON "shops"("tenant_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "users_iam_user_id_key" ON "users"("iam_user_id");
+
+-- DropIndex: the IAM keeps emails unique per tenant, so one address can be two people.
+DROP INDEX "users_email_key";
+
+-- CreateIndex
+CREATE INDEX "users_email_idx" ON "users"("email");

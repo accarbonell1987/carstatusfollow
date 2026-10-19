@@ -73,7 +73,8 @@ model User {
   // The core-platform IAM user (JWT `sub`). Sign-in lives there; this row keeps the
   // per-shop links (memberships, who uploaded a photo) the rest of the schema needs.
   iamUserId     String?             @unique @map("iam_user_id")
-  email         String              @unique
+  // Not unique: the IAM keeps emails unique per tenant, so one address can be two people.
+  email         String
   name          String
   // Only accounts created before the IAM took over sign-in have one.
   passwordHash  String?             @map("password_hash")
@@ -84,6 +85,7 @@ model User {
   photos        ServiceOrderPhoto[]
   vehiclePhotos VehiclePhoto[]
 
+  @@index([email])
   @@map("users")
 }
 

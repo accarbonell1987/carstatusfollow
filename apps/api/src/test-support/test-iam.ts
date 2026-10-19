@@ -14,7 +14,8 @@ export interface TestTokenClaims {
   tenantSlug: string;
   role?: string | undefined;
   productRoles?: Record<string, string[]> | undefined;
-  expiresIn?: string | undefined;
+  /** `null` signs a token with no `exp` at all. */
+  expiresIn?: string | null | undefined;
   issuer?: string | undefined;
 }
 
@@ -26,7 +27,7 @@ export async function createTestIam() {
 
   const signAccessToken = (claims: TestTokenClaims) => {
     tokenCount += 1;
-    return new SignJWT({
+    const token = new SignJWT({
       tenant_uuid: claims.tenantUuid,
       tenant_id: claims.tenantSlug,
       role: claims.role ?? 'User',
@@ -36,9 +37,11 @@ export async function createTestIam() {
       .setSubject(claims.sub)
       .setJti(`token-${String(tokenCount)}`)
       .setIssuer(claims.issuer ?? TEST_IAM_ISSUER)
-      .setIssuedAt()
-      .setExpirationTime(claims.expiresIn ?? '15m')
-      .sign(privateKey);
+      .setIssuedAt();
+    if (claims.expiresIn !== null) {
+      token.setExpirationTime(claims.expiresIn ?? '15m');
+    }
+    return token.sign(privateKey);
   };
 
   return {
