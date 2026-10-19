@@ -46,7 +46,7 @@ export function HelpTopicPage() {
       <div className="flex items-center gap-3">
         <Icon className="text-primary h-8 w-8 shrink-0" />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{topic.title}</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{topic.title}</h1>
           <p className="text-muted-foreground text-sm">{topic.summary}</p>
         </div>
       </div>

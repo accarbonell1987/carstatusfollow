@@ -30,7 +30,7 @@ export function ShopSettingsPage() {
       <div className="mb-8 flex items-center gap-3">
         <StoreIcon className="text-primary h-8 w-8" />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Taller</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Taller</h1>
           <p className="text-muted-foreground text-sm">
             Cómo se presenta el taller, cómo llegar y cómo cobra.
           </p>

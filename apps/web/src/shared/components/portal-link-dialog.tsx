@@ -52,7 +52,7 @@ export function PortalLinkDialog({
         }
       }}
     >
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Link del portal para {customer?.name}</DialogTitle>
           <DialogDescription>

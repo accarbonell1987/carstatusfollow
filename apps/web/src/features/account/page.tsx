@@ -27,7 +27,7 @@ export function AccountPage() {
       <div className="mb-8 flex items-center gap-3">
         <CircleUserIcon className="text-primary h-8 w-8" />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Mi cuenta</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Mi cuenta</h1>
           <p className="text-muted-foreground text-sm">
             {roleLabels[profile.role]} en {profile.shop.name}. El rol lo cambia el dueño.
           </p>

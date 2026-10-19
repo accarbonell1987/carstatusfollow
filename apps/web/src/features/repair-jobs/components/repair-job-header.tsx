@@ -86,7 +86,7 @@ export function RepairJobHeader({
           </StatusBadge>
         </div>
         <div className="flex flex-col gap-1">
-          <h1 className="text-3xl leading-none font-bold tracking-tight uppercase">
+          <h1 className="text-2xl leading-none font-bold tracking-tight uppercase sm:text-3xl">
             {describeRepairVehicle(job.vehicle)}
           </h1>
           <p className="text-lg font-medium">{job.title}</p>

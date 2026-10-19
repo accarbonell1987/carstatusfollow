@@ -97,8 +97,10 @@ function RepairJobsList() {
         error={loadError}
         onClearError={actions.clearError}
         searchInput={
-          <div className="flex flex-1 flex-wrap gap-2">
+          // On a phone the search takes its own row and the filter shares the next with the count.
+          <div className="contents sm:flex sm:flex-1 sm:flex-wrap sm:gap-2">
             <SearchInput
+              className="basis-full sm:basis-auto"
               value={state.search}
               onChange={actions.setSearch}
               placeholder="Número, patente, vehículo, cliente o trabajo"
@@ -110,7 +112,10 @@ function RepairJobsList() {
                 changeStatusFilter(value as RepairStatusFilter);
               }}
             >
-              <SelectTrigger className="w-44" aria-label="Filtrar por estado">
+              <SelectTrigger
+                className="flex-1 sm:w-44 sm:flex-none"
+                aria-label="Filtrar por estado"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

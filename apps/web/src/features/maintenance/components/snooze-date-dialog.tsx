@@ -44,7 +44,7 @@ export function SnoozeDateDialog({ due, today, onConfirm, onClose }: SnoozeDateD
         }
       }}
     >
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-sm">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Posponer recordatorio</DialogTitle>

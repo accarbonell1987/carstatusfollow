@@ -28,7 +28,7 @@ export function OrderBoardColumn({
 
   return (
     <section
-      className="bg-muted/50 flex min-w-64 flex-1 flex-col gap-2 rounded-lg p-2"
+      className="bg-muted/50 flex w-[85%] shrink-0 snap-start flex-col gap-2 rounded-lg p-2 sm:w-auto sm:min-w-64 sm:flex-1 sm:shrink"
       aria-label={statusLabels[column.status]}
     >
       <header className="flex items-center justify-between px-1 py-1">

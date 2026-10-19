@@ -30,7 +30,7 @@ export function MaintenancePage() {
         <div className="flex items-center gap-3">
           <CalendarClockIcon className="text-primary h-8 w-8" />
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Mantenimiento</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Mantenimiento</h1>
             <p className="text-muted-foreground text-sm">
               Qué vehículos tienen el service vencido o cerca, para llamar al cliente.
             </p>

@@ -72,7 +72,7 @@ export function ConfirmAppointmentDialog({
         }
       }}
     >
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{isMoving ? 'Cambiar la hora del turno' : 'Confirmar turno'}</DialogTitle>

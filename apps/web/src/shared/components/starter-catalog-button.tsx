@@ -58,7 +58,7 @@ export function StarterCatalogButton({
           }
         }}
       >
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Cargar catálogo sugerido</DialogTitle>
             <DialogDescription>

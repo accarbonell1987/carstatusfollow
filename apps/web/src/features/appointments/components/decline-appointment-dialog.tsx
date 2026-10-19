@@ -53,7 +53,7 @@ export function DeclineAppointmentDialog({
         }
       }}
     >
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{isConfirmed ? 'Cancelar el turno' : 'Rechazar el pedido'}</DialogTitle>
