@@ -2,13 +2,12 @@ import { RocketIcon } from 'lucide-react';
 
 import type { HelpTopic } from '../help.types';
 
-import { routes } from '@/shared';
-
-/** Signing in, the three roles and the person's own account. Mirrors usePermissions. */
+/** Signing in through the hub, the three roles and the person's own account. Mirrors usePermissions. */
 export const gettingStartedTopic: HelpTopic = {
   slug: 'getting-started',
   title: 'Primeros pasos',
-  summary: 'Cómo entrar, qué puede hacer cada rol, cómo buscar y cómo cambiar tu contraseña.',
+  summary:
+    'Cómo entrar desde Corehub, qué puede hacer cada rol, cómo buscar y dónde está tu cuenta.',
   icon: RocketIcon,
   sections: [
     {
@@ -18,14 +17,13 @@ export const gettingStartedTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'Abrí el sistema en el navegador: anda en la compu, en una tablet o en el celular.',
-            'Escribí tu **Email** y tu **Contraseña**.',
-            'Tocá **Ingresar**. Arriba vas a ver el nombre del taller y las secciones. En el celular las secciones están en el menú **☰**, arriba a la izquierda, junto con **Ayuda**, **Mi cuenta** y **Cerrar sesión**.',
+            'Entrá a **Corehub** con tu cuenta de la organización: anda en la compu, en una tablet o en el celular.',
+            'Abrí **CarStatus** desde tus aplicaciones. Arriba vas a ver el nombre del taller y las secciones. En el celular las secciones están en el menú **☰**, arriba a la izquierda, junto con **Ayuda** y **Mi cuenta**.',
           ],
         },
         {
           kind: 'paragraph',
-          text: 'Para cerrar la sesión tocá el círculo con tus iniciales, arriba a la derecha, y elegí **Cerrar sesión** (en el celular también está al final del menú **☰**). Hacelo siempre en una compu que usan varias personas.',
+          text: 'La sesión es la de Corehub: para salir, cerrá la sesión desde Corehub. Hacelo siempre en una compu que usan varias personas.',
         },
         {
           kind: 'tip',
@@ -33,7 +31,7 @@ export const gettingStartedTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'No hay registro abierto: la cuenta te la crea el dueño del taller desde **Equipo**. Si no tenés usuario o no te acordás la contraseña, pedíselo a él.',
+          text: 'La cuenta te la crea el administrador de tu organización invitándote desde Corehub. Si no tenés usuario o no te acordás la contraseña, recuperala desde la pantalla de entrada de Corehub o pedile ayuda a él.',
         },
       ],
     },
@@ -51,7 +49,7 @@ export const gettingStartedTopic: HelpTopic = {
             {
               term: 'Dueño',
               description:
-                'Puede todo: además de lo de recepción, fija los precios de **Servicios** y **Repuestos**, arma los planes de mantenimiento, carga los datos del **Taller**, maneja el **Equipo** y borra clientes y vehículos.',
+                'Puede todo: además de lo de recepción, fija los precios de **Servicios** y **Repuestos**, arma los planes de mantenimiento, carga los datos del **Taller**, y borra clientes y vehículos.',
             },
             {
               term: 'Recepción',
@@ -91,21 +89,9 @@ export const gettingStartedTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Arriba a la derecha está el círculo con tus iniciales. Tocalo: muestra tu nombre, tu email, tu rol y el taller, y desde ahí entrás a **Mi cuenta**. En el celular también está al final del menú **☰**.',
-        },
-        {
-          kind: 'steps',
-          items: [
-            'En **Tus datos** cambiá el **Nombre** o el **Email** y tocá **Guardar datos**. Si cambiás el email, la próxima vez entrás con el nuevo.',
-            'En **Contraseña** escribí la **Contraseña actual**, la **Contraseña nueva** (al menos 8 caracteres) y repetila. Tocá **Cambiar contraseña**.',
-          ],
-        },
-        {
-          kind: 'tip',
-          text: 'Al cambiar la contraseña se cierran tus sesiones en los otros dispositivos; en el que estás seguís adentro. Si trabajás en más de un taller con la misma cuenta, el nombre, el email y la contraseña valen para todos.',
+          text: 'Tu cuenta es la de Corehub. Arriba a la derecha está el círculo con tus iniciales: muestra tu nombre, tu email, tu rol y el taller, y **Mi cuenta** te lleva a tu perfil en Corehub, donde cambiás tus datos y tu contraseña. En el celular también está al final del menú **☰**.',
         },
       ],
-      links: [{ href: routes.account, label: 'Ir a Mi cuenta' }],
     },
   ],
 };

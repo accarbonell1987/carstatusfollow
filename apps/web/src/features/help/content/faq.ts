@@ -37,22 +37,9 @@ export const faqTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'En la pantalla de entrada no hay "olvidé mi contraseña": te la resetea el dueño.',
-        },
-        {
-          kind: 'steps',
-          items: [
-            'El dueño entra a **Equipo**, toca **…** en tu fila y elige **Nueva contraseña**.',
-            'Escribe una contraseña nueva de al menos 8 caracteres y toca **Cambiar contraseña**.',
-            'Entrás con esa contraseña y la cambiás por una tuya desde **Mi cuenta**.',
-          ],
-        },
-        {
-          kind: 'tip',
-          text: 'Si tu cuenta también se usa en otro taller, el dueño no la puede cambiar (dice **Contraseña: la cambia la persona**). El dueño tampoco puede resetear la suya desde Equipo: la cambia en Mi cuenta.',
+          text: 'Tu contraseña es la de Corehub: recuperala desde la pantalla de entrada de Corehub con **Olvidé mi contraseña**. Si no te llega el mail, pedile ayuda al administrador de tu organización.',
         },
       ],
-      links: [{ href: routes.staff, label: 'Ir a Equipo' }],
     },
     {
       id: 'link-expired',
@@ -70,7 +57,7 @@ export const faqTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Tu rol no habilita esa acción. Mirá qué puede cada rol en Primeros pasos y, si corresponde, pedile al dueño que te lo cambie en **Equipo**.',
+          text: 'Tu rol no habilita esa acción. Mirá qué puede cada rol en Primeros pasos y, si corresponde, pedile al administrador de tu organización que te lo cambie en Corehub.',
         },
       ],
       links: [{ href: `${routes.helpTopic('getting-started')}#roles`, label: 'Ver los roles' }],

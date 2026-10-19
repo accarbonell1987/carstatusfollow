@@ -1,11 +1,7 @@
 import { createServicesStore } from '@core/core/react';
 import { createCoreServices } from '@core/core/services';
 
-import {
-  createBrowserTokenStorage,
-  createPortalTokenStorage,
-  createSessionAuthStrategy,
-} from './api';
+import { createHubAuthStrategy, createPortalTokenStorage, hubSession } from './api';
 import { resolveApiUrl } from './api-url';
 
 // ─── Auth strategy ─────────────────────────────────────
@@ -19,15 +15,16 @@ const baseUrl = resolveApiUrl(
   typeof window === 'undefined' ? undefined : window.location.hostname
 );
 
-/** Shop staff session issued by apps/api. See ./api/session-auth-strategy.ts. */
-const sessionAuthStrategy = createSessionAuthStrategy({ baseUrl });
+/** Staff sign in through the core-platform hub, which hands the IAM token over. See ./api/hub-session.ts. */
+const hubAuthStrategy = createHubAuthStrategy({ session: hubSession });
 
 // ─── Core services ─────────────────────────────────────
 
+// No storage: the token lives in memory, because the hub is its owner and re-sends it on
+// every load. Keeping a copy in localStorage would outlive a sign-out made in the hub.
 const coreServices = createCoreServices({
-  auth: { type: 'custom', strategy: sessionAuthStrategy },
+  auth: { type: 'custom', strategy: hubAuthStrategy },
   baseUrl,
-  storage: createBrowserTokenStorage(),
   storagePrefix: 'carstatus',
 });
 
@@ -78,4 +75,4 @@ const portalClient = {
 
 export const { store, useServices, useServicesStore } = createServicesStore();
 
-export { coreServices, portalClient, portalTokenStorage, sessionAuthStrategy };
+export { coreServices, hubSession, portalClient, portalTokenStorage };

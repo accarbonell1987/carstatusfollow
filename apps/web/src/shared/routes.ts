@@ -1,6 +1,5 @@
 export const routes = {
   home: '/',
-  signIn: '/sign-in',
   customers: '/customers',
   vehicles: '/vehicles',
   /** One vehicle: its details and its photos. */
@@ -23,8 +22,6 @@ export const routes = {
   maintenance: '/maintenance',
   maintenancePlans: '/maintenance/plans',
   appointments: '/appointments',
-  staff: '/staff',
-  account: '/account',
   /** How to use the system and the shop's procedures, for staff. */
   help: '/help',
   helpTopic: (slug: string) => `/help/${encodeURIComponent(slug)}`,

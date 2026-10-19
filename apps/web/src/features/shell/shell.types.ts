@@ -12,8 +12,6 @@ export interface NavigationItem {
   icon: LucideIcon;
   /** A count worth a look, such as requests waiting for an answer. */
   badge?: number | undefined;
-  /** Shown only to owners; the API refuses everybody else anyway. */
-  isOwnerOnly?: boolean | undefined;
 }
 
 export interface NavigationGroup {
@@ -23,22 +21,21 @@ export interface NavigationGroup {
 }
 
 interface VisibleGroupsOptions {
-  canManageStaff: boolean;
   /** Badge counts keyed by item href. */
   badges: Record<string, number>;
 }
 
-/** Drops what the person may not see (and any group left empty) and attaches the badges. */
+/** Attaches the badges, and drops any group left without items. */
 export function getVisibleGroups(
   groups: NavigationGroup[],
-  { canManageStaff, badges }: VisibleGroupsOptions
+  { badges }: VisibleGroupsOptions
 ): NavigationGroup[] {
   return groups
     .map((group) => ({
       ...group,
-      items: group.items
-        .filter((item) => canManageStaff || !item.isOwnerOnly)
-        .map((item) => (item.href in badges ? { ...item, badge: badges[item.href] } : item)),
+      items: group.items.map((item) =>
+        item.href in badges ? { ...item, badge: badges[item.href] } : item
+      ),
     }))
     .filter((group) => group.items.length > 0);
 }

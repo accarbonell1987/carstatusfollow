@@ -10,8 +10,12 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   del IAM de core-platform: la API verifica su JWT RS256 contra el JWKS (`IAM_URL`,
   `IAM_JWT_ISSUER`, `lib/iam-client.ts`). Roles `owner` / `front_desk` / `mechanic`.
 - `apps/web` — Next.js 15 para el personal del taller. Sigue el patrón canónico de
-  `internal/webapp-example`; el login usa una `AuthStrategy` propia en
-  `src/lib/api/` (el escape hatch de §4).
+  `internal/webapp-example`. Corre adentro del hub de core-platform (iframe): el hub
+  manda el token del IAM y el tema por `postMessage` (`src/lib/api/hub-session.ts`,
+  `hub-auth-strategy.ts`, `providers/hub-theme-sync.tsx`) y solo el hub
+  (`NEXT_PUBLIC_HUB_ORIGIN`) puede embeberla (`frame-ancestors`). Mantiene su diseño; del
+  hub toma color y modo claro/oscuro. Mi cuenta y cerrar sesión son del hub. El portal
+  del cliente (`/portal`) sigue standalone con su link mágico.
 
 ## Decisiones del proyecto
 

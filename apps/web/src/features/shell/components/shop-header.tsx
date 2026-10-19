@@ -26,8 +26,6 @@ interface ShopHeaderProps {
   /** null when the screen is not one of the sections. */
   activeHref: string | null;
   onSearchClick: () => void;
-  onSignOut: () => void;
-  isSigningOut: boolean;
 }
 
 export function ShopHeader({
@@ -42,8 +40,6 @@ export function ShopHeader({
   isHelpActive,
   activeHref,
   onSearchClick,
-  onSignOut,
-  isSigningOut,
 }: ShopHeaderProps) {
   return (
     // Sticky so the menu and the search stay at hand while scrolling a long order. On a
@@ -61,8 +57,6 @@ export function ShopHeader({
             helpHref={helpHref}
             isHelpActive={isHelpActive}
             accountHref={accountHref}
-            onSignOut={onSignOut}
-            isSigningOut={isSigningOut}
           />
           <ShopBrand name={shopName} logoUrl={shopLogoUrl} />
         </div>
@@ -104,8 +98,6 @@ export function ShopHeader({
             roleLabel={roleLabel}
             shopName={shopName}
             accountHref={accountHref}
-            onSignOut={onSignOut}
-            isSigningOut={isSigningOut}
           />
         </div>
       </div>

@@ -17,15 +17,17 @@ describe('getErrorMessage', () => {
   });
 
   it('uses the code a ServiceError carries directly', () => {
-    const error = new ServiceError('Invalid', 401, 'INVALID_CREDENTIALS', '/auth/login');
+    const error = new ServiceError('Forbidden', 403, 'ENTITLEMENT_REQUIRED', '/auth/me');
 
-    expect(getErrorMessage(error)).toBe('El email o la contraseña no son correctos.');
+    expect(getErrorMessage(error)).toBe(
+      'Tu organización no tiene CarStatus activo. Revisá el plan o el período de prueba en Corehub.'
+    );
   });
 
   it('falls back by status when the code is unknown', () => {
     const error = createAxiosLikeError(401, { success: false, error: { code: 'SOMETHING_NEW' } });
 
-    expect(getErrorMessage(error)).toBe('Tu sesión terminó. Iniciá sesión de nuevo.');
+    expect(getErrorMessage(error)).toBe('Tu sesión terminó. Volvé a entrar desde Corehub.');
   });
 
   it('explains the vehicle photo rules by code', () => {

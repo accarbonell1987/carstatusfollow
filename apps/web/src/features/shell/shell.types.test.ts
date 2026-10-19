@@ -20,31 +20,15 @@ const findGroup = (groups: NavigationGroup[], id: string): NavigationGroup => {
   return group;
 };
 
-const labelsOf = (groups: NavigationGroup[]) =>
-  groups.map((group) => [group.label, group.items.map((item) => item.label)]);
-
 describe('getVisibleGroups', () => {
-  it('hides owner-only sections from everybody else', () => {
-    const forStaff = getVisibleGroups(navigationGroups, { canManageStaff: false, badges: {} });
-    const forOwner = getVisibleGroups(navigationGroups, { canManageStaff: true, badges: {} });
-
-    expect(labelsOf(forStaff)).toContainEqual(['Administración', ['Taller']]);
-    expect(labelsOf(forOwner)).toContainEqual(['Administración', ['Equipo', 'Taller']]);
-  });
-
-  it('drops a group left with nothing visible', () => {
-    const ownerOnly = findGroup(navigationGroups, 'admin').items.filter((item) => item.isOwnerOnly);
-    const groups = getVisibleGroups([{ id: 'admin', label: 'Administración', items: ownerOnly }], {
-      canManageStaff: false,
-      badges: {},
-    });
-
-    expect(groups).toEqual([]);
+  it('drops a group left with no items', () => {
+    expect(
+      getVisibleGroups([{ id: 'admin', label: 'Administración', items: [] }], { badges: {} })
+    ).toEqual([]);
   });
 
   it('attaches badges to their items and sums them on the group', () => {
     const groups = getVisibleGroups(navigationGroups, {
-      canManageStaff: false,
       badges: { [routes.appointments]: 3 },
     });
     const work = findGroup(groups, 'work');
@@ -65,7 +49,7 @@ describe('getActiveHref', () => {
   });
 
   it('matches nothing outside the navigation', () => {
-    expect(getActiveHref(navigationGroups, routes.account)).toBeNull();
+    expect(getActiveHref(navigationGroups, routes.help)).toBeNull();
   });
 });
 

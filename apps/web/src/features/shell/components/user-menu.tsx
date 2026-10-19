@@ -1,7 +1,8 @@
 /**
  * The signed-in person, top right: an avatar with their initials that opens who they are, in
- * which shop, their account and signing out. Help keeps its own link next to it on wide
- * screens; on a phone it lives in the side menu. Signing out sits last, away from the rest.
+ * which shop and their account. Help keeps its own link next to it on wide screens; on a
+ * phone it lives in the side menu. The account and signing out belong to the core-platform
+ * hub, so "Mi cuenta" opens the hub's profile in the whole window, not in this frame.
  */
 import {
   Avatar,
@@ -14,8 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@core/ui';
-import { CircleUserIcon, LogOutIcon } from 'lucide-react';
-import Link from 'next/link';
+import { CircleUserIcon } from 'lucide-react';
 
 import { getInitials } from '../shell.types';
 
@@ -24,21 +24,11 @@ interface UserMenuProps {
   userEmail: string;
   roleLabel: string;
   shopName: string;
-  /** The signed-in person's own account screen. */
+  /** The signed-in person's own account screen, in the hub. */
   accountHref: string;
-  onSignOut: () => void;
-  isSigningOut: boolean;
 }
 
-export function UserMenu({
-  userName,
-  userEmail,
-  roleLabel,
-  shopName,
-  accountHref,
-  onSignOut,
-  isSigningOut,
-}: UserMenuProps) {
+export function UserMenu({ userName, userEmail, roleLabel, shopName, accountHref }: UserMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -66,15 +56,10 @@ export function UserMenu({
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href={accountHref}>
+          <a href={accountHref} target="_top">
             <CircleUserIcon />
             Mi cuenta
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onSignOut} disabled={isSigningOut}>
-          <LogOutIcon />
-          {isSigningOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
+          </a>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

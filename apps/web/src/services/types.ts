@@ -6,7 +6,6 @@
 import type { CrudService } from '@core/core/services';
 
 import type {
-  AccountExtensions,
   AppointmentExtensions,
   CatalogExtensions,
   CustomerExtensions,
@@ -16,14 +15,12 @@ import type {
   RepairJobExtensions,
   ServiceOrderExtensions,
   SessionExtensions,
-  StaffExtensions,
   ShopExtensions,
   VehicleCatalogExtensions,
   VehicleExtensions,
 } from './extensions';
 
 import type {
-  Account,
   Appointment,
   CatalogResource,
   Customer,
@@ -50,9 +47,6 @@ import type {
   ServiceTypeCreate,
   ServiceTypeUpdate,
   Session,
-  StaffMember,
-  StaffMemberCreate,
-  StaffMemberUpdate,
   ShopResource,
   Vehicle,
   VehicleCatalogResource,
@@ -92,8 +86,4 @@ export interface DomainServices {
   portal: CrudService<PortalResource, never, never> & PortalExtensions;
   /** Visits customers ask for from the portal; the shop answers them. */
   appointments: CrudService<Appointment, never, never> & AppointmentExtensions;
-  /** The shop's team; only owners may call it. */
-  staff: CrudService<StaffMember, StaffMemberCreate, StaffMemberUpdate> & StaffExtensions;
-  /** The signed-in person's own name, email and password. */
-  account: CrudService<Account, never, never> & AccountExtensions;
 }
