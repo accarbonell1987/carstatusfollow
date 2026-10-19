@@ -1,16 +1,20 @@
-import { Badge, Button } from '@core/ui';
-import { ChevronRightIcon, FileDownIcon, PencilIcon, QrCodeIcon, Trash2Icon } from 'lucide-react';
+import { Badge } from '@core/ui';
+import { FileDownIcon, PencilIcon, QrCodeIcon, Trash2Icon } from 'lucide-react';
 
 import { usageUnitShortLabels, vehicleTypeLabels } from '../vehicles.constants';
 import type { Vehicle } from '../vehicles.types';
 
-import { DataTable, type DataTableColumn } from '@/shared/components';
+import { routes } from '@/shared';
+import {
+  DataTable,
+  pickRowActions,
+  type DataTableColumn,
+  type DataTableRowAction,
+} from '@/shared/components';
 
 interface VehiclesTableProps {
   vehicles: Vehicle[];
   isLoading: boolean;
-  /** Opens the vehicle's page, where its photos are. */
-  onOpen: (vehicle: Vehicle) => void;
   onEdit?: ((vehicle: Vehicle) => void) | undefined;
   onDelete?: ((vehicle: Vehicle) => void) | undefined;
   onDownloadHistory: (vehicle: Vehicle) => void;
@@ -22,10 +26,13 @@ interface VehiclesTableProps {
 
 const numberFormat = new Intl.NumberFormat('es-AR');
 
+function describeVehicle(vehicle: Vehicle): string {
+  return `${vehicle.make} ${vehicle.model}`;
+}
+
 export function VehiclesTable({
   vehicles,
   isLoading,
-  onOpen,
   onEdit,
   onDelete,
   onDownloadHistory,
@@ -37,6 +44,7 @@ export function VehiclesTable({
     {
       key: 'plate',
       header: 'Patente',
+      mobile: 'aside',
       render: (vehicle) =>
         vehicle.plate ? (
           <span className="font-mono font-medium">{vehicle.plate}</span>
@@ -47,10 +55,11 @@ export function VehiclesTable({
     {
       key: 'vehicle',
       header: 'Vehículo',
+      mobile: 'title',
       render: (vehicle) => (
         <div className="flex flex-col">
           <span className="font-medium">
-            {vehicle.make} {vehicle.model}
+            {describeVehicle(vehicle)}
             {vehicle.year === null ? '' : ` ${String(vehicle.year)}`}
           </span>
           <span className="text-muted-foreground text-xs">{vehicleTypeLabels[vehicle.type]}</span>
@@ -60,6 +69,7 @@ export function VehiclesTable({
     {
       key: 'owner',
       header: 'Dueño',
+      mobile: 'detail',
       render: (vehicle) => (
         <div className="flex flex-col">
           <span>{vehicle.customer.name}</span>
@@ -73,6 +83,7 @@ export function VehiclesTable({
       key: 'odometer',
       header: 'Uso',
       align: 'right',
+      mobile: 'detail',
       render: (vehicle) => (
         <Badge variant="secondary">
           {numberFormat.format(vehicle.currentOdometer)} {usageUnitShortLabels[vehicle.usageUnit]}
@@ -81,81 +92,59 @@ export function VehiclesTable({
     },
   ];
 
-  columns.push({
-    key: 'actions',
-    header: '',
-    align: 'right',
-    width: 'w-48',
-    render: (vehicle) => (
-      <div className="flex justify-end gap-1">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Descargar historial de ${vehicle.make} ${vehicle.model}`}
-          title="Descargar historial (PDF)"
-          disabled={downloadingId === vehicle.id}
-          onClick={() => {
-            onDownloadHistory(vehicle);
-          }}
-        >
-          <FileDownIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Descargar etiqueta QR de ${vehicle.make} ${vehicle.model}`}
-          title="Etiqueta QR para el portal del cliente (PDF)"
-          disabled={downloadingStickerId === vehicle.id}
-          onClick={() => {
-            onDownloadSticker(vehicle);
-          }}
-        >
-          <QrCodeIcon />
-        </Button>
-        {onEdit ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Editar ${vehicle.make} ${vehicle.model}`}
-            onClick={() => {
+  const getRowActions = (vehicle: Vehicle): DataTableRowAction[] =>
+    pickRowActions(
+      {
+        key: 'history',
+        label: 'Descargar historial',
+        title: 'Descargar historial (PDF)',
+        icon: FileDownIcon,
+        isDisabled: downloadingId === vehicle.id,
+        onSelect: () => {
+          onDownloadHistory(vehicle);
+        },
+      },
+      {
+        key: 'sticker',
+        label: 'Etiqueta QR',
+        title: 'Etiqueta QR para el portal del cliente (PDF)',
+        icon: QrCodeIcon,
+        isDisabled: downloadingStickerId === vehicle.id,
+        onSelect: () => {
+          onDownloadSticker(vehicle);
+        },
+      },
+      onEdit
+        ? {
+            key: 'edit',
+            label: 'Editar',
+            icon: PencilIcon,
+            onSelect: () => {
               onEdit(vehicle);
-            }}
-          >
-            <PencilIcon />
-          </Button>
-        ) : null}
-        {onDelete ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Borrar ${vehicle.make} ${vehicle.model}`}
-            onClick={() => {
+            },
+          }
+        : null,
+      onDelete
+        ? {
+            key: 'delete',
+            label: 'Borrar',
+            icon: Trash2Icon,
+            isDestructive: true,
+            onSelect: () => {
               onDelete(vehicle);
-            }}
-          >
-            <Trash2Icon />
-          </Button>
-        ) : null}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Abrir ${vehicle.make} ${vehicle.model}`}
-          title="Ver vehículo y fotos"
-          onClick={() => {
-            onOpen(vehicle);
-          }}
-        >
-          <ChevronRightIcon />
-        </Button>
-      </div>
-    ),
-  });
+            },
+          }
+        : null
+    );
 
   return (
     <DataTable
       items={vehicles}
       columns={columns}
       getRowKey={(vehicle) => vehicle.id}
+      getRowLabel={(vehicle) => vehicle.plate ?? describeVehicle(vehicle)}
+      getRowHref={(vehicle) => routes.vehicle(vehicle.id)}
+      rowActions={getRowActions}
       loading={isLoading}
       emptyMessage="Todavía no hay vehículos que coincidan."
     />

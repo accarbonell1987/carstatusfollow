@@ -1,20 +1,41 @@
 'use client';
 
-import { Checkbox, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@core/ui';
-import { useCallback, useMemo, type ReactNode } from 'react';
+/**
+ * Every list in the shop: a table on wide screens and, on a phone, one card per row when the
+ * columns say what goes on the card (see `DataTableMobileSlot`). With `getRowHref` the whole
+ * row leads to its detail page, with the arrow (>) at the end as the real link; with
+ * `rowActions` the row's icon actions are buttons on a wide screen and a ⋯ menu on a phone.
+ */
+import {
+  Button,
+  Checkbox,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@core/ui';
+import { ChevronRightIcon } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useMemo, type MouseEvent } from 'react';
 
-export interface DataTableColumn<T> {
-  /** Unique key for the column */
-  key: string;
-  /** Column header label */
-  header: string;
-  /** Width class (e.g., "w-16", "w-32") */
-  width?: string;
-  /** Alignment */
-  align?: 'left' | 'center' | 'right';
-  /** Render function for the cell */
-  render: (item: T) => ReactNode;
-}
+import {
+  getRowClickAction,
+  splitMobileColumns,
+  type DataTableColumn,
+  type DataTableRowAction,
+} from '../data-table';
+
+import { DataTableCards } from './data-table-cards';
+import { RowActionButtons } from './data-table-row-actions';
+
+export type { DataTableColumn, DataTableRowAction } from '../data-table';
+
+/** Clicks on these, inside a row, do their own thing instead of opening the row. */
+const CONTROL_SELECTOR =
+  'a, button, input, select, textarea, label, [role="menuitem"], [role="checkbox"], [role="switch"]';
 
 export interface DataTableProps<T> {
   /** Array of items to display */
@@ -23,6 +44,15 @@ export interface DataTableProps<T> {
   columns: DataTableColumn<T>[];
   /** Key extractor for each item */
   getRowKey: (item: T) => string;
+  /**
+   * Names the row for the arrow, the action buttons and the ⋯ menu, since they only show an
+   * icon: "Abrir AC101ZZ", "Editar · AC101ZZ". Required with `getRowHref` or `rowActions`.
+   */
+  getRowLabel?: ((item: T) => string) | undefined;
+  /** The row's detail page. Makes the whole row clickable and adds the arrow (>). */
+  getRowHref?: ((item: T) => string) | undefined;
+  /** The row's icon actions, such as edit and delete; leave out the ones the person cannot use. */
+  rowActions?: ((item: T) => DataTableRowAction[]) | undefined;
   /** Whether data is loading */
   loading?: boolean;
   /** Message to show when no items */
@@ -41,6 +71,9 @@ export function DataTable<T>({
   items,
   columns,
   getRowKey,
+  getRowLabel = getRowKey,
+  getRowHref,
+  rowActions,
   loading = false,
   emptyMessage = 'No hay resultados.',
   columnCount,
@@ -48,9 +81,17 @@ export function DataTable<T>({
   selectedIds = [],
   onSelectionChange,
 }: DataTableProps<T>) {
-  // Calculate colSpan including checkbox column if selectable
+  const router = useRouter();
+  const slots = useMemo(() => splitMobileColumns(columns), [columns]);
+  // A table whose columns chose nothing for the card keeps the table on a phone too.
+  const hasCards = slots.title.length > 0;
+  const hasActionsColumn = rowActions !== undefined;
+  const hasLinkColumn = getRowHref !== undefined;
+
+  // Calculate colSpan including the checkbox, actions and arrow columns
   const baseColSpan = columnCount ?? columns.length;
-  const colSpan = selectable ? baseColSpan + 1 : baseColSpan;
+  const colSpan =
+    baseColSpan + (selectable ? 1 : 0) + (hasActionsColumn ? 1 : 0) + (hasLinkColumn ? 1 : 0);
 
   // Get all row IDs for the current page
   const allRowIds = useMemo(() => items.map((item) => getRowKey(item)), [items, getRowKey]);
@@ -99,7 +140,26 @@ export function DataTable<T>({
     [onSelectionChange, selectedIds]
   );
 
-  return (
+  // Behaves like a link: Ctrl/Cmd or the middle button open a new tab.
+  const handleRowClick = (event: MouseEvent<HTMLElement>, href: string) => {
+    const { target } = event;
+    const action = getRowClickAction({
+      isOnControl: target instanceof Element && target.closest(CONTROL_SELECTOR) !== null,
+      isInsideRow: target instanceof Node && event.currentTarget.contains(target),
+      hasTextSelection: (window.getSelection()?.toString() ?? '') !== '',
+      button: event.button,
+      isModified: event.ctrlKey || event.metaKey,
+    });
+    if (action === 'open') {
+      router.push(href);
+    } else if (action === 'open-in-new-tab') {
+      window.open(href, '_blank', 'noopener');
+    }
+  };
+
+  const message = loading ? 'Cargando…' : items.length === 0 ? emptyMessage : null;
+
+  const table = (
     <Table>
       <TableHeader>
         <TableRow>
@@ -122,28 +182,36 @@ export function DataTable<T>({
               {column.header}
             </TableHead>
           ))}
+          {hasActionsColumn ? <TableHead className="w-px" /> : null}
+          {hasLinkColumn ? <TableHead className="w-12" /> : null}
         </TableRow>
       </TableHeader>
       <TableBody>
-        {loading ? (
+        {message !== null ? (
           <TableRow>
             <TableCell colSpan={colSpan} className="text-muted-foreground h-32 text-center">
-              Cargando…
-            </TableCell>
-          </TableRow>
-        ) : items.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={colSpan} className="text-muted-foreground h-32 text-center">
-              {emptyMessage}
+              {message}
             </TableCell>
           </TableRow>
         ) : (
           items.map((item) => {
             const rowId = getRowKey(item);
             const isSelected = selectedSet.has(rowId);
+            const href = getRowHref?.(item);
+            const handleClick = href
+              ? (event: MouseEvent<HTMLElement>) => {
+                  handleRowClick(event, href);
+                }
+              : undefined;
 
             return (
-              <TableRow key={rowId} data-state={isSelected ? 'selected' : undefined}>
+              <TableRow
+                key={rowId}
+                data-state={isSelected ? 'selected' : undefined}
+                className={href ? 'cursor-pointer' : undefined}
+                onClick={handleClick}
+                onAuxClick={handleClick}
+              >
                 {selectable && (
                   <TableCell className="w-12">
                     <Checkbox
@@ -163,11 +231,49 @@ export function DataTable<T>({
                     {column.render(item)}
                   </TableCell>
                 ))}
+                {rowActions ? (
+                  <TableCell>
+                    <RowActionButtons actions={rowActions(item)} rowLabel={getRowLabel(item)} />
+                  </TableCell>
+                ) : null}
+                {hasLinkColumn ? (
+                  <TableCell className="text-right">
+                    {href ? (
+                      <Button variant="ghost" size="icon-sm" asChild>
+                        <Link href={href} aria-label={`Abrir ${getRowLabel(item)}`}>
+                          <ChevronRightIcon />
+                        </Link>
+                      </Button>
+                    ) : null}
+                  </TableCell>
+                ) : null}
               </TableRow>
             );
           })
         )}
       </TableBody>
     </Table>
+  );
+
+  if (!hasCards) {
+    return table;
+  }
+
+  return (
+    <>
+      <div className="hidden md:block">{table}</div>
+      <div className="md:hidden">
+        <DataTableCards
+          items={items}
+          slots={slots}
+          getRowKey={getRowKey}
+          getRowLabel={getRowLabel}
+          getRowHref={getRowHref}
+          rowActions={rowActions}
+          onRowClick={handleRowClick}
+          message={message}
+        />
+      </div>
+    </>
   );
 }

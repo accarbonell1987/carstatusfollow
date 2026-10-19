@@ -40,11 +40,13 @@ export function AppointmentsTable({
       key: 'status',
       header: 'Estado',
       width: 'w-32',
+      mobile: 'aside',
       render: (appointment) => <AppointmentStatusBadge status={appointment.status} />,
     },
     {
       key: 'when',
       header: 'Cuándo',
+      mobile: 'title',
       render: (appointment) => (
         <div className="flex flex-col">
           <span className="font-medium">
@@ -63,6 +65,7 @@ export function AppointmentsTable({
     {
       key: 'customer',
       header: 'Cliente',
+      mobile: 'detail',
       render: (appointment) => (
         <div className="flex flex-col">
           <span>{appointment.customer.name}</span>
@@ -84,6 +87,7 @@ export function AppointmentsTable({
     {
       key: 'vehicle',
       header: 'Vehículo',
+      mobile: 'detail',
       render: (appointment) => (
         <Link
           href={routes.vehicleHistory(appointment.vehicle.id)}
@@ -96,6 +100,7 @@ export function AppointmentsTable({
     {
       key: 'reason',
       header: 'Motivo',
+      mobile: 'detail',
       render: (appointment) => (
         <div className="flex max-w-xs flex-col">
           {appointment.serviceType ? <span>{appointment.serviceType.name}</span> : null}
@@ -114,6 +119,7 @@ export function AppointmentsTable({
       key: 'actions',
       header: '',
       align: 'right',
+      mobile: 'footer',
       render: (appointment) => {
         const isOpen = appointment.status === 'requested' || appointment.status === 'confirmed';
         if (!canAnswer || !isOpen) {

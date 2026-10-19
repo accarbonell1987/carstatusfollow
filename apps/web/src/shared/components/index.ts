@@ -11,7 +11,8 @@ export { CrudPageLayout } from './crud-page-layout';
 export type { CrudPageLayoutProps } from './crud-page-layout';
 
 export { DataTable } from './data-table';
-export type { DataTableColumn, DataTableProps } from './data-table';
+export { pickRowActions } from '../data-table';
+export type { DataTableColumn, DataTableProps, DataTableRowAction } from './data-table';
 
 export { SearchPicker } from './search-picker';
 export type { SearchOption, SearchPickerProps } from './search-picker';

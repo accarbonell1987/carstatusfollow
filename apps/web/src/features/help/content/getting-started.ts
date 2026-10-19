@@ -29,6 +29,10 @@ export const gettingStartedTopic: HelpTopic = {
         },
         {
           kind: 'tip',
+          text: 'En las listas de **Órdenes**, **Vehículos**, **Clientes** y **Mantenimiento**, tocar una fila abre su detalle (en **Clientes**, sus órdenes). En el celular cada fila es una tarjeta y sus acciones (editar, borrar, descargar) están en el menú **…**.',
+        },
+        {
+          kind: 'tip',
           text: 'No hay registro abierto: la cuenta te la crea el dueño del taller desde **Equipo**. Si no tenés usuario o no te acordás la contraseña, pedíselo a él.',
         },
       ],

@@ -7,7 +7,7 @@ import { itemKindLabels } from '../service-orders.constants';
 import type { ServiceOrder, ServiceOrderItem } from '../service-orders.types';
 
 import { formatMoney } from '@/shared';
-import { DataTable, type DataTableColumn } from '@/shared/components';
+import { DataTable, type DataTableColumn, type DataTableRowAction } from '@/shared/components';
 
 interface OrderItemsCardProps {
   order: ServiceOrder;
@@ -44,6 +44,7 @@ export function OrderItemsCard({
     {
       key: 'description',
       header: 'Ítem',
+      mobile: 'title',
       render: (item) => (
         <div className="flex flex-col">
           <span className="font-medium">{item.description}</span>
@@ -67,44 +68,32 @@ export function OrderItemsCard({
       key: 'lineTotal',
       header: 'Subtotal',
       align: 'right',
+      mobile: 'aside',
       render: (item) => formatMoney(item.lineTotal, currency),
     },
   ];
 
-  if (isEditable) {
-    columns.push({
-      key: 'actions',
-      header: '',
-      align: 'right',
-      width: 'w-24',
-      render: (item) => (
-        <div className="flex justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Editar ${item.description}`}
-            disabled={isSaving}
-            onClick={() => {
-              onEdit(item);
-            }}
-          >
-            <PencilIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Quitar ${item.description}`}
-            disabled={isSaving}
-            onClick={() => {
-              onRemove(item);
-            }}
-          >
-            <Trash2Icon />
-          </Button>
-        </div>
-      ),
-    });
-  }
+  const getRowActions = (item: ServiceOrderItem): DataTableRowAction[] => [
+    {
+      key: 'edit',
+      label: 'Editar',
+      icon: PencilIcon,
+      isDisabled: isSaving,
+      onSelect: () => {
+        onEdit(item);
+      },
+    },
+    {
+      key: 'remove',
+      label: 'Quitar',
+      icon: Trash2Icon,
+      isDestructive: true,
+      isDisabled: isSaving,
+      onSelect: () => {
+        onRemove(item);
+      },
+    },
+  ];
 
   return (
     <Card>
@@ -122,6 +111,8 @@ export function OrderItemsCard({
           items={order.items}
           columns={columns}
           getRowKey={(item) => item.id}
+          getRowLabel={(item) => item.description}
+          rowActions={isEditable ? getRowActions : undefined}
           loading={false}
           emptyMessage="Todavía no hay trabajos ni repuestos cargados."
         />
