@@ -1,7 +1,6 @@
 'use client';
 
 import { CarIcon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { VehicleFormDialog, VehiclesTable } from './components';
@@ -12,7 +11,6 @@ import { useHistoryDownload } from '@/hooks/use-history-download';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStickerDownload } from '@/hooks/use-sticker-download';
-import { routes } from '@/shared';
 import {
   CrudPageLayout,
   DeleteConfirmationDialog,
@@ -33,7 +31,6 @@ export function VehiclesPage() {
   const { canWriteRecords, canDeleteRecords } = usePermissions();
   const history = useHistoryDownload();
   const sticker = useStickerDownload();
-  const router = useRouter();
   const [isOwnerPickerOpen, setIsOwnerPickerOpen] = useState(false);
   const { customers } = useDomainServices();
   const ownerOptions = useSearchOptions(customers, toOwnerOption, isOwnerPickerOpen);
@@ -91,9 +88,6 @@ export function VehiclesPage() {
         <VehiclesTable
           vehicles={state.items}
           isLoading={state.loading}
-          onOpen={(vehicle) => {
-            router.push(routes.vehicle(vehicle.id));
-          }}
           onEdit={canWriteRecords ? actions.openEdit : undefined}
           onDelete={canDeleteRecords ? actions.openDelete : undefined}
           onDownloadHistory={(vehicle) => {

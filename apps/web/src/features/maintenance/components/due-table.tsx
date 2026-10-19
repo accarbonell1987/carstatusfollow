@@ -1,5 +1,4 @@
 import { PhoneIcon } from 'lucide-react';
-import Link from 'next/link';
 
 import {
   describeDue,
@@ -51,23 +50,19 @@ export function DueTable({
       key: 'status',
       header: 'Estado',
       width: 'w-28',
+      mobile: 'aside',
       render: (due) => <DueStatusBadge status={due.status} />,
     },
     {
       key: 'vehicle',
       header: 'Vehículo',
-      render: (due) => (
-        <Link
-          href={routes.vehicleHistory(due.vehicle.id)}
-          className="font-medium underline-offset-4 hover:underline"
-        >
-          {describeDueVehicle(due.vehicle)}
-        </Link>
-      ),
+      mobile: 'title',
+      render: (due) => <span className="font-medium">{describeDueVehicle(due.vehicle)}</span>,
     },
     {
       key: 'customer',
       header: 'Cliente',
+      mobile: 'footer',
       render: (due) => (
         <div className="flex flex-col">
           <span>{due.customer.name}</span>
@@ -103,6 +98,7 @@ export function DueTable({
     {
       key: 'service',
       header: 'Service',
+      mobile: 'detail',
       render: (due) => (
         <div className="flex flex-col">
           <span>{due.serviceType.name}</span>
@@ -118,6 +114,7 @@ export function DueTable({
     {
       key: 'when',
       header: 'Cuándo',
+      mobile: 'detail',
       render: (due) => (
         <div className="flex flex-col">
           <span>{describeDue(due, usageUnitShortLabels[due.vehicle.usageUnit])}</span>
@@ -133,6 +130,7 @@ export function DueTable({
       key: 'actions',
       header: '',
       width: 'w-12',
+      mobile: 'aside',
       align: 'right',
       render: (due) => (
         <DueActionsMenu
@@ -162,6 +160,8 @@ export function DueTable({
       items={items}
       columns={columns}
       getRowKey={(due) => due.id}
+      getRowLabel={(due) => describeDueVehicle(due.vehicle)}
+      getRowHref={(due) => routes.vehicle(due.vehicle.id)}
       loading={isLoading}
       emptyMessage={emptyMessage}
     />

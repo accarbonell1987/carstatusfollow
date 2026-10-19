@@ -49,7 +49,7 @@ export const customerPortalTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'En **Clientes**, tocá el ícono del link en la fila del cliente. También está el botón **Link del portal** arriba de cada orden.',
+            'En **Clientes**, tocá el ícono del link en la fila del cliente (en el celular, **Link del portal** en el menú **…**). También está el botón **Link del portal** arriba de cada orden.',
             'Se abre una ventana con el link y hasta qué día sirve.',
             'Tocá **Enviar por WhatsApp**: se abre WhatsApp con un mensaje listo y el link. O tocá **Copiar** para pegarlo donde quieras.',
           ],

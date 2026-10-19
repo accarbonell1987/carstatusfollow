@@ -1,38 +1,31 @@
-import { Button } from '@core/ui';
-import { ChevronRightIcon } from 'lucide-react';
-
 import { describeVehicle, type ServiceOrderSummary } from '../service-orders.types';
 
 import { OrderStatusBadge } from './order-status-badge';
 
-import { formatMoney } from '@/shared';
+import { formatMoney, routes } from '@/shared';
 import { DataTable, type DataTableColumn } from '@/shared/components';
 
 interface ServiceOrdersTableProps {
   orders: ServiceOrderSummary[];
   currency: string;
   isLoading: boolean;
-  onOpen: (order: ServiceOrderSummary) => void;
 }
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' });
 
-export function ServiceOrdersTable({
-  orders,
-  currency,
-  isLoading,
-  onOpen,
-}: ServiceOrdersTableProps) {
+export function ServiceOrdersTable({ orders, currency, isLoading }: ServiceOrdersTableProps) {
   const columns: DataTableColumn<ServiceOrderSummary>[] = [
     {
       key: 'number',
       header: 'Nº',
       width: 'w-16',
+      mobile: 'aside',
       render: (order) => <span className="font-mono">#{order.number}</span>,
     },
     {
       key: 'vehicle',
       header: 'Vehículo',
+      mobile: 'title',
       render: (order) => (
         <div className="flex flex-col">
           <span className="font-medium">{describeVehicle(order.vehicle)}</span>
@@ -42,10 +35,16 @@ export function ServiceOrdersTable({
         </div>
       ),
     },
-    { key: 'customer', header: 'Cliente', render: (order) => order.customer.name },
+    {
+      key: 'customer',
+      header: 'Cliente',
+      mobile: 'detail',
+      render: (order) => order.customer.name,
+    },
     {
       key: 'status',
       header: 'Estado',
+      mobile: 'aside',
       render: (order) => <OrderStatusBadge status={order.status} />,
     },
     {
@@ -57,25 +56,8 @@ export function ServiceOrdersTable({
       key: 'total',
       header: 'Total',
       align: 'right',
+      mobile: 'detail',
       render: (order) => formatMoney(order.total, currency),
-    },
-    {
-      key: 'open',
-      header: '',
-      align: 'right',
-      width: 'w-12',
-      render: (order) => (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Abrir orden ${String(order.number)}`}
-          onClick={() => {
-            onOpen(order);
-          }}
-        >
-          <ChevronRightIcon />
-        </Button>
-      ),
     },
   ];
 
@@ -84,6 +66,8 @@ export function ServiceOrdersTable({
       items={orders}
       columns={columns}
       getRowKey={(order) => order.id}
+      getRowLabel={(order) => `orden ${String(order.number)}`}
+      getRowHref={(order) => routes.serviceOrder(order.id)}
       loading={isLoading}
       emptyMessage="Todavía no hay órdenes que coincidan."
     />

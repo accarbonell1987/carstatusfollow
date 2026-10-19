@@ -29,6 +29,7 @@ export function StaffTable({
     {
       key: 'name',
       header: 'Nombre',
+      mobile: 'title',
       render: (member) => (
         <div className="flex items-center gap-2">
           <span className="font-medium">{member.name}</span>
@@ -36,10 +37,11 @@ export function StaffTable({
         </div>
       ),
     },
-    { key: 'email', header: 'Email', render: (member) => member.email },
+    { key: 'email', header: 'Email', mobile: 'detail', render: (member) => member.email },
     {
       key: 'role',
       header: 'Rol',
+      mobile: 'aside',
       render: (member) => <Badge variant="secondary">{roleLabels[member.role]}</Badge>,
     },
     {
@@ -47,6 +49,7 @@ export function StaffTable({
       header: '',
       align: 'right',
       width: 'w-16',
+      mobile: 'aside',
       render: (member) =>
         member.id === currentUserId ? null : (
           <MemberActionsMenu

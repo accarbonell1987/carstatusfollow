@@ -2,7 +2,6 @@
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
 import { ClipboardListIcon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { Suspense, useState } from 'react';
 
 import {
@@ -20,7 +19,6 @@ import { useHistoryDownload } from '@/hooks/use-history-download';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
-import { routes } from '@/shared';
 import { CrudPageLayout, Pagination, SearchInput, SearchPicker } from '@/shared/components';
 import type { Vehicle } from '@/types/entities';
 
@@ -40,7 +38,6 @@ export function ServiceOrdersPage() {
 }
 
 function ServiceOrdersList() {
-  const router = useRouter();
   const { state, loadError, actions, save, isSaving, status, changeStatusFilter, party } =
     useServiceOrders();
   const { canWriteRecords } = usePermissions();
@@ -121,9 +118,6 @@ function ServiceOrdersList() {
           orders={state.items}
           currency={profile.shop.currency}
           isLoading={state.loading}
-          onOpen={(order) => {
-            router.push(routes.serviceOrder(order.id));
-          }}
         />
       </CrudPageLayout>
 

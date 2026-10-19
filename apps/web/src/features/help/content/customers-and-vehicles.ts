@@ -59,7 +59,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Para ver o sumar fotos después, tocá **Ver vehículo y fotos** en la fila del vehículo. Se puede borrar cualquier foto menos la última: todo vehículo queda siempre con al menos una. El cliente las ve en el portal.',
+          text: 'Para ver o sumar fotos después, tocá la fila del vehículo (o la flecha **>** del final) para abrir su ficha. Se puede borrar cualquier foto menos la última: todo vehículo queda siempre con al menos una. El cliente las ve en el portal.',
         },
         {
           kind: 'tip',
@@ -89,7 +89,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
         {
           kind: 'list',
           items: [
-            'En **Vehículos**, el ícono de documento de cada fila descarga el **historial en PDF**, con los datos del taller, para mandárselo al cliente o imprimirlo.',
+            'En **Vehículos**, el ícono de documento de cada fila (en el celular, **Descargar historial** en el menú **…** de la tarjeta) descarga el **historial en PDF**, con los datos del taller, para mandárselo al cliente o imprimirlo.',
             'Si buscás el vehículo con **Ctrl+K** y lo elegís, ves todas sus órdenes en pantalla, con un botón para bajar el mismo PDF.',
           ],
         },
@@ -106,7 +106,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'En **Vehículos**, tocá el ícono del QR en la fila del vehículo. Se descarga un PDF.',
+            'En **Vehículos**, tocá el ícono del QR en la fila del vehículo (en el celular, **Etiqueta QR** en el menú **…**). Se descarga un PDF.',
             'Imprimilo y pegalo en el vehículo, en un lugar donde el cliente lo vea (por ejemplo el marco de la puerta o el parabrisas).',
             'Cuando el cliente lo escanea con el celular, escribe su email y le llega el link para entrar al portal.',
           ],
@@ -125,7 +125,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'El ícono del tacho pide confirmación antes de borrar. El historial se cuida:',
+          text: 'El ícono del tacho (en el celular, **Borrar** en el menú **…**) pide confirmación antes de borrar. El historial se cuida:',
         },
         {
           kind: 'list',

@@ -457,10 +457,10 @@ export function cn(...inputs: ClassValue[]) {
 The size comes from the `size` prop, never from `h-*`/`w-*` in `className` (ESLint rule in
 `apps/web/eslint.config.js`):
 
-| Where | `size` | Height |
-| --- | --- | --- |
-| Main action of a screen, dialog footers, form buttons | `default` | 36 px |
-| Actions in a card header, "back" links, filters, retry | `sm` | 32 px |
+| Where                                                                   | `size`    | Height     |
+| ----------------------------------------------------------------------- | --------- | ---------- |
+| Main action of a screen, dialog footers, form buttons                   | `default` | 36 px      |
+| Actions in a card header, "back" links, filters, retry                  | `sm`      | 32 px      |
 | Icon-only actions: table rows, board cards, `⋯` menus, removing a photo | `icon-sm` | 32 × 32 px |
 
 - Spacing: `gap-2` between buttons; `gap-1` only inside a row of `icon-sm` buttons.
@@ -469,6 +469,17 @@ The size comes from the `size` prop, never from `h-*`/`w-*` in `className` (ESLi
 - Negative action left, positive right; on a phone they stack at full width with the
   positive one on top (`FormActions`, `DialogFooter`, `CrudPageLayout`, the order's status
   buttons).
+
+### Listas (`DataTable`, apps/web)
+
+- `getRowHref` makes the whole row open its detail (Ctrl/Cmd or middle click open a new tab)
+  and adds the arrow (>) as the real link; clicks on buttons, links and fields inside the
+  row keep doing their own thing (`getRowClickAction` in `shared/data-table.ts`).
+- `rowActions` lists the row's icon actions (`pickRowActions` drops the ones the role
+  cannot use): `icon-sm` buttons on a wide screen, a `⋯` menu on a phone.
+- A column's `mobile` slot (`title`, `aside`, `detail`, `footer`) places it on the phone
+  card; a table with no `title` column stays a table on a phone.
+- `getRowLabel` names the row for the icon-only controls ("Abrir AC101ZZ").
 
 ---
 

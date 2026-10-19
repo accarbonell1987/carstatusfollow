@@ -1,9 +1,14 @@
-import { Button } from '@core/ui';
 import { PencilIcon, Trash2Icon } from 'lucide-react';
 
 import type { ServiceType } from '../service-types.types';
 
-import { CatalogPrice, DataTable, type DataTableColumn } from '@/shared/components';
+import {
+  CatalogPrice,
+  DataTable,
+  pickRowActions,
+  type DataTableColumn,
+  type DataTableRowAction,
+} from '@/shared/components';
 
 interface ServiceTypesTableProps {
   serviceTypes: ServiceType[];
@@ -24,6 +29,7 @@ export function ServiceTypesTable({
     {
       key: 'name',
       header: 'Servicio',
+      mobile: 'title',
       render: (serviceType) => (
         <div className="flex flex-col">
           <span className="font-medium">{serviceType.name}</span>
@@ -39,54 +45,45 @@ export function ServiceTypesTable({
       key: 'price',
       header: 'Mano de obra',
       align: 'right',
+      mobile: 'aside',
       render: (serviceType) => (
         <CatalogPrice amount={serviceType.defaultLaborPrice} currency={currency} />
       ),
     },
   ];
 
-  if (onEdit || onDelete) {
-    columns.push({
-      key: 'actions',
-      header: '',
-      align: 'right',
-      width: 'w-24',
-      render: (serviceType) => (
-        <div className="flex justify-end gap-1">
-          {onEdit ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Editar ${serviceType.name}`}
-              onClick={() => {
-                onEdit(serviceType);
-              }}
-            >
-              <PencilIcon />
-            </Button>
-          ) : null}
-          {onDelete ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Borrar ${serviceType.name}`}
-              onClick={() => {
-                onDelete(serviceType);
-              }}
-            >
-              <Trash2Icon />
-            </Button>
-          ) : null}
-        </div>
-      ),
-    });
-  }
+  const getRowActions = (serviceType: ServiceType): DataTableRowAction[] =>
+    pickRowActions(
+      onEdit
+        ? {
+            key: 'edit',
+            label: 'Editar',
+            icon: PencilIcon,
+            onSelect: () => {
+              onEdit(serviceType);
+            },
+          }
+        : null,
+      onDelete
+        ? {
+            key: 'delete',
+            label: 'Borrar',
+            icon: Trash2Icon,
+            isDestructive: true,
+            onSelect: () => {
+              onDelete(serviceType);
+            },
+          }
+        : null
+    );
 
   return (
     <DataTable
       items={serviceTypes}
       columns={columns}
       getRowKey={(serviceType) => serviceType.id}
+      getRowLabel={(serviceType) => serviceType.name}
+      rowActions={onEdit || onDelete ? getRowActions : undefined}
       loading={isLoading}
       emptyMessage="Todavía no hay servicios que coincidan."
     />

@@ -1,10 +1,16 @@
-import { Button, Switch } from '@core/ui';
+import { Switch } from '@core/ui';
 import { PencilIcon, TrashIcon } from 'lucide-react';
 
 import { describeInterval, type MaintenanceRule } from '../maintenance.types';
 
 import { vehicleTypeLabels } from '@/shared';
-import { DataTable, StatusBadge, type DataTableColumn } from '@/shared/components';
+import {
+  DataTable,
+  pickRowActions,
+  StatusBadge,
+  type DataTableColumn,
+  type DataTableRowAction,
+} from '@/shared/components';
 
 interface RulesTableProps {
   rules: MaintenanceRule[];
@@ -28,11 +34,13 @@ export function RulesTable({
     {
       key: 'service',
       header: 'Service',
+      mobile: 'title',
       render: (rule) => <span className="font-medium">{rule.serviceType.name}</span>,
     },
     {
       key: 'vehicleType',
       header: 'Vehículos',
+      mobile: 'detail',
       render: (rule) =>
         rule.vehicleType ? (
           vehicleTypeLabels[rule.vehicleType]
@@ -43,11 +51,13 @@ export function RulesTable({
     {
       key: 'interval',
       header: 'Frecuencia',
+      mobile: 'detail',
       render: (rule) => describeInterval(rule),
     },
     {
       key: 'active',
       header: 'Activo',
+      mobile: 'aside',
       width: 'w-24',
       render: (rule) =>
         onToggleActive ? (
@@ -67,50 +77,38 @@ export function RulesTable({
     },
   ];
 
-  if (onEdit || onDelete) {
-    columns.push({
-      key: 'actions',
-      header: '',
-      width: 'w-24',
-      align: 'right',
-      render: (rule) => (
-        <div className="flex justify-end gap-1">
-          {onEdit ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-
-              onClick={() => {
-                onEdit(rule);
-              }}
-              aria-label={`Editar el plan de ${rule.serviceType.name}`}
-            >
-              <PencilIcon className="h-4 w-4" />
-            </Button>
-          ) : null}
-          {onDelete ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="text-destructive"
-              onClick={() => {
-                onDelete(rule);
-              }}
-              aria-label={`Borrar el plan de ${rule.serviceType.name}`}
-            >
-              <TrashIcon className="h-4 w-4" />
-            </Button>
-          ) : null}
-        </div>
-      ),
-    });
-  }
+  const getRowActions = (rule: MaintenanceRule): DataTableRowAction[] =>
+    pickRowActions(
+      onEdit
+        ? {
+            key: 'edit',
+            label: 'Editar',
+            icon: PencilIcon,
+            onSelect: () => {
+              onEdit(rule);
+            },
+          }
+        : null,
+      onDelete
+        ? {
+            key: 'delete',
+            label: 'Borrar',
+            icon: TrashIcon,
+            isDestructive: true,
+            onSelect: () => {
+              onDelete(rule);
+            },
+          }
+        : null
+    );
 
   return (
     <DataTable
       items={rules}
       columns={columns}
       getRowKey={(rule) => rule.id}
+      getRowLabel={(rule) => rule.serviceType.name}
+      rowActions={onEdit || onDelete ? getRowActions : undefined}
       loading={isLoading}
       emptyMessage="Todavía no hay planes. Creá uno para que el taller sepa cuándo vuelve cada vehículo."
     />
