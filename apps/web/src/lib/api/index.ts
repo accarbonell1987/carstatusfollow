@@ -1,7 +1,9 @@
-export { createBrowserTokenStorage } from './browser-token-storage';
-export { createPortalTokenStorage, type PortalTokenStorage } from './portal-token-storage';
+export { createHubAuthStrategy } from './hub-auth-strategy';
 export {
-  createSessionAuthStrategy,
-  type SessionAuthStrategy,
-  type SignInCredentials,
-} from './session-auth-strategy';
+  HUB_ORIGIN,
+  createHubSession,
+  hubSession,
+  type HubSession,
+  type HubTheme,
+} from './hub-session';
+export { createPortalTokenStorage, type PortalTokenStorage } from './portal-token-storage';

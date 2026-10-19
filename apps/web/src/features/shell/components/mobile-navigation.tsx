@@ -15,7 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@core/ui';
-import { CircleHelpIcon, CircleUserIcon, LogOutIcon, MenuIcon } from 'lucide-react';
+import { CircleHelpIcon, MenuIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -39,9 +39,6 @@ interface MobileNavigationProps {
   activeHref: string | null;
   helpHref: string;
   isHelpActive: boolean;
-  accountHref: string;
-  onSignOut: () => void;
-  isSigningOut: boolean;
 }
 
 export function MobileNavigation({
@@ -53,20 +50,12 @@ export function MobileNavigation({
   activeHref,
   helpHref,
   isHelpActive,
-  accountHref,
-  onSignOut,
-  isSigningOut,
 }: MobileNavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const pendingCount = groups.reduce((total, group) => total + getGroupBadge(group), 0);
 
   const handleNavigate = () => {
     setIsOpen(false);
-  };
-
-  const handleSignOut = () => {
-    setIsOpen(false);
-    onSignOut();
   };
 
   return (
@@ -118,19 +107,6 @@ export function MobileNavigation({
             <CircleHelpIcon className="h-4 w-4" />
             Ayuda
           </Link>
-          <Link href={accountHref} onClick={handleNavigate} className={navigationEntryClassName}>
-            <CircleUserIcon className="h-4 w-4" />
-            Mi cuenta
-          </Link>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            disabled={isSigningOut}
-            className={cn(navigationEntryClassName, 'disabled:opacity-50')}
-          >
-            <LogOutIcon className="h-4 w-4" />
-            {isSigningOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
-          </button>
         </div>
       </SheetContent>
     </Sheet>

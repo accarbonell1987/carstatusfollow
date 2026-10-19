@@ -4,7 +4,6 @@ import { navigationGroups } from './shell.constants';
 import {
   getActiveHref,
   getGroupBadge,
-  getInitials,
   getVisibleGroups,
   isGroupActive,
   type NavigationGroup,
@@ -20,31 +19,15 @@ const findGroup = (groups: NavigationGroup[], id: string): NavigationGroup => {
   return group;
 };
 
-const labelsOf = (groups: NavigationGroup[]) =>
-  groups.map((group) => [group.label, group.items.map((item) => item.label)]);
-
 describe('getVisibleGroups', () => {
-  it('hides owner-only sections from everybody else', () => {
-    const forStaff = getVisibleGroups(navigationGroups, { canManageStaff: false, badges: {} });
-    const forOwner = getVisibleGroups(navigationGroups, { canManageStaff: true, badges: {} });
-
-    expect(labelsOf(forStaff)).toContainEqual(['Administración', ['Taller']]);
-    expect(labelsOf(forOwner)).toContainEqual(['Administración', ['Equipo', 'Taller']]);
-  });
-
-  it('drops a group left with nothing visible', () => {
-    const ownerOnly = findGroup(navigationGroups, 'admin').items.filter((item) => item.isOwnerOnly);
-    const groups = getVisibleGroups([{ id: 'admin', label: 'Administración', items: ownerOnly }], {
-      canManageStaff: false,
-      badges: {},
-    });
-
-    expect(groups).toEqual([]);
+  it('drops a group left with no items', () => {
+    expect(
+      getVisibleGroups([{ id: 'admin', label: 'Administración', items: [] }], { badges: {} })
+    ).toEqual([]);
   });
 
   it('attaches badges to their items and sums them on the group', () => {
     const groups = getVisibleGroups(navigationGroups, {
-      canManageStaff: false,
       badges: { [routes.appointments]: 3 },
     });
     const work = findGroup(groups, 'work');
@@ -65,7 +48,7 @@ describe('getActiveHref', () => {
   });
 
   it('matches nothing outside the navigation', () => {
-    expect(getActiveHref(navigationGroups, routes.account)).toBeNull();
+    expect(getActiveHref(navigationGroups, routes.help)).toBeNull();
   });
 });
 
@@ -76,16 +59,5 @@ describe('isGroupActive', () => {
     expect(isGroupActive(work, routes.appointments)).toBe(true);
     expect(isGroupActive(findGroup(navigationGroups, 'home'), routes.appointments)).toBe(false);
     expect(isGroupActive(work, null)).toBe(false);
-  });
-});
-
-describe('getInitials', () => {
-  it('takes the first and last word', () => {
-    expect(getInitials('Ana María Pérez')).toBe('AP');
-    expect(getInitials('  alberto  ')).toBe('A');
-  });
-
-  it('never leaves the avatar empty', () => {
-    expect(getInitials('   ')).toBe('?');
   });
 });

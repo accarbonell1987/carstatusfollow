@@ -2,7 +2,14 @@ import { serve } from '@hono/node-server';
 
 import { createApp } from './app.js';
 import { config } from './config.js';
+import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
 import { createShopLogoLinker } from './domain/shop.js';
+import { createEntitlementChecker } from './lib/entitlements.js';
+import {
+  createAccessTokenVerifier,
+  createIdentityFetcher,
+  createRemoteKeySet,
+} from './lib/iam-client.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
@@ -20,12 +27,10 @@ import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
 import { ShopPrismaRepository } from './repositories/shops/index.js';
-import { StaffPrismaRepository } from './repositories/staff/index.js';
 import { StarterCatalogPrismaRepository } from './repositories/starter-catalog/index.js';
 import { VehicleCatalogPrismaRepository } from './repositories/vehicle-catalog/index.js';
 import { VehiclePhotoPrismaRepository } from './repositories/vehicle-photos/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
-import { AccountService } from './services/account.service.js';
 import { AppointmentService } from './services/appointment.service.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerNotificationService } from './services/customer-notification.service.js';
@@ -42,7 +47,6 @@ import { ServiceOrderPhotoService } from './services/service-order-photo.service
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
 import { ShopService } from './services/shop.service.js';
-import { StaffService } from './services/staff.service.js';
 import { StarterCatalogService } from './services/starter-catalog.service.js';
 import { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
@@ -55,9 +59,21 @@ import { S3PhotoStorage, UnconfiguredPhotoStorage, type PhotoStorage } from './s
 const prisma = createPrismaClient(config.CARSTATUS_DATABASE_URL);
 
 const logoUrl = createShopLogoLinker(config.PUBLIC_API_URL);
+const starterCatalogService = new StarterCatalogService(new StarterCatalogPrismaRepository(prisma));
+const entitlements = createEntitlementChecker({
+  iamUrl: config.IAM_URL,
+  productId: CARSTATUS_PRODUCT_ID,
+});
 const authService = new AuthService(new AuthPrismaRepository(prisma, logoUrl), {
-  accessTokenTtlSeconds: config.ACCESS_TOKEN_TTL_SECONDS,
-  refreshTokenTtlDays: config.REFRESH_TOKEN_TTL_DAYS,
+  verifyAccessToken: createAccessTokenVerifier({
+    keySet: createRemoteKeySet(config.IAM_URL),
+    issuer: config.IAM_JWT_ISSUER,
+  }),
+  getIdentity: createIdentityFetcher(config.IAM_URL),
+  // A shop created on its tenant's first sign-in starts with the suggested catalog, as a
+  // seeded one does.
+  onShopCreated: (shopId) => starterCatalogService.apply(shopId),
+  isEntitled: (tenantId) => entitlements.isEntitled(tenantId),
 });
 
 const customerRepository = new CustomerPrismaRepository(prisma);
@@ -66,7 +82,6 @@ const serviceTypeRepository = new ServiceTypePrismaRepository(prisma);
 const partRepository = new PartPrismaRepository(prisma);
 const serviceOrderRepository = new ServiceOrderPrismaRepository(prisma);
 const shopRepository = new ShopPrismaRepository(prisma, logoUrl);
-const staffRepository = new StaffPrismaRepository(prisma);
 
 function createPhotoStorage(): PhotoStorage {
   const { STORAGE_BUCKET, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY } = config;
@@ -184,7 +199,8 @@ const app = createApp({
   vehicleCatalogService,
   serviceTypeService: new ServiceTypeService(serviceTypeRepository),
   partService: new PartService(partRepository),
-  starterCatalogService: new StarterCatalogService(new StarterCatalogPrismaRepository(prisma)),
+  starterCatalogService,
+  entitlements,
   serviceOrderService,
   serviceOrderPhotoService,
   repairJobService: new RepairJobService(repairJobRepository, {
@@ -224,8 +240,6 @@ const app = createApp({
     shops: shopRepository,
     notifications: customerNotificationService,
   }),
-  staffService: new StaffService(staffRepository),
-  accountService: new AccountService(staffRepository),
   shopService: new ShopService(shopRepository, photoStorage),
   corsOrigin: config.CORS_ORIGIN,
   appVersion: config.APP_VERSION,

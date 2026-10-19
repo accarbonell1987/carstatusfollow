@@ -6,6 +6,8 @@
 # expects the API behind the same domain (see docker/Caddyfile), so one image serves any domain.
 # APP_VERSION (YYYY.MM.DD.N+sha7, set by docker/deploy-local.sh) is inlined the same way, as
 # NEXT_PUBLIC_APP_VERSION, for the footer of every screen.
+# NEXT_PUBLIC_HUB_ORIGIN is the core-platform hub that frames the staff screens and hands
+# them the session; it defaults to the dev hub that pairs with the develop deploy.
 
 ARG NODE_VERSION=22-alpine
 
@@ -25,7 +27,9 @@ RUN pnpm dlx turbo@2 prune @app/web --docker
 FROM base AS builder
 ARG NEXT_PUBLIC_API_URL=/api
 ARG APP_VERSION=dev
+ARG NEXT_PUBLIC_HUB_ORIGIN=https://dev.corehub.guay.pro
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_HUB_ORIGIN=$NEXT_PUBLIC_HUB_ORIGIN
 ENV NEXT_PUBLIC_APP_VERSION=$APP_VERSION
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=pruner /app/out/json/ .

@@ -39,13 +39,14 @@ describe('shop settings form', () => {
     expect(isValidEmail('hola@cben')).toBe(false);
   });
 
-  it('builds the payload, and none while the name, the email or the point is wrong', () => {
+  it('builds the payload without the name, and none while the email or the point is wrong', () => {
+    const { name: _name, ...editable } = formData;
     expect(toShopSettings(formData)).toEqual({
-      ...formData,
+      ...editable,
       location: { latitude: -25.30401914925887, longitude: -57.631874731940364 },
     });
     expect(toShopSettings({ ...formData, location: '' })).toMatchObject({ location: null });
-    expect(toShopSettings({ ...formData, name: ' ' })).toBeNull();
+    expect(toShopSettings({ ...formData, name: ' ' })).not.toBeNull();
     expect(toShopSettings({ ...formData, email: 'hola@' })).toBeNull();
     expect(toShopSettings({ ...formData, location: '-25.3' })).toBeNull();
   });

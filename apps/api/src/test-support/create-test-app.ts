@@ -1,63 +1,63 @@
 import { createApp } from '../app.js';
 import type { MembershipRole } from '../domain/auth.js';
-import { hashPassword } from '../lib/password.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
-import { StaffInMemoryRepository } from '../repositories/staff/index.js';
-import { AccountService } from '../services/account.service.js';
 import { AuthService } from '../services/auth.service.js';
-import { StaffService } from '../services/staff.service.js';
 
 import { createInMemoryServices } from './create-in-memory-services.js';
+import { createTestIam } from './test-iam.js';
 
-const PASSWORD = 'secret-password';
+const STAFF: { email: string; shopId: string; role: MembershipRole }[] = [
+  { email: 'owner@shop-1.test', shopId: 'shop-1', role: 'owner' },
+  { email: 'desk@shop-1.test', shopId: 'shop-1', role: 'front_desk' },
+  { email: 'mechanic@shop-1.test', shopId: 'shop-1', role: 'mechanic' },
+  { email: 'owner@shop-2.test', shopId: 'shop-2', role: 'owner' },
+];
 
 /**
  * The real app over in-memory repositories, with one user per role in `shop-1` and an owner
- * in `shop-2`, so tests can drive HTTP end to end and check shop isolation.
+ * in `shop-2`, so tests can drive HTTP end to end and check shop isolation. Each shop is a
+ * core-platform tenant and each user signs in with a token from a test IAM, which goes
+ * through the same verifier production uses.
  */
 export async function createTestApp({ now }: { now?: () => Date } = {}) {
+  const iam = await createTestIam();
   const authRepository = new AuthInMemoryRepository();
-  const passwordHash = await hashPassword(PASSWORD);
-  const staff: { email: string; shopId: string; role: MembershipRole }[] = [
-    { email: 'owner@shop-1.test', shopId: 'shop-1', role: 'owner' },
-    { email: 'desk@shop-1.test', shopId: 'shop-1', role: 'front_desk' },
-    { email: 'mechanic@shop-1.test', shopId: 'shop-1', role: 'mechanic' },
-    { email: 'owner@shop-2.test', shopId: 'shop-2', role: 'owner' },
-  ];
-  staff.forEach(({ email, shopId, role }, index) => {
-    authRepository.users.push({
-      id: `user-${String(index + 1)}`,
-      email,
-      name: email,
-      passwordHash,
-      memberships: [{ shopId, role }],
-    });
+  authRepository.shops.push(
+    { id: 'shop-1', tenantId: 'tenant-shop-1', name: 'Shop 1', slug: 'shop-1' },
+    { id: 'shop-2', tenantId: 'tenant-shop-2', name: 'Shop 2', slug: 'shop-2' }
+  );
+  STAFF.forEach(({ email, shopId, role }, index) => {
+    const userId = `user-${String(index + 1)}`;
+    authRepository.users.push({ id: userId, iamUserId: `iam-${userId}`, email, name: email });
+    authRepository.memberships.push({ userId, shopId, role });
   });
 
   const authService = new AuthService(authRepository, {
-    accessTokenTtlSeconds: 900,
-    refreshTokenTtlDays: 30,
+    verifyAccessToken: iam.verifyAccessToken,
+    getIdentity: () => Promise.resolve(null),
   });
   const { repositories, ...services } = createInMemoryServices(now ? { now } : {});
-  // Team management works on the same users and sessions sign-in reads.
-  const staffRepository = new StaffInMemoryRepository(authRepository);
   const app = createApp({
     authService,
     ...services,
-    staffService: new StaffService(staffRepository, { now }),
-    accountService: new AccountService(staffRepository, { now }),
     corsOrigin: '*',
     isLoggingEnabled: false,
   });
 
-  const accessTokenFor = async (email: string) => {
-    const response = await app.request('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password: PASSWORD }),
+  /** A token the hub would hand this user: owners are tenant admins, the rest carry their CarStatus role. */
+  const accessTokenFor = (email: string) => {
+    const index = STAFF.findIndex((member) => member.email === email);
+    const member = STAFF[index];
+    if (!member) {
+      throw new Error(`No test user ${email}`);
+    }
+    return iam.signAccessToken({
+      sub: `iam-user-${String(index + 1)}`,
+      tenantUuid: `tenant-${member.shopId}`,
+      tenantSlug: member.shopId,
+      role: member.role === 'owner' ? 'TenantAdmin' : 'User',
+      productRoles: { carstatus: [member.role] },
     });
-    const { data } = (await response.json()) as { data: { accessToken: string } };
-    return data.accessToken;
   };
 
   /** Signs in and returns a function that calls the API as that user. */
@@ -120,6 +120,7 @@ export async function createTestApp({ now }: { now?: () => Date } = {}) {
     uploadAs,
     registerVehicleAs,
     accessTokenFor,
+    signAccessToken: iam.signAccessToken,
     authRepository,
     ...repositories,
   };

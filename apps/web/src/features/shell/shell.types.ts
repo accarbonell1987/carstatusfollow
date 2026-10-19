@@ -12,8 +12,6 @@ export interface NavigationItem {
   icon: LucideIcon;
   /** A count worth a look, such as requests waiting for an answer. */
   badge?: number | undefined;
-  /** Shown only to owners; the API refuses everybody else anyway. */
-  isOwnerOnly?: boolean | undefined;
 }
 
 export interface NavigationGroup {
@@ -23,22 +21,21 @@ export interface NavigationGroup {
 }
 
 interface VisibleGroupsOptions {
-  canManageStaff: boolean;
   /** Badge counts keyed by item href. */
   badges: Record<string, number>;
 }
 
-/** Drops what the person may not see (and any group left empty) and attaches the badges. */
+/** Attaches the badges, and drops any group left without items. */
 export function getVisibleGroups(
   groups: NavigationGroup[],
-  { canManageStaff, badges }: VisibleGroupsOptions
+  { badges }: VisibleGroupsOptions
 ): NavigationGroup[] {
   return groups
     .map((group) => ({
       ...group,
-      items: group.items
-        .filter((item) => canManageStaff || !item.isOwnerOnly)
-        .map((item) => (item.href in badges ? { ...item, badge: badges[item.href] } : item)),
+      items: group.items.map((item) =>
+        item.href in badges ? { ...item, badge: badges[item.href] } : item
+      ),
     }))
     .filter((group) => group.items.length > 0);
 }
@@ -62,15 +59,4 @@ export function isGroupActive(group: NavigationGroup, activeHref: string | null)
 /** A group shows the sum of its items' badges, so a closed menu still flags pending work. */
 export function getGroupBadge(group: NavigationGroup): number {
   return group.items.reduce((total, item) => total + (item.badge ?? 0), 0);
-}
-
-/** "Ana María Pérez" → "AP": the first and last word, for the avatar in the header. */
-export function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) {
-    return '?';
-  }
-  const first = words[0] ?? '';
-  const last = words.length > 1 ? (words[words.length - 1] ?? '') : '';
-  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
 }

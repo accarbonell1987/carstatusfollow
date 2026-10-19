@@ -10,7 +10,6 @@ import {
   HammerIcon,
   HomeIcon,
   PackageIcon,
-  UserCogIcon,
   StoreIcon,
   UsersIcon,
   WrenchIcon,
@@ -55,9 +54,6 @@ export const navigationGroups: NavigationGroup[] = [
   {
     id: 'admin',
     label: 'Administración',
-    items: [
-      { href: routes.staff, label: 'Equipo', icon: UserCogIcon, isOwnerOnly: true },
-      { href: routes.shopSettings, label: 'Taller', icon: StoreIcon },
-    ],
+    items: [{ href: routes.shopSettings, label: 'Taller', icon: StoreIcon }],
   },
 ];

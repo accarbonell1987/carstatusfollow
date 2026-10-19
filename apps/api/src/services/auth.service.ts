@@ -1,94 +1,81 @@
-import type {
-  AuthContext,
-  NewSession,
-  Profile,
-  SessionRecord,
-  SessionTokens,
-} from '../domain/auth.js';
-import {
-  InvalidCredentialsError,
-  InvalidRefreshTokenError,
-  NoShopAccessError,
-  UnauthorizedError,
-} from '../errors.js';
-import { verifyPassword } from '../lib/password.js';
-import { generateSessionToken, hashSessionToken } from '../lib/session-token.js';
+import type { AuthContext, IamClaims, IamIdentity, Profile } from '../domain/auth.js';
+import { getRoleFromClaims } from '../domain/auth.js';
+import { EntitlementRequiredError, UnauthorizedError } from '../errors.js';
 import type { AuthRepository } from '../repositories/auth/index.js';
 
 export interface AuthServiceOptions {
-  accessTokenTtlSeconds: number;
-  refreshTokenTtlDays: number;
-  /** Injected so expiry rules can be tested without waiting. */
-  now?: (() => Date) | undefined;
+  verifyAccessToken: (token: string) => Promise<IamClaims | null>;
+  getIdentity: (token: string) => Promise<IamIdentity | null>;
+  /** Runs once per shop created on first sign-in: the suggested starter catalog. */
+  onShopCreated?: ((shopId: string) => Promise<unknown>) | undefined;
+  /** Whether the tenant holds CarStatus (plan, trial or grant). Omitted: no check. */
+  isEntitled?: ((tenantId: string) => Promise<boolean>) | undefined;
 }
 
-const SECONDS_PER_DAY = 86_400;
-
 /**
- * Issues and validates opaque bearer tokens. The token pair matches @core/core's
- * TokenResponse, so the web's auth interceptor can attach and refresh them unchanged.
+ * Sign-in lives in the core-platform IAM; this resolves its access token to a shop and a
+ * role. A tenant is a shop: the first request of a tenant creates (or links) its shop, and
+ * the first request of a user creates their account there, from what the IAM says about
+ * them. The role is re-read from every token, so a change made in the hub applies on the
+ * next token without anyone touching CarStatus.
  */
 export class AuthService {
-  private readonly now: () => Date;
-
   constructor(
     private readonly repository: AuthRepository,
     private readonly options: AuthServiceOptions
-  ) {
-    this.now = options.now ?? (() => new Date());
-  }
-
-  async login(email: string, password: string): Promise<SessionTokens> {
-    const user = await this.repository.findUserByEmail(email);
-    // Same error whether the email or the password is wrong, so the response does not
-    // reveal which emails have accounts.
-    if (!user || !(await verifyPassword(password, user.passwordHash))) {
-      throw new InvalidCredentialsError();
-    }
-    const [firstMembership] = user.memberships;
-    if (!firstMembership) {
-      throw new NoShopAccessError();
-    }
-    const { tokens, hashes } = this.issueTokens();
-    await this.repository.createSession({
-      userId: user.id,
-      shopId: firstMembership.shopId,
-      ...hashes,
-    });
-    return tokens;
-  }
-
-  async refresh(refreshToken: string): Promise<SessionTokens> {
-    const session = await this.repository.findSessionByRefreshTokenHash(
-      hashSessionToken(refreshToken)
-    );
-    if (!session || !this.isUsable(session, session.refreshExpiresAt)) {
-      throw new InvalidRefreshTokenError();
-    }
-    // Rotation: the old refresh token stops working the moment a new pair is issued.
-    const { tokens, hashes } = this.issueTokens();
-    await this.repository.rotateSession(session.id, hashes);
-    return tokens;
-  }
+  ) {}
 
   /** Resolves a bearer token to its caller, or null when it cannot be used. */
   async authenticate(accessToken: string): Promise<AuthContext | null> {
-    const session = await this.repository.findSessionByAccessTokenHash(
-      hashSessionToken(accessToken)
-    );
-    if (!session?.role || !this.isUsable(session, session.accessExpiresAt)) {
+    const claims = await this.options.verifyAccessToken(accessToken);
+    if (!claims) {
       return null;
     }
+    if (this.options.isEntitled && !(await this.options.isEntitled(claims.tenantId))) {
+      throw new EntitlementRequiredError();
+    }
+    const role = getRoleFromClaims(claims);
+    const member = await this.repository.findMember(claims.iamUserId, claims.tenantId);
+    if (member) {
+      if (member.role !== role) {
+        await this.repository.setRole(member.userId, member.shopId, role);
+      }
+      return { sessionId: claims.tokenId, userId: member.userId, shopId: member.shopId, role };
+    }
+    const identity = await this.options.getIdentity(accessToken);
+    if (!identity) {
+      return null;
+    }
+    const provisioned = await this.repository.provisionMember({
+      iamUserId: claims.iamUserId,
+      email: identity.email,
+      name: identity.name,
+      tenantId: claims.tenantId,
+      tenantSlug: claims.tenantSlug,
+      shopName: identity.tenantName,
+      role,
+    });
+    if (provisioned.isNewShop) {
+      await this.options.onShopCreated?.(provisioned.shopId);
+    }
     return {
-      sessionId: session.id,
-      userId: session.userId,
-      shopId: session.shopId,
-      role: session.role,
+      sessionId: claims.tokenId,
+      userId: provisioned.userId,
+      shopId: provisioned.shopId,
+      role,
     };
   }
 
-  async logout(context: AuthContext): Promise<void> {
-    await this.repository.revokeSession(context.sessionId, this.now());
+  /**
+   * The shop's name is its organization's, edited in the core-platform hub. Re-read each
+   * time the app opens (it loads the profile), so a rename there shows here on the next visit.
+   * An IAM that does not answer leaves the name as it is.
+   */
+  async syncShopName(context: AuthContext, accessToken: string): Promise<void> {
+    const identity = await this.options.getIdentity(accessToken);
+    if (identity) {
+      await this.repository.setShopName(context.shopId, identity.tenantName);
+    }
   }
 
   async getProfile(context: AuthContext): Promise<Profile> {
@@ -97,26 +84,5 @@ export class AuthService {
       throw new UnauthorizedError();
     }
     return profile;
-  }
-
-  private isUsable(session: SessionRecord, expiresAt: Date): boolean {
-    return session.revokedAt === null && expiresAt.getTime() > this.now().getTime();
-  }
-
-  private issueTokens(): { tokens: SessionTokens; hashes: Omit<NewSession, 'userId' | 'shopId'> } {
-    const accessToken = generateSessionToken();
-    const refreshToken = generateSessionToken();
-    const issuedAt = this.now().getTime();
-    return {
-      tokens: { accessToken, refreshToken, expiresIn: this.options.accessTokenTtlSeconds },
-      hashes: {
-        accessTokenHash: hashSessionToken(accessToken),
-        refreshTokenHash: hashSessionToken(refreshToken),
-        accessExpiresAt: new Date(issuedAt + this.options.accessTokenTtlSeconds * 1000),
-        refreshExpiresAt: new Date(
-          issuedAt + this.options.refreshTokenTtlDays * SECONDS_PER_DAY * 1000
-        ),
-      },
-    };
   }
 }

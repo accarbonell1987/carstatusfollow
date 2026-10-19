@@ -1,55 +1,86 @@
-import type { NewSession, Profile, SessionRecord, UserCredentials } from '../../domain/auth.js';
+import type { MemberRecord, MembershipRole, NewMember, Profile } from '../../domain/auth.js';
 
 import type { AuthRepository } from './auth.repository.js';
 
-interface StoredSession extends NewSession {
+interface StoredUser {
   id: string;
-  revokedAt: Date | null;
+  iamUserId: string;
+  email: string;
+  name: string;
+}
+
+interface StoredShop {
+  id: string;
+  tenantId: string;
+  name: string;
+  slug: string;
 }
 
 /**
- * In-memory implementation for tests: exercises the real token flow instead of asserting
- * on mock calls. State is public so a test can arrange users and profiles directly.
+ * In-memory implementation for tests. State is public so a test can arrange shops, users
+ * and memberships directly; `profiles` answers getProfile as arranged.
  */
 export class AuthInMemoryRepository implements AuthRepository {
-  users: UserCredentials[] = [];
-  sessions: StoredSession[] = [];
+  users: StoredUser[] = [];
+  shops: StoredShop[] = [];
+  memberships: MemberRecord[] = [];
   profiles: Profile[] = [];
 
-  findUserByEmail(email: string): Promise<UserCredentials | null> {
-    return Promise.resolve(this.users.find((user) => user.email === email) ?? null);
-  }
-
-  createSession(session: NewSession): Promise<{ id: string }> {
-    const id = `session-${String(this.sessions.length + 1)}`;
-    this.sessions.push({ ...session, id, revokedAt: null });
-    return Promise.resolve({ id });
-  }
-
-  findSessionByAccessTokenHash(hash: string): Promise<SessionRecord | null> {
-    return Promise.resolve(
-      this.toRecord(this.sessions.find((session) => session.accessTokenHash === hash))
+  findMember(iamUserId: string, tenantId: string): Promise<MemberRecord | null> {
+    const user = this.users.find((candidate) => candidate.iamUserId === iamUserId);
+    const shop = this.shops.find((candidate) => candidate.tenantId === tenantId);
+    const membership = this.memberships.find(
+      (candidate) => candidate.userId === user?.id && candidate.shopId === shop?.id
     );
+    return Promise.resolve(membership ? { ...membership } : null);
   }
 
-  findSessionByRefreshTokenHash(hash: string): Promise<SessionRecord | null> {
-    return Promise.resolve(
-      this.toRecord(this.sessions.find((session) => session.refreshTokenHash === hash))
+  provisionMember(member: NewMember): Promise<MemberRecord & { isNewShop: boolean }> {
+    let shop = this.shops.find((candidate) => candidate.tenantId === member.tenantId);
+    const isNewShop = !shop;
+    if (!shop) {
+      shop = {
+        id: `shop-${String(this.shops.length + 1)}`,
+        tenantId: member.tenantId,
+        name: member.shopName,
+        slug: member.tenantSlug,
+      };
+      this.shops.push(shop);
+    }
+    let user = this.users.find((candidate) => candidate.iamUserId === member.iamUserId);
+    if (!user) {
+      user = {
+        id: `user-${String(this.users.length + 1)}`,
+        iamUserId: member.iamUserId,
+        email: member.email,
+        name: member.name,
+      };
+      this.users.push(user);
+    }
+    const record = { userId: user.id, shopId: shop.id, role: member.role };
+    this.memberships = [
+      ...this.memberships.filter(
+        (candidate) => !(candidate.userId === user.id && candidate.shopId === shop.id)
+      ),
+      record,
+    ];
+    return Promise.resolve({ ...record, isNewShop });
+  }
+
+  setRole(userId: string, shopId: string, role: MembershipRole): Promise<void> {
+    const membership = this.memberships.find(
+      (candidate) => candidate.userId === userId && candidate.shopId === shopId
     );
-  }
-
-  rotateSession(id: string, tokens: Omit<NewSession, 'userId' | 'shopId'>): Promise<void> {
-    const session = this.sessions.find((candidate) => candidate.id === id);
-    if (session) {
-      Object.assign(session, tokens);
+    if (membership) {
+      membership.role = role;
     }
     return Promise.resolve();
   }
 
-  revokeSession(id: string, revokedAt: Date): Promise<void> {
-    const session = this.sessions.find((candidate) => candidate.id === id);
-    if (session) {
-      session.revokedAt = revokedAt;
+  setShopName(shopId: string, name: string): Promise<void> {
+    const shop = this.shops.find((candidate) => candidate.id === shopId);
+    if (shop) {
+      shop.name = name;
     }
     return Promise.resolve();
   }
@@ -59,22 +90,5 @@ export class AuthInMemoryRepository implements AuthRepository {
       this.profiles.find((profile) => profile.user.id === userId && profile.shop.id === shopId) ??
         null
     );
-  }
-
-  private toRecord(session: StoredSession | undefined): SessionRecord | null {
-    if (!session) {
-      return null;
-    }
-    const user = this.users.find((candidate) => candidate.id === session.userId);
-    const membership = user?.memberships.find((candidate) => candidate.shopId === session.shopId);
-    return {
-      id: session.id,
-      userId: session.userId,
-      shopId: session.shopId,
-      role: membership?.role ?? null,
-      accessExpiresAt: session.accessExpiresAt,
-      refreshExpiresAt: session.refreshExpiresAt,
-      revokedAt: session.revokedAt,
-    };
   }
 }

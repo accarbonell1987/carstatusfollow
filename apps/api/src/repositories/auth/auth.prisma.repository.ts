@@ -1,8 +1,10 @@
-import type { NewSession, Profile, SessionRecord, UserCredentials } from '../../domain/auth.js';
+import type { MemberRecord, MembershipRole, NewMember, Profile } from '../../domain/auth.js';
 import type { ShopLogoLinker } from '../../domain/shop.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 
 import type { AuthRepository } from './auth.repository.js';
+
+type Transaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
 
 export class AuthPrismaRepository implements AuthRepository {
   constructor(
@@ -10,45 +12,46 @@ export class AuthPrismaRepository implements AuthRepository {
     private readonly logoUrl: ShopLogoLinker
   ) {}
 
-  async findUserByEmail(email: string): Promise<UserCredentials | null> {
-    const user = await this.database.user.findUnique({
-      where: { email: email.toLowerCase() },
-      include: { memberships: { orderBy: { createdAt: 'asc' } } },
+  async findMember(iamUserId: string, tenantId: string): Promise<MemberRecord | null> {
+    const membership = await this.database.membership.findFirst({
+      where: { user: { iamUserId }, shop: { tenantId } },
+      select: { userId: true, shopId: true, role: true },
     });
-    if (!user) {
-      return null;
-    }
-    return {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      passwordHash: user.passwordHash,
-      memberships: user.memberships.map((membership) => ({
-        shopId: membership.shopId,
-        role: membership.role,
-      })),
-    };
+    return membership;
   }
 
-  async createSession(session: NewSession): Promise<{ id: string }> {
-    const created = await this.database.session.create({ data: session, select: { id: true } });
-    return created;
+  /**
+   * One transaction, so a first request never leaves half a shop. The shop is found only by
+   * tenant id: a shop is never linked to a tenant by its slug, because the IAM lets whoever
+   * signs up first pick a slug, and that would hand them a shop with someone else's
+   * customers. A shop seeded before its tenant is linked by the seed (SEED_TENANT_ID).
+   */
+  provisionMember(member: NewMember): Promise<MemberRecord & { isNewShop: boolean }> {
+    return this.database.$transaction(async (transaction) => {
+      const linked = await transaction.shop.findUnique({ where: { tenantId: member.tenantId } });
+      const { shop, isNewShop } = linked
+        ? { shop: linked, isNewShop: false }
+        : { shop: await this.createShop(transaction, member), isNewShop: true };
+
+      const user = await this.findOrCreateUser(transaction, member);
+      await transaction.membership.upsert({
+        where: { userId_shopId: { userId: user.id, shopId: shop.id } },
+        update: { role: member.role },
+        create: { userId: user.id, shopId: shop.id, role: member.role },
+      });
+      return { userId: user.id, shopId: shop.id, role: member.role, isNewShop };
+    });
   }
 
-  findSessionByAccessTokenHash(hash: string): Promise<SessionRecord | null> {
-    return this.findSession({ accessTokenHash: hash });
+  async setRole(userId: string, shopId: string, role: MembershipRole): Promise<void> {
+    await this.database.membership.update({
+      where: { userId_shopId: { userId, shopId } },
+      data: { role },
+    });
   }
 
-  findSessionByRefreshTokenHash(hash: string): Promise<SessionRecord | null> {
-    return this.findSession({ refreshTokenHash: hash });
-  }
-
-  async rotateSession(id: string, tokens: Omit<NewSession, 'userId' | 'shopId'>): Promise<void> {
-    await this.database.session.update({ where: { id }, data: tokens });
-  }
-
-  async revokeSession(id: string, revokedAt: Date): Promise<void> {
-    await this.database.session.update({ where: { id }, data: { revokedAt } });
+  async setShopName(shopId: string, name: string): Promise<void> {
+    await this.database.shop.update({ where: { id: shopId }, data: { name } });
   }
 
   async getProfile(userId: string, shopId: string): Promise<Profile | null> {
@@ -73,25 +76,39 @@ export class AuthPrismaRepository implements AuthRepository {
     };
   }
 
-  private async findSession(
-    where: { accessTokenHash: string } | { refreshTokenHash: string }
-  ): Promise<SessionRecord | null> {
-    const session = await this.database.session.findUnique({ where });
-    if (!session) {
-      return null;
-    }
-    const membership = await this.database.membership.findUnique({
-      where: { userId_shopId: { userId: session.userId, shopId: session.shopId } },
-      select: { role: true },
+  private async createShop(transaction: Transaction, member: NewMember) {
+    // Slugs are unique here but the IAM only guarantees that among its own tenants, so a
+    // taken one gets the tenant id appended.
+    const isSlugTaken =
+      (await transaction.shop.findUnique({ where: { slug: member.tenantSlug } })) !== null;
+    const slug = isSlugTaken
+      ? `${member.tenantSlug}-${member.tenantId.slice(0, 8)}`
+      : member.tenantSlug;
+    return transaction.shop.create({
+      data: { tenantId: member.tenantId, name: member.shopName, slug },
     });
-    return {
-      id: session.id,
-      userId: session.userId,
-      shopId: session.shopId,
-      role: membership?.role ?? null,
-      accessExpiresAt: session.accessExpiresAt,
-      refreshExpiresAt: session.refreshExpiresAt,
-      revokedAt: session.revokedAt,
-    };
+  }
+
+  /**
+   * One local account per IAM user. IAM emails are unique per tenant, not globally, so an
+   * email only links an account from before the IAM (no iamUserId yet); otherwise the same
+   * address in another tenant is another person and gets its own account.
+   */
+  private async findOrCreateUser(transaction: Transaction, member: NewMember) {
+    const email = member.email.toLowerCase();
+    const byIamUser = await transaction.user.findUnique({ where: { iamUserId: member.iamUserId } });
+    if (byIamUser) {
+      return byIamUser;
+    }
+    const legacy = await transaction.user.findFirst({ where: { email, iamUserId: null } });
+    if (legacy) {
+      return transaction.user.update({
+        where: { id: legacy.id },
+        data: { iamUserId: member.iamUserId },
+      });
+    }
+    return transaction.user.create({
+      data: { iamUserId: member.iamUserId, email, name: member.name },
+    });
   }
 }

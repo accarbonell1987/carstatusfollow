@@ -46,24 +46,10 @@ export class InternalError extends AppError {
   }
 }
 
-// ─── Auth ──────────────────────────────────────────────
-// Distinct codes so the web can tell the user what to do without parsing messages.
-
-export class InvalidCredentialsError extends AppError {
+// The tenant signed in fine but holds no active CarStatus plan, trial or grant.
+export class EntitlementRequiredError extends AppError {
   constructor() {
-    super(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
-  }
-}
-
-export class InvalidRefreshTokenError extends AppError {
-  constructor() {
-    super(401, 'INVALID_REFRESH_TOKEN', 'Refresh token is invalid or expired');
-  }
-}
-
-export class NoShopAccessError extends AppError {
-  constructor() {
-    super(403, 'NO_SHOP_ACCESS', 'User is not a member of any shop');
+    super(403, 'ENTITLEMENT_REQUIRED', 'Your organization has no active CarStatus plan');
   }
 }
 
@@ -245,54 +231,6 @@ export class AppointmentClosedError extends AppError {
 export class AppointmentTimePassedError extends AppError {
   constructor() {
     super(400, 'APPOINTMENT_TIME_PASSED', 'Pick a time that has not passed yet');
-  }
-}
-
-// ─── Staff and accounts ────────────────────────────────
-
-export class StaffMemberExistsError extends AppError {
-  constructor() {
-    super(409, 'STAFF_MEMBER_EXISTS', 'That person is already on the team');
-  }
-}
-
-export class CannotManageSelfError extends AppError {
-  constructor() {
-    super(
-      409,
-      'CANNOT_MANAGE_SELF',
-      'Owners cannot change their own role, remove themselves or reset their own password here'
-    );
-  }
-}
-
-export class LastOwnerError extends AppError {
-  constructor() {
-    super(409, 'LAST_OWNER', 'A shop must keep at least one owner');
-  }
-}
-
-export class SharedAccountError extends AppError {
-  constructor() {
-    super(
-      409,
-      'SHARED_ACCOUNT',
-      'The account also belongs to another shop; only its holder can change the password'
-    );
-  }
-}
-
-export class EmailTakenError extends AppError {
-  constructor() {
-    super(409, 'EMAIL_TAKEN', 'Another account already uses that email');
-  }
-}
-
-// 400, not 401: a wrong current password must not look like an expired session to the web,
-// whose interceptor signs the person out on 401.
-export class CurrentPasswordIncorrectError extends AppError {
-  constructor() {
-    super(400, 'CURRENT_PASSWORD_INCORRECT', 'The current password is not correct');
   }
 }
 

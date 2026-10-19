@@ -1,20 +1,15 @@
 'use client';
 
 import { ServiceError } from '@core/core/errors';
-import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
-import { coreServices } from '@/lib/services';
-import { getErrorMessage, routes } from '@/shared';
+import { HUB_ORIGIN, hubSession } from '@/lib/api';
+import { getErrorMessage } from '@/shared';
 import type { StaffProfile } from '@/types/entities';
 
 export interface StaffSessionValue {
   profile: StaffProfile;
-  signOut: () => Promise<void>;
-  isSigningOut: boolean;
-  /** After the person edits their own name or email, so the header shows it at once. */
-  updateUser: (user: StaffProfile['user']) => void;
   /** After the owner renames the shop or changes its logo, so the header shows it at once. */
   updateShop: (shop: Pick<StaffProfile['shop'], 'name' | 'currency' | 'logoUrl'>) => void;
 }
@@ -22,15 +17,18 @@ export interface StaffSessionValue {
 export const StaffSessionContext = createContext<StaffSessionValue | null>(null);
 
 /**
- * Loads who is signed in before rendering the shop screens, and sends the person to the
- * sign-in screen when there is no valid session. Renders nothing until it knows.
+ * Loads who is signed in before rendering the shop screens. Sign-in lives in the
+ * core-platform hub, which frames this app and hands over the token: without one (opened
+ * outside the hub, or the session ended there) the screen points the person to the hub.
+ * Renders nothing until it knows.
  */
 export function StaffSessionProvider({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
   const { session } = useDomainServices();
   const [profile, setProfile] = useState<StaffProfile | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isOutsideHub, setIsOutsideHub] = useState(false);
+
+  useEffect(() => hubSession.start(), []);
 
   useEffect(() => {
     let isCurrent = true;
@@ -46,8 +44,7 @@ export function StaffSessionProvider({ children }: { children: React.ReactNode }
           return;
         }
         if (error instanceof ServiceError && error.isUnauthorized) {
-          coreServices.tokenProvider.clear();
-          router.replace(routes.signIn);
+          setIsOutsideHub(true);
           return;
         }
         setErrorMessage(getErrorMessage(error));
@@ -59,24 +56,7 @@ export function StaffSessionProvider({ children }: { children: React.ReactNode }
     return () => {
       isCurrent = false;
     };
-  }, [router, session]);
-
-  const signOut = useCallback(async (): Promise<void> => {
-    setIsSigningOut(true);
-
-    try {
-      await session.signOut();
-    } catch {
-      // The session is revoked on the server when possible; this device forgets it either way.
-    } finally {
-      coreServices.tokenProvider.clear();
-      router.replace(routes.signIn);
-    }
-  }, [router, session]);
-
-  const updateUser = useCallback((user: StaffProfile['user']) => {
-    setProfile((current) => (current ? { ...current, user } : current));
-  }, []);
+  }, [session]);
 
   const updateShop = useCallback(
     ({ name, currency, logoUrl }: Pick<StaffProfile['shop'], 'name' | 'currency' | 'logoUrl'>) => {
@@ -87,10 +67,20 @@ export function StaffSessionProvider({ children }: { children: React.ReactNode }
     []
   );
 
-  const value = useMemo(
-    () => (profile ? { profile, signOut, isSigningOut, updateUser, updateShop } : null),
-    [profile, signOut, isSigningOut, updateUser, updateShop]
-  );
+  const value = useMemo(() => (profile ? { profile, updateShop } : null), [profile, updateShop]);
+
+  if (isOutsideHub) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-8 text-center">
+        <p className="text-sm">
+          CarStatus se abre desde Corehub, con tu cuenta de la organización.
+        </p>
+        <a href={HUB_ORIGIN} target="_top" className="text-primary text-sm font-medium underline">
+          Ir a Corehub
+        </a>
+      </div>
+    );
+  }
 
   if (errorMessage) {
     return <p className="text-destructive p-8 text-center text-sm">{errorMessage}</p>;

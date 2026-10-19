@@ -29,7 +29,6 @@ export const ShopSchema = z
 
 export const UpdateShopSchema = z
   .object({
-    name: z.string().trim().min(1).max(80),
     slogan: z.string().max(120).nullable(),
     address: z.string().max(200).nullable(),
     phone: z.string().max(40).nullable(),

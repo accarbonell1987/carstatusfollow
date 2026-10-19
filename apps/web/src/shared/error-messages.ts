@@ -5,11 +5,10 @@ import { ServiceError } from '@core/core/errors';
  * Keys are the codes in apps/api/src/errors.ts.
  */
 const messagesByCode: Record<string, string> = {
-  INVALID_CREDENTIALS: 'El email o la contraseña no son correctos.',
-  NO_SHOP_ACCESS: 'Tu usuario no tiene un taller asignado. Pedile acceso al dueño.',
-  INVALID_REFRESH_TOKEN: 'Tu sesión terminó. Iniciá sesión de nuevo.',
-  SESSION_REQUIRED: 'Iniciá sesión para continuar.',
-  UNAUTHORIZED: 'Tu sesión terminó. Iniciá sesión de nuevo.',
+  HUB_SESSION_REQUIRED: 'Abrí CarStatus desde Corehub para continuar.',
+  UNAUTHORIZED: 'Tu sesión terminó. Volvé a entrar desde Corehub.',
+  ENTITLEMENT_REQUIRED:
+    'Tu organización no tiene CarStatus activo. Revisá el plan o el período de prueba en Corehub.',
   FORBIDDEN: 'Tu rol no permite hacer esto. Pedíselo al dueño del taller.',
   NOT_FOUND: 'No encontramos lo que buscabas. Puede que alguien lo haya borrado.',
   VALIDATION_ERROR: 'Revisá los datos ingresados.',
@@ -44,14 +43,6 @@ const messagesByCode: Record<string, string> = {
     'Ya tenés 3 turnos pedidos o confirmados. Esperá la respuesta del taller o cancelá alguno.',
   APPOINTMENT_CLOSED: 'Ese turno ya fue rechazado, cancelado o ya pasó.',
   APPOINTMENT_TIME_PASSED: 'Ese horario ya pasó. Elegí uno más adelante.',
-  STAFF_MEMBER_EXISTS: 'Esa persona ya está en el equipo.',
-  CANNOT_MANAGE_SELF:
-    'No podés cambiar tu propio rol ni quitarte del equipo. Tu contraseña se cambia desde Mi cuenta.',
-  LAST_OWNER: 'El taller tiene que tener al menos un dueño.',
-  SHARED_ACCOUNT:
-    'Esa cuenta también se usa en otro taller: solo la persona puede cambiar su contraseña.',
-  EMAIL_TAKEN: 'Ya hay otra cuenta con ese email.',
-  CURRENT_PASSWORD_INCORRECT: 'La contraseña actual no es correcta.',
   REPAIR_JOB_CLOSED: 'La reparación está cancelada. Reabrila para cambiarla.',
   REPAIR_JOB_HAS_ORDERS:
     'Hay etapas con órdenes. Cancelá la reparación o desvinculá las órdenes antes de borrarla.',

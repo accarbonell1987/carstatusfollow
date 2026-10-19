@@ -8,7 +8,6 @@
  * @see ./extensions/ for examples
  */
 import {
-  createAccountExtensions,
   createAppointmentExtensions,
   createCatalogExtensions,
   createCustomerExtensions,
@@ -19,10 +18,8 @@ import {
   createRepairJobExtensions,
   createServiceOrderExtensions,
   createSessionExtensions,
-  createStaffExtensions,
   createVehicleCatalogExtensions,
   createVehicleExtensions,
-  type AccountExtensions,
   type AppointmentExtensions,
   type CatalogExtensions,
   type CustomerExtensions,
@@ -33,7 +30,6 @@ import {
   type RepairJobExtensions,
   type ServiceOrderExtensions,
   type SessionExtensions,
-  type StaffExtensions,
   type VehicleCatalogExtensions,
   type VehicleExtensions,
 } from './extensions';
@@ -41,7 +37,6 @@ import type { DomainServices } from './types';
 
 import { coreServices, getFile, portalClient, postForm } from '@/lib/services';
 import type {
-  Account,
   Appointment,
   CatalogResource,
   Customer,
@@ -68,9 +63,6 @@ import type {
   ServiceTypeCreate,
   ServiceTypeUpdate,
   Session,
-  StaffMember,
-  StaffMemberCreate,
-  StaffMemberUpdate,
   ShopResource,
   Vehicle,
   VehicleCatalogResource,
@@ -154,14 +146,6 @@ export function getDomainServices(): DomainServices {
       appointments: createService<Appointment, never, never, AppointmentExtensions>(
         '/appointments',
         createAppointmentExtensions
-      ),
-      staff: createService<StaffMember, StaffMemberCreate, StaffMemberUpdate, StaffExtensions>(
-        '/staff',
-        createStaffExtensions
-      ),
-      account: createService<Account, never, never, AccountExtensions>(
-        '/account',
-        createAccountExtensions
       ),
     };
   }

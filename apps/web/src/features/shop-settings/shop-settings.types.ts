@@ -1,6 +1,9 @@
 import type { Shop, ShopLocation, ShopSettings } from '@/types/entities';
 
-/** The form keeps every field as typed; the location is one "lat, lng" box. */
+/**
+ * The form keeps every field as typed; the location is one "lat, lng" box. `name` is shown,
+ * not edited: it is the organization's name in Corehub.
+ */
 export interface ShopFormData {
   name: string;
   slogan: string;
@@ -64,11 +67,10 @@ export function isValidEmail(text: string): boolean {
 /** The payload for `PUT /shop`, or null while the form cannot be saved. */
 export function toShopSettings(formData: ShopFormData): ShopSettings | null {
   const location = parseLocation(formData.location);
-  if (formData.name.trim() === '' || location === undefined || !isValidEmail(formData.email)) {
+  if (location === undefined || !isValidEmail(formData.email)) {
     return null;
   }
   return {
-    name: formData.name,
     slogan: formData.slogan,
     address: formData.address,
     phone: formData.phone,

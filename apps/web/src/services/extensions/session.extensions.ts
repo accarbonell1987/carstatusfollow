@@ -6,16 +6,14 @@ import type { StaffProfile } from '@/types/entities';
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type SessionExtensions = {
   getProfile: () => Promise<StaffProfile>;
-  signOut: () => Promise<{ loggedOut: true }>;
 };
 
 /**
- * Calls that need the bearer token. Signing in and refreshing go through the auth strategy
- * in `@/lib/api` instead, because they run before there is a token.
+ * The signed-in person's profile. Signing in and out happen in the core-platform hub; the
+ * token reaches this app through `@/lib/api/hub-session`.
  */
 export function createSessionExtensions(http: HttpHelpers, basePath: string): SessionExtensions {
   return {
     getProfile: () => http.get<StaffProfile>(`${basePath}/me`),
-    signOut: () => http.post<{ loggedOut: true }>(`${basePath}/logout`),
   };
 }

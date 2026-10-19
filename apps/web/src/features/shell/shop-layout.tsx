@@ -9,8 +9,8 @@ import { getActiveHref, getVisibleGroups } from './shell.types';
 
 import { useGlobalSearch } from '@/hooks/use-global-search';
 import { usePendingAppointments } from '@/hooks/use-pending-appointments';
-import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { HubThemeSync } from '@/providers/hub-theme-sync';
 import { PendingAppointmentsProvider } from '@/providers/pending-appointments-provider';
 import { StaffSessionProvider } from '@/providers/staff-session-provider';
 import { roleLabels, routes } from '@/shared';
@@ -20,6 +20,7 @@ import { SiteFooter } from '@/shared/components';
 export function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <StaffSessionProvider>
+      <HubThemeSync />
       <PendingAppointmentsProvider>
         <ShopFrame>{children}</ShopFrame>
       </PendingAppointmentsProvider>
@@ -30,13 +31,11 @@ export function ShopLayout({ children }: { children: React.ReactNode }) {
 function ShopFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { profile, signOut, isSigningOut } = useStaffSession();
+  const { profile } = useStaffSession();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const globalSearch = useGlobalSearch(isSearchOpen);
   const pendingAppointments = usePendingAppointments();
-  const { canManageStaff } = usePermissions();
   const groups = getVisibleGroups(navigationGroups, {
-    canManageStaff,
     badges: { [routes.appointments]: pendingAppointments.count },
   });
 
@@ -62,19 +61,13 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   // Screens outside the navigation, like the account, highlight no section.
   const activeHref = getActiveHref(navigationGroups, pathname);
 
-  const handleSignOut = () => {
-    void signOut();
-  };
-
   return (
     <div className="bg-muted/30 flex min-h-screen flex-col">
       <ShopHeader
         shopName={profile.shop.name}
         shopLogoUrl={profile.shop.logoUrl}
         userName={profile.user.name}
-        userEmail={profile.user.email}
         roleLabel={roleLabels[profile.role]}
-        accountHref={routes.account}
         groups={groups}
         helpHref={routes.help}
         isHelpActive={pathname.startsWith(routes.help)}
@@ -82,8 +75,6 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
         onSearchClick={() => {
           setIsSearchOpen(true);
         }}
-        onSignOut={handleSignOut}
-        isSigningOut={isSigningOut}
       />
       <GlobalSearchDialog
         open={isSearchOpen}

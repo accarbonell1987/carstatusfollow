@@ -21,10 +21,13 @@ enum MembershipRole {
 
 model Shop {
   id                     String              @id @default(cuid())
+  // The core-platform tenant this shop is: one tenant, one shop. Null only for a shop
+  // created before the IAM took over sign-in, until its tenant first signs in.
+  tenantId               String?             @unique @map("tenant_id")
   name                   String
   slug                   String              @unique
-  currency               String              @default("ARS")
-  timezone               String              @default("America/Argentina/Buenos_Aires")
+  currency               String              @default("PYG")
+  timezone               String              @default("America/Asuncion")
   // What customers see about the shop in the portal and on printed documents.
   slogan                 String?
   address                String?
@@ -67,9 +70,14 @@ model Shop {
 
 model User {
   id            String              @id @default(cuid())
-  email         String              @unique
+  // The core-platform IAM user (JWT `sub`). Sign-in lives there; this row keeps the
+  // per-shop links (memberships, who uploaded a photo) the rest of the schema needs.
+  iamUserId     String?             @unique @map("iam_user_id")
+  // Not unique: the IAM keeps emails unique per tenant, so one address can be two people.
+  email         String
   name          String
-  passwordHash  String              @map("password_hash")
+  // Only accounts created before the IAM took over sign-in have one.
+  passwordHash  String?             @map("password_hash")
   createdAt     DateTime            @default(now()) @map("created_at")
   updatedAt     DateTime            @updatedAt @map("updated_at")
   memberships   Membership[]
@@ -77,6 +85,7 @@ model User {
   photos        ServiceOrderPhoto[]
   vehiclePhotos VehiclePhoto[]
 
+  @@index([email])
   @@map("users")
 }
 
