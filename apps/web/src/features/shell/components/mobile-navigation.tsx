@@ -1,9 +1,13 @@
 /**
- * The navigation on narrow screens: a menu button that opens a side panel with each
- * group as a labeled section. The panel closes as soon as a section is picked.
+ * The navigation on narrow screens: a menu button that opens a side panel with who is
+ * signed in, each group as a labeled section, and help, the account and signing out at the
+ * end, since the top bar has no room for them on a phone. The panel closes as soon as
+ * something is picked.
  */
 import {
   Button,
+  cn,
+  Separator,
   Sheet,
   SheetContent,
   SheetDescription,
@@ -11,25 +15,58 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@core/ui';
-import { MenuIcon } from 'lucide-react';
+import { CircleHelpIcon, CircleUserIcon, LogOutIcon, MenuIcon } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { getGroupBadge, type NavigationGroup } from '../shell.types';
 
-import { NavigationBadge, NavigationLink } from './navigation-link';
+import {
+  activeNavigationEntryClassName,
+  NavigationBadge,
+  NavigationLink,
+  navigationEntryClassName,
+} from './navigation-link';
+
+import { ShopBrand } from '@/shared/components';
 
 interface MobileNavigationProps {
   shopName: string;
+  shopLogoUrl: string | null;
+  userName: string;
+  roleLabel: string;
   groups: NavigationGroup[];
   activeHref: string | null;
+  helpHref: string;
+  isHelpActive: boolean;
+  accountHref: string;
+  onSignOut: () => void;
+  isSigningOut: boolean;
 }
 
-export function MobileNavigation({ shopName, groups, activeHref }: MobileNavigationProps) {
+export function MobileNavigation({
+  shopName,
+  shopLogoUrl,
+  userName,
+  roleLabel,
+  groups,
+  activeHref,
+  helpHref,
+  isHelpActive,
+  accountHref,
+  onSignOut,
+  isSigningOut,
+}: MobileNavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const pendingCount = groups.reduce((total, group) => total + getGroupBadge(group), 0);
 
   const handleNavigate = () => {
     setIsOpen(false);
+  };
+
+  const handleSignOut = () => {
+    setIsOpen(false);
+    onSignOut();
   };
 
   return (
@@ -40,12 +77,16 @@ export function MobileNavigation({ shopName, groups, activeHref }: MobileNavigat
           <NavigationBadge count={pendingCount} />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>{shopName}</SheetTitle>
-          <SheetDescription className="sr-only">Secciones del taller</SheetDescription>
+      <SheetContent side="left" className="flex flex-col overflow-y-auto">
+        <SheetHeader className="text-left">
+          <SheetTitle>
+            <ShopBrand name={shopName} logoUrl={shopLogoUrl} />
+          </SheetTitle>
+          <SheetDescription>
+            {userName} · {roleLabel}
+          </SheetDescription>
         </SheetHeader>
-        <nav className="mt-4 flex flex-col gap-4" aria-label="Secciones">
+        <nav className="flex flex-col gap-4" aria-label="Secciones">
           {groups.map((group) => (
             <section key={group.id} className="flex flex-col gap-1">
               {/* A lone section needs no heading repeating its own name. */}
@@ -65,6 +106,32 @@ export function MobileNavigation({ shopName, groups, activeHref }: MobileNavigat
             </section>
           ))}
         </nav>
+        {/* Pushed to the bottom of the panel, away from the sections. */}
+        <div className="mt-auto flex flex-col gap-1">
+          <Separator className="mb-2" />
+          <Link
+            href={helpHref}
+            aria-current={isHelpActive ? 'page' : undefined}
+            onClick={handleNavigate}
+            className={cn(navigationEntryClassName, isHelpActive && activeNavigationEntryClassName)}
+          >
+            <CircleHelpIcon className="h-4 w-4" />
+            Ayuda
+          </Link>
+          <Link href={accountHref} onClick={handleNavigate} className={navigationEntryClassName}>
+            <CircleUserIcon className="h-4 w-4" />
+            Mi cuenta
+          </Link>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={isSigningOut}
+            className={cn(navigationEntryClassName, 'disabled:opacity-50')}
+          >
+            <LogOutIcon className="h-4 w-4" />
+            {isSigningOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
+          </button>
+        </div>
       </SheetContent>
     </Sheet>
   );

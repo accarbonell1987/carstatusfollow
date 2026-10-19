@@ -1,6 +1,7 @@
 /**
  * The signed-in person, top right: an avatar with their initials that opens who they are, in
- * which shop, their account and signing out. Help keeps its own link next to it. Signing out sits last, away from the rest.
+ * which shop, their account and signing out. Help keeps its own link next to it on wide
+ * screens; on a phone it lives in the side menu. Signing out sits last, away from the rest.
  */
 import {
   Avatar,

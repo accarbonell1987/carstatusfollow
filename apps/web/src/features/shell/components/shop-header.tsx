@@ -46,15 +46,43 @@ export function ShopHeader({
   isSigningOut,
 }: ShopHeaderProps) {
   return (
-    <header className="bg-background border-b">
-      <div className="container mx-auto flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <div className="flex flex-1 items-center gap-2 font-semibold lg:flex-none">
-          <MobileNavigation shopName={shopName} groups={groups} activeHref={activeHref} />
+    // Sticky so the menu and the search stay at hand while scrolling a long order. On a
+    // phone it is a single row: menu, shop, search icon and avatar; help moves into the menu.
+    <header className="bg-background sticky top-0 z-40 border-b">
+      <div className="container mx-auto flex items-center gap-2 px-4 py-3 lg:gap-6">
+        <div className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none">
+          <MobileNavigation
+            shopName={shopName}
+            shopLogoUrl={shopLogoUrl}
+            userName={userName}
+            roleLabel={roleLabel}
+            groups={groups}
+            activeHref={activeHref}
+            helpHref={helpHref}
+            isHelpActive={isHelpActive}
+            accountHref={accountHref}
+            onSignOut={onSignOut}
+            isSigningOut={isSigningOut}
+          />
           <ShopBrand name={shopName} logoUrl={shopLogoUrl} />
         </div>
         <DesktopNavigation groups={groups} activeHref={activeHref} />
-        <div className="flex items-center gap-2 text-sm">
-          <Button variant="outline" size="sm" onClick={onSearchClick}>
+        <div className="flex shrink-0 items-center gap-2 text-sm">
+          <Button
+            variant="outline"
+            size="icon-sm"
+            className="sm:hidden"
+            aria-label="Buscar"
+            onClick={onSearchClick}
+          >
+            <SearchIcon />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="hidden sm:inline-flex"
+            onClick={onSearchClick}
+          >
             <SearchIcon />
             Buscar
             <Kbd className="hidden xl:inline-flex">Ctrl K</Kbd>
@@ -63,7 +91,7 @@ export function ShopHeader({
             href={helpHref}
             aria-current={isHelpActive ? 'page' : undefined}
             className={cn(
-              'text-muted-foreground hover:text-foreground flex items-center gap-1.5 rounded-md px-2.5 py-1.5',
+              'text-muted-foreground hover:text-foreground hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 lg:flex',
               isHelpActive && 'bg-muted text-foreground font-medium'
             )}
           >
