@@ -74,7 +74,7 @@ export function AppointmentsPage() {
       <div className="mb-8 flex items-center gap-3">
         <CalendarCheckIcon className="text-primary h-8 w-8" />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Turnos</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Turnos</h1>
           <p className="text-muted-foreground text-sm">
             Los clientes los piden desde el portal; confirmá la hora o avisales que no se puede.
           </p>

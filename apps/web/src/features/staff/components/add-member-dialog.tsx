@@ -49,7 +49,7 @@ export function AddMemberDialog({ isSaving, onSubmit, onClose }: AddMemberDialog
         }
       }}
     >
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Sumar al equipo</DialogTitle>

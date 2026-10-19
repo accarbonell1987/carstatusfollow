@@ -67,7 +67,7 @@ export function CrudPageLayout({
         <div className="flex items-center gap-3">
           <div className="text-primary h-8 w-8">{icon}</div>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
             <p className="text-muted-foreground text-sm">{description}</p>
           </div>
         </div>
@@ -84,7 +84,7 @@ export function CrudPageLayout({
       </div>
 
       {/* Search */}
-      <div className="mb-6 flex items-center gap-2">
+      <div className="mb-6 flex flex-wrap items-center gap-2">
         {searchInput}
         <Badge variant="secondary">
           {total} {countLabel}

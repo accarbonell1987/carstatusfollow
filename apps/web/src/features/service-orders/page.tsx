@@ -61,8 +61,10 @@ function ServiceOrdersList() {
         error={loadError}
         onClearError={actions.clearError}
         searchInput={
-          <div className="flex flex-1 flex-wrap gap-2">
+          // On a phone the search takes its own row and the filter shares the next with the count.
+          <div className="contents sm:flex sm:flex-1 sm:flex-wrap sm:gap-2">
             <SearchInput
+              className="basis-full sm:basis-auto"
               value={state.search}
               onChange={actions.setSearch}
               placeholder="Número, patente, vehículo o cliente"
@@ -74,7 +76,10 @@ function ServiceOrdersList() {
                 changeStatusFilter(value as ServiceOrderStatus | typeof ALL_STATUSES);
               }}
             >
-              <SelectTrigger className="w-48" aria-label="Filtrar por estado">
+              <SelectTrigger
+                className="flex-1 sm:w-48 sm:flex-none"
+                aria-label="Filtrar por estado"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

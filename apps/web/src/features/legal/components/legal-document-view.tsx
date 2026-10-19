@@ -18,7 +18,9 @@ export function LegalDocumentView({ document, related }: LegalDocumentViewProps)
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{document.title}</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          {document.title}
+        </h1>
         <p className="text-muted-foreground text-sm">{document.summary}</p>
         <p className="text-muted-foreground text-xs">Última actualización: {document.updatedOn}</p>
       </header>

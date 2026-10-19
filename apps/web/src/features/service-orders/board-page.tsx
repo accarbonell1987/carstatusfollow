@@ -22,7 +22,7 @@ export function ServiceOrderBoardPage() {
         <div className="flex items-center gap-3">
           <SquareKanbanIcon className="text-primary h-8 w-8" />
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Tablero</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Tablero</h1>
             <p className="text-muted-foreground text-sm">
               Lo que está en el taller, por estado. Movés una orden desde su menú.
             </p>
@@ -51,7 +51,9 @@ export function ServiceOrderBoardPage() {
       {isLoading ? (
         <p className="text-muted-foreground text-sm">Cargando el tablero…</p>
       ) : (
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        // On a phone each column takes most of the width and snaps into place, so the next one
+        // peeking in from the side says there is more to swipe.
+        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:snap-none">
           {columns.map((column) => (
             <OrderBoardColumn
               key={column.status}

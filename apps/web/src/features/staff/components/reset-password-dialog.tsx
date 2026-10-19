@@ -48,7 +48,7 @@ export function ResetPasswordDialog({
         }
       }}
     >
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Nueva contraseña para {member.name}</DialogTitle>

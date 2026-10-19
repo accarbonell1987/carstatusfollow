@@ -35,7 +35,7 @@ export function RemoveMemberDialog({
         }
       }}
     >
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Quitar a {member.name} del equipo</DialogTitle>
           <DialogDescription>

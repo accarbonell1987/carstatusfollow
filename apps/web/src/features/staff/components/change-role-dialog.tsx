@@ -40,7 +40,7 @@ export function ChangeRoleDialog({ member, isSaving, onSubmit, onClose }: Change
         }
       }}
     >
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Cambiar el rol de {member.name}</DialogTitle>

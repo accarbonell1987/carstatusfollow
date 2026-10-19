@@ -19,7 +19,7 @@ export function DashboardPage() {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
         <div>
           <p className="text-muted-foreground text-sm">{profile.shop.name} · Operación diaria</p>
-          <h1 className="text-3xl font-semibold tracking-tight">Resumen del taller</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Resumen del taller</h1>
           <p className="text-muted-foreground mt-1 text-sm">
             Lo que necesita seguimiento hoy. Para mover órdenes, usá el tablero.
           </p>

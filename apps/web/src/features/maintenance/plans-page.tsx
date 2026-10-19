@@ -28,7 +28,9 @@ export function MaintenancePlansPage() {
         <div className="flex items-center gap-3">
           <ListChecksIcon className="text-primary h-8 w-8" />
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Planes de mantenimiento</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Planes de mantenimiento
+            </h1>
             <p className="text-muted-foreground text-sm">
               Cada cuánto vuelve cada service. Se aplican al terminar una orden.
             </p>

@@ -470,6 +470,15 @@ The size comes from the `size` prop, never from `h-*`/`w-*` in `className` (ESLi
   positive one on top (`FormActions`, `DialogFooter`, `CrudPageLayout`, the order's status
   buttons).
 
+### Pantallas en el celular (apps/web)
+
+- Page titles are `text-2xl sm:text-3xl`.
+- A search with a filter: on a phone the search takes its own row and the filter shares the
+  next one with the count (wrapper `contents sm:flex`, search `basis-full sm:basis-auto`,
+  filter `flex-1 sm:w-44 sm:flex-none`). See the orders and repairs pages.
+- Every form dialog's `DialogContent` carries `max-h-[90dvh] overflow-y-auto`, so a long
+  form scrolls inside the dialog on a short screen instead of running off it.
+
 ### Listas (`DataTable`, apps/web)
 
 - `getRowHref` makes the whole row open its detail (Ctrl/Cmd or middle click open a new tab)
