@@ -452,6 +452,24 @@ export function cn(...inputs: ClassValue[]) {
 }
 ```
 
+### Botones (apps/web)
+
+The size comes from the `size` prop, never from `h-*`/`w-*` in `className` (ESLint rule in
+`apps/web/eslint.config.js`):
+
+| Where | `size` | Height |
+| --- | --- | --- |
+| Main action of a screen, dialog footers, form buttons | `default` | 36 px |
+| Actions in a card header, "back" links, filters, retry | `sm` | 32 px |
+| Icon-only actions: table rows, board cards, `⋯` menus, removing a photo | `icon-sm` | 32 × 32 px |
+
+- Spacing: `gap-2` between buttons; `gap-1` only inside a row of `icon-sm` buttons.
+- Icons inside a button take no margin or size classes; the button's own `gap-2` and
+  `[&_svg]:size-4` handle them.
+- Negative action left, positive right; on a phone they stack at full width with the
+  positive one on top (`FormActions`, `DialogFooter`, `CrudPageLayout`, the order's status
+  buttons).
+
 ---
 
 ## Theming Patterns

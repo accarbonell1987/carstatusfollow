@@ -42,8 +42,8 @@ export function DueActionsMenu({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
-          className="h-8 w-8"
+          size="icon-sm"
+
           disabled={isBusy}
           aria-label={`Acciones para ${describeDueVehicle(due.vehicle)}`}
         >

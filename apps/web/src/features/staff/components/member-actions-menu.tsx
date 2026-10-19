@@ -26,7 +26,7 @@ export function MemberActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Acciones para ${member.name}`}>
+        <Button variant="ghost" size="icon-sm" aria-label={`Acciones para ${member.name}`}>
           <MoreHorizontalIcon />
         </Button>
       </DropdownMenuTrigger>

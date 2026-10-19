@@ -67,7 +67,7 @@ export function ServiceOrdersTable({
       render: (order) => (
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           aria-label={`Abrir orden ${String(order.number)}`}
           onClick={() => {
             onOpen(order);

@@ -114,7 +114,12 @@ export function RepairJobHeader({
           {menuItems.length > 0 ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Más acciones" disabled={isSaving}>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Más acciones"
+                  disabled={isSaving}
+                >
                   <MoreHorizontalIcon />
                 </Button>
               </DropdownMenuTrigger>

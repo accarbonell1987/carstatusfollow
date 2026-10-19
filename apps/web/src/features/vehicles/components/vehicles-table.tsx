@@ -90,7 +90,7 @@ export function VehiclesTable({
       <div className="flex justify-end gap-1">
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           aria-label={`Descargar historial de ${vehicle.make} ${vehicle.model}`}
           title="Descargar historial (PDF)"
           disabled={downloadingId === vehicle.id}
@@ -102,7 +102,7 @@ export function VehiclesTable({
         </Button>
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           aria-label={`Descargar etiqueta QR de ${vehicle.make} ${vehicle.model}`}
           title="Etiqueta QR para el portal del cliente (PDF)"
           disabled={downloadingStickerId === vehicle.id}
@@ -115,7 +115,7 @@ export function VehiclesTable({
         {onEdit ? (
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             aria-label={`Editar ${vehicle.make} ${vehicle.model}`}
             onClick={() => {
               onEdit(vehicle);
@@ -127,7 +127,7 @@ export function VehiclesTable({
         {onDelete ? (
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             aria-label={`Borrar ${vehicle.make} ${vehicle.model}`}
             onClick={() => {
               onDelete(vehicle);
@@ -138,7 +138,7 @@ export function VehiclesTable({
         ) : null}
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           aria-label={`Abrir ${vehicle.make} ${vehicle.model}`}
           title="Ver vehículo y fotos"
           onClick={() => {

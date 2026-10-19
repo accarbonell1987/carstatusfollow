@@ -49,7 +49,7 @@ export function PartsTable({ parts, currency, isLoading, onEdit, onDelete }: Par
           {onEdit ? (
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label={`Editar ${part.name}`}
               onClick={() => {
                 onEdit(part);
@@ -61,7 +61,7 @@ export function PartsTable({ parts, currency, isLoading, onEdit, onDelete }: Par
           {onDelete ? (
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label={`Borrar ${part.name}`}
               onClick={() => {
                 onDelete(part);

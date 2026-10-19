@@ -81,7 +81,7 @@ export function OrderItemsCard({
         <div className="flex justify-end gap-1">
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             aria-label={`Editar ${item.description}`}
             disabled={isSaving}
             onClick={() => {
@@ -92,7 +92,7 @@ export function OrderItemsCard({
           </Button>
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             aria-label={`Quitar ${item.description}`}
             disabled={isSaving}
             onClick={() => {

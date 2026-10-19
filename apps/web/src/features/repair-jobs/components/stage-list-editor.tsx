@@ -48,7 +48,7 @@ export function StageListEditor({ stages, onChange }: StageListEditorProps) {
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             aria-label={`Quitar la etapa ${String(index + 1)}`}
             disabled={stages.length === 1}
             onClick={() => {

@@ -56,7 +56,7 @@ export function CustomersTable({
           {onSharePortal ? (
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label={`Link del portal de ${customer.name}`}
               title="Link del portal del cliente"
               onClick={() => {
@@ -69,7 +69,7 @@ export function CustomersTable({
           {onEdit ? (
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label={`Editar ${customer.name}`}
               onClick={() => {
                 onEdit(customer);
@@ -81,7 +81,7 @@ export function CustomersTable({
           {onDelete ? (
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label={`Borrar ${customer.name}`}
               onClick={() => {
                 onDelete(customer);

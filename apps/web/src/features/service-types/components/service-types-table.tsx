@@ -56,7 +56,7 @@ export function ServiceTypesTable({
           {onEdit ? (
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label={`Editar ${serviceType.name}`}
               onClick={() => {
                 onEdit(serviceType);
@@ -68,7 +68,7 @@ export function ServiceTypesTable({
           {onDelete ? (
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               aria-label={`Borrar ${serviceType.name}`}
               onClick={() => {
                 onDelete(serviceType);

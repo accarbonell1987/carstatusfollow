@@ -15,6 +15,8 @@ import {
 
 import type { OrderDetailsFormData } from '../hooks';
 
+import { FormActions } from '@/shared/components';
+
 interface OrderNotesCardProps {
   form: OrderDetailsFormData;
   isDirty: boolean;
@@ -70,11 +72,11 @@ export function OrderNotesCard({
               />
             </Field>
           ))}
-          <div>
+          <FormActions>
             <Button onClick={onSave} disabled={!isDirty || !isValid || isSaving}>
               {isSaving ? 'Guardando…' : 'Guardar detalle'}
             </Button>
-          </div>
+          </FormActions>
         </FieldGroup>
       </CardContent>
     </Card>

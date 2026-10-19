@@ -32,7 +32,7 @@ export function LocationMap({ latitude, longitude, label }: LocationMapProps) {
             Abrir en Waze
           </a>
         </Button>
-        <Button asChild size="lg">
+        <Button asChild>
           <a href={getDirectionsUrl(point)} target="_blank" rel="noopener noreferrer">
             <NavigationIcon />
             Ir ahora
