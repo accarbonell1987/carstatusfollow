@@ -479,6 +479,13 @@ The size comes from the `size` prop, never from `h-*`/`w-*` in `className` (ESLi
 - Every form dialog's `DialogContent` carries `max-h-[90dvh] overflow-y-auto`, so a long
   form scrolls inside the dialog on a short screen instead of running off it.
 
+### Campos de números (apps/web)
+
+- Prices use `MoneyInput` (`currency` from `profile.shop.currency`): thousands dots while
+  typing, the currency's decimals and its symbol inside on the right. Kilometers and other
+  whole numbers use `NumberInput` (`suffix` optional). Both keep text in the form, read with
+  `parseMoneyInput` / `parseOdometer`; the formatting lives in `shared/number-typing.ts`.
+
 ### Listas (`DataTable`, apps/web)
 
 - `getRowHref` makes the whole row open its detail (Ctrl/Cmd or middle click open a new tab)

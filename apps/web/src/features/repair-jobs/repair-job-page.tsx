@@ -290,6 +290,7 @@ export function RepairJobPage() {
         isEditing={dialogs.stage.editing !== null}
         formData={dialogs.stage.form}
         isSaving={isSaving}
+        currency={currency}
         onFormChange={dialogs.stage.setForm}
         onSubmit={() => {
           void handleStageSubmit();

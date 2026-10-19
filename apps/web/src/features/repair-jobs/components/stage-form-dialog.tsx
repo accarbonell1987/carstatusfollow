@@ -20,11 +20,15 @@ import type { SyntheticEvent } from 'react';
 
 import { isStageFormComplete, type StageFormData } from '../repair-jobs.types';
 
+import { MoneyInput } from '@/shared/components';
+
 interface StageFormDialogProps {
   open: boolean;
   isEditing: boolean;
   formData: StageFormData;
   isSaving: boolean;
+  /** The shop's currency: the price field's decimals and symbol. */
+  currency: string;
   onFormChange: (formData: StageFormData) => void;
   onSubmit: () => void;
   onClose: () => void;
@@ -35,6 +39,7 @@ export function StageFormDialog({
   isEditing,
   formData,
   isSaving,
+  currency,
   onFormChange,
   onSubmit,
   onClose,
@@ -89,12 +94,12 @@ export function StageFormDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="stage-amount">Monto estimado</FieldLabel>
-                <Input
+                <MoneyInput
                   id="stage-amount"
-                  inputMode="decimal"
+                  currency={currency}
                   value={formData.estimatedAmount}
-                  onChange={(event) => {
-                    onFormChange({ ...formData, estimatedAmount: event.target.value });
+                  onChange={(value) => {
+                    onFormChange({ ...formData, estimatedAmount: value });
                   }}
                 />
               </Field>

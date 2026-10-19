@@ -25,11 +25,15 @@ import {
   type ServiceOrderItemKind,
 } from '../service-orders.types';
 
+import { MoneyInput } from '@/shared/components';
+
 interface ItemFormDialogProps {
   open: boolean;
   isEditing: boolean;
   formData: ItemFormData;
   isSaving: boolean;
+  /** The shop's currency: the price field's decimals and symbol. */
+  currency: string;
   /** The catalog picker for the chosen kind, built by the page. */
   catalogPicker: ReactNode;
   onKindChange: (kind: ServiceOrderItemKind) => void;
@@ -43,6 +47,7 @@ export function ItemFormDialog({
   isEditing,
   formData,
   isSaving,
+  currency,
   catalogPicker,
   onKindChange,
   onFormChange,
@@ -118,13 +123,13 @@ export function ItemFormDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor="item-price">Precio unitario</FieldLabel>
-                <Input
+                <MoneyInput
                   id="item-price"
-                  inputMode="decimal"
+                  currency={currency}
                   value={formData.unitPrice}
                   placeholder="0"
-                  onChange={(event) => {
-                    onFormChange({ ...formData, unitPrice: event.target.value });
+                  onChange={(value) => {
+                    onFormChange({ ...formData, unitPrice: value });
                   }}
                 />
               </Field>

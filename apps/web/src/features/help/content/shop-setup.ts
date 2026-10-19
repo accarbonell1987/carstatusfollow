@@ -121,7 +121,7 @@ export const shopSetupTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'En **Servicios** tocá **Nuevo servicio**: nombre, precio de **Mano de obra** (por ejemplo 15.000 o 15000,50) y una descripción si querés. Tocá **Guardar**.',
+            'En **Servicios** tocá **Nuevo servicio**: nombre, precio de **Mano de obra** (los puntos de miles se ponen solos mientras escribís: 15000 queda 15.000) y una descripción si querés. Tocá **Guardar**.',
             'En **Repuestos** tocá **Nuevo repuesto**: **Nombre**, **Código**, **Marca** y **Precio**. Tocá **Guardar**.',
           ],
         },

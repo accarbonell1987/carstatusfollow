@@ -1,3 +1,5 @@
+export { MoneyInput, NumberInput } from './number-input';
+export type { MoneyInputProps, NumberInputProps } from './number-input';
 export { SearchInput } from './search-input';
 export type { SearchInputProps } from './search-input';
 

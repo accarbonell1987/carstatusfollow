@@ -11,12 +11,13 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
-  Input,
   Textarea,
 } from '@core/ui';
 import type { ReactNode, SyntheticEvent } from 'react';
 
 import { isOpenOrderFormComplete, type OpenOrderFormData } from '../service-orders.types';
+
+import { NumberInput } from '@/shared/components';
 
 interface OpenOrderDialogProps {
   open: boolean;
@@ -67,12 +68,11 @@ export function OpenOrderDialog({
             </Field>
             <Field>
               <FieldLabel htmlFor="order-odometer">Kilometraje al ingresar</FieldLabel>
-              <Input
+              <NumberInput
                 id="order-odometer"
-                inputMode="numeric"
                 value={formData.odometerIn}
-                onChange={(event) => {
-                  onFormChange({ ...formData, odometerIn: event.target.value });
+                onChange={(value) => {
+                  onFormChange({ ...formData, odometerIn: value });
                 }}
               />
             </Field>

@@ -27,9 +27,19 @@ function getFormatter(currency: string): Intl.NumberFormat {
   return formatter;
 }
 
+/** The symbol the shop writes after a price: "Gs", "$", or the code when there is none. */
+export function getCurrencySymbol(currency: string): string {
+  return currencySymbols[currency] ?? currency;
+}
+
 /** A price in the shop's currency, as people in the shop write it ("10.000 Gs", "15.000,50 $"). */
 export function formatMoney(amount: number, currency: string): string {
-  return `${getFormatter(currency).format(amount)} ${currencySymbols[currency] ?? currency}`;
+  return `${getFormatter(currency).format(amount)} ${getCurrencySymbol(currency)}`;
+}
+
+/** Digits after the comma in the currency: 0 for guaraníes, 2 for pesos. */
+export function getCurrencyDecimals(currency: string): number {
+  return getFormatter(currency).resolvedOptions().maximumFractionDigits ?? 0;
 }
 
 /**

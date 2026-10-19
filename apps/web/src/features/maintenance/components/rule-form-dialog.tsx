@@ -25,6 +25,7 @@ import type { SyntheticEvent } from 'react';
 import { isRuleFormComplete, type RuleFormData, type ServiceType } from '../maintenance.types';
 
 import { vehicleTypeLabels } from '@/shared';
+import { NumberInput } from '@/shared/components';
 
 interface RuleFormDialogProps {
   open: boolean;
@@ -127,12 +128,11 @@ export function RuleFormDialog({
             <div className="grid grid-cols-2 gap-4">
               <Field>
                 <FieldLabel htmlFor="rule-distance">Cada (km)</FieldLabel>
-                <Input
+                <NumberInput
                   id="rule-distance"
-                  inputMode="numeric"
                   value={formData.everyDistance}
-                  onChange={(event) => {
-                    setField('everyDistance', event.target.value);
+                  onChange={(value) => {
+                    setField('everyDistance', value);
                   }}
                   placeholder="10.000"
                 />

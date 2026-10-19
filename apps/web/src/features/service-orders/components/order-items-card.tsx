@@ -1,13 +1,18 @@
 'use client';
 
-import { Button, Card, CardContent, CardHeader, CardTitle, Input } from '@core/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
 import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 
 import { itemKindLabels } from '../service-orders.constants';
 import type { ServiceOrder, ServiceOrderItem } from '../service-orders.types';
 
 import { formatMoney } from '@/shared';
-import { DataTable, type DataTableColumn, type DataTableRowAction } from '@/shared/components';
+import {
+  DataTable,
+  MoneyInput,
+  type DataTableColumn,
+  type DataTableRowAction,
+} from '@/shared/components';
 
 interface OrderItemsCardProps {
   order: ServiceOrder;
@@ -125,15 +130,13 @@ export function OrderItemsCard({
           <dd className="flex justify-end gap-2">
             {isEditable ? (
               <>
-                <Input
+                <MoneyInput
                   id="order-tax"
-                  inputMode="decimal"
-                  className="h-8 w-28 text-right"
+                  currency={currency}
+                  className="w-36"
                   value={tax}
                   placeholder="0"
-                  onChange={(event) => {
-                    onTaxChange(event.target.value);
-                  }}
+                  onChange={onTaxChange}
                 />
                 {isTaxDirty ? (
                   <Button size="sm" onClick={onTaxSave} disabled={!isTaxValid || isSaving}>

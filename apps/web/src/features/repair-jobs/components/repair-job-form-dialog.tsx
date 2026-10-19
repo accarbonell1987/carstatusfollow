@@ -31,6 +31,8 @@ interface RepairJobFormDialogProps {
   open: boolean;
   formData: RepairJobFormData;
   isSaving: boolean;
+  /** The shop's currency: the price field's decimals and symbol. */
+  currency: string;
   /** The vehicle picker, built by the page so this dialog stays presentational. */
   vehiclePicker: ReactNode;
   /** The shop's templates; picking one fills the title, explanation and stages. */
@@ -46,6 +48,7 @@ export function RepairJobFormDialog({
   open,
   formData,
   isSaving,
+  currency,
   vehiclePicker,
   templates,
   onTemplatePick,
@@ -121,6 +124,7 @@ export function RepairJobFormDialog({
             </Field>
             <StageListEditor
               stages={formData.stages}
+              currency={currency}
               onChange={(stages) => {
                 onFormChange({ ...formData, stages });
               }}

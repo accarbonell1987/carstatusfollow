@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatMoney, parseMoneyInput } from './money';
+import { formatMoney, getCurrencyDecimals, parseMoneyInput } from './money';
+import { formatNumberTyping } from './number-typing';
 
 describe('formatMoney', () => {
   it('writes guaraníes without decimals and the symbol last', () => {
@@ -38,5 +39,21 @@ describe('parseMoneyInput', () => {
     expect(parseMoneyInput('quince')).toBeNull();
     expect(parseMoneyInput('-5')).toBeNull();
     expect(parseMoneyInput('1,505')).toBeNull();
+  });
+});
+
+describe('getCurrencyDecimals', () => {
+  it('gives no decimals to guaraníes and two to pesos', () => {
+    expect(getCurrencyDecimals('PYG')).toBe(0);
+    expect(getCurrencyDecimals('ARS')).toBe(2);
+  });
+
+  it('gives a typed price that reads back with parseMoneyInput', () => {
+    expect(parseMoneyInput(formatNumberTyping('1500000', getCurrencyDecimals('PYG')))).toBe(
+      1500000
+    );
+    expect(parseMoneyInput(formatNumberTyping('15000,5', getCurrencyDecimals('ARS')))).toBe(
+      15000.5
+    );
   });
 });

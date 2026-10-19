@@ -9,7 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
   Input,
@@ -19,11 +18,15 @@ import type { SyntheticEvent } from 'react';
 
 import { isServiceTypeFormComplete, type ServiceTypeFormData } from '../service-types.types';
 
+import { MoneyInput } from '@/shared/components';
+
 interface ServiceTypeFormDialogProps {
   open: boolean;
   isEditing: boolean;
   formData: ServiceTypeFormData;
   isSaving: boolean;
+  /** The shop's currency: the price field's decimals and symbol. */
+  currency: string;
   onFormChange: (formData: ServiceTypeFormData) => void;
   onSubmit: () => void;
   onClose: () => void;
@@ -34,6 +37,7 @@ export function ServiceTypeFormDialog({
   isEditing,
   formData,
   isSaving,
+  currency,
   onFormChange,
   onSubmit,
   onClose,
@@ -80,16 +84,15 @@ export function ServiceTypeFormDialog({
             </Field>
             <Field>
               <FieldLabel htmlFor="service-type-price">Mano de obra</FieldLabel>
-              <Input
+              <MoneyInput
                 id="service-type-price"
-                inputMode="decimal"
+                currency={currency}
                 value={formData.defaultLaborPrice}
-                onChange={(event) => {
-                  setField('defaultLaborPrice', event.target.value);
+                onChange={(value) => {
+                  setField('defaultLaborPrice', value);
                 }}
                 placeholder="0"
               />
-              <FieldDescription>Por ejemplo 15.000 o 15000,50.</FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="service-type-description">Descripción</FieldLabel>

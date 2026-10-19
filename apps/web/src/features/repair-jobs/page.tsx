@@ -187,6 +187,7 @@ function RepairJobsList() {
         open={state.createOpen}
         formData={state.formData}
         isSaving={isSaving}
+        currency={profile.shop.currency}
         onFormChange={actions.setFormData}
         onSubmit={() => {
           void save();
