@@ -3,6 +3,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 
+import type { EntitlementChecker } from './lib/entitlements.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { createAppointmentRoutes } from './routes/appointments/appointments.routes.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
@@ -10,6 +11,7 @@ import { createCatalogRoutes } from './routes/catalog/catalog.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
 import { createDashboardRoutes } from './routes/dashboard/dashboard.routes.js';
 import { createHealthRoutes } from './routes/health/health.routes.js';
+import { createInternalRoutes } from './routes/internal/internal.routes.js';
 import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes.js';
 import { createMaintenanceRuleRoutes } from './routes/maintenance-rules/maintenance-rules.routes.js';
 import { createPartRoutes } from './routes/parts/parts.routes.js';
@@ -70,6 +72,8 @@ export interface AppDependencies {
   portalService: PortalService;
   appointmentService: AppointmentService;
   shopService: ShopService;
+  /** The IAM entitlement cache; the IAM purges it through /api/internal. Omitted in tests. */
+  entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
   corsOrigin: string | string[];
   /** The deployed version, reported by /health; 'dev' outside a built image. */
   appVersion?: string | undefined;
@@ -103,6 +107,7 @@ export function createApp({
   portalService,
   appointmentService,
   shopService,
+  entitlements,
   corsOrigin,
   appVersion = 'dev',
   isLoggingEnabled = true,
@@ -156,6 +161,10 @@ export function createApp({
     '/api/portal/appointments',
     createPortalAppointmentRoutes(portalAccessService, appointmentService)
   );
+
+  if (entitlements) {
+    app.route('/api/internal', createInternalRoutes(entitlements));
+  }
 
   app.get('/', (c) => c.json({ name: 'carstatusfollow-api', version: '0.0.0', docs: '/docs' }));
 

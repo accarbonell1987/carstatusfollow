@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { IamIdentity } from '../domain/auth.js';
 import { getRoleFromClaims } from '../domain/auth.js';
+import { EntitlementRequiredError } from '../errors.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
 import { createTestIam } from '../test-support/test-iam.js';
 
@@ -192,6 +193,44 @@ describe('AuthService (core-platform IAM tokens)', () => {
 
     expect(await service.authenticate(token)).toBeNull();
     expect(repository.shops).toEqual([]);
+  });
+});
+
+describe('AuthService — CarStatus entitlement', () => {
+  it('refuses a tenant without an active CarStatus plan, before touching the shop', async () => {
+    const repository = new AuthInMemoryRepository();
+    const iam = await createTestIam();
+    const isEntitled = vi.fn<(tenantId: string) => Promise<boolean>>().mockResolvedValue(false);
+    const service = new AuthService(repository, {
+      verifyAccessToken: iam.verifyAccessToken,
+      getIdentity: () => Promise.resolve(IDENTITY),
+      isEntitled,
+    });
+    const token = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+    });
+
+    await expect(service.authenticate(token)).rejects.toThrow(EntitlementRequiredError);
+    expect(isEntitled).toHaveBeenCalledWith('tenant-1');
+    expect(repository.shops).toEqual([]);
+  });
+
+  it('lets an entitled tenant in', async () => {
+    const iam = await createTestIam();
+    const service = new AuthService(new AuthInMemoryRepository(), {
+      verifyAccessToken: iam.verifyAccessToken,
+      getIdentity: () => Promise.resolve(IDENTITY),
+      isEntitled: () => Promise.resolve(true),
+    });
+    const token = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+    });
+
+    expect(await service.authenticate(token)).toMatchObject({ shopId: 'shop-1' });
   });
 });
 

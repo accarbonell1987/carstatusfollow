@@ -1,6 +1,6 @@
 import type { AuthContext, IamClaims, IamIdentity, Profile } from '../domain/auth.js';
 import { getRoleFromClaims } from '../domain/auth.js';
-import { UnauthorizedError } from '../errors.js';
+import { EntitlementRequiredError, UnauthorizedError } from '../errors.js';
 import type { AuthRepository } from '../repositories/auth/index.js';
 
 export interface AuthServiceOptions {
@@ -8,6 +8,8 @@ export interface AuthServiceOptions {
   getIdentity: (token: string) => Promise<IamIdentity | null>;
   /** Runs once per shop created on first sign-in: the suggested starter catalog. */
   onShopCreated?: ((shopId: string) => Promise<unknown>) | undefined;
+  /** Whether the tenant holds CarStatus (plan, trial or grant). Omitted: no check. */
+  isEntitled?: ((tenantId: string) => Promise<boolean>) | undefined;
 }
 
 /**
@@ -28,6 +30,9 @@ export class AuthService {
     const claims = await this.options.verifyAccessToken(accessToken);
     if (!claims) {
       return null;
+    }
+    if (this.options.isEntitled && !(await this.options.isEntitled(claims.tenantId))) {
+      throw new EntitlementRequiredError();
     }
     const role = getRoleFromClaims(claims);
     const member = await this.repository.findMember(claims.iamUserId, claims.tenantId);

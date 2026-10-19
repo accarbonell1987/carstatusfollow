@@ -46,6 +46,13 @@ export class InternalError extends AppError {
   }
 }
 
+// The tenant signed in fine but holds no active CarStatus plan, trial or grant.
+export class EntitlementRequiredError extends AppError {
+  constructor() {
+    super(403, 'ENTITLEMENT_REQUIRED', 'Your organization has no active CarStatus plan');
+  }
+}
+
 // ─── Customers and vehicles ────────────────────────────
 
 export class CustomerHasVehiclesError extends AppError {

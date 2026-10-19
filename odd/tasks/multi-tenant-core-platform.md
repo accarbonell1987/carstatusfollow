@@ -16,8 +16,8 @@ Branch: `feat/multi-tenant-core-platform` (from `develop` ed5b63e). Delivery: as
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 | S1, S3, S4 | inline | pending | |
-| T2 | S2, S6 | inline | pending | |
+| T1 | S1, S3, S4 | inline | done | 654ee53 |
+| T2 | S2, S6 | inline | done | 654ee53 |
 | T3 | S5 | inline | pending | |
 
 ## Log
@@ -25,3 +25,5 @@ Branch: `feat/multi-tenant-core-platform` (from `develop` ed5b63e). Delivery: as
 - L1 (2026-10-19, user): "Nuestro trabajo a partir de ahora, lo haremos en una rama aparte, la idea es hacer este sistema multi-tenant. Ya tenemos core-platform que es un proyecto multi-tenant." Integrate as a core-platform product, like InstagramDashboard. User: "OK, vamos" / "Continua con lo siguiente luego".
 - L2 (2026-10-19, user): "Por ahora nuestro mercado solo será Paraguay"; "Por ahora solo me importa los que tienen una sucursal"; "mantener nuestro diseño como tenemos en carstatus pero si usemos la configuración de temas del core-platform" (web, phase 3).
 - L3: All tasks inline (sequential, shared auth wiring). T1 touches auth (high risk, item 2) → independent verifier at the end. Web sign-in still targets the old endpoints until phase 3; this branch does not deploy.
+- L4: T1/T2 rewrote the auth module, so RED was not observable before writing it; the new tests were written against the rewrite (15 auth service tests). Starter catalog applied to shops created on first sign-in (the seed did it before). `apps/api/.env.example` not updated: reading env files is blocked here; it still lists SEED_OWNER_* and lacks IAM_URL, IAM_JWT_ISSUER, INTERNAL_API_TOKEN.
+

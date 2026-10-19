@@ -2,7 +2,9 @@ import { serve } from '@hono/node-server';
 
 import { createApp } from './app.js';
 import { config } from './config.js';
+import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
 import { createShopLogoLinker } from './domain/shop.js';
+import { createEntitlementChecker } from './lib/entitlements.js';
 import {
   createAccessTokenVerifier,
   createIdentityFetcher,
@@ -58,6 +60,10 @@ const prisma = createPrismaClient(config.CARSTATUS_DATABASE_URL);
 
 const logoUrl = createShopLogoLinker(config.PUBLIC_API_URL);
 const starterCatalogService = new StarterCatalogService(new StarterCatalogPrismaRepository(prisma));
+const entitlements = createEntitlementChecker({
+  iamUrl: config.IAM_URL,
+  productId: CARSTATUS_PRODUCT_ID,
+});
 const authService = new AuthService(new AuthPrismaRepository(prisma, logoUrl), {
   verifyAccessToken: createAccessTokenVerifier({
     keySet: createRemoteKeySet(config.IAM_URL),
@@ -67,6 +73,7 @@ const authService = new AuthService(new AuthPrismaRepository(prisma, logoUrl), {
   // A shop created on its tenant's first sign-in starts with the suggested catalog, as a
   // seeded one does.
   onShopCreated: (shopId) => starterCatalogService.apply(shopId),
+  isEntitled: (tenantId) => entitlements.isEntitled(tenantId),
 });
 
 const customerRepository = new CustomerPrismaRepository(prisma);
@@ -193,6 +200,7 @@ const app = createApp({
   serviceTypeService: new ServiceTypeService(serviceTypeRepository),
   partService: new PartService(partRepository),
   starterCatalogService,
+  entitlements,
   serviceOrderService,
   serviceOrderPhotoService,
   repairJobService: new RepairJobService(repairJobRepository, {

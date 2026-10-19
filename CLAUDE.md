@@ -24,6 +24,9 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   El primer login de cada persona crea su `User` (`iam_user_id`) y su `Membership`.
   El rol sale del token en cada request: `TenantAdmin` → `owner`; si no, el primer rol de
   producto `carstatus` entre `owner`/`front_desk`/`mechanic`; sin rol, `mechanic`.
+  Cada request exige que el tenant tenga CarStatus (plan, trial o grant) según el IAM
+  (`lib/entitlements.ts`, caché de 60 s, falla cerrado → 403 `ENTITLEMENT_REQUIRED`). El
+  IAM purga esa caché en `POST /api/internal/entitlements/purge` con `INTERNAL_API_TOKEN`.
 - **Base propia de la app.** `apps/api` tiene su `prisma/schema.prisma`, igual que
   `@core/payments`, para no tocar `packages/` ni mezclar historiales de migración
   con `@core/database`.
