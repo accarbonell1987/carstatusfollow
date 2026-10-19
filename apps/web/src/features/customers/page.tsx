@@ -60,6 +60,7 @@ export function CustomersPage() {
         <CustomersTable
           customers={state.items}
           isLoading={state.loading}
+          isFiltered={state.search.trim() !== ''}
           onEdit={canWriteRecords ? actions.openEdit : undefined}
           onDelete={canDeleteRecords ? actions.openDelete : undefined}
           onSharePortal={

@@ -88,6 +88,7 @@ export function VehiclesPage() {
         <VehiclesTable
           vehicles={state.items}
           isLoading={state.loading}
+          isFiltered={state.search.trim() !== ''}
           onEdit={canWriteRecords ? actions.openEdit : undefined}
           onDelete={canDeleteRecords ? actions.openDelete : undefined}
           onDownloadHistory={(vehicle) => {

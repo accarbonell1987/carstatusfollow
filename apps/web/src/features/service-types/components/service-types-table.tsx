@@ -5,6 +5,7 @@ import type { ServiceType } from '../service-types.types';
 import {
   CatalogPrice,
   DataTable,
+  ListEmptyState,
   pickRowActions,
   type DataTableColumn,
   type DataTableRowAction,
@@ -14,6 +15,8 @@ interface ServiceTypesTableProps {
   serviceTypes: ServiceType[];
   currency: string;
   isLoading: boolean;
+  /** A search or filter is on: an empty list then says nothing matched. */
+  isFiltered: boolean;
   onEdit?: ((serviceType: ServiceType) => void) | undefined;
   onDelete?: ((serviceType: ServiceType) => void) | undefined;
 }
@@ -22,6 +25,7 @@ export function ServiceTypesTable({
   serviceTypes,
   currency,
   isLoading,
+  isFiltered,
   onEdit,
   onDelete,
 }: ServiceTypesTableProps) {
@@ -85,7 +89,14 @@ export function ServiceTypesTable({
       getRowLabel={(serviceType) => serviceType.name}
       rowActions={onEdit || onDelete ? getRowActions : undefined}
       loading={isLoading}
-      emptyMessage="Todavía no hay servicios que coincidan."
+      empty={
+        <ListEmptyState
+          isFiltered={isFiltered}
+          illustration="catalog"
+          title="Todavía no hay servicios"
+          description="Cargalos con Nuevo servicio o sumá el catálogo sugerido."
+        />
+      }
     />
   );
 }

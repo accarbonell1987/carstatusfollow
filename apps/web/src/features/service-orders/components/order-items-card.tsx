@@ -9,6 +9,7 @@ import type { ServiceOrder, ServiceOrderItem } from '../service-orders.types';
 import { formatMoney } from '@/shared';
 import {
   DataTable,
+  EmptyState,
   MoneyInput,
   type DataTableColumn,
   type DataTableRowAction,
@@ -119,7 +120,13 @@ export function OrderItemsCard({
           getRowLabel={(item) => item.description}
           rowActions={isEditable ? getRowActions : undefined}
           loading={false}
-          emptyMessage="Todavía no hay trabajos ni repuestos cargados."
+          empty={
+            <EmptyState
+              illustration="catalog"
+              title="Todavía no hay trabajos ni repuestos"
+              description={isEditable ? 'Sumalos con Agregar ítem.' : undefined}
+            />
+          }
         />
         <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
           <dt className="text-muted-foreground">Subtotal</dt>

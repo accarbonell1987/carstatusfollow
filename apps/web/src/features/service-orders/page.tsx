@@ -123,6 +123,7 @@ function ServiceOrdersList() {
           orders={state.items}
           currency={profile.shop.currency}
           isLoading={state.loading}
+          isFiltered={state.search.trim() !== '' || status !== ALL_STATUSES}
         />
       </CrudPageLayout>
 

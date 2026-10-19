@@ -1,8 +1,8 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Spinner } from '@core/ui';
-import { ImageIcon } from 'lucide-react';
 
+import { EmptyState } from './empty-state';
 import { PhotoPickerButton } from './photo-picker-button';
 
 import type { Photo } from '@/types/entities';
@@ -47,10 +47,7 @@ export function PhotosCard({
         {loadError ? (
           <p className="text-destructive text-sm">{loadError}</p>
         ) : isEmpty ? (
-          <p className="text-muted-foreground flex items-center gap-2 text-sm">
-            <ImageIcon className="h-4 w-4" />
-            {emptyMessage}
-          </p>
+          <EmptyState illustration="photos" title="Sin fotos todavía" description={emptyMessage} />
         ) : (
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
             {photos.map((photo, index) => (

@@ -35,7 +35,7 @@ import {
 
 import { usePortalSession } from '@/hooks/use-portal-session';
 import { routes, todayCalendarDate } from '@/shared';
-import { PhotosCard, PhotoViewerDialog } from '@/shared/components';
+import { EmptyState, PhotosCard, PhotoViewerDialog } from '@/shared/components';
 
 /**
  * One vehicle: the repair or visit in progress, the services coming up and what was done
@@ -208,7 +208,7 @@ export function PortalVehiclePage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-semibold">Historial</h2>
         {past.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Todavía no hay visitas terminadas.</p>
+          <EmptyState illustration="car-ready" title="Todavía no hay visitas terminadas" />
         ) : (
           past.map((order) => renderOrder(order, false))
         )}

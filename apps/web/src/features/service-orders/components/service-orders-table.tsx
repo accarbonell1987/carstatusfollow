@@ -3,17 +3,24 @@ import { describeVehicle, type ServiceOrderSummary } from '../service-orders.typ
 import { OrderStatusBadge } from './order-status-badge';
 
 import { formatMoney, routes } from '@/shared';
-import { DataTable, type DataTableColumn } from '@/shared/components';
+import { DataTable, ListEmptyState, type DataTableColumn } from '@/shared/components';
 
 interface ServiceOrdersTableProps {
   orders: ServiceOrderSummary[];
   currency: string;
   isLoading: boolean;
+  /** A search or filter is on: an empty list then says nothing matched. */
+  isFiltered: boolean;
 }
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' });
 
-export function ServiceOrdersTable({ orders, currency, isLoading }: ServiceOrdersTableProps) {
+export function ServiceOrdersTable({
+  orders,
+  currency,
+  isLoading,
+  isFiltered,
+}: ServiceOrdersTableProps) {
   const columns: DataTableColumn<ServiceOrderSummary>[] = [
     {
       key: 'number',
@@ -69,7 +76,14 @@ export function ServiceOrdersTable({ orders, currency, isLoading }: ServiceOrder
       getRowLabel={(order) => `orden ${String(order.number)}`}
       getRowHref={(order) => routes.serviceOrder(order.id)}
       loading={isLoading}
-      emptyMessage="Todavía no hay órdenes que coincidan."
+      empty={
+        <ListEmptyState
+          isFiltered={isFiltered}
+          illustration="orders"
+          title="Todavía no hay órdenes"
+          description="Cuando entra un vehículo al taller, abrile una orden con Nueva orden."
+        />
+      }
     />
   );
 }

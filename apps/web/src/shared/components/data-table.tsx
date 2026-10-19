@@ -19,7 +19,7 @@ import {
 import { ChevronRightIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useMemo, type MouseEvent } from 'react';
+import { useCallback, useMemo, type MouseEvent, type ReactNode } from 'react';
 
 import {
   getRowClickAction,
@@ -57,6 +57,8 @@ export interface DataTableProps<T> {
   loading?: boolean;
   /** Message to show when no items */
   emptyMessage?: string;
+  /** Shown instead of `emptyMessage` when there are no items, such as an `EmptyState`. */
+  empty?: ReactNode;
   /** Number of columns for loading/empty states */
   columnCount?: number;
   /** Enable row selection with checkboxes */
@@ -76,6 +78,7 @@ export function DataTable<T>({
   rowActions,
   loading = false,
   emptyMessage = 'No hay resultados.',
+  empty,
   columnCount,
   selectable = false,
   selectedIds = [],
@@ -157,7 +160,13 @@ export function DataTable<T>({
     }
   };
 
-  const message = loading ? 'Cargando…' : items.length === 0 ? emptyMessage : null;
+  const message: ReactNode = loading
+    ? 'Cargando…'
+    : items.length === 0
+      ? (empty ?? emptyMessage)
+      : null;
+  // An EmptyState brings its own spacing and colors; plain text gets the muted box.
+  const isPlainMessage = typeof message === 'string';
 
   const table = (
     <Table>
@@ -189,7 +198,10 @@ export function DataTable<T>({
       <TableBody>
         {message !== null ? (
           <TableRow>
-            <TableCell colSpan={colSpan} className="text-muted-foreground h-32 text-center">
+            <TableCell
+              colSpan={colSpan}
+              className={isPlainMessage ? 'text-muted-foreground h-32 text-center' : undefined}
+            >
               {message}
             </TableCell>
           </TableRow>

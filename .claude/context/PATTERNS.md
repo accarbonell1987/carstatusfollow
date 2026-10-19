@@ -486,6 +486,15 @@ The size comes from the `size` prop, never from `h-*`/`w-*` in `className` (ESLi
   whole numbers use `NumberInput` (`suffix` optional). Both keep text in the form, read with
   `parseMoneyInput` / `parseOdometer`; the formatting lives in `shared/number-typing.ts`.
 
+### Listas vacías e ilustraciones (apps/web)
+
+- An empty list shows an `EmptyState` (animation, title, one line): pass it as `DataTable`'s
+  `empty`, or use `ListEmptyState` with `isFiltered` so a search with no results shows the
+  magnifier and "No hay resultados" instead of "Todavía no hay…".
+- Drawings are named in `shared/illustrations.ts`. The player (`lottie-scene.tsx`) is imported
+  from its own file, never the barrel, and `EmptyState` loads it with `next/dynamic`, so only a
+  screen that shows an animation downloads it.
+
 ### Listas (`DataTable`, apps/web)
 
 - `getRowHref` makes the whole row open its detail (Ctrl/Cmd or middle click open a new tab)
