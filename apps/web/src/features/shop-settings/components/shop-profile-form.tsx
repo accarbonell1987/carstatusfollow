@@ -36,7 +36,6 @@ interface ShopProfileFormProps {
 }
 
 const fields = [
-  { key: 'name', label: 'Nombre', placeholder: 'Taller Ejemplo', type: 'text' },
   { key: 'slogan', label: 'Slogan', placeholder: 'Todo en un solo lugar', type: 'text' },
   { key: 'address', label: 'Dirección', placeholder: 'Calle 123 casi Otra', type: 'text' },
   { key: 'phone', label: 'Teléfono', placeholder: '0981 123-456', type: 'tel' },
@@ -89,7 +88,8 @@ export function ShopProfileForm({
       <CardHeader>
         <CardTitle>Lo que ven tus clientes</CardTitle>
         <CardDescription>
-          Aparece en el portal de clientes, al pie de los emails y en el historial en PDF.
+          Aparece en el portal de clientes, al pie de los emails y en el historial en PDF. El nombre
+          del taller es el de tu organización: se cambia en Corehub, en Organización.
         </CardDescription>
       </CardHeader>
       <CardContent>

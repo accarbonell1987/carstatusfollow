@@ -66,6 +66,18 @@ export class AuthService {
     };
   }
 
+  /**
+   * The shop's name is its organization's, edited in the core-platform hub. Re-read each
+   * time the app opens (it loads the profile), so a rename there shows here on the next visit.
+   * An IAM that does not answer leaves the name as it is.
+   */
+  async syncShopName(context: AuthContext, accessToken: string): Promise<void> {
+    const identity = await this.options.getIdentity(accessToken);
+    if (identity) {
+      await this.repository.setShopName(context.shopId, identity.tenantName);
+    }
+  }
+
   async getProfile(context: AuthContext): Promise<Profile> {
     const profile = await this.repository.getProfile(context.userId, context.shopId);
     if (!profile) {

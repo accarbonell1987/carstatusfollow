@@ -33,6 +33,10 @@ export function createAuthRoutes(authService: AuthService): OpenAPIHono<AuthEnv>
 
   routes.use('/me', requireAuth(authService));
   routes.openapi(me, async (c) => {
+    const accessToken = (c.req.header('Authorization') ?? '').replace(/^Bearer /, '');
+    // Opening the app is when the shop picks up a rename made in the hub. A failed lookup
+    // must not keep anyone out: the old name is still a name.
+    await authService.syncShopName(c.get('auth'), accessToken).catch(() => undefined);
     const profile = await authService.getProfile(c.get('auth'));
     return c.json({ success: true as const, data: profile }, 200);
   });

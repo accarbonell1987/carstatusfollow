@@ -167,7 +167,7 @@ describe('customer portal routes', () => {
 
     expect(overview.body.data).toMatchObject({
       shop: {
-        name: 'CBEN Service',
+        name: 'Taller shop-1',
         slogan: 'Todo en un solo lugar',
         address: 'Félix Bogado 545 casi Haití',
         phone: '0974 110-217',

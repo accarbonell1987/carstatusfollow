@@ -25,7 +25,7 @@ export const shopSetupTopic: HelpTopic = {
           kind: 'steps',
           items: [
             'Entrá a **Taller**.',
-            'Completá **Nombre**, **Slogan** (una frase corta, por ejemplo "Todo en un solo lugar"), **Dirección**, **Teléfono**, **Email de contacto** y **Sitio web**. Los que dejes vacíos no se muestran.',
+            'Completá **Slogan** (una frase corta, por ejemplo "Todo en un solo lugar"), **Dirección**, **Teléfono**, **Email de contacto** y **Sitio web**. Los que dejes vacíos no se muestran. El nombre del taller es el de tu organización: lo cambia el administrador en Corehub, en **Organización**, y se actualiza acá la próxima vez que abrís CarStatus.',
             'Para el mapa: abrí Google Maps en la compu, hacé clic derecho sobre el taller y tocá los números que aparecen arriba de todo (por ejemplo -34.6037, -58.3816). Se copian solos.',
             'Pegalos en **Ubicación en el mapa**. Si están bien, abajo aparece el mapa con el punto.',
             'Elegí la **Moneda** en la que cobrás y la **Zona horaria** del taller: la moneda cambia cómo se escriben los montos (no los convierte) y la zona horaria, la hora de los turnos en los emails.',

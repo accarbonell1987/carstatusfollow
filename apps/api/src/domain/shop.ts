@@ -15,8 +15,12 @@ export interface ShopContact {
   location: ShopLocation | null;
 }
 
-/** What the owner edits. Currency and timezone stay as they are when left out. */
-export interface ShopSettings extends ShopContact {
+/**
+ * What the owner edits here. Not the name: it is the organization's name in the
+ * core-platform hub, synced on every visit. Currency and timezone stay as they are when
+ * left out.
+ */
+export interface ShopSettings extends Omit<ShopContact, 'name'> {
   currency?: string | undefined;
   timezone?: string | undefined;
 }

@@ -77,10 +77,10 @@ describe('order status emails', () => {
     const [withoutLogo, withLogo] = testApp.mailer.sent;
     const { logoUrl } = logo.body.data as { logoUrl: string };
     expect(withoutLogo?.html).not.toContain('<img');
-    expect(withoutLogo?.html).toContain('CBEN Service');
-    expect(withLogo?.html).toContain(`<img src="${logoUrl}" alt="CBEN Service"`);
+    expect(withoutLogo?.html).toContain('Taller shop-1');
+    expect(withLogo?.html).toContain(`<img src="${logoUrl}" alt="Taller shop-1"`);
     expect(withLogo?.text).toContain(
-      'CBEN Service\nFélix Bogado 545\n0974 110-217\nhola@cben.com.py\nhttps://cben.com.py'
+      'Taller shop-1\nFélix Bogado 545\n0974 110-217\nhola@cben.com.py\nhttps://cben.com.py'
     );
   });
 

@@ -206,6 +206,46 @@ describe('AuthService (core-platform IAM tokens)', () => {
   });
 });
 
+describe('AuthService — shop name from the organization', () => {
+  it('renames the shop after the organization, as the IAM reports it now', async () => {
+    const repository = new AuthInMemoryRepository();
+    const iam = await createTestIam();
+    const getIdentity = vi
+      .fn<(token: string) => Promise<IamIdentity | null>>()
+      .mockResolvedValueOnce(IDENTITY)
+      .mockResolvedValueOnce({ ...IDENTITY, tenantName: 'Taller Centro Norte' });
+    const service = new AuthService(repository, { verifyAccessToken: iam.verifyAccessToken, getIdentity });
+    const token = await iam.signAccessToken({ sub: 'iam-ana', tenantUuid: 'tenant-1', tenantSlug: 'centro' });
+    const context = await service.authenticate(token);
+    if (!context) {
+      throw new Error('expected a signed-in context');
+    }
+
+    await service.syncShopName(context, token);
+
+    expect(repository.shops[0]?.name).toBe('Taller Centro Norte');
+  });
+
+  it('leaves the name as it is when the IAM does not answer', async () => {
+    const repository = new AuthInMemoryRepository();
+    const iam = await createTestIam();
+    const getIdentity = vi
+      .fn<(token: string) => Promise<IamIdentity | null>>()
+      .mockResolvedValueOnce(IDENTITY)
+      .mockResolvedValueOnce(null);
+    const service = new AuthService(repository, { verifyAccessToken: iam.verifyAccessToken, getIdentity });
+    const token = await iam.signAccessToken({ sub: 'iam-ana', tenantUuid: 'tenant-1', tenantSlug: 'centro' });
+    const context = await service.authenticate(token);
+    if (!context) {
+      throw new Error('expected a signed-in context');
+    }
+
+    await service.syncShopName(context, token);
+
+    expect(repository.shops[0]?.name).toBe('Taller Centro');
+  });
+});
+
 describe('AuthService — CarStatus entitlement', () => {
   it('refuses a tenant without an active CarStatus plan, before touching the shop', async () => {
     const repository = new AuthInMemoryRepository();

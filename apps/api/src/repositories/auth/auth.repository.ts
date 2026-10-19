@@ -9,5 +9,6 @@ export interface AuthRepository {
    */
   provisionMember(member: NewMember): Promise<MemberRecord & { isNewShop: boolean }>;
   setRole(userId: string, shopId: string, role: MembershipRole): Promise<void>;
+  setShopName(shopId: string, name: string): Promise<void>;
   getProfile(userId: string, shopId: string): Promise<Profile | null>;
 }

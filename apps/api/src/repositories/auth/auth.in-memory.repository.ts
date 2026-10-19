@@ -77,6 +77,14 @@ export class AuthInMemoryRepository implements AuthRepository {
     return Promise.resolve();
   }
 
+  setShopName(shopId: string, name: string): Promise<void> {
+    const shop = this.shops.find((candidate) => candidate.id === shopId);
+    if (shop) {
+      shop.name = name;
+    }
+    return Promise.resolve();
+  }
+
   getProfile(userId: string, shopId: string): Promise<Profile | null> {
     return Promise.resolve(
       this.profiles.find((profile) => profile.user.id === userId && profile.shop.id === shopId) ??

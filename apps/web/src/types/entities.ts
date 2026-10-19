@@ -46,14 +46,15 @@ export interface ShopContact {
   location: ShopLocation | null;
 }
 
-/** Mirrors the body of `PUT /shop`. */
-export interface ShopSettings extends ShopContact {
+/** Mirrors the body of `PUT /shop`. The name is the organization's, changed in Corehub. */
+export interface ShopSettings extends Omit<ShopContact, 'name'> {
   currency: string;
   timezone: string;
 }
 
 /** Mirrors `GET /shop`. */
 export interface Shop extends ShopSettings {
+  name: string;
   /** Permanent public link; null when the shop has no logo. */
   logoUrl: string | null;
 }

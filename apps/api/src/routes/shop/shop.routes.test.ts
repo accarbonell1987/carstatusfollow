@@ -49,12 +49,13 @@ describe('shop routes', () => {
     });
   });
 
-  it('lets the owner change the profile customers see', async () => {
+  // The name is the organization's, edited in the core-platform hub; a name sent here is ignored.
+  it('lets the owner change the profile customers see, but not the name', async () => {
     const updated = await owner('PUT', '/api/shop', profile);
     const read = await owner('GET', '/api/shop');
 
     expect(updated.status).toBe(200);
-    expect(read.body.data).toEqual({ ...profile, name: 'CBEN Service', ...defaults });
+    expect(read.body.data).toEqual({ ...profile, name: 'Taller shop-1', ...defaults });
   });
 
   it('changes currency and timezone only when they are sent', async () => {
@@ -95,9 +96,8 @@ describe('shop routes', () => {
     });
   });
 
-  it('rejects a missing name, a bad email, an unknown currency or timezone, and coordinates off the map', async () => {
+  it('rejects a bad email, an unknown currency or timezone, and coordinates off the map', async () => {
     const invalid = [
-      { ...profile, name: '  ' },
       { ...profile, email: 'hola@' },
       { ...profile, currency: 'XYZ' },
       { ...profile, timezone: 'Mars/Olympus' },

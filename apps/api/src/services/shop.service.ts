@@ -38,7 +38,6 @@ export class ShopService {
       throw new ValidationError('The website is not a web address');
     }
     const updated = await this.repository.update(shopId, {
-      name: settings.name.trim(),
       slogan: blankToNull(settings.slogan),
       address: blankToNull(settings.address),
       phone: blankToNull(settings.phone),

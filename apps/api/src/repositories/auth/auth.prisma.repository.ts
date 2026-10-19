@@ -50,6 +50,10 @@ export class AuthPrismaRepository implements AuthRepository {
     });
   }
 
+  async setShopName(shopId: string, name: string): Promise<void> {
+    await this.database.shop.update({ where: { id: shopId }, data: { name } });
+  }
+
   async getProfile(userId: string, shopId: string): Promise<Profile | null> {
     const membership = await this.database.membership.findUnique({
       where: { userId_shopId: { userId, shopId } },
