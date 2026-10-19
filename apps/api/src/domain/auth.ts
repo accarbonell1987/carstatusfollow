@@ -1,44 +1,52 @@
 /** Roles a user can hold inside a shop. Mirrors the MembershipRole enum in the schema. */
 export type MembershipRole = 'owner' | 'front_desk' | 'mechanic';
 
-export interface UserCredentials {
-  id: string;
+export const MEMBERSHIP_ROLES: readonly MembershipRole[] = ['owner', 'front_desk', 'mechanic'];
+
+/** CarStatus's product id in the core-platform IAM: plans, roles and entitlements hang off it. */
+export const CARSTATUS_PRODUCT_ID = 'carstatus';
+
+/**
+ * The claims CarStatus reads from a core-platform IAM access token. `tenantId` is the
+ * tenant uuid (the shop), `tenantRole` the hub-wide role, `productRoles` the role keys
+ * the tenant admin gave this user inside CarStatus.
+ */
+export interface IamClaims {
+  tokenId: string;
+  iamUserId: string;
+  tenantId: string;
+  tenantSlug: string;
+  tenantRole: string;
+  productRoles: string[];
+}
+
+/** What the IAM says about a user and their tenant the first time CarStatus sees them. */
+export interface IamIdentity {
   email: string;
   name: string;
-  passwordHash: string;
-  /** Oldest first: the first one is the shop a new session opens in. */
-  memberships: { shopId: string; role: MembershipRole }[];
+  tenantName: string;
 }
 
-export interface SessionRecord {
-  id: string;
+/** A user's place in the shop of their tenant, as stored locally. */
+export interface MemberRecord {
   userId: string;
   shopId: string;
-  /** The user's role in the session's shop; null if the membership was removed. */
-  role: MembershipRole | null;
-  accessExpiresAt: Date;
-  refreshExpiresAt: Date;
-  revokedAt: Date | null;
+  role: MembershipRole;
 }
 
-export interface NewSession {
-  userId: string;
-  shopId: string;
-  accessTokenHash: string;
-  refreshTokenHash: string;
-  accessExpiresAt: Date;
-  refreshExpiresAt: Date;
-}
-
-export interface SessionTokens {
-  accessToken: string;
-  refreshToken: string;
-  /** Seconds until the access token expires, as @core/core's TokenResponse expects. */
-  expiresIn: number;
+export interface NewMember {
+  iamUserId: string;
+  email: string;
+  name: string;
+  tenantId: string;
+  tenantSlug: string;
+  shopName: string;
+  role: MembershipRole;
 }
 
 /** Who is calling and in which shop. Every authenticated handler scopes its queries by shopId. */
 export interface AuthContext {
+  /** The access token's `jti`. */
   sessionId: string;
   userId: string;
   shopId: string;
@@ -49,4 +57,18 @@ export interface Profile {
   user: { id: string; email: string; name: string };
   shop: { id: string; name: string; slug: string; currency: string; logoUrl: string | null };
   role: MembershipRole;
+}
+
+/**
+ * The shop role a token grants. Tenant admins run the shop. Anyone else gets the first
+ * CarStatus role the admin assigned them; with none, the least privileged one, because
+ * the IAM treats "no product role" as "everything the plan allows".
+ */
+export function getRoleFromClaims(
+  claims: Pick<IamClaims, 'tenantRole' | 'productRoles'>
+): MembershipRole {
+  if (claims.tenantRole === 'TenantAdmin' || claims.tenantRole === 'SuperAdmin') {
+    return 'owner';
+  }
+  return MEMBERSHIP_ROLES.find((role) => claims.productRoles.includes(role)) ?? 'mechanic';
 }

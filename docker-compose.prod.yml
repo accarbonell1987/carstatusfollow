@@ -92,11 +92,12 @@ services:
       PUBLIC_API_URL: ${PUBLIC_URL}/api
       MAIL_SMTP_URL: ${MAIL_SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-CarStatus <no-reply@carstatus.local>}
-      # Read only by `node dist/scripts/seed.js`, which creates the first shop.
+      # Sign-in is the core-platform IAM's: where this API reaches it (JWKS, /auth/me,
+      # entitlements) and the issuer its tokens carry.
+      IAM_URL: ${IAM_URL:?set IAM_URL}
+      IAM_JWT_ISSUER: ${IAM_JWT_ISSUER:?set IAM_JWT_ISSUER}
+      # Read only by `node dist/scripts/seed.js`, which creates a shop ahead of its tenant.
       SEED_SHOP_NAME: ${SEED_SHOP_NAME:-}
-      SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:-}
-      SEED_OWNER_NAME: ${SEED_OWNER_NAME:-}
-      SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:-}
     depends_on:
       postgres:
         condition: service_healthy

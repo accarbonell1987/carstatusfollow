@@ -1,171 +1,210 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Profile } from '../domain/auth.js';
-import {
-  InvalidCredentialsError,
-  InvalidRefreshTokenError,
-  NoShopAccessError,
-  UnauthorizedError,
-} from '../errors.js';
-import { hashPassword } from '../lib/password.js';
+import type { IamIdentity } from '../domain/auth.js';
+import { getRoleFromClaims } from '../domain/auth.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
+import { createTestIam } from '../test-support/test-iam.js';
 
 import { AuthService } from './auth.service.js';
 
-const START = new Date('2026-10-14T12:00:00.000Z');
+const IDENTITY: IamIdentity = { email: 'ana@taller.com', name: 'Ana', tenantName: 'Taller Centro' };
 
-describe('AuthService', () => {
+describe('AuthService (core-platform IAM tokens)', () => {
   let repository: AuthInMemoryRepository;
-  let currentTime: Date;
+  let getIdentity: ReturnType<typeof vi.fn<(token: string) => Promise<IamIdentity | null>>>;
+  let iam: Awaited<ReturnType<typeof createTestIam>>;
   let service: AuthService;
 
   beforeEach(async () => {
     repository = new AuthInMemoryRepository();
-    repository.users.push({
-      id: 'user-1',
-      email: 'owner@example.com',
-      name: 'Owner',
-      passwordHash: await hashPassword('secret-password'),
-      memberships: [
-        { shopId: 'shop-1', role: 'owner' },
-        { shopId: 'shop-2', role: 'mechanic' },
-      ],
-    });
-    currentTime = START;
+    getIdentity = vi
+      .fn<(token: string) => Promise<IamIdentity | null>>()
+      .mockResolvedValue(IDENTITY);
+    iam = await createTestIam();
     service = new AuthService(repository, {
-      accessTokenTtlSeconds: 900,
-      refreshTokenTtlDays: 30,
-      now: () => currentTime,
+      verifyAccessToken: iam.verifyAccessToken,
+      getIdentity,
     });
   });
 
-  describe('login', () => {
-    it('issues a token pair and opens the session in the first shop', async () => {
-      const tokens = await service.login('owner@example.com', 'secret-password');
-
-      expect(tokens.expiresIn).toBe(900);
-      expect(tokens.accessToken).not.toBe(tokens.refreshToken);
-      expect(repository.sessions).toHaveLength(1);
-      expect(repository.sessions[0]?.shopId).toBe('shop-1');
-      // Only hashes are persisted.
-      expect(repository.sessions[0]?.accessTokenHash).not.toBe(tokens.accessToken);
+  it('creates the shop of a new tenant and its first user from the IAM identity', async () => {
+    const token = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+      role: 'TenantAdmin',
     });
 
-    it('rejects a wrong password and an unknown email with the same error', async () => {
-      await expect(service.login('owner@example.com', 'wrong')).rejects.toBeInstanceOf(
-        InvalidCredentialsError
-      );
-      await expect(service.login('nobody@example.com', 'secret-password')).rejects.toBeInstanceOf(
-        InvalidCredentialsError
-      );
-    });
+    const context = await service.authenticate(token);
 
-    it('rejects a user without any shop', async () => {
-      repository.users.push({
-        id: 'user-2',
-        email: 'loner@example.com',
-        name: 'Loner',
-        passwordHash: await hashPassword('secret-password'),
-        memberships: [],
-      });
-
-      await expect(service.login('loner@example.com', 'secret-password')).rejects.toBeInstanceOf(
-        NoShopAccessError
-      );
+    expect(getIdentity).toHaveBeenCalledWith(token);
+    expect(repository.shops).toEqual([
+      { id: 'shop-1', tenantId: 'tenant-1', name: 'Taller Centro', slug: 'centro' },
+    ]);
+    expect(repository.users).toEqual([
+      { id: 'user-1', iamUserId: 'iam-ana', email: 'ana@taller.com', name: 'Ana' },
+    ]);
+    expect(context).toEqual({
+      sessionId: 'token-1',
+      userId: 'user-1',
+      shopId: 'shop-1',
+      role: 'owner',
     });
   });
 
-  describe('authenticate', () => {
-    it('resolves a fresh access token to the caller and their role', async () => {
-      const { accessToken } = await service.login('owner@example.com', 'secret-password');
-
-      expect(await service.authenticate(accessToken)).toEqual({
-        sessionId: 'session-1',
-        userId: 'user-1',
-        shopId: 'shop-1',
-        role: 'owner',
-      });
+  it('resolves a known member without asking the IAM again', async () => {
+    const first = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+      role: 'TenantAdmin',
     });
+    await service.authenticate(first);
+    getIdentity.mockClear();
 
-    it('returns null for an unknown token', async () => {
-      expect(await service.authenticate('made-up')).toBeNull();
+    const second = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+      role: 'TenantAdmin',
     });
+    const context = await service.authenticate(second);
 
-    it('returns null once the access token expires', async () => {
-      const { accessToken } = await service.login('owner@example.com', 'secret-password');
-      currentTime = new Date(START.getTime() + 901 * 1000);
-
-      expect(await service.authenticate(accessToken)).toBeNull();
-    });
-
-    it('returns null after logout', async () => {
-      const { accessToken } = await service.login('owner@example.com', 'secret-password');
-      const context = await service.authenticate(accessToken);
-      if (!context) {
-        throw new Error('expected a context');
-      }
-      await service.logout(context);
-
-      expect(await service.authenticate(accessToken)).toBeNull();
-    });
-
-    it('returns null when the membership was removed', async () => {
-      const { accessToken } = await service.login('owner@example.com', 'secret-password');
-      const user = repository.users[0];
-      if (user) {
-        user.memberships = [];
-      }
-
-      expect(await service.authenticate(accessToken)).toBeNull();
-    });
+    expect(getIdentity).not.toHaveBeenCalled();
+    expect(context).toMatchObject({ userId: 'user-1', shopId: 'shop-1', role: 'owner' });
   });
 
-  describe('refresh', () => {
-    it('rotates both tokens and invalidates the old refresh token', async () => {
-      const first = await service.login('owner@example.com', 'secret-password');
-      currentTime = new Date(START.getTime() + 3600 * 1000);
-
-      const second = await service.refresh(first.refreshToken);
-
-      expect(second.refreshToken).not.toBe(first.refreshToken);
-      expect(await service.authenticate(second.accessToken)).not.toBeNull();
-      expect(await service.authenticate(first.accessToken)).toBeNull();
-      await expect(service.refresh(first.refreshToken)).rejects.toBeInstanceOf(
-        InvalidRefreshTokenError
-      );
+  it('keeps two tenants in two shops', async () => {
+    const tokenA = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+    });
+    const tokenB = await iam.signAccessToken({
+      sub: 'iam-beto',
+      tenantUuid: 'tenant-2',
+      tenantSlug: 'norte',
     });
 
-    it('rejects an expired refresh token', async () => {
-      const { refreshToken } = await service.login('owner@example.com', 'secret-password');
-      currentTime = new Date(START.getTime() + 31 * 86_400 * 1000);
+    const contextA = await service.authenticate(tokenA);
+    const contextB = await service.authenticate(tokenB);
 
-      await expect(service.refresh(refreshToken)).rejects.toBeInstanceOf(InvalidRefreshTokenError);
-    });
+    expect(contextA?.shopId).not.toBe(contextB?.shopId);
   });
 
-  describe('getProfile', () => {
-    it('returns the user, shop and role', async () => {
-      const profile: Profile = {
-        user: { id: 'user-1', email: 'owner@example.com', name: 'Owner' },
-        shop: { id: 'shop-1', name: 'Taller', slug: 'taller', currency: 'ARS', logoUrl: null },
-        role: 'owner',
-      };
-      repository.profiles.push(profile);
+  it('applies a role changed in the hub on the next token', async () => {
+    const asMechanic = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+      productRoles: { carstatus: ['mechanic'] },
+    });
+    await service.authenticate(asMechanic);
 
-      expect(
-        await service.getProfile({
-          sessionId: 's',
-          userId: 'user-1',
-          shopId: 'shop-1',
-          role: 'owner',
-        })
-      ).toEqual(profile);
+    const asFrontDesk = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+      productRoles: { carstatus: ['front_desk'] },
+    });
+    const context = await service.authenticate(asFrontDesk);
+
+    expect(context?.role).toBe('front_desk');
+    expect(repository.memberships[0]?.role).toBe('front_desk');
+  });
+
+  it.each([
+    [
+      'a token signed by another key',
+      async () => {
+        const other = await createTestIam();
+        return other.signAccessToken({
+          sub: 'iam-ana',
+          tenantUuid: 'tenant-1',
+          tenantSlug: 'centro',
+        });
+      },
+    ],
+    [
+      'an expired token',
+      () =>
+        iam.signAccessToken({
+          sub: 'iam-ana',
+          tenantUuid: 'tenant-1',
+          tenantSlug: 'centro',
+          expiresIn: '-1m',
+        }),
+    ],
+    [
+      'a token from another issuer',
+      () =>
+        iam.signAccessToken({
+          sub: 'iam-ana',
+          tenantUuid: 'tenant-1',
+          tenantSlug: 'centro',
+          issuer: 'https://evil.test',
+        }),
+    ],
+    ['a token that is not a JWT', () => Promise.resolve('opaque-token')],
+  ])('rejects %s without touching the shop', async (_label, makeToken) => {
+    const context = await service.authenticate(await makeToken());
+
+    expect(context).toBeNull();
+    expect(repository.shops).toEqual([]);
+    expect(getIdentity).not.toHaveBeenCalled();
+  });
+
+  it('gives a shop created on first sign-in the starter catalog, once', async () => {
+    const onShopCreated = vi
+      .fn<(shopId: string) => Promise<unknown>>()
+      .mockResolvedValue(undefined);
+    service = new AuthService(repository, {
+      verifyAccessToken: iam.verifyAccessToken,
+      getIdentity,
+      onShopCreated,
+    });
+    const owner = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+      role: 'TenantAdmin',
+    });
+    const mechanic = await iam.signAccessToken({
+      sub: 'iam-beto',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
     });
 
-    it('throws when the membership no longer exists', async () => {
-      await expect(
-        service.getProfile({ sessionId: 's', userId: 'user-1', shopId: 'shop-9', role: 'owner' })
-      ).rejects.toBeInstanceOf(UnauthorizedError);
+    await service.authenticate(owner);
+    await service.authenticate(mechanic);
+
+    expect(onShopCreated).toHaveBeenCalledTimes(1);
+    expect(onShopCreated).toHaveBeenCalledWith('shop-1');
+  });
+
+  it('rejects a new user when the IAM does not recognise the token', async () => {
+    getIdentity.mockResolvedValue(null);
+    const token = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
     });
+
+    expect(await service.authenticate(token)).toBeNull();
+    expect(repository.shops).toEqual([]);
+  });
+});
+
+describe('getRoleFromClaims', () => {
+  it.each([
+    [{ tenantRole: 'TenantAdmin', productRoles: [] }, 'owner'],
+    [{ tenantRole: 'SuperAdmin', productRoles: ['mechanic'] }, 'owner'],
+    [{ tenantRole: 'User', productRoles: ['front_desk'] }, 'front_desk'],
+    [{ tenantRole: 'User', productRoles: ['content-editor', 'mechanic'] }, 'mechanic'],
+    [{ tenantRole: 'User', productRoles: [] }, 'mechanic'],
+  ] as const)('maps %o to %s', (claims, role) => {
+    expect(
+      getRoleFromClaims({ tenantRole: claims.tenantRole, productRoles: [...claims.productRoles] })
+    ).toBe(role);
   });
 });

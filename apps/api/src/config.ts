@@ -30,10 +30,11 @@ const ConfigSchema = z.object({
         .filter((origin) => origin !== '')
     ),
   CARSTATUS_DATABASE_URL: z.string().min(1),
-  // Short-lived access tokens limit the damage of a leaked token; the refresh token keeps
-  // the shop staff signed in for a working month without retyping the password.
-  ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
-  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  // Sign-in is the core-platform IAM's. IAM_URL is where this API reaches it server to
+  // server (its JWKS, /auth/me, entitlements); IAM_JWT_ISSUER must match the `iss` it signs.
+  // No defaults: a localhost IAM that survives into a deploy rejects every request.
+  IAM_URL: z.string().url(),
+  IAM_JWT_ISSUER: z.string().min(1),
   // Photo storage: any S3-compatible store (MinIO, R2, S3). Without a bucket the API still
   // runs and photo calls answer PHOTO_STORAGE_UNAVAILABLE.
   STORAGE_ENDPOINT: optional(z.string().url()),

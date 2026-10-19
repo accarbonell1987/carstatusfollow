@@ -1,8 +1,9 @@
 /**
- * Creates the first shop and its owner so the MVP can be used before there is a sign-up
- * flow. A new shop also gets the suggested starter catalog (prices at 0, plans off).
- * Idempotent: running it again updates the owner's name and password and leaves the
- * catalog alone.
+ * Creates a shop ahead of its tenant, with the suggested starter catalog (prices at 0,
+ * plans off). People sign in through the core-platform IAM: the first sign-in of the
+ * tenant whose slug matches this shop's links them, and its users join from there. A
+ * tenant without a seeded shop gets one created on its first sign-in instead.
+ * Idempotent: running it again leaves an existing shop and its catalog alone.
  *
  *   pnpm --filter @app/api db:seed
  */
@@ -10,7 +11,6 @@ import 'dotenv/config';
 
 import { z } from 'zod';
 
-import { hashPassword } from '../lib/password.js';
 import { createPrismaClient } from '../lib/prisma.js';
 import { StarterCatalogPrismaRepository } from '../repositories/starter-catalog/index.js';
 import { StarterCatalogService } from '../services/starter-catalog.service.js';
@@ -18,9 +18,6 @@ import { StarterCatalogService } from '../services/starter-catalog.service.js';
 const SeedSchema = z.object({
   CARSTATUS_DATABASE_URL: z.string().min(1),
   SEED_SHOP_NAME: z.string().min(1),
-  SEED_OWNER_EMAIL: z.string().email(),
-  SEED_OWNER_NAME: z.string().min(1),
-  SEED_OWNER_PASSWORD: z.string().min(8),
 });
 
 function toSlug(name: string): string {
@@ -36,24 +33,12 @@ async function seed(): Promise<void> {
   const settings = SeedSchema.parse(process.env);
   const prisma = createPrismaClient(settings.CARSTATUS_DATABASE_URL);
   const slug = toSlug(settings.SEED_SHOP_NAME);
-  const email = settings.SEED_OWNER_EMAIL.toLowerCase();
-  const passwordHash = await hashPassword(settings.SEED_OWNER_PASSWORD);
 
   const isNewShop = (await prisma.shop.findUnique({ where: { slug } })) === null;
   const shop = await prisma.shop.upsert({
     where: { slug },
     update: {},
     create: { name: settings.SEED_SHOP_NAME, slug },
-  });
-  const user = await prisma.user.upsert({
-    where: { email },
-    update: { name: settings.SEED_OWNER_NAME, passwordHash },
-    create: { email, name: settings.SEED_OWNER_NAME, passwordHash },
-  });
-  await prisma.membership.upsert({
-    where: { userId_shopId: { userId: user.id, shopId: shop.id } },
-    update: { role: 'owner' },
-    create: { userId: user.id, shopId: shop.id, role: 'owner' },
   });
   if (isNewShop) {
     // Only on creation: a shop that already exists may have deleted entries on purpose.
@@ -66,7 +51,9 @@ async function seed(): Promise<void> {
   }
   await prisma.$disconnect();
 
-  console.log(`Shop "${shop.name}" (${shop.slug}) with owner ${user.email} is ready.`);
+  console.log(
+    `Shop "${shop.name}" (${shop.slug}) is ready; it links to the IAM tenant with that slug.`
+  );
 }
 
 await seed();

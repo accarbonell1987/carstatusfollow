@@ -6,17 +6,24 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
 ## Qué es esto
 
 - `apps/api` — API Hono 4 + zod-openapi. Dueña de su esquema Prisma y su base
-  (`CARSTATUS_DATABASE_URL` → `carstatus_app`, migraciones versionadas). Auth de
-  servidor: tokens opacos (hash SHA-256 en la base), access 15 min, refresh 30 días
-  con rotación, contraseñas con scrypt. Roles `owner` / `front_desk` / `mechanic`.
+  (`CARSTATUS_DATABASE_URL` → `carstatus_app`, migraciones versionadas). El login es
+  del IAM de core-platform: la API verifica su JWT RS256 contra el JWKS (`IAM_URL`,
+  `IAM_JWT_ISSUER`, `lib/iam-client.ts`). Roles `owner` / `front_desk` / `mechanic`.
 - `apps/web` — Next.js 15 para el personal del taller. Sigue el patrón canónico de
   `internal/webapp-example`; el login usa una `AuthStrategy` propia en
   `src/lib/api/` (el escape hatch de §4).
 
 ## Decisiones del proyecto
 
-- **Multi-taller desde el día uno.** Toda tabla de negocio lleva `shop_id`; la
-  sesión fija el taller y los repositorios filtran por él.
+- **Multi-taller desde el día uno.** Toda tabla de negocio lleva `shop_id`; el
+  token fija el taller y los repositorios filtran por él.
+- **CarStatus es un producto de core-platform** (`productId` `carstatus`). Un tenant es
+  un taller (`shops.tenant_id`), por ahora de una sola sucursal. El primer login de un
+  tenant crea su taller con el nombre que da `/auth/me` del IAM y el catálogo inicial;
+  un taller sembrado con el mismo slug que el tenant se vincula en vez de duplicarse.
+  El primer login de cada persona crea su `User` (`iam_user_id`) y su `Membership`.
+  El rol sale del token en cada request: `TenantAdmin` → `owner`; si no, el primer rol de
+  producto `carstatus` entre `owner`/`front_desk`/`mechanic`; sin rol, `mechanic`.
 - **Base propia de la app.** `apps/api` tiene su `prisma/schema.prisma`, igual que
   `@core/payments`, para no tocar `packages/` ni mezclar historiales de migración
   con `@core/database`.
@@ -34,7 +41,8 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   `.claude/context/PATTERNS.md`, "Botones".
 - **Colores de estado.** Los estados se pintan con `StatusBadge` y los mapas de
   `apps/web/src/shared/status-tones.ts`, iguales en el taller y en el portal.
-- **Defaults abiertos.** Moneda configurable por taller (ARS por defecto), sin
+- **Defaults abiertos.** Moneda configurable por taller (PYG y `America/Asuncion` por
+  defecto: el mercado es Paraguay), sin
   control de stock en el MVP, deploy en una VPS propia con Docker (`docker-compose.prod.yml`).
 
 ## `packages/` viene del template
@@ -154,7 +162,7 @@ sola vez.
 - Scripts raíz delegan a Turborepo: `pnpm dev`, `pnpm build`, `pnpm test`
 - Para añadir componentes shadcn: `pnpm ui:add <componente>`
 - Base de datos: `pnpm infra:up` primero, después `pnpm db:generate`, `pnpm db:push`, `pnpm db:studio`
-- **Base de la app.** `apps/api` usa `CARSTATUS_DATABASE_URL` → `carstatus_app` con migraciones versionadas (`pnpm --filter @app/api db:migrate`/`db:deploy`/`db:status`), nunca `db:push`. `db:seed` crea el primer taller y su dueño.
+- **Base de la app.** `apps/api` usa `CARSTATUS_DATABASE_URL` → `carstatus_app` con migraciones versionadas (`pnpm --filter @app/api db:migrate`/`db:deploy`/`db:status`), nunca `db:push`. `db:seed` crea un taller antes que su tenant (se vincula por slug en el primer login).
 - **Producción.** Una VPS con Docker: `docker-compose.prod.yml` levanta Caddy (HTTPS automático), web, API, Postgres y RustFS detrás de un solo dominio (`/api` → API, `/carstatus-photos` → fotos, resto → web). La web compila con `NEXT_PUBLIC_API_URL=/api` y `output: 'standalone'`; la API aplica migraciones al arrancar. Variables en `docker/production.env.example`, pasos en `docker/README.md`. El CI compila las dos imágenes (jobs `api-image` y `web-image`). En una VPS que ya corre otros sistemas se suma `docker-compose.vps.yml` (sin puertos 80/443: escucha en `127.0.0.1:CARSTATUS_PORT` detrás del proxy del servidor, imágenes de GHCR, tope de memoria). carstatus.guay.pro es el ambiente de pruebas y publica `develop` (`main` queda para un ambiente de producción aparte, con otro dominio): cada push a `develop` despliega con `.github/workflows/deploy-develop.yml`, por SSH con una llave atada a `docker/deploy.sh` (lo único que puede correr; se instala a mano en `/opt/carstatus`). Con los workflows apagados (sin crédito de Actions) se publica desde la máquina propia con `sh docker/deploy-local.sh`: compila para `linux/amd64`, sube a GHCR y corre el mismo `deploy.sh` por SSH; publica la punta de `origin/develop` (otra rama con `DEPLOY_BRANCH`, otro commit solo con `ALLOW_ANY_COMMIT=1`). Cada deploy lleva una versión `AAAA.MM.DD.N+sha7` (fecha de Asunción, `N` = deploys del día): tag git anotado `vAAAA.MM.DD.N`, build arg `APP_VERSION` de las dos imágenes, `version` en `/health` y en el pie de cada pantalla (`NEXT_PUBLIC_APP_VERSION`, `dev` sin build arg).
 - **Fotos.** Las fotos de las órdenes (`ServiceOrderPhoto`, hasta 30, opcionales) y de los vehículos (`VehiclePhoto`, de 1 a 12) van a un almacenamiento compatible con S3: RustFS en el compose (`localhost:9000`, bucket `carstatus-photos`, lo crea `storage-init`), bajo `shops/{shopId}/orders/{orderId}/` y `shops/{shopId}/vehicles/{vehicleId}/`. MinIO ya no publica imágenes de Docker. Variables `STORAGE_*` en `apps/api/.env.example`; sin bucket la API arranca igual y las rutas de fotos responden `PHOTO_STORAGE_UNAVAILABLE`. La web las achica a JPEG de 2000 px antes de subirlas. **Un vehículo siempre tiene foto:** `POST /api/vehicles` es multipart (los campos como JSON en `vehicle` más las fotos en `photos`), todo o nada: sin fotos responde `VEHICLE_PHOTO_REQUIRED` y si falla una subida no queda el vehículo; borrar la última foto responde `LAST_VEHICLE_PHOTO`. Los vehículos cargados antes de esta regla pueden no tener fotos. Lo común (tipos, chequeos, rutas, DTO) vive en `domain/photo.ts`, `services/photo-files.ts`, `lib/create-photo-routes.ts` y `lib/photo-schemas.ts` en la API, y en `usePhotoGallery`, `PhotosCard` y `createPhotoMethods` en la web.
 - **Datos y logo del taller.** El dueño los edita en `/settings` (API `/api/shop`): nombre, slogan, dirección, teléfono, email, sitio web, ubicación, moneda (`SHOP_CURRENCIES`) y zona horaria. El logo (`POST`/`DELETE /api/shop/logo`) va al mismo bucket que las fotos, bajo `shops/{shopId}/logo/`, con un nombre nuevo por subida; la API lo sirve pública y cacheable en `/api/shop-logos/{shopId}/{archivo}` (solo el logo vigente) y lo enlaza con `PUBLIC_API_URL`, absoluta para que los mails la carguen. Los mails a clientes llevan el logo arriba (o el nombre, sin logo) y los datos de contacto al pie; el encabezado del sistema y el del portal lo muestran con `ShopBrand`.
@@ -162,7 +170,9 @@ sola vez.
 - **Marcas y modelos.** El formulario de vehículo sugiere marca y modelo (`<datalist>`, sigue aceptando texto libre) desde `GET /api/vehicle-catalog/makes` y `/models`: un catálogo global (`vehicle_makes`, `vehicle_models`, sin `shop_id`) más lo que el taller ya cargó en sus vehículos, sin duplicar mayúsculas. La lista curada para Paraguay vive en `apps/api/src/domain/vehicle-catalog.data.ts` y la API la suma al arrancar (solo agrega, nunca borra ni renombra); `pnpm --filter @app/api db:catalog:vehicles` hace lo mismo a mano y con `--nhtsa` suma modelos de NHTSA vPIC. La API nunca llama a vPIC en runtime.
 - **Turnos.** El cliente pide turno desde el portal (día y mañana/tarde, de mañana a 60 días, hasta 3 abiertos); el taller lo confirma con hora o lo rechaza en `/appointments` y el cliente recibe un mail si tiene email. Las horas se cargan y se muestran con el reloj del navegador, que se asume en la zona del taller; los mails usan `shops.timezone`.
 - **Reparaciones por etapas.** Una reparación larga (`RepairJob`, "cigüeñal fundido") es una lista ordenada de etapas (`RepairStage`), cada una con una orden como máximo, que se abre o se vincula desde la etapa (`POST /api/repair-jobs/{id}/stages/{stageId}/order`). Nada del avance se guarda: el estado de la etapa sale de su orden y el de la reparación de sus etapas (`domain/repair-job.ts`), así mover la orden en el tablero alcanza. Una orden cancelada o una etapa salteada no cuentan para el avance. Pausar es guardar un motivo (`holdReason`); cancelar bloquea los cambios hasta reabrir. En la web viven en `/repairs` (feature `repair-jobs`); la línea de etapas, el avance y la barra de costos son componentes de `shared/components` para que el portal los reuse, y la orden, el tablero y el vehículo las muestran con los hooks de `hooks/use-repair-links.ts`. El cliente la sigue en el portal (`PortalRepair`, sin las canceladas; montos en `null` si `areCostsVisible` es falso), y la orden de una etapa no cuenta como su visita en curso. Al cambiar de estado la orden de una etapa, el mail habla de la reparación (`repairStageMessage`) en lugar del de la orden suelta. Las **plantillas** (`RepairTemplate`, `/api/repair-templates`, pantalla `/repairs/templates`) guardan etapas con nota, monto y "afuera del taller", sin fechas ni órdenes; la reparación las copia al abrirse (la web llena el formulario con `applyTemplate`), así cambiar una plantilla no toca reparaciones abiertas. Plan completo en el documento del proyecto `reparaciones-por-etapas/plan.md`.
-- **Equipo y cuentas.** El seed crea solo al dueño; el resto del personal lo suma el dueño en `/staff` (API `/api/staff`, solo `owner`). Una cuenta (email + contraseña) se comparte entre talleres: si el email ya existe se agrega la membresía y, si la cuenta está en otro taller, conserva su nombre y contraseña (y el dueño no puede resetearla: `SHARED_ACCOUNT`); si no está en ningún taller, este la toma con los datos del formulario. El dueño no puede cambiarse el rol, quitarse ni resetear su propia contraseña desde ahí, y el taller nunca queda sin dueño. Quitar a alguien revoca sus sesiones en el taller; resetear su contraseña, todas. Cada persona cambia nombre, email y contraseña (con la actual) en `/account` (API `/api/account`); cambiar la contraseña cierra sus otras sesiones.
+- **Equipo y cuentas.** Se gestionan en el hub de core-platform: invitaciones, roles de
+  producto y datos personales. La API ya no tiene `/api/staff`, `/api/account` ni
+  login/refresh/logout propios; solo `GET /api/auth/me`.
 - **Ayuda.** El personal tiene `/help` (link "Ayuda" en el header, al lado del menú de usuario: avatar con iniciales que abre Mi cuenta y Cerrar sesión; en el celular el header es un solo renglón fijo y Ayuda, Mi cuenta y Cerrar sesión van al final del menú ☰) y el cliente `/portal/help` (link al pie de todo el portal, sin sesión). El contenido es data tipada: `apps/web/src/features/help/content/*.ts` y `features/portal/portal-help.constants.ts`, con el renderer compartido `shared/components/help-article.tsx`. Describe pantallas, botones y reglas reales: **si cambiás un flujo, un rol o el texto de un botón, actualizá la ayuda en el mismo PR**.
 - **Bases del template.** `@core/database` usa `DATABASE_URL` → `carstatus_development` con `db:push`; `@core/payments` usa `PAYMENTS_DATABASE_URL` → `carstatus_payments` con **migraciones versionadas** (`db:migrate`/`db:deploy`/`db:status`), nunca `db:push`. Las crea `docker/init-db.sql` al inicializar el volumen; si el tuyo ya existía, `pnpm infra:reset`
 - Al modificar `templates/`, `packages/cli/` o `packages/config/`, correr `pnpm verify:generator`. Genera una app por template y le corre el gate real (install, arquitectura, type-check, lint). **Leer el template no alcanza**: el scope roto y los configs de lint faltantes eran invisibles en review y solo aparecieron generando. Corre en CI vía `.github/workflows/generator.yml`

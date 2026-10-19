@@ -4,7 +4,6 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 
 import { errorHandler } from './middleware/error-handler.js';
-import { createAccountRoutes } from './routes/account/account.routes.js';
 import { createAppointmentRoutes } from './routes/appointments/appointments.routes.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCatalogRoutes } from './routes/catalog/catalog.routes.js';
@@ -23,12 +22,10 @@ import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/ser
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
 import { createShopLogoRoutes, createShopRoutes } from './routes/shop/shop.routes.js';
-import { createStaffRoutes } from './routes/staff/staff.routes.js';
 import { createVehicleCatalogRoutes } from './routes/vehicle-catalog/vehicle-catalog.routes.js';
 import { createVehicleHistoryRoutes } from './routes/vehicle-history/vehicle-history.routes.js';
 import { createVehiclePhotoRoutes } from './routes/vehicle-photos/vehicle-photos.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
-import type { AccountService } from './services/account.service.js';
 import type { AppointmentService } from './services/appointment.service.js';
 import type { AuthService } from './services/auth.service.js';
 import type { CustomerService } from './services/customer.service.js';
@@ -44,7 +41,6 @@ import type { ServiceOrderPhotoService } from './services/service-order-photo.se
 import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
 import type { ShopService } from './services/shop.service.js';
-import type { StaffService } from './services/staff.service.js';
 import type { StarterCatalogService } from './services/starter-catalog.service.js';
 import type { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
@@ -73,8 +69,6 @@ export interface AppDependencies {
   portalAccessService: PortalAccessService;
   portalService: PortalService;
   appointmentService: AppointmentService;
-  staffService: StaffService;
-  accountService: AccountService;
   shopService: ShopService;
   corsOrigin: string | string[];
   /** The deployed version, reported by /health; 'dev' outside a built image. */
@@ -108,8 +102,6 @@ export function createApp({
   portalAccessService,
   portalService,
   appointmentService,
-  staffService,
-  accountService,
   shopService,
   corsOrigin,
   appVersion = 'dev',
@@ -129,8 +121,6 @@ export function createApp({
   app.route('/health', createHealthRoutes({ version: appVersion }));
   app.route('/api/auth', createAuthRoutes(authService));
   app.route('/api/dashboard', createDashboardRoutes(dashboardService, authService));
-  app.route('/api/account', createAccountRoutes(accountService, authService));
-  app.route('/api/staff', createStaffRoutes(staffService, authService));
   app.route('/api/shop', createShopRoutes(shopService, authService));
   app.route('/api/shop-logos', createShopLogoRoutes(shopService));
   app.route('/api/customers', createCustomerRoutes(customerService, authService));

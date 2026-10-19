@@ -1,4 +1,4 @@
-import type { NewSession, Profile, SessionRecord, UserCredentials } from '../../domain/auth.js';
+import type { MemberRecord, MembershipRole, NewMember, Profile } from '../../domain/auth.js';
 import type { ShopLogoLinker } from '../../domain/shop.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 
@@ -10,45 +10,53 @@ export class AuthPrismaRepository implements AuthRepository {
     private readonly logoUrl: ShopLogoLinker
   ) {}
 
-  async findUserByEmail(email: string): Promise<UserCredentials | null> {
-    const user = await this.database.user.findUnique({
-      where: { email: email.toLowerCase() },
-      include: { memberships: { orderBy: { createdAt: 'asc' } } },
+  async findMember(iamUserId: string, tenantId: string): Promise<MemberRecord | null> {
+    const membership = await this.database.membership.findFirst({
+      where: { user: { iamUserId }, shop: { tenantId } },
+      select: { userId: true, shopId: true, role: true },
     });
-    if (!user) {
-      return null;
-    }
-    return {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      passwordHash: user.passwordHash,
-      memberships: user.memberships.map((membership) => ({
-        shopId: membership.shopId,
-        role: membership.role,
-      })),
-    };
+    return membership;
   }
 
-  async createSession(session: NewSession): Promise<{ id: string }> {
-    const created = await this.database.session.create({ data: session, select: { id: true } });
-    return created;
+  /**
+   * One transaction, so two first requests racing for the same tenant cannot leave half a
+   * shop. A shop or a user from before the IAM is linked rather than duplicated: the shop by
+   * the tenant slug it was seeded with, the user by email.
+   */
+  provisionMember(member: NewMember): Promise<MemberRecord & { isNewShop: boolean }> {
+    return this.database.$transaction(async (transaction) => {
+      const linked = await transaction.shop.findUnique({ where: { tenantId: member.tenantId } });
+      const { shop, isNewShop } = linked
+        ? { shop: linked, isNewShop: false }
+        : await this.linkOrCreateShop(transaction, member);
+
+      const email = member.email.toLowerCase();
+      const existingUser =
+        (await transaction.user.findUnique({ where: { iamUserId: member.iamUserId } })) ??
+        (await transaction.user.findUnique({ where: { email } }));
+      const user = existingUser
+        ? await transaction.user.update({
+            where: { id: existingUser.id },
+            data: { iamUserId: member.iamUserId },
+          })
+        : await transaction.user.create({
+            data: { iamUserId: member.iamUserId, email, name: member.name },
+          });
+
+      await transaction.membership.upsert({
+        where: { userId_shopId: { userId: user.id, shopId: shop.id } },
+        update: { role: member.role },
+        create: { userId: user.id, shopId: shop.id, role: member.role },
+      });
+      return { userId: user.id, shopId: shop.id, role: member.role, isNewShop };
+    });
   }
 
-  findSessionByAccessTokenHash(hash: string): Promise<SessionRecord | null> {
-    return this.findSession({ accessTokenHash: hash });
-  }
-
-  findSessionByRefreshTokenHash(hash: string): Promise<SessionRecord | null> {
-    return this.findSession({ refreshTokenHash: hash });
-  }
-
-  async rotateSession(id: string, tokens: Omit<NewSession, 'userId' | 'shopId'>): Promise<void> {
-    await this.database.session.update({ where: { id }, data: tokens });
-  }
-
-  async revokeSession(id: string, revokedAt: Date): Promise<void> {
-    await this.database.session.update({ where: { id }, data: { revokedAt } });
+  async setRole(userId: string, shopId: string, role: MembershipRole): Promise<void> {
+    await this.database.membership.update({
+      where: { userId_shopId: { userId, shopId } },
+      data: { role },
+    });
   }
 
   async getProfile(userId: string, shopId: string): Promise<Profile | null> {
@@ -73,25 +81,24 @@ export class AuthPrismaRepository implements AuthRepository {
     };
   }
 
-  private async findSession(
-    where: { accessTokenHash: string } | { refreshTokenHash: string }
-  ): Promise<SessionRecord | null> {
-    const session = await this.database.session.findUnique({ where });
-    if (!session) {
-      return null;
+  private async linkOrCreateShop(
+    transaction: Parameters<Parameters<PrismaClient['$transaction']>[0]>[0],
+    member: NewMember
+  ) {
+    const bySlug = await transaction.shop.findUnique({ where: { slug: member.tenantSlug } });
+    if (bySlug?.tenantId === null) {
+      const shop = await transaction.shop.update({
+        where: { id: bySlug.id },
+        data: { tenantId: member.tenantId },
+      });
+      return { shop, isNewShop: false };
     }
-    const membership = await this.database.membership.findUnique({
-      where: { userId_shopId: { userId: session.userId, shopId: session.shopId } },
-      select: { role: true },
+    // A slug already taken by another tenant's shop gets the tenant id appended: slugs are
+    // unique here but the IAM only guarantees uniqueness among its own tenants.
+    const slug = bySlug ? `${member.tenantSlug}-${member.tenantId.slice(0, 8)}` : member.tenantSlug;
+    const shop = await transaction.shop.create({
+      data: { tenantId: member.tenantId, name: member.shopName, slug },
     });
-    return {
-      id: session.id,
-      userId: session.userId,
-      shopId: session.shopId,
-      role: membership?.role ?? null,
-      accessExpiresAt: session.accessExpiresAt,
-      refreshExpiresAt: session.refreshExpiresAt,
-      revokedAt: session.revokedAt,
-    };
+    return { shop, isNewShop: true };
   }
 }
