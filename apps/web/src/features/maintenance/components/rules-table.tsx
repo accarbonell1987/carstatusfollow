@@ -78,8 +78,8 @@ export function RulesTable({
           {onEdit ? (
             <Button
               variant="ghost"
-              size="icon"
-              className="h-8 w-8"
+              size="icon-sm"
+
               onClick={() => {
                 onEdit(rule);
               }}
@@ -91,8 +91,8 @@ export function RulesTable({
           {onDelete ? (
             <Button
               variant="ghost"
-              size="icon"
-              className="text-destructive h-8 w-8"
+              size="icon-sm"
+              className="text-destructive"
               onClick={() => {
                 onDelete(rule);
               }}

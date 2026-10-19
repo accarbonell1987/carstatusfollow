@@ -46,8 +46,8 @@ export function OrderBoardCard({ order, now, isMoving, stageLink, onMove }: Orde
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
-                className="h-7 w-7 shrink-0"
+                size="icon-sm"
+                className="shrink-0"
                 disabled={isMoving}
                 aria-label={`Cambiar estado de la orden #${String(order.number)}`}
               >

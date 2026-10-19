@@ -41,7 +41,7 @@ export function StageActions({
 }: StageActionsProps) {
   const hasOrder = stage.order !== null;
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-2">
       {!hasOrder && !stage.isSkipped ? (
         <Button variant="outline" size="sm" onClick={onOpenOrder} disabled={isSaving}>
           <ClipboardPlusIcon />
@@ -52,8 +52,8 @@ export function StageActions({
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            size="icon"
-            className="h-8 w-8"
+            size="icon-sm"
+
             disabled={isSaving}
             aria-label={`Más acciones de la etapa ${stage.title}`}
           >

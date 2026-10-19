@@ -48,9 +48,13 @@ export function OrderSummaryCard({ order, customerMessage, onSharePortal }: Orde
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-4">
-        <CardTitle className="text-2xl">Orden #{order.number}</CardTitle>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+      {/* On a phone the buttons go under the title instead of squeezing next to it. */}
+      <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <CardTitle className="text-2xl">Orden #{order.number}</CardTitle>
+          <OrderStatusBadge status={order.status} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           {onSharePortal ? (
             <Button variant="outline" size="sm" onClick={onSharePortal}>
               <LinkIcon />
@@ -58,7 +62,6 @@ export function OrderSummaryCard({ order, customerMessage, onSharePortal }: Orde
             </Button>
           ) : null}
           <WhatsAppButton phone={order.customer.phone} message={customerMessage} />
-          <OrderStatusBadge status={order.status} />
         </div>
       </CardHeader>
       <CardContent>

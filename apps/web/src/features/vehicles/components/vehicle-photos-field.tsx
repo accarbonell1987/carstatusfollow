@@ -69,8 +69,8 @@ export function VehiclePhotosField({
               <Button
                 type="button"
                 variant="secondary"
-                size="icon"
-                className="absolute top-1 right-1 h-6 w-6"
+                size="icon-sm"
+                className="absolute top-1 right-1"
                 aria-label={`Quitar foto ${String(index + 1)}`}
                 disabled={isDisabled}
                 onClick={() => {

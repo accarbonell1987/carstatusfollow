@@ -36,7 +36,7 @@ export function OrderHistoryBanner({
         <HistoryIcon className="text-primary h-4 w-4" />
         Historial de <strong>{subject}</strong>
       </span>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-2">
         {onDownload ? (
           <Button variant="ghost" size="sm" onClick={onDownload} disabled={isDownloading}>
             <FileDownIcon />

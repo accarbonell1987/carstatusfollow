@@ -28,6 +28,10 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
 - **Botones.** En formularios y filas de acciones, la acción negativa (cancelar, rechazar)
   va a la izquierda y la positiva (guardar, confirmar) a la derecha: `DialogFooter` en los
   diálogos y `FormActions` (`apps/web/src/shared/components`) en los formularios de página.
+  El tamaño sale solo de la prop `size`: `default` para la acción principal y los pies de
+  formulario, `sm` en encabezados de tarjeta, `icon-sm` para los de ícono (filas, menús `⋯`).
+  Nada de `h-*`/`w-*` en `className`: lo rechaza el lint de `apps/web`. Tabla en
+  `.claude/context/PATTERNS.md`, "Botones".
 - **Colores de estado.** Los estados se pintan con `StatusBadge` y los mapas de
   `apps/web/src/shared/status-tones.ts`, iguales en el taller y en el portal.
 - **Defaults abiertos.** Moneda configurable por taller (ARS por defecto), sin

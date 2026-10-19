@@ -12,6 +12,7 @@ interface OrderStatusActionsProps {
 /**
  * One button per status the order may move to next. Like every form in the app, the
  * negative step (cancel the order) goes on the left and the main next step on the right.
+ * On a phone they stack at full width with the main step on top.
  */
 export function OrderStatusActions({ status, isSaving, onChange }: OrderStatusActionsProps) {
   const actions = statusActions[status];
@@ -26,7 +27,7 @@ export function OrderStatusActions({ status, isSaving, onChange }: OrderStatusAc
   ];
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap">
       {ordered.map((action) => (
         <Button
           key={action.status}

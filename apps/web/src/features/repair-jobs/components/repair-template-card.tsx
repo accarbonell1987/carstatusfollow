@@ -39,7 +39,7 @@ export function RepairTemplateCard({
             {onEdit ? (
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 aria-label={`Editar ${template.name}`}
                 onClick={() => {
                   onEdit(template);
@@ -51,7 +51,7 @@ export function RepairTemplateCard({
             {onDelete ? (
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 aria-label={`Borrar ${template.name}`}
                 onClick={() => {
                   onDelete(template);

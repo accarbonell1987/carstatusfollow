@@ -71,11 +71,12 @@ export function CrudPageLayout({
             <p className="text-muted-foreground text-sm">{description}</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* On a phone the actions take the full width, the create button on top. */}
+        <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
           {headerActions}
           {onCreateClick ? (
             <Button onClick={onCreateClick}>
-              <PlusIcon className="mr-2 h-4 w-4" />
+              <PlusIcon />
               {createLabel}
             </Button>
           ) : null}
