@@ -13,6 +13,8 @@ import type { SyntheticEvent } from 'react';
 
 import type { SettingsFormData } from '../hooks';
 
+import { NumberInput } from '@/shared/components';
+
 interface ReminderSettingsCardProps {
   formData: SettingsFormData;
   isValid: boolean;
@@ -48,13 +50,12 @@ export function ReminderSettingsCard({
         <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-4">
           <Field className="w-36">
             <FieldLabel htmlFor="settings-distance">Km antes</FieldLabel>
-            <Input
+            <NumberInput
               id="settings-distance"
-              inputMode="numeric"
               value={formData.reminderDistanceWindow}
               disabled={isReadOnly}
-              onChange={(event) => {
-                onFormChange?.({ ...formData, reminderDistanceWindow: event.target.value });
+              onChange={(value) => {
+                onFormChange?.({ ...formData, reminderDistanceWindow: value });
               }}
             />
           </Field>

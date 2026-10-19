@@ -184,6 +184,7 @@ export function ServiceOrderPage() {
         isEditing={itemDialog.isEditing}
         formData={itemDialog.form}
         isSaving={isSaving}
+        currency={currency}
         onKindChange={itemDialog.setKind}
         onFormChange={itemDialog.setForm}
         onSubmit={() => {

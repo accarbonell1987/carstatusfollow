@@ -1,5 +1,5 @@
 export { appVersion } from './app-version';
-export { formatMoney, parseMoneyInput } from './money';
+export { formatMoney, getCurrencyDecimals, getCurrencySymbol, parseMoneyInput } from './money';
 export { parseOdometer } from './odometer';
 export { getErrorMessage } from './error-messages';
 export { routes } from './routes';

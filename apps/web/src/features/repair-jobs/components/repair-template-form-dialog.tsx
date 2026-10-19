@@ -25,6 +25,8 @@ interface RepairTemplateFormDialogProps {
   isEditing: boolean;
   formData: RepairTemplateFormData;
   isSaving: boolean;
+  /** The shop's currency: the price field's decimals and symbol. */
+  currency: string;
   onFormChange: (formData: RepairTemplateFormData) => void;
   onSubmit: () => void;
   onClose: () => void;
@@ -36,6 +38,7 @@ export function RepairTemplateFormDialog({
   isEditing,
   formData,
   isSaving,
+  currency,
   onFormChange,
   onSubmit,
   onClose,
@@ -90,6 +93,7 @@ export function RepairTemplateFormDialog({
             </Field>
             <StageListEditor
               stages={formData.stages}
+              currency={currency}
               onChange={(stages) => {
                 onFormChange({ ...formData, stages });
               }}

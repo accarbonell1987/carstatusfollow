@@ -1,5 +1,6 @@
 import { MAX_VEHICLE_PHOTOS, MIN_VEHICLE_PHOTOS } from './vehicles.constants';
 
+import { parseOdometer } from '@/shared';
 import type {
   UsageUnit,
   Vehicle,
@@ -61,7 +62,7 @@ export function toVehicleCreate(form: VehicleFormData): VehicleCreate {
     vin: form.vin || null,
     color: form.color || null,
     usageUnit: form.usageUnit,
-    currentOdometer: form.currentOdometer === '' ? 0 : Number(form.currentOdometer),
+    currentOdometer: parseOdometer(form.currentOdometer) ?? 0,
     notes: form.notes || null,
   };
 }

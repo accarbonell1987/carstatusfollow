@@ -102,6 +102,7 @@ export function RepairTemplatesPage() {
         isEditing={state.editOpen}
         formData={state.formData}
         isSaving={isSaving}
+        currency={profile.shop.currency}
         onFormChange={actions.setFormData}
         onSubmit={() => {
           void save();

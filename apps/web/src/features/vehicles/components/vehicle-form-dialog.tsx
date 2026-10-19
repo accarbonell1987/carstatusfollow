@@ -27,6 +27,9 @@ import { isVehicleFormComplete, type VehicleFormData } from '../vehicles.types';
 import { VehicleColorField } from './vehicle-color-field';
 import { VehiclePhotosField } from './vehicle-photos-field';
 
+import { usageUnitShortLabels } from '@/shared';
+import { NumberInput } from '@/shared/components';
+
 interface VehicleFormDialogProps {
   open: boolean;
   isEditing: boolean;
@@ -183,14 +186,12 @@ export function VehicleFormDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="vehicle-odometer">Uso actual</FieldLabel>
-                <Input
+                <NumberInput
                   id="vehicle-odometer"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
+                  suffix={usageUnitShortLabels[formData.usageUnit]}
                   value={formData.currentOdometer}
-                  onChange={(event) => {
-                    setField('currentOdometer', event.target.value);
+                  onChange={(value) => {
+                    setField('currentOdometer', value);
                   }}
                 />
               </Field>

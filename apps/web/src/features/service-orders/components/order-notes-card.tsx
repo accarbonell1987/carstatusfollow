@@ -9,13 +9,12 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
-  Input,
   Textarea,
 } from '@core/ui';
 
 import type { OrderDetailsFormData } from '../hooks';
 
-import { FormActions } from '@/shared/components';
+import { FormActions, NumberInput } from '@/shared/components';
 
 interface OrderNotesCardProps {
   form: OrderDetailsFormData;
@@ -50,12 +49,11 @@ export function OrderNotesCard({
         <FieldGroup>
           <Field className="sm:max-w-56">
             <FieldLabel htmlFor="order-detail-odometer">Kilometraje al ingresar</FieldLabel>
-            <Input
+            <NumberInput
               id="order-detail-odometer"
-              inputMode="numeric"
               value={form.odometerIn}
-              onChange={(event) => {
-                onChange({ ...form, odometerIn: event.target.value });
+              onChange={(value) => {
+                onChange({ ...form, odometerIn: value });
               }}
             />
           </Field>

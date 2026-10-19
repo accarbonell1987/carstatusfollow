@@ -74,6 +74,7 @@ export function PartsPage() {
         isEditing={state.editOpen}
         formData={state.formData}
         isSaving={isSaving}
+        currency={profile.shop.currency}
         onFormChange={actions.setFormData}
         onSubmit={handleSave}
         onClose={actions.closeDialogs}

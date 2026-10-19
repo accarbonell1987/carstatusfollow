@@ -11,7 +11,6 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
-  Input,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -19,6 +18,8 @@ import {
 import type { ReactNode, SyntheticEvent } from 'react';
 
 import type { RepairStage } from '../repair-jobs.types';
+
+import { NumberInput } from '@/shared/components';
 
 export type StageOrderMode = 'new' | 'existing';
 
@@ -91,12 +92,11 @@ export function StageOrderDialog({
             {mode === 'new' ? (
               <Field>
                 <FieldLabel htmlFor="stage-order-odometer">Kilometraje al ingresar</FieldLabel>
-                <Input
+                <NumberInput
                   id="stage-order-odometer"
-                  inputMode="numeric"
                   value={odometerIn}
-                  onChange={(event) => {
-                    onOdometerChange(event.target.value);
+                  onChange={(value) => {
+                    onOdometerChange(value);
                   }}
                 />
               </Field>

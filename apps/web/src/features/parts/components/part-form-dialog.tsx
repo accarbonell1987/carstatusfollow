@@ -9,7 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
   Input,
@@ -18,11 +17,15 @@ import type { SyntheticEvent } from 'react';
 
 import { isPartFormComplete, type PartFormData } from '../parts.types';
 
+import { MoneyInput } from '@/shared/components';
+
 interface PartFormDialogProps {
   open: boolean;
   isEditing: boolean;
   formData: PartFormData;
   isSaving: boolean;
+  /** The shop's currency: the price field's decimals and symbol. */
+  currency: string;
   onFormChange: (formData: PartFormData) => void;
   onSubmit: () => void;
   onClose: () => void;
@@ -33,6 +36,7 @@ export function PartFormDialog({
   isEditing,
   formData,
   isSaving,
+  currency,
   onFormChange,
   onSubmit,
   onClose,
@@ -101,16 +105,15 @@ export function PartFormDialog({
             </div>
             <Field>
               <FieldLabel htmlFor="part-price">Precio</FieldLabel>
-              <Input
+              <MoneyInput
                 id="part-price"
-                inputMode="decimal"
+                currency={currency}
                 value={formData.unitPrice}
-                onChange={(event) => {
-                  setField('unitPrice', event.target.value);
+                onChange={(value) => {
+                  setField('unitPrice', value);
                 }}
                 placeholder="0"
               />
-              <FieldDescription>Por ejemplo 8.500 o 8500,50.</FieldDescription>
             </Field>
           </FieldGroup>
           <DialogFooter>
