@@ -20,12 +20,12 @@ export const gettingStartedTopic: HelpTopic = {
           items: [
             'Abrí el sistema en el navegador: anda en la compu, en una tablet o en el celular.',
             'Escribí tu **Email** y tu **Contraseña**.',
-            'Tocá **Ingresar**. Arriba vas a ver el nombre del taller y las secciones.',
+            'Tocá **Ingresar**. Arriba vas a ver el nombre del taller y las secciones. En el celular las secciones están en el menú **☰**, arriba a la izquierda, junto con **Ayuda**, **Mi cuenta** y **Cerrar sesión**.',
           ],
         },
         {
           kind: 'paragraph',
-          text: 'Para cerrar la sesión tocá el círculo con tus iniciales, arriba a la derecha, y elegí **Cerrar sesión**. Hacelo siempre en una compu que usan varias personas.',
+          text: 'Para cerrar la sesión tocá el círculo con tus iniciales, arriba a la derecha, y elegí **Cerrar sesión** (en el celular también está al final del menú **☰**). Hacelo siempre en una compu que usan varias personas.',
         },
         {
           kind: 'tip',
@@ -74,7 +74,7 @@ export const gettingStartedTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'Desde cualquier pantalla apretá **Ctrl+K** (en una Mac, **Cmd+K**) o tocá **Buscar** arriba a la derecha.',
+            'Desde cualquier pantalla apretá **Ctrl+K** (en una Mac, **Cmd+K**) o tocá **Buscar** arriba a la derecha (en el celular es la lupa).',
             'Escribí al menos 2 letras: una patente, el nombre del cliente, la marca o el número de orden.',
             'Los resultados salen agrupados en **Órdenes**, **Vehículos** y **Clientes**. Elegí uno: una orden se abre; un vehículo o un cliente te muestra todas sus órdenes.',
           ],
@@ -87,7 +87,7 @@ export const gettingStartedTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Arriba a la derecha, al lado de **Ayuda**, está el círculo con tus iniciales. Tocalo: muestra tu nombre, tu email, tu rol y el taller, y desde ahí entrás a **Mi cuenta**.',
+          text: 'Arriba a la derecha está el círculo con tus iniciales. Tocalo: muestra tu nombre, tu email, tu rol y el taller, y desde ahí entrás a **Mi cuenta**. En el celular también está al final del menú **☰**.',
         },
         {
           kind: 'steps',
