@@ -19,7 +19,8 @@ Branch: `feat/multi-tenant-core-platform` (from `develop` ed5b63e). Delivery: as
 | T1 | S1, S3, S4 | inline | done | 654ee53 |
 | T2 | S2, S6 | inline | done | 654ee53 |
 | T3 | S5 | inline | done | c36ede6 |
-| T4 | S1, S2, S3 | inline | done | (this commit) |
+| T4 | S1, S2, S3 | inline | done | 6a29f7b |
+| T5 | web in hub (phase 3) | inline | done | 856f5e7 |
 
 ## Log
 
@@ -28,4 +29,5 @@ Branch: `feat/multi-tenant-core-platform` (from `develop` ed5b63e). Delivery: as
 - L3: All tasks inline (sequential, shared auth wiring). T1 touches auth (high risk, item 2) → independent verifier at the end. Web sign-in still targets the old endpoints until phase 3; this branch does not deploy.
 - L4: T1/T2 rewrote the auth module, so RED was not observable before writing it; the new tests were written against the rewrite (15 auth service tests). Starter catalog applied to shops created on first sign-in (the seed did it before). `apps/api/.env.example` not updated: reading env files is blocked here; it still lists SEED_OWNER_* and lacks IAM_URL, IAM_JWT_ISSUER, INTERNAL_API_TOKEN.
 - L5: Independent verifier: S1-S6 met, no blockers. F1 (slug linking = takeover of a seeded shop) and F2 (same email across tenants shares one account) fixed in T4; JWT now requires RS256 and exp/sub/jti (RED observed for the missing-exp case). Open advisories: no fetch timeout on IAM calls; `onShopCreated` outside the transaction; concurrent first requests of a new tenant can 500 once; Prisma linking branches untested (no DB in tests); `Session` table is dead.
+- L6 (2026-10-19, user): "OK, continuamos entonces?" → phase 3. Web takes the IAM token from the hub by postMessage (in-memory), applies the hub theme, allows framing only by NEXT_PUBLIC_HUB_ORIGIN, drops sign-in/team/account screens; help rewritten. Checks: web 161 tests, lint, type-check, check:architecture, production build. Not run: live end-to-end inside the hub.
 
