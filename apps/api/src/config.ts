@@ -51,6 +51,9 @@ const ConfigSchema = z.object({
   STORAGE_URL_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
   // Customer portal: links in emails and QR stickers point to the web app at this address.
   PORTAL_URL: z.string().url().default('http://localhost:3021'),
+  // Where browsers and email clients reach this API from outside, with its /api prefix. Shop
+  // logos are linked from here, so emails need it absolute and public (PUBLIC_URL/api behind Caddy).
+  PUBLIC_API_URL: z.string().url().default('http://localhost:3011/api'),
   // A link lasts long enough to be opened from a chat a few days later.
   PORTAL_LINK_TTL_DAYS: z.coerce.number().int().positive().default(7),
   // Customers come back every few months; signing in again from email each time is friction.

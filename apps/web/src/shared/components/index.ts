@@ -45,3 +45,5 @@ export { RepairProgress } from './repair-progress';
 export { costShadeOf, RepairCostsBar } from './repair-costs-bar';
 
 export { RepairStageLink } from './repair-stage-link';
+
+export { ShopBrand } from './shop-brand';

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Appointment } from '../domain/appointment.js';
 import type { RepairJobRecord } from '../domain/repair-job.js';
 import type { ServiceOrderSummary, ServiceOrderStatus } from '../domain/service-order.js';
+import { createShopLogoLinker } from '../domain/shop.js';
 import type { DashboardRepository, OrderActivity } from '../repositories/dashboard/index.js';
 import { ShopInMemoryRepository } from '../repositories/shops/index.js';
 
@@ -139,7 +140,7 @@ describe('DashboardService', () => {
     );
     const summary = await new DashboardService(
       createRepository(jobs, [], []),
-      new ShopInMemoryRepository(),
+      new ShopInMemoryRepository(createShopLogoLinker('https://api.test/api')),
       noMaintenance,
       () => new Date('2026-10-15T12:00:00Z')
     ).getSummary('shop-1', 'owner');
@@ -166,7 +167,7 @@ describe('DashboardService', () => {
     ];
     const summary = await new DashboardService(
       createRepository(repairs, orders, []),
-      new ShopInMemoryRepository(),
+      new ShopInMemoryRepository(createShopLogoLinker('https://api.test/api')),
       noMaintenance,
       () => new Date('2026-10-15T12:00:00Z')
     ).getSummary('shop-1', 'owner');
@@ -251,7 +252,7 @@ describe('DashboardService', () => {
     };
     const service = new DashboardService(
       createRepository([], [], visits, activity),
-      new ShopInMemoryRepository(),
+      new ShopInMemoryRepository(createShopLogoLinker('https://api.test/api')),
       maintenance,
       now
     );

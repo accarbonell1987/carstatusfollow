@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 
 import { createApp } from './app.js';
 import { config } from './config.js';
+import { createShopLogoLinker } from './domain/shop.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
@@ -53,7 +54,8 @@ import { S3PhotoStorage, UnconfiguredPhotoStorage, type PhotoStorage } from './s
 // Composition root: the only place that knows which implementations are wired together.
 const prisma = createPrismaClient(config.CARSTATUS_DATABASE_URL);
 
-const authService = new AuthService(new AuthPrismaRepository(prisma), {
+const logoUrl = createShopLogoLinker(config.PUBLIC_API_URL);
+const authService = new AuthService(new AuthPrismaRepository(prisma, logoUrl), {
   accessTokenTtlSeconds: config.ACCESS_TOKEN_TTL_SECONDS,
   refreshTokenTtlDays: config.REFRESH_TOKEN_TTL_DAYS,
 });
@@ -63,7 +65,7 @@ const vehicleRepository = new VehiclePrismaRepository(prisma);
 const serviceTypeRepository = new ServiceTypePrismaRepository(prisma);
 const partRepository = new PartPrismaRepository(prisma);
 const serviceOrderRepository = new ServiceOrderPrismaRepository(prisma);
-const shopRepository = new ShopPrismaRepository(prisma);
+const shopRepository = new ShopPrismaRepository(prisma, logoUrl);
 const staffRepository = new StaffPrismaRepository(prisma);
 
 function createPhotoStorage(): PhotoStorage {
@@ -224,7 +226,7 @@ const app = createApp({
   }),
   staffService: new StaffService(staffRepository),
   accountService: new AccountService(staffRepository),
-  shopService: new ShopService(shopRepository),
+  shopService: new ShopService(shopRepository, photoStorage),
   corsOrigin: config.CORS_ORIGIN,
   appVersion: config.APP_VERSION,
 });

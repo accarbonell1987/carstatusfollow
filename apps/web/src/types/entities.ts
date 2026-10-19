@@ -15,7 +15,7 @@ export type StaffRole = 'owner' | 'front_desk' | 'mechanic';
  */
 export interface StaffProfile {
   user: { id: string; email: string; name: string };
-  shop: { id: string; name: string; slug: string; currency: string };
+  shop: { id: string; name: string; slug: string; currency: string; logoUrl: string | null };
   role: StaffRole;
 }
 
@@ -76,19 +76,27 @@ export interface ShopLocation {
   longitude: number;
 }
 
-/** What the owner tells customers about the shop. Mirrors `PUT /shop`. */
+/** What the owner tells customers about the shop: the portal, emails and the PDF show it. */
 export interface ShopContact {
   name: string;
   slogan: string | null;
   address: string | null;
   phone: string | null;
+  email: string | null;
+  website: string | null;
   location: ShopLocation | null;
 }
 
-/** Mirrors `GET /shop`. */
-export interface Shop extends ShopContact {
+/** Mirrors the body of `PUT /shop`. */
+export interface ShopSettings extends ShopContact {
   currency: string;
   timezone: string;
+}
+
+/** Mirrors `GET /shop`. */
+export interface Shop extends ShopSettings {
+  /** Permanent public link; null when the shop has no logo. */
+  logoUrl: string | null;
 }
 
 /** The resource behind `/shop`. Like Session, it has no CRUD; every call is an extension. */
@@ -531,7 +539,7 @@ export interface PortalLinkShare {
 
 /** What a QR sticker points to, shown before the customer signs in. */
 export interface VehicleCodeSummary {
-  shop: { name: string };
+  shop: Pick<Shop, 'name' | 'logoUrl'>;
   vehicle: { make: string; model: string };
   /** Whether the shop has an email to send the link to. */
   emailOnFile: boolean;
@@ -614,7 +622,7 @@ export interface PortalRepair {
 
 /** Mirrors `GET /portal/me`. */
 export interface PortalOverview {
-  shop: ShopContact & { currency: string };
+  shop: Omit<Shop, 'timezone'>;
   customer: { name: string };
   vehicles: PortalVehicle[];
 }

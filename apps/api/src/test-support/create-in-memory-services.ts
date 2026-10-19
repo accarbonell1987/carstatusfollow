@@ -1,4 +1,5 @@
 import { roundMoney } from '../domain/service-order.js';
+import { createShopLogoLinker } from '../domain/shop.js';
 import { InMemoryMailer } from '../mail/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
@@ -129,7 +130,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
     now,
   });
 
-  const shopRepository = new ShopInMemoryRepository();
+  const shopRepository = new ShopInMemoryRepository(createShopLogoLinker('https://api.test/api'));
   const mailer = new InMemoryMailer();
   const portalRepository = new PortalInMemoryRepository((shopId, vehicleId) => {
     const vehicle = vehicleRepository.vehicles.find(
@@ -300,7 +301,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
       notifications: customerNotificationService,
       now,
     }),
-    shopService: new ShopService(shopRepository),
+    shopService: new ShopService(shopRepository, photoStorage),
     repositories: {
       customerRepository,
       vehicleRepository,

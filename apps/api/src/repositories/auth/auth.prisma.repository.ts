@@ -1,10 +1,14 @@
 import type { NewSession, Profile, SessionRecord, UserCredentials } from '../../domain/auth.js';
+import type { ShopLogoLinker } from '../../domain/shop.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 
 import type { AuthRepository } from './auth.repository.js';
 
 export class AuthPrismaRepository implements AuthRepository {
-  constructor(private readonly database: PrismaClient) {}
+  constructor(
+    private readonly database: PrismaClient,
+    private readonly logoUrl: ShopLogoLinker
+  ) {}
 
   async findUserByEmail(email: string): Promise<UserCredentials | null> {
     const user = await this.database.user.findUnique({
@@ -58,7 +62,13 @@ export class AuthPrismaRepository implements AuthRepository {
     const { user, shop, role } = membership;
     return {
       user: { id: user.id, email: user.email, name: user.name },
-      shop: { id: shop.id, name: shop.name, slug: shop.slug, currency: shop.currency },
+      shop: {
+        id: shop.id,
+        name: shop.name,
+        slug: shop.slug,
+        currency: shop.currency,
+        logoUrl: this.logoUrl(shop.id, shop.logoKey),
+      },
       role,
     };
   }

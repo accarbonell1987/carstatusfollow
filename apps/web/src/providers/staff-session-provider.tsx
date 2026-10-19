@@ -15,6 +15,8 @@ export interface StaffSessionValue {
   isSigningOut: boolean;
   /** After the person edits their own name or email, so the header shows it at once. */
   updateUser: (user: StaffProfile['user']) => void;
+  /** After the owner renames the shop or changes its logo, so the header shows it at once. */
+  updateShop: (shop: Pick<StaffProfile['shop'], 'name' | 'currency' | 'logoUrl'>) => void;
 }
 
 export const StaffSessionContext = createContext<StaffSessionValue | null>(null);
@@ -76,9 +78,18 @@ export function StaffSessionProvider({ children }: { children: React.ReactNode }
     setProfile((current) => (current ? { ...current, user } : current));
   }, []);
 
+  const updateShop = useCallback(
+    ({ name, currency, logoUrl }: Pick<StaffProfile['shop'], 'name' | 'currency' | 'logoUrl'>) => {
+      setProfile((current) =>
+        current ? { ...current, shop: { ...current.shop, name, currency, logoUrl } } : current
+      );
+    },
+    []
+  );
+
   const value = useMemo(
-    () => (profile ? { profile, signOut, isSigningOut, updateUser } : null),
-    [profile, signOut, isSigningOut, updateUser]
+    () => (profile ? { profile, signOut, isSigningOut, updateUser, updateShop } : null),
+    [profile, signOut, isSigningOut, updateUser, updateShop]
   );
 
   if (errorMessage) {

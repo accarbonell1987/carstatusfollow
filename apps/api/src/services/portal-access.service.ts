@@ -9,6 +9,7 @@ import {
   type PortalGrant,
   type PortalLinkShare,
 } from '../domain/portal.js';
+import type { ShopProfile } from '../domain/shop.js';
 import { NotFoundError, PortalLinkInvalidError } from '../errors.js';
 import { generateSessionToken, hashSessionToken } from '../lib/session-token.js';
 import { portalLinkMessage, type Mailer } from '../mail/index.js';
@@ -33,7 +34,7 @@ export interface PortalAccessOptions {
 
 /** What the QR sticker page shows before the customer has signed in. */
 export interface VehicleCodeSummary {
-  shop: { name: string };
+  shop: Pick<ShopProfile, 'name' | 'logoUrl'>;
   vehicle: { make: string; model: string };
   /** Whether asking for the link by email can work; otherwise the shop has to send it. */
   emailOnFile: boolean;
@@ -75,7 +76,7 @@ export class PortalAccessService {
       throw new NotFoundError('Vehicle', code);
     }
     return {
-      shop: { name: shop.name },
+      shop: { name: shop.name, logoUrl: shop.logoUrl },
       vehicle: { make: vehicle.make, model: vehicle.model },
       emailOnFile: Boolean(customer?.email),
     };
@@ -105,7 +106,7 @@ export class PortalAccessService {
     const link = await this.issueLink(shopId, customerId, { requested: true });
     await this.dependencies.mailer.send(
       portalLinkMessage(
-        { shopName: shop.name, customerName: customer.name, portalUrl: link.url },
+        { shop, customerName: customer.name, portalUrl: link.url },
         { to: customer.email }
       )
     );

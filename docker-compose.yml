@@ -151,6 +151,8 @@ services:
       STORAGE_ACCESS_KEY_ID: carstatus
       STORAGE_SECRET_ACCESS_KEY: carstatus_dev_password
       PORTAL_URL: http://${CARSTATUS_HOST:-localhost}:3021
+      # Shop logos in emails and the portal load from here.
+      PUBLIC_API_URL: http://${CARSTATUS_HOST:-localhost}:3011/api
       # MailDev by default. To send real mail (e.g. through taller@guay.pro), set MAIL_SMTP_URL and
       # MAIL_FROM in the repository's .env.
       MAIL_SMTP_URL: ${MAIL_SMTP_URL:-smtp://maildev:1025}

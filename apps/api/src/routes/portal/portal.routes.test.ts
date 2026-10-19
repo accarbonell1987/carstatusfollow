@@ -76,7 +76,7 @@ describe('customer portal routes', () => {
 
     expect(overview.status).toBe(200);
     expect(overview.body.data).toMatchObject({
-      shop: { name: 'Taller shop-1' },
+      shop: { name: 'Taller shop-1', logoUrl: null },
       customer: { name: 'Ana Pérez' },
       vehicles: [
         { id: vehicleId, plate: 'AB123CD', currentOrder: { number: 1, status: 'in_progress' } },
@@ -157,6 +157,8 @@ describe('customer portal routes', () => {
       slogan: 'Todo en un solo lugar',
       address: 'Félix Bogado 545 casi Haití',
       phone: '0974 110-217',
+      email: 'hola@cben.com.py',
+      website: 'cben.com.py',
       location,
     });
     const token = await signInCustomer();
@@ -169,7 +171,10 @@ describe('customer portal routes', () => {
         slogan: 'Todo en un solo lugar',
         address: 'Félix Bogado 545 casi Haití',
         phone: '0974 110-217',
+        email: 'hola@cben.com.py',
+        website: 'https://cben.com.py',
         location,
+        logoUrl: null,
       },
     });
   });
@@ -268,7 +273,7 @@ describe('customer portal routes', () => {
       'attachment; filename="etiqueta-AB123CD.pdf"'
     );
     expect(summary.body.data).toEqual({
-      shop: { name: 'Taller shop-1' },
+      shop: { name: 'Taller shop-1', logoUrl: null },
       vehicle: { make: 'Fiat', model: 'Cronos' },
       emailOnFile: true,
     });

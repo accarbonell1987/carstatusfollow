@@ -1,7 +1,7 @@
 import type { CalendarDate, MaintenanceDue } from './maintenance.js';
 import type { RepairJob, RepairJobStatus, RepairProgress, RepairStageState } from './repair-job.js';
 import type { ServiceOrder, ServiceOrderStatus } from './service-order.js';
-import type { ShopContact } from './shop.js';
+import type { ShopProfile } from './shop.js';
 import type { UsageUnit, VehicleType } from './vehicle.js';
 
 /** Who is calling the portal: a customer of one shop, signed in on one device. */
@@ -184,7 +184,7 @@ export function toCurrentRepair(repair: PortalRepair): NonNullable<PortalVehicle
 }
 
 export interface PortalOverview {
-  shop: ShopContact & { currency: string };
+  shop: Omit<ShopProfile, 'timezone'>;
   customer: { name: string };
   vehicles: PortalVehicle[];
 }

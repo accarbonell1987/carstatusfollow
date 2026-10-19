@@ -11,6 +11,10 @@ export class UnconfiguredPhotoStorage implements PhotoStorage {
     return Promise.reject(new PhotoStorageUnavailableError());
   }
 
+  get(): Promise<null> {
+    return Promise.reject(new PhotoStorageUnavailableError());
+  }
+
   urlFor(): Promise<string> {
     return Promise.reject(new PhotoStorageUnavailableError());
   }

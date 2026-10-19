@@ -1,4 +1,4 @@
-import type { Shop, ShopContact, ShopLocation } from '@/types/entities';
+import type { Shop, ShopLocation, ShopSettings } from '@/types/entities';
 
 /** The form keeps every field as typed; the location is one "lat, lng" box. */
 export interface ShopFormData {
@@ -6,7 +6,11 @@ export interface ShopFormData {
   slogan: string;
   address: string;
   phone: string;
+  email: string;
+  website: string;
   location: string;
+  currency: string;
+  timezone: string;
 }
 
 export function toShopFormData(shop: Shop): ShopFormData {
@@ -15,9 +19,13 @@ export function toShopFormData(shop: Shop): ShopFormData {
     slogan: shop.slogan ?? '',
     address: shop.address ?? '',
     phone: shop.phone ?? '',
+    email: shop.email ?? '',
+    website: shop.website ?? '',
     location: shop.location
       ? `${String(shop.location.latitude)}, ${String(shop.location.longitude)}`
       : '',
+    currency: shop.currency,
+    timezone: shop.timezone,
   };
 }
 
@@ -47,10 +55,16 @@ export function parseLocation(text: string): ShopLocation | null | undefined {
   return { latitude, longitude };
 }
 
+/** Blank is fine (no email); otherwise it needs a name, an @ and a domain with a dot. */
+export function isValidEmail(text: string): boolean {
+  const email = text.trim();
+  return email === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 /** The payload for `PUT /shop`, or null while the form cannot be saved. */
-export function toShopContact(formData: ShopFormData): ShopContact | null {
+export function toShopSettings(formData: ShopFormData): ShopSettings | null {
   const location = parseLocation(formData.location);
-  if (formData.name.trim() === '' || location === undefined) {
+  if (formData.name.trim() === '' || location === undefined || !isValidEmail(formData.email)) {
     return null;
   }
   return {
@@ -58,6 +72,10 @@ export function toShopContact(formData: ShopFormData): ShopContact | null {
     slogan: formData.slogan,
     address: formData.address,
     phone: formData.phone,
+    email: formData.email.trim(),
+    website: formData.website,
     location,
+    currency: formData.currency,
+    timezone: formData.timezone,
   };
 }

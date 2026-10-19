@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createTestApp, type ApiCaller } from '../../test-support/create-test-app.js';
+import { createTestApp, photoFile, type ApiCaller } from '../../test-support/create-test-app.js';
 
 describe('order status emails', () => {
   let testApp: Awaited<ReturnType<typeof createTestApp>>;
@@ -54,6 +54,34 @@ describe('order status emails', () => {
     expect(finished?.text).toContain('Fiat Cronos patente AB123CD está listo');
     expect(finished?.text).toMatch(/15\.000,00 \$/);
     expect(finished?.text).toContain('https://portal.test/portal/link/');
+  });
+
+  it("heads the email with the shop's logo and signs it with its contact details", async () => {
+    await owner('PUT', '/api/shop', {
+      name: 'CBEN Service',
+      slogan: null,
+      address: 'Félix Bogado 545',
+      phone: '0974 110-217',
+      email: 'hola@cben.com.py',
+      website: 'cben.com.py',
+      location: null,
+    });
+    const moveTo = await openOrder({ email: 'ana@example.com' });
+
+    await moveTo('in_progress');
+    const form = new FormData();
+    form.append('file', photoFile('image/png'));
+    const logo = await testApp.uploadAs('owner@shop-1.test', '/api/shop/logo', form);
+    await moveTo('finished');
+
+    const [withoutLogo, withLogo] = testApp.mailer.sent;
+    const { logoUrl } = logo.body.data as { logoUrl: string };
+    expect(withoutLogo?.html).not.toContain('<img');
+    expect(withoutLogo?.html).toContain('CBEN Service');
+    expect(withLogo?.html).toContain(`<img src="${logoUrl}" alt="CBEN Service"`);
+    expect(withLogo?.text).toContain(
+      'CBEN Service\nFélix Bogado 545\n0974 110-217\nhola@cben.com.py\nhttps://cben.com.py'
+    );
   });
 
   it('stays quiet for customers without email or who opted out', async () => {

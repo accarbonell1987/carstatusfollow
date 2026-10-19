@@ -19,21 +19,46 @@ export const shopSetupTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Lo que cargues en **Taller** aparece en el portal de clientes y en el historial en PDF de cada vehículo. El resto del equipo lo ve, pero no lo puede cambiar.',
+          text: 'Lo que cargues en **Taller** aparece en el portal de clientes, en los emails que reciben tus clientes y en el historial en PDF de cada vehículo. El resto del equipo lo ve, pero no lo puede cambiar.',
         },
         {
           kind: 'steps',
           items: [
             'Entrá a **Taller**.',
-            'Completá **Nombre**, **Slogan** (una frase corta, por ejemplo "Todo en un solo lugar"), **Dirección** y **Teléfono**.',
+            'Completá **Nombre**, **Slogan** (una frase corta, por ejemplo "Todo en un solo lugar"), **Dirección**, **Teléfono**, **Email de contacto** y **Sitio web**. Los que dejes vacíos no se muestran.',
             'Para el mapa: abrí Google Maps en la compu, hacé clic derecho sobre el taller y tocá los números que aparecen arriba de todo (por ejemplo -34.6037, -58.3816). Se copian solos.',
             'Pegalos en **Ubicación en el mapa**. Si están bien, abajo aparece el mapa con el punto.',
+            'Elegí la **Moneda** en la que cobrás y la **Zona horaria** del taller: la moneda cambia cómo se escriben los montos (no los convierte) y la zona horaria, la hora de los turnos en los emails.',
             'Tocá **Guardar**.',
           ],
         },
         {
           kind: 'tip',
           text: 'Si dejás vacía la ubicación, el portal no muestra el mapa ni el botón **Ir ahora**. El cliente igual ve la dirección y puede tocar el teléfono para llamar.',
+        },
+      ],
+      links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],
+    },
+    {
+      id: 'shop-logo',
+      title: 'Logo del taller',
+      audience: 'Solo el dueño',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'El logo va arriba de cada email que reciben tus clientes (avisos de la orden, de las reparaciones, de los turnos y el link al portal), en el encabezado del portal y en el encabezado del sistema, al lado del nombre.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Entrá a **Taller**.',
+            'En **Logo**, tocá **Subir logo** y elegí la imagen. Se guarda al toque, sin tocar **Guardar**.',
+            'Para cambiarlo, tocá **Cambiar logo**. Para sacarlo, **Quitar** y confirmá.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Queda mejor un PNG con fondo transparente. Si no hay logo, los emails y los encabezados muestran el nombre del taller.',
         },
       ],
       links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],
