@@ -2,8 +2,8 @@ import { Card, CardContent, CardDescription, CardHeader } from '@core/ui';
 import Link from 'next/link';
 import React from 'react';
 
-import { VehicleScene } from './vehicle-scene';
-import type { VehicleSceneState } from './vehicle-scene';
+import { KpiScene } from './kpi-scene';
+import type { KpiSceneName } from './kpi-scene';
 
 import { routes } from '@/shared';
 import type { DashboardSummary } from '@/types/dashboard';
@@ -14,8 +14,13 @@ interface DashboardMetricsProps {
 
 /** Exact shop-wide counts, independent of the bounded lists below. */
 export function DashboardMetrics({ counts }: DashboardMetricsProps) {
-  const metrics: { label: string; value: number; href: string; scene?: VehicleSceneState }[] = [
-    { label: 'Órdenes abiertas', value: counts.openOrders, href: routes.serviceOrders },
+  const metrics: { label: string; value: number; href: string; scene: KpiSceneName }[] = [
+    {
+      label: 'Órdenes abiertas',
+      value: counts.openOrders,
+      href: routes.serviceOrders,
+      scene: 'open-orders',
+    },
     {
       label: 'En trabajo',
       value: counts.inProgressOrders,
@@ -34,8 +39,18 @@ export function DashboardMetrics({ counts }: DashboardMetricsProps) {
       href: routes.serviceOrders,
       scene: 'ready',
     },
-    { label: 'Turnos confirmados hoy', value: counts.todayAppointments, href: routes.appointments },
-    { label: 'Pedidos por responder', value: counts.pendingRequests, href: routes.appointments },
+    {
+      label: 'Turnos confirmados hoy',
+      value: counts.todayAppointments,
+      href: routes.appointments,
+      scene: 'today-appointments',
+    },
+    {
+      label: 'Pedidos por responder',
+      value: counts.pendingRequests,
+      href: routes.appointments,
+      scene: 'pending-requests',
+    },
   ];
 
   return (
@@ -50,9 +65,9 @@ export function DashboardMetrics({ counts }: DashboardMetricsProps) {
             <CardHeader className="pb-2">
               <CardDescription>{metric.label}</CardDescription>
             </CardHeader>
-            <CardContent className="flex items-end justify-between gap-2">
-              <span className="text-3xl font-semibold tabular-nums">{metric.value}</span>
-              {metric.scene ? <VehicleScene state={metric.scene} /> : null}
+            <CardContent className="flex items-end justify-between gap-3">
+              <span className="text-4xl font-semibold tabular-nums">{metric.value}</span>
+              <KpiScene name={metric.scene} />
             </CardContent>
           </Card>
         </Link>
