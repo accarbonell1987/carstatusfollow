@@ -1,10 +1,6 @@
 'use client';
 
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
   Select,
   SelectContent,
   SelectItem,
@@ -27,7 +23,13 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { describeRepairVehicle, isStageLate, routes, todayCalendarDate } from '@/shared';
-import { CrudPageLayout, Pagination, SearchInput, SearchPicker } from '@/shared/components';
+import {
+  CrudPageLayout,
+  ListEmptyState,
+  Pagination,
+  SearchInput,
+  SearchPicker,
+} from '@/shared/components';
 import type { Vehicle } from '@/types/entities';
 
 const toVehicleOption = (vehicle: Vehicle) => ({
@@ -158,15 +160,12 @@ function RepairJobsList() {
             ))}
           </div>
         ) : jobs.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle>No hay reparaciones acá</EmptyTitle>
-              <EmptyDescription>
-                Cuando un vehículo necesite un trabajo de varios pasos, abrí una reparación y
-                cargale las etapas.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <ListEmptyState
+            isFiltered={state.search.trim() !== ''}
+            illustration="repairs"
+            title="No hay reparaciones acá"
+            description="Cuando un vehículo necesite un trabajo de varios pasos, abrí una reparación y cargale las etapas."
+          />
         ) : (
           <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
             {jobs.map((job, index) => (

@@ -6,6 +6,7 @@ import { describeInterval, type MaintenanceRule } from '../maintenance.types';
 import { vehicleTypeLabels } from '@/shared';
 import {
   DataTable,
+  EmptyState,
   pickRowActions,
   StatusBadge,
   type DataTableColumn,
@@ -110,7 +111,13 @@ export function RulesTable({
       getRowLabel={(rule) => rule.serviceType.name}
       rowActions={onEdit || onDelete ? getRowActions : undefined}
       loading={isLoading}
-      emptyMessage="Todavía no hay planes. Creá uno para que el taller sepa cuándo vuelve cada vehículo."
+      empty={
+        <EmptyState
+          illustration="calendar"
+          title="Todavía no hay planes"
+          description="Creá uno para que el taller sepa cuándo vuelve cada vehículo."
+        />
+      }
     />
   );
 }

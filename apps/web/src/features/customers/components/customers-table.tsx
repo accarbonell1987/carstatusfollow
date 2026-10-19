@@ -7,6 +7,7 @@ import type { Customer } from '../customers.types';
 import { routes } from '@/shared';
 import {
   DataTable,
+  ListEmptyState,
   pickRowActions,
   type DataTableColumn,
   type DataTableRowAction,
@@ -15,6 +16,8 @@ import {
 interface CustomersTableProps {
   customers: Customer[];
   isLoading: boolean;
+  /** A search or filter is on: an empty list then says nothing matched. */
+  isFiltered: boolean;
   onEdit?: ((customer: Customer) => void) | undefined;
   onDelete?: ((customer: Customer) => void) | undefined;
   /** Opens the customer's portal link to copy or send. */
@@ -24,6 +27,7 @@ interface CustomersTableProps {
 export function CustomersTable({
   customers,
   isLoading,
+  isFiltered,
   onEdit,
   onDelete,
   onSharePortal,
@@ -109,7 +113,14 @@ export function CustomersTable({
       getRowHref={(customer) => routes.customerHistory(customer.id)}
       rowActions={onEdit || onDelete || onSharePortal ? getRowActions : undefined}
       loading={isLoading}
-      emptyMessage="Todavía no hay clientes que coincidan."
+      empty={
+        <ListEmptyState
+          isFiltered={isFiltered}
+          illustration="customers"
+          title="Todavía no hay clientes"
+          description="Cargá el primero con Nuevo cliente, o al abrir una orden."
+        />
+      }
     />
   );
 }

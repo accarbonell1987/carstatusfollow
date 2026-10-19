@@ -13,7 +13,7 @@ import {
 import { AppointmentStatusBadge } from './appointment-status-badge';
 
 import { routes } from '@/shared';
-import { DataTable, WhatsAppButton, type DataTableColumn } from '@/shared/components';
+import { DataTable, EmptyState, WhatsAppButton, type DataTableColumn } from '@/shared/components';
 
 interface AppointmentsTableProps {
   items: Appointment[];
@@ -167,7 +167,7 @@ export function AppointmentsTable({
       columns={columns}
       getRowKey={(appointment) => appointment.id}
       loading={isLoading}
-      emptyMessage={emptyMessage}
+      empty={<EmptyState illustration="calendar" title={emptyMessage} />}
     />
   );
 }

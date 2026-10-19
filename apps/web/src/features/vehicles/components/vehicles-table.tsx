@@ -7,6 +7,7 @@ import type { Vehicle } from '../vehicles.types';
 import { routes } from '@/shared';
 import {
   DataTable,
+  ListEmptyState,
   pickRowActions,
   type DataTableColumn,
   type DataTableRowAction,
@@ -15,6 +16,8 @@ import {
 interface VehiclesTableProps {
   vehicles: Vehicle[];
   isLoading: boolean;
+  /** A search or filter is on: an empty list then says nothing matched. */
+  isFiltered: boolean;
   onEdit?: ((vehicle: Vehicle) => void) | undefined;
   onDelete?: ((vehicle: Vehicle) => void) | undefined;
   onDownloadHistory: (vehicle: Vehicle) => void;
@@ -33,6 +36,7 @@ function describeVehicle(vehicle: Vehicle): string {
 export function VehiclesTable({
   vehicles,
   isLoading,
+  isFiltered,
   onEdit,
   onDelete,
   onDownloadHistory,
@@ -146,7 +150,14 @@ export function VehiclesTable({
       getRowHref={(vehicle) => routes.vehicle(vehicle.id)}
       rowActions={getRowActions}
       loading={isLoading}
-      emptyMessage="Todavía no hay vehículos que coincidan."
+      empty={
+        <ListEmptyState
+          isFiltered={isFiltered}
+          illustration="vehicles"
+          title="Todavía no hay vehículos"
+          description="Cargá el primero con Nuevo vehículo: hace falta el dueño y una foto."
+        />
+      }
     />
   );
 }

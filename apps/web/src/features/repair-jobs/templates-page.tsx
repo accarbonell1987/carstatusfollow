@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Empty, EmptyDescription, EmptyHeader, EmptyTitle, Skeleton } from '@core/ui';
+import { Button, Skeleton } from '@core/ui';
 import { ArrowLeftIcon, ListChecksIcon } from 'lucide-react';
 import Link from 'next/link';
 
@@ -12,6 +12,7 @@ import { useStaffSession } from '@/hooks/use-staff-session';
 import { useStarterCatalog } from '@/hooks/use-starter-catalog';
 import { routes } from '@/shared';
 import {
+  EmptyState,
   CrudPageLayout,
   DeleteConfirmationDialog,
   Pagination,
@@ -73,15 +74,11 @@ export function RepairTemplatesPage() {
             ))}
           </div>
         ) : state.items.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle>Todavía no hay plantillas</EmptyTitle>
-              <EmptyDescription>
-                Creá una acá, cargá las del catálogo sugerido o, desde una reparación ya cargada,
-                usá «Guardar como plantilla» en el menú de acciones.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <EmptyState
+            illustration="repairs"
+            title="Todavía no hay plantillas"
+            description="Creá una acá, cargá las del catálogo sugerido o, desde una reparación ya cargada, usá «Guardar como plantilla» en el menú de acciones."
+          />
         ) : (
           <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
             {state.items.map((template) => (

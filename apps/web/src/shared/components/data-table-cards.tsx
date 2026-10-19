@@ -35,7 +35,11 @@ export function DataTableCards<T>({
   message,
 }: DataTableCardsProps<T>) {
   if (message !== null) {
-    return <p className="text-muted-foreground px-4 py-12 text-center text-sm">{message}</p>;
+    return typeof message === 'string' ? (
+      <p className="text-muted-foreground px-4 py-12 text-center text-sm">{message}</p>
+    ) : (
+      message
+    );
   }
 
   return (

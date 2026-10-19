@@ -64,6 +64,7 @@ export function ServiceTypesPage() {
           serviceTypes={state.items}
           currency={profile.shop.currency}
           isLoading={state.loading}
+          isFiltered={state.search.trim() !== ''}
           onEdit={canEditCatalog ? actions.openEdit : undefined}
           onDelete={canEditCatalog ? actions.openDelete : undefined}
         />

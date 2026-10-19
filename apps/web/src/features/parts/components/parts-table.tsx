@@ -5,6 +5,7 @@ import type { Part } from '../parts.types';
 import {
   CatalogPrice,
   DataTable,
+  ListEmptyState,
   pickRowActions,
   type DataTableColumn,
   type DataTableRowAction,
@@ -14,11 +15,20 @@ interface PartsTableProps {
   parts: Part[];
   currency: string;
   isLoading: boolean;
+  /** A search or filter is on: an empty list then says nothing matched. */
+  isFiltered: boolean;
   onEdit?: ((part: Part) => void) | undefined;
   onDelete?: ((part: Part) => void) | undefined;
 }
 
-export function PartsTable({ parts, currency, isLoading, onEdit, onDelete }: PartsTableProps) {
+export function PartsTable({
+  parts,
+  currency,
+  isLoading,
+  isFiltered,
+  onEdit,
+  onDelete,
+}: PartsTableProps) {
   const columns: DataTableColumn<Part>[] = [
     {
       key: 'name',
@@ -79,7 +89,14 @@ export function PartsTable({ parts, currency, isLoading, onEdit, onDelete }: Par
       getRowLabel={(part) => part.name}
       rowActions={onEdit || onDelete ? getRowActions : undefined}
       loading={isLoading}
-      emptyMessage="Todavía no hay repuestos que coincidan."
+      empty={
+        <ListEmptyState
+          isFiltered={isFiltered}
+          illustration="catalog"
+          title="Todavía no hay repuestos"
+          description="Cargalos con Nuevo repuesto o sumá el catálogo sugerido."
+        />
+      }
     />
   );
 }

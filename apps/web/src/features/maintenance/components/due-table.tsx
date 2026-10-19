@@ -12,7 +12,7 @@ import { DueActionsMenu } from './due-actions-menu';
 import { DueStatusBadge } from './due-status-badge';
 
 import { routes, usageUnitShortLabels } from '@/shared';
-import { DataTable, WhatsAppButton, type DataTableColumn } from '@/shared/components';
+import { DataTable, EmptyState, WhatsAppButton, type DataTableColumn } from '@/shared/components';
 
 const numberFormat = new Intl.NumberFormat('es-AR');
 const dateFormat = new Intl.DateTimeFormat('es-AR');
@@ -163,7 +163,7 @@ export function DueTable({
       getRowLabel={(due) => describeDueVehicle(due.vehicle)}
       getRowHref={(due) => routes.vehicle(due.vehicle.id)}
       loading={isLoading}
-      emptyMessage={emptyMessage}
+      empty={<EmptyState illustration="all-done" title={emptyMessage} />}
     />
   );
 }
