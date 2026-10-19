@@ -18,7 +18,7 @@ export const gettingStartedTopic: HelpTopic = {
           kind: 'steps',
           items: [
             'Entrá a **Corehub** con tu cuenta de la organización: anda en la compu, en una tablet o en el celular.',
-            'Abrí **CarStatus** desde tus aplicaciones. Arriba vas a ver el nombre del taller y las secciones. En el celular las secciones están en el menú **☰**, arriba a la izquierda, junto con **Ayuda** y **Mi cuenta**.',
+            'Abrí **CarStatus** desde tus aplicaciones. Arriba queda la barra de Corehub con tu organización y tu usuario, y debajo la de CarStatus con el nombre del taller y las secciones. En el celular las secciones están en el menú **☰**, arriba a la izquierda, junto con **Ayuda**.',
           ],
         },
         {
@@ -89,7 +89,7 @@ export const gettingStartedTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Tu cuenta es la de Corehub. Arriba a la derecha está el círculo con tus iniciales: muestra tu nombre, tu email, tu rol y el taller, y **Mi cuenta** te lleva a tu perfil en Corehub, donde cambiás tus datos y tu contraseña. En el celular también está al final del menú **☰**.',
+          text: 'Tu cuenta es la de Corehub. Tu nombre está arriba a la derecha, en la barra de Corehub: desde ahí entrás a tu perfil, donde cambiás tus datos y tu contraseña, y cerrás la sesión.',
         },
       ],
     },

@@ -15,7 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@core/ui';
-import { CircleHelpIcon, CircleUserIcon, MenuIcon } from 'lucide-react';
+import { CircleHelpIcon, MenuIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -39,8 +39,6 @@ interface MobileNavigationProps {
   activeHref: string | null;
   helpHref: string;
   isHelpActive: boolean;
-  /** The account screen, in the hub: it opens in the whole window. */
-  accountHref: string;
 }
 
 export function MobileNavigation({
@@ -52,7 +50,6 @@ export function MobileNavigation({
   activeHref,
   helpHref,
   isHelpActive,
-  accountHref,
 }: MobileNavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const pendingCount = groups.reduce((total, group) => total + getGroupBadge(group), 0);
@@ -110,10 +107,6 @@ export function MobileNavigation({
             <CircleHelpIcon className="h-4 w-4" />
             Ayuda
           </Link>
-          <a href={accountHref} target="_top" className={navigationEntryClassName}>
-            <CircleUserIcon className="h-4 w-4" />
-            Mi cuenta
-          </a>
         </div>
       </SheetContent>
     </Sheet>

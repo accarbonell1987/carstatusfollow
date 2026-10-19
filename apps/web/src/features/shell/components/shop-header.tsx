@@ -6,7 +6,6 @@ import type { NavigationGroup } from '../shell.types';
 
 import { DesktopNavigation } from './desktop-navigation';
 import { MobileNavigation } from './mobile-navigation';
-import { UserMenu } from './user-menu';
 
 import { ShopBrand } from '@/shared/components';
 
@@ -15,10 +14,7 @@ interface ShopHeaderProps {
   /** Shown next to the name once the owner uploads one. */
   shopLogoUrl: string | null;
   userName: string;
-  userEmail: string;
   roleLabel: string;
-  /** The signed-in person's own account screen. */
-  accountHref: string;
   groups: NavigationGroup[];
   /** The help center: how to use the system, step by step. */
   helpHref: string;
@@ -32,9 +28,7 @@ export function ShopHeader({
   shopName,
   shopLogoUrl,
   userName,
-  userEmail,
   roleLabel,
-  accountHref,
   groups,
   helpHref,
   isHelpActive,
@@ -42,10 +36,12 @@ export function ShopHeader({
   onSearchClick,
 }: ShopHeaderProps) {
   return (
-    // Sticky so the menu and the search stay at hand while scrolling a long order. On a
-    // phone it is a single row: menu, shop, search icon and avatar; help moves into the menu.
+    // The second bar under the core-platform hub's own: the hub already shows the
+    // organization and the signed-in person, so this one carries only the shop and its
+    // sections. Sticky so the menu and the search stay at hand while scrolling a long order;
+    // on a phone it is a single row (menu, shop, search) and help moves into the menu.
     <header className="bg-background sticky top-0 z-40 border-b">
-      <div className="container mx-auto flex items-center gap-2 px-4 py-3 lg:gap-6">
+      <div className="container mx-auto flex items-center gap-2 px-4 py-2 lg:gap-6">
         <div className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none">
           <MobileNavigation
             shopName={shopName}
@@ -56,7 +52,6 @@ export function ShopHeader({
             activeHref={activeHref}
             helpHref={helpHref}
             isHelpActive={isHelpActive}
-            accountHref={accountHref}
           />
           <ShopBrand name={shopName} logoUrl={shopLogoUrl} />
         </div>
@@ -92,13 +87,6 @@ export function ShopHeader({
             <CircleHelpIcon className="h-4 w-4" />
             Ayuda
           </Link>
-          <UserMenu
-            userName={userName}
-            userEmail={userEmail}
-            roleLabel={roleLabel}
-            shopName={shopName}
-            accountHref={accountHref}
-          />
         </div>
       </div>
     </header>

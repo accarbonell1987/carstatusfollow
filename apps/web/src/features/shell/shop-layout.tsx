@@ -10,7 +10,6 @@ import { getActiveHref, getVisibleGroups } from './shell.types';
 import { useGlobalSearch } from '@/hooks/use-global-search';
 import { usePendingAppointments } from '@/hooks/use-pending-appointments';
 import { useStaffSession } from '@/hooks/use-staff-session';
-import { HUB_ORIGIN } from '@/lib/api';
 import { HubThemeSync } from '@/providers/hub-theme-sync';
 import { PendingAppointmentsProvider } from '@/providers/pending-appointments-provider';
 import { StaffSessionProvider } from '@/providers/staff-session-provider';
@@ -68,9 +67,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
         shopName={profile.shop.name}
         shopLogoUrl={profile.shop.logoUrl}
         userName={profile.user.name}
-        userEmail={profile.user.email}
         roleLabel={roleLabels[profile.role]}
-        accountHref={`${HUB_ORIGIN}/profile`}
         groups={groups}
         helpHref={routes.help}
         isHelpActive={pathname.startsWith(routes.help)}
