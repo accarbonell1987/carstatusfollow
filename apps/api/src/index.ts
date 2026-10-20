@@ -28,6 +28,7 @@ import { ServiceOrderPrismaRepository } from './repositories/service-orders/inde
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
 import { ShopPrismaRepository } from './repositories/shops/index.js';
 import { StarterCatalogPrismaRepository } from './repositories/starter-catalog/index.js';
+import { UsagePrismaRepository } from './repositories/usage/index.js';
 import { VehicleCatalogPrismaRepository } from './repositories/vehicle-catalog/index.js';
 import { VehiclePhotoPrismaRepository } from './repositories/vehicle-photos/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
@@ -49,6 +50,7 @@ import { ServiceTypeService } from './services/service-type.service.js';
 import { ShopPlanService } from './services/shop-plan.service.js';
 import { ShopService } from './services/shop.service.js';
 import { StarterCatalogService } from './services/starter-catalog.service.js';
+import { UsageService } from './services/usage.service.js';
 import { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
 import { VehiclePhotoService } from './services/vehicle-photo.service.js';
@@ -60,6 +62,7 @@ import { S3PhotoStorage, UnconfiguredPhotoStorage, type PhotoStorage } from './s
 const prisma = createPrismaClient(config.CARSTATUS_DATABASE_URL);
 
 const logoUrl = createShopLogoLinker(config.PUBLIC_API_URL);
+const usageService = new UsageService(new UsagePrismaRepository(prisma));
 const starterCatalogService = new StarterCatalogService(new StarterCatalogPrismaRepository(prisma));
 const entitlements = createEntitlementChecker({
   iamUrl: config.IAM_URL,
@@ -75,6 +78,9 @@ const authService = new AuthService(new AuthPrismaRepository(prisma, logoUrl), {
   // seeded one does.
   onShopCreated: (shopId) => starterCatalogService.apply(shopId),
   getModules: (tenantId) => entitlements.getModules(tenantId),
+  onAuthenticated: ({ shopId, userId }) => {
+    usageService.trackActivity(shopId, 'staff', userId);
+  },
 });
 
 const customerRepository = new CustomerPrismaRepository(prisma);
@@ -117,7 +123,13 @@ const shopPlanService = new ShopPlanService(shopRepository, (tenantId) =>
 const isPortalEnabled = (shopId: string) => shopPlanService.hasModule(shopId, 'portal');
 const portalAccessService = new PortalAccessService(
   new PortalPrismaRepository(prisma),
-  { customers: customerRepository, shops: shopRepository, mailer, isPortalEnabled },
+  {
+    customers: customerRepository,
+    shops: shopRepository,
+    mailer,
+    isPortalEnabled,
+    usage: usageService,
+  },
   {
     portalUrl: config.PORTAL_URL,
     linkTtlDays: config.PORTAL_LINK_TTL_DAYS,
@@ -207,6 +219,7 @@ const app = createApp({
   partService: new PartService(partRepository),
   starterCatalogService,
   entitlements,
+  usageService,
   serviceOrderService,
   serviceOrderPhotoService,
   repairJobService: new RepairJobService(repairJobRepository, {

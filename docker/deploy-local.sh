@@ -97,6 +97,8 @@ for app in api web; do
   docker buildx build --platform linux/amd64 \
     -f "apps/$app/Dockerfile" \
     --build-arg "APP_VERSION=$version" \
+    --build-arg "NEXT_PUBLIC_POSTHOG_KEY=${POSTHOG_KEY:-}" \
+    --build-arg "NEXT_PUBLIC_POSTHOG_HOST=${POSTHOG_HOST:-https://eu.i.posthog.com}" \
     -t "$image:$sha" \
     -t "$image:$tag" \
     $release_tag \

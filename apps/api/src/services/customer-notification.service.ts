@@ -43,7 +43,7 @@ export class CustomerNotificationService {
     if (!customer?.email || !customer.notifyOptIn || !shop) {
       return;
     }
-    const link = await portal.shareLink(shopId, customer.id);
+    const link = await portal.shareLink(shopId, customer.id, 'email');
     const context = { shop, customerName: customer.name, portalUrl: link.url };
     const stage = repair?.stages.find((candidate) => candidate.order?.id === order.id);
     await mailer.send(
@@ -96,7 +96,7 @@ export class CustomerNotificationService {
     if (!shop) {
       return;
     }
-    const link = await portal.shareLink(shopId, customer.id);
+    const link = await portal.shareLink(shopId, customer.id, 'email');
     await mailer.send(
       appointmentAnsweredMessage(
         { shop, customerName: customer.name, portalUrl: link.url },

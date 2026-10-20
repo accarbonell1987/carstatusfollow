@@ -1,5 +1,6 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 
+import { isPortalLinkSource } from '../../domain/usage.js';
 import { createApiRouter } from '../../lib/create-api-router.js';
 import { PhotoListResponseSchema, toPhotoDto } from '../../lib/photo-schemas.js';
 import { errorResponse, IdParamSchema } from '../../lib/shared-schemas.js';
@@ -195,7 +196,11 @@ export function createPortalRoutes(
   });
 
   routes.openapi(defined.openSession, async (c) => {
-    const session = await portalAccess.openSession(c.req.valid('json').token);
+    const { token, source } = c.req.valid('json');
+    const session = await portalAccess.openSession(
+      token,
+      isPortalLinkSource(source) ? source : undefined
+    );
     return c.json({ success: true as const, data: toPortalSessionDto(session) }, 201);
   });
 

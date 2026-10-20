@@ -10,6 +10,7 @@ import {
   type PortalLinkShare,
 } from '../domain/portal.js';
 import type { ShopProfile } from '../domain/shop.js';
+import type { PortalLinkSource } from '../domain/usage.js';
 import { ModuleNotInPlanError, NotFoundError, PortalLinkInvalidError } from '../errors.js';
 import { generateSessionToken, hashSessionToken } from '../lib/session-token.js';
 import { portalLinkMessage, type Mailer } from '../mail/index.js';
@@ -17,12 +18,16 @@ import type { CustomerRepository } from '../repositories/customers/index.js';
 import type { PortalRepository } from '../repositories/portal/index.js';
 import type { ShopRepository } from '../repositories/shops/index.js';
 
+import type { UsageService } from './usage.service.js';
+
 interface PortalAccessDependencies {
   customers: Pick<CustomerRepository, 'findById'>;
   shops: Pick<ShopRepository, 'findProfile'>;
   mailer: Mailer;
   /** Whether the shop's plan includes the portal. Omitted: always. */
   isPortalEnabled?: ((shopId: string) => Promise<boolean>) | undefined;
+  /** Usage metrics: who came back to the portal, and how they first got in. Omitted: none. */
+  usage?: Pick<UsageService, 'trackActivity' | 'trackEvent'> | undefined;
 }
 
 export interface PortalAccessOptions {
@@ -109,7 +114,7 @@ export class PortalAccessService {
     if (latestAt && this.now().getTime() - latestAt.getTime() < LINK_REQUEST_INTERVAL_MS) {
       return;
     }
-    const link = await this.issueLink(shopId, customerId, { requested: true });
+    const link = await this.issueLink(shopId, customerId, { requested: true, source: 'qr' });
     await this.dependencies.mailer.send(
       portalLinkMessage(
         { shop, customerName: customer.name, portalUrl: link.url },
@@ -118,15 +123,23 @@ export class PortalAccessService {
     );
   }
 
-  /** A fresh link for one of the shop's customers, to send by WhatsApp or email. */
-  async shareLink(shopId: string, customerId: string): Promise<PortalLinkShare> {
+  /**
+   * A fresh link for one of the shop's customers, to send by WhatsApp or email. `source`
+   * says who sends it: the shop by hand, or CarStatus's own emails.
+   */
+  async shareLink(
+    shopId: string,
+    customerId: string,
+    source: Exclude<PortalLinkSource, 'qr'> = 'shop_link'
+  ): Promise<PortalLinkShare> {
     if (!(await this.dependencies.customers.findById(shopId, customerId))) {
       throw new NotFoundError('Customer', customerId);
     }
-    return this.issueLink(shopId, customerId, { requested: false });
+    return this.issueLink(shopId, customerId, { requested: false, source });
   }
 
-  async openSession(linkToken: string): Promise<PortalSessionToken> {
+  /** `source` is the link's own `src` parameter, passed back by the web app; unknown values count as none. */
+  async openSession(linkToken: string, source?: PortalLinkSource): Promise<PortalSessionToken> {
     const link = await this.repository.findLinkByTokenHash(hashSessionToken(linkToken));
     if (!link || this.hasExpired(link)) {
       throw new PortalLinkInvalidError();
@@ -138,6 +151,13 @@ export class PortalAccessService {
       customerId: link.customerId,
       tokenHash: hashSessionToken(accessToken),
       expiresAt,
+    });
+    this.dependencies.usage?.trackEvent({
+      shopId: link.shopId,
+      actorKind: 'customer',
+      actorId: link.customerId,
+      name: 'portal_session_opened',
+      source,
     });
     return { accessToken, expiresAt };
   }
@@ -152,6 +172,7 @@ export class PortalAccessService {
       return null;
     }
     await this.assertPortalEnabled(session.shopId);
+    this.dependencies.usage?.trackActivity(session.shopId, 'customer', session.customerId);
     return { sessionId: session.id, shopId: session.shopId, customerId: session.customerId };
   }
 
@@ -175,7 +196,7 @@ export class PortalAccessService {
   private async issueLink(
     shopId: string,
     customerId: string,
-    { requested }: Pick<NewPortalLink, 'requested'>
+    { requested, source }: Pick<NewPortalLink, 'requested'> & { source: PortalLinkSource }
   ): Promise<PortalLinkShare> {
     const token = generateSessionToken();
     const expiresAt = this.daysFromNow(this.options.linkTtlDays);
@@ -185,7 +206,8 @@ export class PortalAccessService {
       tokenHash: hashSessionToken(token),
       expiresAt,
     });
-    return { url: `${this.options.portalUrl}/portal/link/${token}`, expiresAt };
+    // `src` comes back when the link is opened, so sign-ins can be counted by where they came from.
+    return { url: `${this.options.portalUrl}/portal/link/${token}?src=${source}`, expiresAt };
   }
 
   private async isPortalEnabled(shopId: string): Promise<boolean> {

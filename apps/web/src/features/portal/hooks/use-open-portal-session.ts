@@ -11,7 +11,7 @@ import { getErrorMessage, routes } from '@/shared';
  * Exchanges the token in a portal link for a session on this device, then goes to the
  * customer's vehicles. Links can be opened more than once, so a repeated call is harmless.
  */
-export function useOpenPortalSession(linkToken: string) {
+export function useOpenPortalSession(linkToken: string, source: string | undefined) {
   const router = useRouter();
   const { portal } = useDomainServices();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -20,7 +20,7 @@ export function useOpenPortalSession(linkToken: string) {
     let isCurrent = true;
     const open = async () => {
       try {
-        const { accessToken } = await portal.openSession(linkToken);
+        const { accessToken } = await portal.openSession(linkToken, source);
         portalTokenStorage.set(accessToken);
         router.replace(routes.portal);
       } catch (error) {
@@ -33,7 +33,7 @@ export function useOpenPortalSession(linkToken: string) {
     return () => {
       isCurrent = false;
     };
-  }, [portal, linkToken, router]);
+  }, [portal, linkToken, source, router]);
 
   return { errorMessage };
 }

@@ -25,7 +25,8 @@ export type PortalExtensions = {
   describeVehicleCode: (code: string) => Promise<VehicleCodeSummary>;
   /** The API answers the same whether or not the email matched. */
   requestLink: (code: string, email: string) => Promise<void>;
-  openSession: (linkToken: string) => Promise<PortalSessionToken>;
+  /** `source` is the link's `src`: how the customer got it, for the shop's usage metrics. */
+  openSession: (linkToken: string, source?: string  ) => Promise<PortalSessionToken>;
   signOut: () => Promise<void>;
   getOverview: () => Promise<PortalOverview>;
   getVehicle: (id: string) => Promise<PortalVehicleDetail>;
@@ -48,8 +49,8 @@ export function createPortalExtensions(client: PortalClient) {
     requestLink: async (code, email) => {
       await client.post(`${basePath}/link-requests`, { code, email });
     },
-    openSession: (linkToken) =>
-      client.post<PortalSessionToken>(`${basePath}/sessions`, { token: linkToken }),
+    openSession: (linkToken, source) =>
+      client.post<PortalSessionToken>(`${basePath}/sessions`, { token: linkToken, source }),
     signOut: async () => {
       await client.delete(`${basePath}/sessions/current`);
     },

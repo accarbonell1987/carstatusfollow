@@ -3,6 +3,9 @@ import { MessageCircleIcon } from 'lucide-react';
 
 import { whatsAppLink } from '../whatsapp';
 
+import { analytics } from '@/lib/analytics';
+
+
 interface WhatsAppButtonProps {
   phone: string | null;
   message: string;
@@ -19,7 +22,14 @@ export function WhatsAppButton({
 }: WhatsAppButtonProps) {
   return (
     <Button variant="outline" size={size} asChild>
-      <a href={whatsAppLink(phone, message)} target="_blank" rel="noopener noreferrer">
+      <a
+        href={whatsAppLink(phone, message)}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => {
+          analytics.track('whatsapp_opened');
+        }}
+      >
         <MessageCircleIcon />
         {label}
       </a>

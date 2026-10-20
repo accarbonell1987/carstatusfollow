@@ -51,7 +51,12 @@ export const RequestLinkResponseSchema = z
   .openapi('RequestPortalLinkResponse');
 
 export const OpenSessionSchema = z
-  .object({ token: z.string().min(1).max(200) })
+  .object({
+    token: z.string().min(1).max(200),
+    // The link's `src`, for usage metrics. Free text on purpose: a link with an unknown
+    // value must still sign the customer in, it is just counted as of unknown origin.
+    source: z.string().max(40).optional(),
+  })
   .openapi('OpenPortalSession');
 
 export const PortalSessionResponseSchema = z
