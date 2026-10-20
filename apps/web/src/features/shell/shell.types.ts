@@ -1,10 +1,12 @@
 /**
  * Navigation types and the pure rules behind them: what a person sees, which section
- * is active and what a group's badge says. Kept apart from React so they are testable.
+ * is active, what a group's badge says and which sections the plan leaves out. Kept apart
+ * from React so they are testable.
  */
 import type { LucideIcon } from 'lucide-react';
 
 import { routes } from '@/shared';
+import type { PlanModule } from '@/types/entities';
 
 export interface NavigationItem {
   href: string;
@@ -12,6 +14,8 @@ export interface NavigationItem {
   icon: LucideIcon;
   /** A count worth a look, such as requests waiting for an answer. */
   badge?: number | undefined;
+  /** The plan module the section needs; without one, every plan has it. */
+  module?: PlanModule | undefined;
 }
 
 export interface NavigationGroup {
@@ -23,19 +27,21 @@ export interface NavigationGroup {
 interface VisibleGroupsOptions {
   /** Badge counts keyed by item href. */
   badges: Record<string, number>;
+  /** What the plan includes: sections that need anything else are left out. */
+  modules: readonly PlanModule[];
 }
 
-/** Attaches the badges, and drops any group left without items. */
+/** Attaches the badges, drops the sections outside the plan and any group left empty. */
 export function getVisibleGroups(
   groups: NavigationGroup[],
-  { badges }: VisibleGroupsOptions
+  { badges, modules }: VisibleGroupsOptions
 ): NavigationGroup[] {
   return groups
     .map((group) => ({
       ...group,
-      items: group.items.map((item) =>
-        item.href in badges ? { ...item, badge: badges[item.href] } : item
-      ),
+      items: group.items
+        .filter((item) => item.module === undefined || modules.includes(item.module))
+        .map((item) => (item.href in badges ? { ...item, badge: badges[item.href] } : item)),
     }))
     .filter((group) => group.items.length > 0);
 }
@@ -59,4 +65,18 @@ export function isGroupActive(group: NavigationGroup, activeHref: string | null)
 /** A group shows the sum of its items' badges, so a closed menu still flags pending work. */
 export function getGroupBadge(group: NavigationGroup): number {
   return group.items.reduce((total, item) => total + (item.badge ?? 0), 0);
+}
+
+/**
+ * The module the plan lacks for the screen at pathname, or null when the plan opens it.
+ * Covers every screen under a section, so a saved link to a repair hits it too.
+ */
+export function getMissingModule(
+  groups: NavigationGroup[],
+  pathname: string,
+  modules: readonly PlanModule[]
+): PlanModule | null {
+  const activeHref = getActiveHref(groups, pathname);
+  const item = groups.flatMap((group) => group.items).find(({ href }) => href === activeHref);
+  return item?.module !== undefined && !modules.includes(item.module) ? item.module : null;
 }

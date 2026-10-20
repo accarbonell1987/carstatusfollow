@@ -1,4 +1,4 @@
-import type { MemberRecord, MembershipRole, NewMember, Profile } from '../../domain/auth.js';
+import type { MemberRecord, MembershipRole, NewMember, StoredProfile } from '../../domain/auth.js';
 import type { ShopLogoLinker } from '../../domain/shop.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 
@@ -54,7 +54,7 @@ export class AuthPrismaRepository implements AuthRepository {
     await this.database.shop.update({ where: { id: shopId }, data: { name } });
   }
 
-  async getProfile(userId: string, shopId: string): Promise<Profile | null> {
+  async getProfile(userId: string, shopId: string): Promise<StoredProfile | null> {
     const membership = await this.database.membership.findUnique({
       where: { userId_shopId: { userId, shopId } },
       include: { user: true, shop: true },

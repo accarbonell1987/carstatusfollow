@@ -1,4 +1,4 @@
-import type { MemberRecord, MembershipRole, NewMember, Profile } from '../../domain/auth.js';
+import type { MemberRecord, MembershipRole, NewMember, StoredProfile } from '../../domain/auth.js';
 
 import type { AuthRepository } from './auth.repository.js';
 
@@ -24,7 +24,7 @@ export class AuthInMemoryRepository implements AuthRepository {
   users: StoredUser[] = [];
   shops: StoredShop[] = [];
   memberships: MemberRecord[] = [];
-  profiles: Profile[] = [];
+  profiles: StoredProfile[] = [];
 
   findMember(iamUserId: string, tenantId: string): Promise<MemberRecord | null> {
     const user = this.users.find((candidate) => candidate.iamUserId === iamUserId);
@@ -85,7 +85,7 @@ export class AuthInMemoryRepository implements AuthRepository {
     return Promise.resolve();
   }
 
-  getProfile(userId: string, shopId: string): Promise<Profile | null> {
+  getProfile(userId: string, shopId: string): Promise<StoredProfile | null> {
     return Promise.resolve(
       this.profiles.find((profile) => profile.user.id === userId && profile.shop.id === shopId) ??
         null

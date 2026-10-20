@@ -8,4 +8,6 @@ export interface ShopRepository {
   findLogoKey(shopId: string): Promise<string | null>;
   /** Null when the shop does not exist. */
   setLogoKey(shopId: string, logoKey: string | null): Promise<ShopProfile | null>;
+  /** The core-platform tenant the shop is; null for a shop no tenant has signed in to yet. */
+  findTenantId(shopId: string): Promise<string | null>;
 }

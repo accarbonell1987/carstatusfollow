@@ -10,11 +10,13 @@ import type { DashboardSummary } from '@/types/dashboard';
 
 interface DashboardMetricsProps {
   counts: DashboardSummary['counts'];
+  /** Without turnos in the plan, their two counts are left out. */
+  hasAppointments: boolean;
 }
 
 /** Exact shop-wide counts, independent of the bounded lists below. */
-export function DashboardMetrics({ counts }: DashboardMetricsProps) {
-  const metrics: { label: string; value: number; href: string; scene: KpiSceneName }[] = [
+export function DashboardMetrics({ counts, hasAppointments }: DashboardMetricsProps) {
+  const orderMetrics: { label: string; value: number; href: string; scene: KpiSceneName }[] = [
     {
       label: 'Órdenes abiertas',
       value: counts.openOrders,
@@ -39,6 +41,8 @@ export function DashboardMetrics({ counts }: DashboardMetricsProps) {
       href: routes.serviceOrders,
       scene: 'ready',
     },
+  ];
+  const appointmentMetrics: typeof orderMetrics = [
     {
       label: 'Turnos confirmados hoy',
       value: counts.todayAppointments,
@@ -52,6 +56,7 @@ export function DashboardMetrics({ counts }: DashboardMetricsProps) {
       scene: 'pending-requests',
     },
   ];
+  const metrics = hasAppointments ? [...orderMetrics, ...appointmentMetrics] : orderMetrics;
 
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

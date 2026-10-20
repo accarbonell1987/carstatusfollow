@@ -8,7 +8,7 @@ interface StoredShop extends ShopContact {
   logoKey: string | null;
 }
 
-/** In-memory implementation for tests: every shop starts named after its id. */
+/** In-memory implementation for tests: every shop starts named after its id and is its own tenant. */
 export class ShopInMemoryRepository implements ShopRepository {
   private readonly shops = new Map<string, StoredShop>();
 
@@ -29,6 +29,10 @@ export class ShopInMemoryRepository implements ShopRepository {
         logoKey: null,
       }
     );
+  }
+
+  findTenantId(shopId: string): Promise<string | null> {
+    return Promise.resolve(shopId);
   }
 
   findProfile(shopId: string): Promise<ShopProfile | null> {

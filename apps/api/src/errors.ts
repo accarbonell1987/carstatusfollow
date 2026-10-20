@@ -1,3 +1,5 @@
+import type { PlanModule } from './domain/plan.js';
+
 export class AppError extends Error {
   constructor(
     public readonly statusCode: number,
@@ -50,6 +52,20 @@ export class InternalError extends AppError {
 export class EntitlementRequiredError extends AppError {
   constructor() {
     super(403, 'ENTITLEMENT_REQUIRED', 'Your organization has no active CarStatus plan');
+  }
+}
+
+// The plan has CarStatus but not this part of it (portal, maintenance or repairs).
+export class ModuleNotInPlanError extends AppError {
+  constructor(module: PlanModule) {
+    super(
+      403,
+      'MODULE_NOT_IN_PLAN',
+      `The organization's CarStatus plan does not include ${module}`,
+      {
+        module,
+      }
+    );
   }
 }
 

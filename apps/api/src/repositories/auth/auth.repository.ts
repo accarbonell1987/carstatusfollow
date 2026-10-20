@@ -1,4 +1,4 @@
-import type { MemberRecord, MembershipRole, NewMember, Profile } from '../../domain/auth.js';
+import type { MemberRecord, MembershipRole, NewMember, StoredProfile } from '../../domain/auth.js';
 
 /** The local side of an IAM identity: which shop a tenant is, and who works there. */
 export interface AuthRepository {
@@ -10,5 +10,5 @@ export interface AuthRepository {
   provisionMember(member: NewMember): Promise<MemberRecord & { isNewShop: boolean }>;
   setRole(userId: string, shopId: string, role: MembershipRole): Promise<void>;
   setShopName(shopId: string, name: string): Promise<void>;
-  getProfile(userId: string, shopId: string): Promise<Profile | null>;
+  getProfile(userId: string, shopId: string): Promise<StoredProfile | null>;
 }

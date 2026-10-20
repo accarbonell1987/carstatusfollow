@@ -7,7 +7,12 @@ import {
   IdParamSchema,
   toChanges,
 } from '../../lib/shared-schemas.js';
-import { requireAuth, requireRole, type AuthEnv } from '../../middleware/require-auth.js';
+import {
+  requireAuth,
+  requireModule,
+  requireRole,
+  type AuthEnv,
+} from '../../middleware/require-auth.js';
 import type { AuthService } from '../../services/auth.service.js';
 import type { RepairJobService } from '../../services/repair-job.service.js';
 
@@ -227,6 +232,7 @@ export function createRepairJobRoutes(
   const routes = createApiRouter<AuthEnv>();
 
   routes.use('*', requireAuth(authService));
+  routes.use('*', requireModule('repairs'));
 
   const list: Parameters<typeof routes.openapi<typeof listJobs>>[1] = async (c) => {
     const page = await repairJobService.list(c.get('auth').shopId, c.req.valid('query'));

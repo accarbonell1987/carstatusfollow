@@ -6,6 +6,7 @@ import { CustomerFormDialog, CustomersTable } from './components';
 import { useCustomers } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePlan } from '@/hooks/use-plan';
 import { usePortalLink } from '@/hooks/use-portal-link';
 import {
   CrudPageLayout,
@@ -18,6 +19,7 @@ import {
 export function CustomersPage() {
   const { state, loadError, actions, save, remove, isSaving } = useCustomers();
   const { canWriteRecords, canDeleteRecords } = usePermissions();
+  const { hasPortal } = usePlan();
   const portalLink = usePortalLink();
 
   const handleSave = () => {
@@ -64,7 +66,7 @@ export function CustomersPage() {
           onEdit={canWriteRecords ? actions.openEdit : undefined}
           onDelete={canDeleteRecords ? actions.openDelete : undefined}
           onSharePortal={
-            canWriteRecords
+            canWriteRecords && hasPortal
               ? (customer) => {
                   void portalLink.open(customer);
                 }

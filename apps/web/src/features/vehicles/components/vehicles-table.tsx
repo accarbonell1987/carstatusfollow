@@ -22,8 +22,8 @@ interface VehiclesTableProps {
   onDelete?: ((vehicle: Vehicle) => void) | undefined;
   onDownloadHistory: (vehicle: Vehicle) => void;
   downloadingId: string | null;
-  /** The QR sticker for the customer portal. */
-  onDownloadSticker: (vehicle: Vehicle) => void;
+  /** The QR sticker for the customer portal; without it, no sticker is offered. */
+  onDownloadSticker?: ((vehicle: Vehicle) => void) | undefined;
   downloadingStickerId: string | null;
 }
 
@@ -108,16 +108,18 @@ export function VehiclesTable({
           onDownloadHistory(vehicle);
         },
       },
-      {
-        key: 'sticker',
-        label: 'Etiqueta QR',
-        title: 'Etiqueta QR para el portal del cliente (PDF)',
-        icon: QrCodeIcon,
-        isDisabled: downloadingStickerId === vehicle.id,
-        onSelect: () => {
-          onDownloadSticker(vehicle);
-        },
-      },
+      onDownloadSticker
+        ? {
+            key: 'sticker',
+            label: 'Etiqueta QR',
+            title: 'Etiqueta QR para el portal del cliente (PDF)',
+            icon: QrCodeIcon,
+            isDisabled: downloadingStickerId === vehicle.id,
+            onSelect: () => {
+              onDownloadSticker(vehicle);
+            },
+          }
+        : null,
       onEdit
         ? {
             key: 'edit',

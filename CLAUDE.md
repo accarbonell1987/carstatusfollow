@@ -33,6 +33,17 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   Cada request exige que el tenant tenga CarStatus (plan, trial o grant) según el IAM
   (`lib/entitlements.ts`, caché de 60 s, falla cerrado → 403 `ENTITLEMENT_REQUIRED`). El
   IAM purga esa caché en `POST /api/internal/entitlements/purge` con `INTERNAL_API_TOKEN`.
+- **Planes.** Tres planes en Corehub, por funciones y no por cantidades: **Básico**
+  (`carstatus-basic`), **Taller** (`carstatus-shop`, el de por defecto) y **Pro**
+  (`carstatus-pro`); se cargan con una migración de core-platform. Cada parte es un módulo
+  del IAM (`carstatus-{workshop,portal,maintenance,repairs}`, `domain/plan.ts`): Básico tiene
+  `workshop`; Taller suma `portal` (portal, QR, mails al cliente, turnos) y `maintenance`;
+  Pro suma `repairs`. El token resuelve los módulos (`AuthContext.modules`, también en
+  `/auth/me`) y `requireModule` responde 403 `MODULE_NOT_IN_PLAN`; el portal y los mails,
+  que no traen token del personal, preguntan con `ShopPlanService`. Un portal fuera del plan
+  rechaza la sesión sin borrarla. En la web, `usePlan` y el `module` de cada sección del menú
+  esconden lo que no entra y `PlanUpgradeNotice` ocupa la pantalla. `maxUsers` todavía no se
+  hace cumplir. Un trial de producto abre todos los módulos.
 - **Base propia de la app.** `apps/api` tiene su `prisma/schema.prisma`, igual que
   `@core/payments`, para no tocar `packages/` ni mezclar historiales de migración
   con `@core/database`.

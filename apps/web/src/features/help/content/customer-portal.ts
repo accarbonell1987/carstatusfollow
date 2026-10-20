@@ -19,6 +19,10 @@ export const customerPortalTopic: HelpTopic = {
       title: 'Qué ve el cliente',
       blocks: [
         {
+          kind: 'tip',
+          text: 'El portal, la etiqueta QR y los mails de estado vienen con los planes **Taller** y **Pro** de CarStatus. Con el plan Básico no se ofrecen el **Link del portal** ni la **Etiqueta QR**, y no salen mails a los clientes.',
+        },
+        {
           kind: 'paragraph',
           text: 'El portal es una página para el cliente, pensada para el celular y sin contraseña. Muestra solo sus vehículos en este taller:',
         },

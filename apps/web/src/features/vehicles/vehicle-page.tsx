@@ -11,6 +11,7 @@ import { useVehicle, useVehiclePhotos } from './hooks';
 import { MIN_VEHICLE_PHOTOS, RECENT_REPAIRS_SHOWN } from './vehicles.constants';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePlan } from '@/hooks/use-plan';
 import { useVehicleRepairJobs } from '@/hooks/use-repair-links';
 import { routes } from '@/shared';
 import { PhotosCard, PhotoViewerDialog } from '@/shared/components';
@@ -23,6 +24,7 @@ export function VehiclePage() {
   const photos = useVehiclePhotos(id);
   const repairs = useVehicleRepairJobs(id, RECENT_REPAIRS_SHOWN);
   const { canWriteRecords } = usePermissions();
+  const { hasRepairs } = usePlan();
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
 
   const backLink = (
@@ -56,13 +58,15 @@ export function VehiclePage() {
     <div className="container mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
       {backLink}
       <VehicleSummaryCard vehicle={vehicle} historyHref={routes.vehicleHistory(vehicle.id)} />
-      <VehicleRepairsCard
-        jobs={repairs.jobs}
-        total={repairs.total}
-        isLoading={repairs.isLoading}
-        newRepairHref={canWriteRecords ? routes.newVehicleRepairJob(vehicle.id) : undefined}
-        allRepairsHref={routes.vehicleRepairJobs(vehicle.id)}
-      />
+      {hasRepairs ? (
+        <VehicleRepairsCard
+          jobs={repairs.jobs}
+          total={repairs.total}
+          isLoading={repairs.isLoading}
+          newRepairHref={canWriteRecords ? routes.newVehicleRepairJob(vehicle.id) : undefined}
+          allRepairsHref={routes.vehicleRepairJobs(vehicle.id)}
+        />
+      ) : null}
       <PhotosCard
         photos={photos.photos}
         loadError={photos.loadError}

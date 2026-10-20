@@ -1,7 +1,8 @@
 import type { MiddlewareHandler } from 'hono';
 
 import type { AuthContext, MembershipRole } from '../domain/auth.js';
-import { ForbiddenError, UnauthorizedError } from '../errors.js';
+import type { PlanModule } from '../domain/plan.js';
+import { ForbiddenError, ModuleNotInPlanError, UnauthorizedError } from '../errors.js';
 import type { AuthService } from '../services/auth.service.js';
 
 /** Hono env for routes behind requireAuth: handlers read the caller with c.get('auth'). */
@@ -34,6 +35,16 @@ export function requireRole(...roles: MembershipRole[]): MiddlewareHandler<AuthE
     const { role } = c.get('auth');
     if (role !== 'owner' && !roles.includes(role)) {
       throw new ForbiddenError(`Requires role: ${roles.join(', ')}`);
+    }
+    await next();
+  };
+}
+
+/** Must run after requireAuth. The tenant's plan has to include the module, whatever the role. */
+export function requireModule(module: PlanModule): MiddlewareHandler<AuthEnv> {
+  return async (c, next) => {
+    if (!c.get('auth').modules.includes(module)) {
+      throw new ModuleNotInPlanError(module);
     }
     await next();
   };

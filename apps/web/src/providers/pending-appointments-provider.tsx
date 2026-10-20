@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
+import { usePlan } from '@/hooks/use-plan';
 
 /** How often the count is refreshed while the screen stays open. */
 const REFRESH_MS = 60_000;
@@ -21,20 +22,25 @@ export const PendingAppointmentsContext = createContext<PendingAppointmentsValue
  * Keeps the count of appointment requests waiting for an answer, for the navigation badge.
  * Refreshed on every screen change, when the window regains focus and every minute. A failed
  * refresh keeps the last count: the badge is a hint, and the Turnos page shows real errors.
+ * A plan without turnos has nothing to count, so it never asks.
  */
 export function PendingAppointmentsProvider({ children }: { children: React.ReactNode }) {
   const { appointments } = useDomainServices();
+  const { hasPortal } = usePlan();
   const pathname = usePathname();
   const [count, setCount] = useState(0);
 
   const refresh = useCallback(() => {
+    if (!hasPortal) {
+      return;
+    }
     appointments
       .listByView({ view: 'pending', page: 1, pageSize: 1 })
       .then((result) => {
         setCount(result.total);
       })
       .catch(() => undefined);
-  }, [appointments]);
+  }, [appointments, hasPortal]);
 
   useEffect(() => {
     refresh();

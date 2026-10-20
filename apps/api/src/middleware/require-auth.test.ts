@@ -5,10 +5,16 @@ import type { AuthContext, MembershipRole } from '../domain/auth.js';
 
 import { errorHandler } from './error-handler.js';
 import type { AuthEnv } from './require-auth.js';
-import { requireAuth, requireRole } from './require-auth.js';
+import { requireAuth, requireModule, requireRole } from './require-auth.js';
 
 function createTestApp(role: MembershipRole) {
-  const context: AuthContext = { sessionId: 's-1', userId: 'u-1', shopId: 'shop-1', role };
+  const context: AuthContext = {
+    sessionId: 's-1',
+    userId: 'u-1',
+    shopId: 'shop-1',
+    role,
+    modules: ['workshop'],
+  };
   const authService = {
     authenticate: (token: string) => Promise.resolve(token === 'good' ? context : null),
   };
@@ -16,6 +22,8 @@ function createTestApp(role: MembershipRole) {
   app.use('*', requireAuth(authService));
   app.get('/orders', (c) => c.json({ shopId: c.get('auth').shopId }));
   app.get('/settings', requireRole('front_desk'), (c) => c.json({ isAllowed: true }));
+  app.get('/repairs', requireModule('repairs'), (c) => c.json({ isAllowed: true }));
+  app.get('/vehicles', requireModule('workshop'), (c) => c.json({ isAllowed: true }));
   app.onError(errorHandler);
   return app;
 }
@@ -63,5 +71,26 @@ describe('requireRole', () => {
     });
 
     expect(response.status).toBe(403);
+  });
+});
+
+describe('requireModule', () => {
+  it('lets the request through when the plan includes the module', async () => {
+    const response = await createTestApp('mechanic').request('/vehicles', {
+      headers: { Authorization: 'Bearer good' },
+    });
+
+    expect(response.status).toBe(200);
+  });
+
+  it('refuses it otherwise, even to the owner, naming the module', async () => {
+    const response = await createTestApp('owner').request('/repairs', {
+      headers: { Authorization: 'Bearer good' },
+    });
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      error: { code: 'MODULE_NOT_IN_PLAN', details: { module: 'repairs' } },
+    });
   });
 });

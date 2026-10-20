@@ -46,6 +46,7 @@ import { RepairTemplateService } from './services/repair-template.service.js';
 import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
+import { ShopPlanService } from './services/shop-plan.service.js';
 import { ShopService } from './services/shop.service.js';
 import { StarterCatalogService } from './services/starter-catalog.service.js';
 import { VehicleCatalogService } from './services/vehicle-catalog.service.js';
@@ -73,7 +74,7 @@ const authService = new AuthService(new AuthPrismaRepository(prisma, logoUrl), {
   // A shop created on its tenant's first sign-in starts with the suggested catalog, as a
   // seeded one does.
   onShopCreated: (shopId) => starterCatalogService.apply(shopId),
-  isEntitled: (tenantId) => entitlements.isEntitled(tenantId),
+  getModules: (tenantId) => entitlements.getModules(tenantId),
 });
 
 const customerRepository = new CustomerPrismaRepository(prisma);
@@ -110,9 +111,13 @@ function createMailer(): Mailer {
 }
 
 const mailer = createMailer();
+const shopPlanService = new ShopPlanService(shopRepository, (tenantId) =>
+  entitlements.getModules(tenantId)
+);
+const isPortalEnabled = (shopId: string) => shopPlanService.hasModule(shopId, 'portal');
 const portalAccessService = new PortalAccessService(
   new PortalPrismaRepository(prisma),
-  { customers: customerRepository, shops: shopRepository, mailer },
+  { customers: customerRepository, shops: shopRepository, mailer, isPortalEnabled },
   {
     portalUrl: config.PORTAL_URL,
     linkTtlDays: config.PORTAL_LINK_TTL_DAYS,
@@ -127,6 +132,7 @@ const customerNotificationService = new CustomerNotificationService({
   repairJobs: repairJobRepository,
   portal: portalAccessService,
   mailer,
+  isPortalEnabled,
 });
 
 const maintenanceRuleRepository = new MaintenanceRulePrismaRepository(prisma);

@@ -36,6 +36,7 @@ import {
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePlan } from '@/hooks/use-plan';
 import { usePortalLink } from '@/hooks/use-portal-link';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
@@ -74,6 +75,7 @@ export function RepairJobPage() {
   const dialogs = useRepairDialogs();
   const { canWriteRecords, canDeleteRecords } = usePermissions();
   const portalLink = usePortalLink();
+  const { hasPortal } = usePlan();
   const saveTemplate = useSaveTemplate();
   const { serviceOrders } = useDomainServices();
   const [isOrderPickerOpen, setIsOrderPickerOpen] = useState(false);
@@ -208,9 +210,11 @@ export function RepairJobPage() {
               onReopen: () => {
                 void repair.update({ isCancelled: false }, 'Reparación reabierta.');
               },
-              onSharePortal: () => {
-                void portalLink.open(job.customer);
-              },
+              onSharePortal: hasPortal
+                ? () => {
+                    void portalLink.open(job.customer);
+                  }
+                : undefined,
               onSaveAsTemplate: () => {
                 saveTemplate.open(job);
               },

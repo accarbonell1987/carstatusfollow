@@ -1,5 +1,6 @@
 import { createApp } from '../app.js';
 import type { MembershipRole } from '../domain/auth.js';
+import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
 import { AuthService } from '../services/auth.service.js';
 
@@ -17,9 +18,13 @@ const STAFF: { email: string; shopId: string; role: MembershipRole }[] = [
  * The real app over in-memory repositories, with one user per role in `shop-1` and an owner
  * in `shop-2`, so tests can drive HTTP end to end and check shop isolation. Each shop is a
  * core-platform tenant and each user signs in with a token from a test IAM, which goes
- * through the same verifier production uses.
+ * through the same verifier production uses. Both tenants' plan holds `modules`, all of
+ * them unless a test says otherwise.
  */
-export async function createTestApp({ now }: { now?: () => Date } = {}) {
+export async function createTestApp({
+  now,
+  modules = PLAN_MODULES,
+}: { now?: (() => Date) | undefined; modules?: readonly PlanModule[] | undefined } = {}) {
   const iam = await createTestIam();
   const authRepository = new AuthInMemoryRepository();
   authRepository.shops.push(
@@ -35,8 +40,9 @@ export async function createTestApp({ now }: { now?: () => Date } = {}) {
   const authService = new AuthService(authRepository, {
     verifyAccessToken: iam.verifyAccessToken,
     getIdentity: () => Promise.resolve(null),
+    getModules: () => Promise.resolve([...modules]),
   });
-  const { repositories, ...services } = createInMemoryServices(now ? { now } : {});
+  const { repositories, ...services } = createInMemoryServices({ now, modules });
   const app = createApp({
     authService,
     ...services,

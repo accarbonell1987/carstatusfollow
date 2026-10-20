@@ -1,3 +1,4 @@
+import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
 import { roundMoney } from '../domain/service-order.js';
 import { createShopLogoLinker } from '../domain/shop.js';
 import { InMemoryMailer } from '../mail/index.js';
@@ -33,6 +34,7 @@ import { RepairTemplateService } from '../services/repair-template.service.js';
 import { ServiceOrderPhotoService } from '../services/service-order-photo.service.js';
 import { ServiceOrderService } from '../services/service-order.service.js';
 import { ServiceTypeService } from '../services/service-type.service.js';
+import { ShopPlanService } from '../services/shop-plan.service.js';
 import { ShopService } from '../services/shop.service.js';
 import { StarterCatalogService } from '../services/starter-catalog.service.js';
 import { VehicleCatalogService } from '../services/vehicle-catalog.service.js';
@@ -44,9 +46,13 @@ import { InMemoryPhotoStorage } from '../storage/index.js';
 
 /**
  * Every domain service over in-memory repositories, wired the way index.ts wires the Prisma
- * ones. The repositories come back too, so tests can arrange data the API cannot.
+ * ones. The repositories come back too, so tests can arrange data the API cannot. Every
+ * shop's plan holds `modules`, all of them unless a test says otherwise.
  */
-export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
+export function createInMemoryServices({
+  now,
+  modules = PLAN_MODULES,
+}: { now?: (() => Date) | undefined; modules?: readonly PlanModule[] | undefined } = {}) {
   const customerRepository = new CustomerInMemoryRepository();
   const vehicleRepository = new VehicleInMemoryRepository((shopId, customerId) => {
     const owner = customerRepository.customers.find(
@@ -131,6 +137,8 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
   });
 
   const shopRepository = new ShopInMemoryRepository(createShopLogoLinker('https://api.test/api'));
+  const shopPlanService = new ShopPlanService(shopRepository, () => Promise.resolve([...modules]));
+  const isPortalEnabled = (shopId: string) => shopPlanService.hasModule(shopId, 'portal');
   const mailer = new InMemoryMailer();
   const portalRepository = new PortalInMemoryRepository((shopId, vehicleId) => {
     const vehicle = vehicleRepository.vehicles.find(
@@ -142,7 +150,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
   }, now);
   const portalAccessService = new PortalAccessService(
     portalRepository,
-    { customers: customerRepository, shops: shopRepository, mailer },
+    { customers: customerRepository, shops: shopRepository, mailer, isPortalEnabled },
     { portalUrl: 'https://portal.test', linkTtlDays: 7, sessionTtlDays: 90, now }
   );
 
@@ -192,6 +200,7 @@ export function createInMemoryServices({ now }: { now?: () => Date } = {}) {
     repairJobs: repairJobRepository,
     portal: portalAccessService,
     mailer,
+    isPortalEnabled,
   });
 
   const appointmentRepository = new AppointmentInMemoryRepository((shopId, input) => {

@@ -32,6 +32,40 @@ export const faqTopic: HelpTopic = {
       ],
     },
     {
+      id: 'missing-sections',
+      title: 'No veo Turnos, Mantenimiento o Reparaciones',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Esas secciones dependen del plan de CarStatus que tiene tu organización en Corehub:',
+        },
+        {
+          kind: 'terms',
+          items: [
+            {
+              term: 'Básico',
+              description:
+                'Clientes, vehículos con fotos, órdenes, tablero, historial en PDF y el resumen del inicio. Hasta 3 personas.',
+            },
+            {
+              term: 'Taller',
+              description:
+                'Todo lo del Básico, más el portal del cliente con la etiqueta QR y los mails de estado, los turnos y el mantenimiento con los recordatorios por WhatsApp. Hasta 8 personas.',
+            },
+            {
+              term: 'Pro',
+              description:
+                'Todo lo del Taller, más las reparaciones por etapas y sus plantillas. Hasta 20 personas.',
+            },
+          ],
+        },
+        {
+          kind: 'paragraph',
+          text: 'Si entrás a una sección que tu plan no incluye, CarStatus te dice con qué plan viene. Lo que ya cargaste no se borra: vuelve a aparecer al cambiar de plan. El plan lo cambia el administrador de tu organización desde Corehub.',
+        },
+      ],
+    },
+    {
       id: 'forgot-password',
       title: 'Me olvidé la contraseña',
       blocks: [

@@ -10,7 +10,7 @@ import {
   type PortalLinkShare,
 } from '../domain/portal.js';
 import type { ShopProfile } from '../domain/shop.js';
-import { NotFoundError, PortalLinkInvalidError } from '../errors.js';
+import { ModuleNotInPlanError, NotFoundError, PortalLinkInvalidError } from '../errors.js';
 import { generateSessionToken, hashSessionToken } from '../lib/session-token.js';
 import { portalLinkMessage, type Mailer } from '../mail/index.js';
 import type { CustomerRepository } from '../repositories/customers/index.js';
@@ -21,6 +21,8 @@ interface PortalAccessDependencies {
   customers: Pick<CustomerRepository, 'findById'>;
   shops: Pick<ShopRepository, 'findProfile'>;
   mailer: Mailer;
+  /** Whether the shop's plan includes the portal. Omitted: always. */
+  isPortalEnabled?: ((shopId: string) => Promise<boolean>) | undefined;
 }
 
 export interface PortalAccessOptions {
@@ -75,6 +77,7 @@ export class PortalAccessService {
     if (!vehicle || !shop) {
       throw new NotFoundError('Vehicle', code);
     }
+    await this.assertPortalEnabled(vehicle.shopId);
     return {
       shop: { name: shop.name, logoUrl: shop.logoUrl },
       vehicle: { make: vehicle.make, model: vehicle.model },
@@ -98,6 +101,9 @@ export class PortalAccessService {
       this.repository.findLatestRequestAt(shopId, customerId),
     ]);
     if (!customer?.email || !shop || !sameEmail(customer.email, email)) {
+      return;
+    }
+    if (!(await this.isPortalEnabled(shopId))) {
       return;
     }
     if (latestAt && this.now().getTime() - latestAt.getTime() < LINK_REQUEST_INTERVAL_MS) {
@@ -125,6 +131,7 @@ export class PortalAccessService {
     if (!link || this.hasExpired(link)) {
       throw new PortalLinkInvalidError();
     }
+    await this.assertPortalEnabled(link.shopId);
     const accessToken = generateSessionToken();
     const expiresAt = this.daysFromNow(this.options.sessionTtlDays);
     await this.repository.createSession(link.shopId, {
@@ -135,12 +142,16 @@ export class PortalAccessService {
     return { accessToken, expiresAt };
   }
 
-  /** Resolves a portal token to its customer, or null when it cannot be used. */
+  /**
+   * Resolves a portal token to its customer, or null when it cannot be used. A shop whose
+   * plan dropped the portal refuses it without ending it, so it works again on upgrading.
+   */
   async authenticate(accessToken: string): Promise<PortalContext | null> {
     const session = await this.repository.findSessionByTokenHash(hashSessionToken(accessToken));
     if (!session || this.hasExpired(session) || session.revokedAt !== null) {
       return null;
     }
+    await this.assertPortalEnabled(session.shopId);
     return { sessionId: session.id, shopId: session.shopId, customerId: session.customerId };
   }
 
@@ -175,6 +186,16 @@ export class PortalAccessService {
       expiresAt,
     });
     return { url: `${this.options.portalUrl}/portal/link/${token}`, expiresAt };
+  }
+
+  private async isPortalEnabled(shopId: string): Promise<boolean> {
+    return (await this.dependencies.isPortalEnabled?.(shopId)) ?? true;
+  }
+
+  private async assertPortalEnabled(shopId: string): Promise<void> {
+    if (!(await this.isPortalEnabled(shopId))) {
+      throw new ModuleNotInPlanError('portal');
+    }
   }
 
   private hasExpired({ expiresAt }: Pick<PortalGrant, 'expiresAt'>): boolean {

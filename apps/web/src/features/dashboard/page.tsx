@@ -6,12 +6,14 @@ import { DashboardOverview } from './components';
 import { useDashboard } from './hooks/use-dashboard';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePlan } from '@/hooks/use-plan';
 import { useStaffSession } from '@/hooks/use-staff-session';
 
 /** Data orchestration stays here; the overview only renders props. */
 export function DashboardPage() {
   const { profile } = useStaffSession();
   const { canWriteRecords } = usePermissions();
+  const { hasPortal, hasRepairs } = usePlan();
   const { summary, error, isLoading, refresh } = useDashboard();
 
   return (
@@ -69,6 +71,8 @@ export function DashboardPage() {
           summary={summary}
           canWriteRecords={canWriteRecords}
           currency={profile.shop.currency}
+          hasAppointments={hasPortal}
+          hasRepairs={hasRepairs}
         />
       ) : null}
     </main>

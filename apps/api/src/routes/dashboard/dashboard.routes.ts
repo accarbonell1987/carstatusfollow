@@ -33,9 +33,7 @@ const stats = z.object({
   agenda: z
     .array(z.object({ date: z.string(), morning: z.number(), afternoon: z.number() }))
     .nullable(),
-  maintenance: z
-    .object({ overdue: z.number(), due: z.number(), upcoming: z.number() })
-    .nullable(),
+  maintenance: z.object({ overdue: z.number(), due: z.number(), upcoming: z.number() }).nullable(),
   mix: z.object({ labor: z.number(), parts: z.number() }).nullable(),
 });
 const summary = z.object({
@@ -118,9 +116,9 @@ export function createDashboardRoutes(
   const routes = createApiRouter<AuthEnv>();
   routes.use('*', requireAuth(authService));
   routes.openapi(getDashboard, async (context) => {
-    const { shopId, role } = context.get('auth');
+    const { shopId, role, modules } = context.get('auth');
     return context.json(
-      { success: true as const, data: await dashboardService.getSummary(shopId, role) },
+      { success: true as const, data: await dashboardService.getSummary(shopId, role, modules) },
       200
     );
   });

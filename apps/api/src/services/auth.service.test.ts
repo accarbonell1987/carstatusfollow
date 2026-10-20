@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { IamIdentity } from '../domain/auth.js';
 import { getRoleFromClaims } from '../domain/auth.js';
+import type { PlanModule } from '../domain/plan.js';
 import { EntitlementRequiredError } from '../errors.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
 import { createTestIam } from '../test-support/test-iam.js';
@@ -50,6 +51,7 @@ describe('AuthService (core-platform IAM tokens)', () => {
       userId: 'user-1',
       shopId: 'shop-1',
       role: 'owner',
+      modules: ['workshop', 'portal', 'maintenance', 'repairs'],
     });
   });
 
@@ -214,8 +216,15 @@ describe('AuthService — shop name from the organization', () => {
       .fn<(token: string) => Promise<IamIdentity | null>>()
       .mockResolvedValueOnce(IDENTITY)
       .mockResolvedValueOnce({ ...IDENTITY, tenantName: 'Taller Centro Norte' });
-    const service = new AuthService(repository, { verifyAccessToken: iam.verifyAccessToken, getIdentity });
-    const token = await iam.signAccessToken({ sub: 'iam-ana', tenantUuid: 'tenant-1', tenantSlug: 'centro' });
+    const service = new AuthService(repository, {
+      verifyAccessToken: iam.verifyAccessToken,
+      getIdentity,
+    });
+    const token = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+    });
     const context = await service.authenticate(token);
     if (!context) {
       throw new Error('expected a signed-in context');
@@ -233,8 +242,15 @@ describe('AuthService — shop name from the organization', () => {
       .fn<(token: string) => Promise<IamIdentity | null>>()
       .mockResolvedValueOnce(IDENTITY)
       .mockResolvedValueOnce(null);
-    const service = new AuthService(repository, { verifyAccessToken: iam.verifyAccessToken, getIdentity });
-    const token = await iam.signAccessToken({ sub: 'iam-ana', tenantUuid: 'tenant-1', tenantSlug: 'centro' });
+    const service = new AuthService(repository, {
+      verifyAccessToken: iam.verifyAccessToken,
+      getIdentity,
+    });
+    const token = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+    });
     const context = await service.authenticate(token);
     if (!context) {
       throw new Error('expected a signed-in context');
@@ -250,11 +266,11 @@ describe('AuthService — CarStatus entitlement', () => {
   it('refuses a tenant without an active CarStatus plan, before touching the shop', async () => {
     const repository = new AuthInMemoryRepository();
     const iam = await createTestIam();
-    const isEntitled = vi.fn<(tenantId: string) => Promise<boolean>>().mockResolvedValue(false);
+    const getModules = vi.fn<(tenantId: string) => Promise<PlanModule[]>>().mockResolvedValue([]);
     const service = new AuthService(repository, {
       verifyAccessToken: iam.verifyAccessToken,
       getIdentity: () => Promise.resolve(IDENTITY),
-      isEntitled,
+      getModules,
     });
     const token = await iam.signAccessToken({
       sub: 'iam-ana',
@@ -263,16 +279,16 @@ describe('AuthService — CarStatus entitlement', () => {
     });
 
     await expect(service.authenticate(token)).rejects.toThrow(EntitlementRequiredError);
-    expect(isEntitled).toHaveBeenCalledWith('tenant-1');
+    expect(getModules).toHaveBeenCalledWith('tenant-1');
     expect(repository.shops).toEqual([]);
   });
 
-  it('lets an entitled tenant in', async () => {
+  it('lets an entitled tenant in, carrying what its plan includes', async () => {
     const iam = await createTestIam();
     const service = new AuthService(new AuthInMemoryRepository(), {
       verifyAccessToken: iam.verifyAccessToken,
       getIdentity: () => Promise.resolve(IDENTITY),
-      isEntitled: () => Promise.resolve(true),
+      getModules: () => Promise.resolve(['workshop', 'portal']),
     });
     const token = await iam.signAccessToken({
       sub: 'iam-ana',
@@ -280,7 +296,10 @@ describe('AuthService — CarStatus entitlement', () => {
       tenantSlug: 'centro',
     });
 
-    expect(await service.authenticate(token)).toMatchObject({ shopId: 'shop-1' });
+    expect(await service.authenticate(token)).toMatchObject({
+      shopId: 'shop-1',
+      modules: ['workshop', 'portal'],
+    });
   });
 });
 

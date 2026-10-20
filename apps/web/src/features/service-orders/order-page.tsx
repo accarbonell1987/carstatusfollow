@@ -22,6 +22,7 @@ import {
 } from './service-orders.types';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePlan } from '@/hooks/use-plan';
 import { usePortalLink } from '@/hooks/use-portal-link';
 import { useOrderRepairStage } from '@/hooks/use-repair-links';
 import { useStaffSession } from '@/hooks/use-staff-session';
@@ -45,6 +46,7 @@ export function ServiceOrderPage() {
   const itemDialog = useItemDialog(currency);
   const photos = useOrderPhotos(id);
   const { canWriteRecords } = usePermissions();
+  const { hasPortal } = usePlan();
   const portalLink = usePortalLink();
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
   const stageLink = useOrderRepairStage(id);
@@ -93,7 +95,7 @@ export function ServiceOrderPage() {
         order={order}
         customerMessage={describeOrderForCustomer(order, profile.shop.name, currency)}
         onSharePortal={
-          canWriteRecords
+          canWriteRecords && hasPortal
             ? () => {
                 void portalLink.open(order.customer);
               }

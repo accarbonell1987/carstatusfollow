@@ -2,7 +2,12 @@ import { createRoute, z, type OpenAPIHono } from '@hono/zod-openapi';
 
 import { createApiRouter } from '../../lib/create-api-router.js';
 import { errorResponse, IdParamSchema } from '../../lib/shared-schemas.js';
-import { requireAuth, requireRole, type AuthEnv } from '../../middleware/require-auth.js';
+import {
+  requireAuth,
+  requireModule,
+  requireRole,
+  type AuthEnv,
+} from '../../middleware/require-auth.js';
 import type { AuthService } from '../../services/auth.service.js';
 import type { PortalAccessService } from '../../services/portal-access.service.js';
 import type { VehicleStickerService } from '../../services/vehicle-sticker.service.js';
@@ -11,6 +16,8 @@ const security = [{ bearerAuth: [] }];
 
 // Sending links reaches customers, like editing their contact details: front desk work.
 const canShare = requireRole('front_desk');
+// The link and the sticker lead to the portal, so they come with it.
+const hasPortal = requireModule('portal');
 
 const PortalLinkResponseSchema = z
   .object({
@@ -25,7 +32,7 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     path: '/customers/{id}/portal-link',
     tags: ['Customers'],
     security,
-    middleware: [authenticated, canShare] as const,
+    middleware: [authenticated, hasPortal, canShare] as const,
     summary: 'A fresh portal link for the customer, to send by WhatsApp',
     request: { params: IdParamSchema },
     responses: {
@@ -44,7 +51,7 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     path: '/vehicles/{id}/portal-sticker.pdf',
     tags: ['Vehicles'],
     security,
-    middleware: [authenticated] as const,
+    middleware: [authenticated, hasPortal] as const,
     summary: 'The QR sticker that takes the owner to the portal, as a PDF to print',
     request: { params: IdParamSchema },
     responses: {

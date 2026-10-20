@@ -15,26 +15,39 @@ interface DashboardOverviewProps {
   summary: DashboardSummary;
   canWriteRecords: boolean;
   currency: string;
+  /** What the plan includes: without turnos or repairs, their sections stay out. */
+  hasAppointments: boolean;
+  hasRepairs: boolean;
 }
 
 /** Props-only composition of the operational sections and the charts. */
-export function DashboardOverview({ summary, canWriteRecords, currency }: DashboardOverviewProps) {
+export function DashboardOverview({
+  summary,
+  canWriteRecords,
+  currency,
+  hasAppointments,
+  hasRepairs,
+}: DashboardOverviewProps) {
   return (
     <div className="space-y-8">
-      <DashboardMetrics counts={summary.counts} />
+      <DashboardMetrics counts={summary.counts} hasAppointments={hasAppointments} />
       <DashboardCharts stats={summary.stats} counts={summary.counts} currency={currency} />
       <div className="grid gap-6 lg:grid-cols-2">
         <DashboardAttention attention={summary.attention} timezone={summary.timezone} />
-        <DashboardAgenda appointments={summary.appointments} timezone={summary.timezone} />
+        {hasAppointments ? (
+          <DashboardAgenda appointments={summary.appointments} timezone={summary.timezone} />
+        ) : null}
       </div>
-      <DashboardRepairs repairs={summary.repairs} today={summary.today} />
+      {hasRepairs ? <DashboardRepairs repairs={summary.repairs} today={summary.today} /> : null}
       <nav aria-label="Accesos rápidos" className="flex flex-wrap gap-4 text-sm font-medium">
         <Link href={routes.serviceOrderBoard} className="text-primary underline underline-offset-4">
           Abrir tablero
         </Link>
-        <Link href={routes.appointments} className="text-primary underline underline-offset-4">
-          Ver turnos
-        </Link>
+        {hasAppointments ? (
+          <Link href={routes.appointments} className="text-primary underline underline-offset-4">
+            Ver turnos
+          </Link>
+        ) : null}
         {canWriteRecords ? (
           <>
             <Link href={routes.customers} className="text-primary underline underline-offset-4">
