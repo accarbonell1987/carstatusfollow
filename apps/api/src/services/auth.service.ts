@@ -14,6 +14,8 @@ export interface AuthServiceOptions {
    * Omitted: no check, every module.
    */
   getModules?: ((tenantId: string) => Promise<PlanModule[]>) | undefined;
+  /** Runs for every request that resolves to a caller: usage metrics count active people. */
+  onAuthenticated?: ((context: AuthContext) => void) | undefined;
 }
 
 /**
@@ -31,6 +33,14 @@ export class AuthService {
 
   /** Resolves a bearer token to its caller, or null when it cannot be used. */
   async authenticate(accessToken: string): Promise<AuthContext | null> {
+    const context = await this.resolveCaller(accessToken);
+    if (context) {
+      this.options.onAuthenticated?.(context);
+    }
+    return context;
+  }
+
+  private async resolveCaller(accessToken: string): Promise<AuthContext | null> {
     const claims = await this.options.verifyAccessToken(accessToken);
     if (!claims) {
       return null;

@@ -44,6 +44,7 @@ import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
 import type { ShopService } from './services/shop.service.js';
 import type { StarterCatalogService } from './services/starter-catalog.service.js';
+import type { UsageService } from './services/usage.service.js';
 import type { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
 import type { VehiclePhotoService } from './services/vehicle-photo.service.js';
@@ -74,6 +75,8 @@ export interface AppDependencies {
   shopService: ShopService;
   /** The IAM entitlement cache; the IAM purges it through /api/internal. Omitted in tests. */
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
+  /** Usage metrics, read by Corehub through /api/internal. Omitted in tests. */
+  usageService?: Pick<UsageService, 'getSummary'> | undefined;
   corsOrigin: string | string[];
   /** The deployed version, reported by /health; 'dev' outside a built image. */
   appVersion?: string | undefined;
@@ -108,6 +111,7 @@ export function createApp({
   appointmentService,
   shopService,
   entitlements,
+  usageService,
   corsOrigin,
   appVersion = 'dev',
   isLoggingEnabled = true,
@@ -162,8 +166,8 @@ export function createApp({
     createPortalAppointmentRoutes(portalAccessService, appointmentService)
   );
 
-  if (entitlements) {
-    app.route('/api/internal', createInternalRoutes(entitlements));
+  if (entitlements || usageService) {
+    app.route('/api/internal', createInternalRoutes({ entitlements, usage: usageService }));
   }
 
   app.get('/', (c) => c.json({ name: 'carstatusfollow-api', version: '0.0.0', docs: '/docs' }));

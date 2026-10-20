@@ -121,7 +121,8 @@ describe('plan modules', () => {
 
   it('closes the customer portal while the plan lacks it and reopens it after', async () => {
     const link = await owner('POST', `/api/customers/${customerId}/portal-link`);
-    const token = ((link.body.data as { url: string }).url.split('/portal/link/')[1] ?? '').trim();
+    const token =
+      ((link.body.data as { url: string }).url.split('/portal/link/')[1] ?? '').split('?')[0] ?? '';
     const session = await portal('POST', '/sessions', undefined, { token });
     const accessToken = (session.body.data as { accessToken: string }).accessToken;
 
