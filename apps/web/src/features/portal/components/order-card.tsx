@@ -2,13 +2,14 @@ import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
 import { HammerIcon, ImageIcon } from 'lucide-react';
 
 import type { OrderPhotosState } from '../hooks/use-portal-order-photos';
+import { orderStatusScenes } from '../portal.constants';
 import { formatDate, formatOdometer, type PortalOrder, type Photo } from '../portal.types';
 
 import { OrderProgress } from './order-progress';
 import { OrderStatusBadge } from './order-status-badge';
 
 import { formatMoney } from '@/shared';
-import { StatusBadge } from '@/shared/components';
+import { Scene, StatusBadge } from '@/shared/components';
 import type { UsageUnit } from '@/types/entities';
 
 interface OrderCardProps {
@@ -36,6 +37,7 @@ export function OrderCard({
   onOpenPhoto,
 }: OrderCardProps) {
   const date = formatDate(order.finishedAt ?? order.openedAt);
+  const scene = isCurrent ? orderStatusScenes[order.status] : undefined;
   const heading = [
     `Orden #${String(order.number)}`,
     date,
@@ -43,7 +45,17 @@ export function OrderCard({
   ].filter(Boolean);
 
   return (
-    <Card>
+    <Card className={scene ? 'overflow-hidden pt-0' : undefined}>
+      {scene ? (
+        <div className="bg-muted/60 flex flex-col items-center gap-1 border-b px-4 pt-4 pb-3">
+          <Scene
+            illustration={scene.illustration}
+            isLooping={scene.isLooping}
+            className="h-32 w-40"
+          />
+          <p className="font-semibold">{scene.title}</p>
+        </div>
+      ) : null}
       <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
         <CardTitle className="text-base">{heading.join(' · ')}</CardTitle>
         {isCurrent ? null : stageLabel &&

@@ -34,7 +34,7 @@ export const customerPortalTopic: HelpTopic = {
             'Sus reparaciones por etapas, con el avance, cada etapa y su fecha estimada. Lo gastado y el presupuesto, solo si la reparación tiene marcado **Mostrarle los costos al cliente en el portal**.',
             'El motivo, el diagnóstico, los trabajos y repuestos con sus precios, los impuestos y el total.',
             'Las fotos de cada visita, con el botón **Ver fotos**.',
-            'El historial de visitas terminadas.',
+            'El historial de visitas terminadas. En la página del vehículo, las reparaciones y las órdenes van agrupadas en secciones que se abren y se cierran; la que tiene algo en curso arranca abierta.',
             'Los próximos services, con su estado (Vencido, Se acerca o Al día), y sus turnos.',
             'Los datos del taller: logo, nombre, slogan, dirección, teléfono, email, sitio web y el mapa con el botón **Ir ahora**, que le abre Google Maps con el camino hasta el taller.',
           ],

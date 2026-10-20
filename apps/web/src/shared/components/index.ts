@@ -57,3 +57,5 @@ export { EmptyState, ListEmptyState } from './empty-state';
 export type { EmptyStateProps, ListEmptyStateProps } from './empty-state';
 
 export { VehicleThumbnail } from './vehicle-thumbnail';
+
+export { Scene } from './scene';

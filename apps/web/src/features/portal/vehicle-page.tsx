@@ -1,6 +1,14 @@
 'use client';
 
-import { Alert, AlertDescription, Button } from '@core/ui';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Alert,
+  AlertDescription,
+  Button,
+} from '@core/ui';
 import { ArrowLeftIcon, CalendarPlusIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -56,6 +64,7 @@ export function PortalVehiclePage() {
   const [requestFor, setRequestFor] = useState<PortalUpcomingService | null | undefined>(undefined);
   // A fresh form each time the dialog opens.
   const [requestCount, setRequestCount] = useState(0);
+  const [isRequestDone, setIsRequestDone] = useState(false);
 
   const backLink = (
     <Button variant="ghost" size="sm" asChild className="self-start">
@@ -85,6 +94,12 @@ export function PortalVehiclePage() {
   const { current, past } = splitOrders(detail.orders, vehicle.currentOrder?.id ?? null);
   const repairs = splitRepairs(detail.repairs);
   const stageLabels = stageLabelsOf(detail.repairs);
+  const repairCount = repairs.open.length + repairs.finished.length;
+  const orderCount = past.length + (current ? 1 : 0);
+  const openSections = [
+    ...(repairs.open.length > 0 ? ['repairs'] : []),
+    ...(current ? ['orders'] : []),
+  ];
   const today = todayCalendarDate(now);
   const vehicleAppointments = appointments.appointments
     .filter((appointment) => appointment.vehicle.id === vehicle.id)
@@ -93,6 +108,7 @@ export function PortalVehiclePage() {
   const openRequest = (service: PortalUpcomingService | null) => {
     appointments.clearRequestError();
     setRequestCount((count) => count + 1);
+    setIsRequestDone(false);
     setRequestFor(service);
   };
 
@@ -107,7 +123,7 @@ export function PortalVehiclePage() {
       })
       .then((isRequested) => {
         if (isRequested) {
-          setRequestFor(undefined);
+          setIsRequestDone(true);
         }
       });
   };
@@ -167,39 +183,58 @@ export function PortalVehiclePage() {
           }}
         />
       ) : null}
-      {repairs.open.length > 0 ? (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold">
-            {repairs.open.length === 1 ? 'Tu reparación' : 'Tus reparaciones'}
-          </h2>
-          {repairs.open.map(renderRepair)}
-        </section>
-      ) : null}
-      {current ? (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold">En el taller ahora</h2>
-          {renderOrder(current, true)}
-        </section>
-      ) : null}
+      {/* Repairs and visits fold away; what is going on now starts open. */}
+      <Accordion type="multiple" defaultValue={openSections} className="flex flex-col gap-2">
+        {repairCount > 0 ? (
+          <AccordionItem value="repairs" className="bg-card rounded-xl border px-4">
+            <AccordionTrigger className="text-base font-semibold hover:no-underline">
+              Reparaciones ({repairCount})
+            </AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              {repairs.open.length > 0 ? (
+                <section className="flex flex-col gap-2">
+                  <h2 className="text-sm font-semibold">
+                    {repairs.open.length === 1 ? 'Tu reparación' : 'Tus reparaciones'}
+                  </h2>
+                  {repairs.open.map(renderRepair)}
+                </section>
+              ) : null}
+              {repairs.finished.length > 0 ? (
+                <section className="flex flex-col gap-2">
+                  <h2 className="text-sm font-semibold">Terminadas</h2>
+                  {repairs.finished.map(renderRepair)}
+                </section>
+              ) : null}
+            </AccordionContent>
+          </AccordionItem>
+        ) : null}
+        <AccordionItem value="orders" className="bg-card rounded-xl border px-4">
+          <AccordionTrigger className="text-base font-semibold hover:no-underline">
+            Órdenes ({orderCount})
+          </AccordionTrigger>
+          <AccordionContent className="flex flex-col gap-3">
+            {current ? (
+              <section className="flex flex-col gap-2">
+                <h2 className="text-sm font-semibold">En el taller ahora</h2>
+                {renderOrder(current, true)}
+              </section>
+            ) : null}
+            <section className="flex flex-col gap-2">
+              <h2 className="text-sm font-semibold">Historial</h2>
+              {past.length === 0 ? (
+                <EmptyState illustration="car-ready" title="Todavía no hay visitas terminadas" />
+              ) : (
+                past.map((order) => renderOrder(order, false))
+              )}
+            </section>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
       <UpcomingServicesCard
         services={detail.upcoming}
         usageUnit={vehicle.usageUnit}
         onRequest={openRequest}
       />
-      {repairs.finished.length > 0 ? (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold">Reparaciones terminadas</h2>
-          {repairs.finished.map(renderRepair)}
-        </section>
-      ) : null}
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold">Historial</h2>
-        {past.length === 0 ? (
-          <EmptyState illustration="car-ready" title="Todavía no hay visitas terminadas" />
-        ) : (
-          past.map((order) => renderOrder(order, false))
-        )}
-      </section>
       <ShopContactCard shop={overview.shop} />
       {appointments.earliestDate && appointments.latestDate ? (
         <RequestAppointmentDialog
@@ -212,6 +247,8 @@ export function PortalVehiclePage() {
                   serviceName: requestFor?.serviceType.name ?? null,
                 }
           }
+          shopName={overview.shop.name}
+          isDone={isRequestDone}
           earliestDate={appointments.earliestDate}
           latestDate={appointments.latestDate}
           isSubmitting={appointments.isRequesting}

@@ -1,6 +1,6 @@
 'use client';
 
-import { DotLottieReact, setWasmUrl } from '@lottiefiles/dotlottie-react';
+import { DotLottieReact, setWasmUrl, type DotLottie } from '@lottiefiles/dotlottie-react';
 // The dashboard tests render this with the classic JSX runtime, which needs React in scope.
 import React from 'react';
 
@@ -31,8 +31,27 @@ export function LottieScene({
   align = [0.5, 0.5],
   className,
 }: LottieSceneProps) {
-  // The first frame still shows when the viewer prefers no motion.
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [player, setPlayer] = React.useState<DotLottie | null>(null);
+
+  // Without motion a scene that plays once shows its finished picture, the last frame: some
+  // drawings, such as the check of all-done, start from nothing. A loop keeps its first frame.
+  React.useEffect(() => {
+    if (!player || isLooping || !prefersReducedMotion) {
+      return;
+    }
+    const showLastFrame = () => {
+      player.setFrame(Math.max(0, player.totalFrames - 1));
+    };
+    if (player.isLoaded) {
+      showLastFrame();
+    }
+    player.addEventListener('load', showLastFrame);
+    return () => {
+      player.removeEventListener('load', showLastFrame);
+    };
+  }, [player, isLooping, prefersReducedMotion]);
+
   return (
     <div aria-hidden="true" className={className}>
       <DotLottieReact
@@ -40,6 +59,7 @@ export function LottieScene({
         loop={isLooping}
         autoplay={!prefersReducedMotion}
         layout={{ fit: 'contain', align }}
+        dotLottieRefCallback={setPlayer}
         className="h-full w-full"
       />
     </div>

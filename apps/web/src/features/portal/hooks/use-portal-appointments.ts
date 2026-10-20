@@ -35,8 +35,8 @@ export function usePortalAppointments() {
     setIsRequesting(true);
     setRequestError(null);
     try {
+      // The dialog confirms it, with the drawing; no toast on top of it.
       await portal.requestAppointment(input);
-      toast.success('Listo, le pediste el turno al taller. Te avisamos por email cuando responda.');
       await load();
       return true;
     } catch (error) {

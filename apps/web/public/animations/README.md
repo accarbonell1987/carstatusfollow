@@ -17,19 +17,28 @@ not to be redistributed as standalone files.
 
 Drawn for CarStatus in the same palette (own work, no license terms):
 
-| File                        | Shows                                                     |
-| --------------------------- | --------------------------------------------------------- |
-| `open-orders.lottie`        | A work order whose items get ticked                       |
-| `today-appointments.lottie` | A calendar where today is circled and confirmed           |
-| `pending-requests.lottie`   | A customer's message with typing dots and a waiting badge |
-| `empty-orders.lottie`       | A car driving into the shop's door                        |
-| `empty-search.lottie`       | A magnifier sweeping over a list                          |
-| `empty-vehicles.lottie`     | A car with its key dropping in                            |
-| `empty-customers.lottie`    | Two people and a "+" badge                                |
-| `empty-repairs.lottie`      | A turning gear over three stages that get checked         |
-| `empty-catalog.lottie`      | A wrench coming out of an open box                        |
-| `empty-photos.lottie`       | A camera taking a shot, with the flash                    |
-| `all-done.lottie`           | A green check with sparkles                               |
+| File                        | Shows                                                      |
+| --------------------------- | ---------------------------------------------------------- |
+| `open-orders.lottie`        | A work order whose items get ticked                        |
+| `today-appointments.lottie` | A calendar where today is circled and confirmed            |
+| `pending-requests.lottie`   | A customer's message with typing dots and a waiting badge  |
+| `empty-orders.lottie`       | A car driving into the shop's door                         |
+| `empty-search.lottie`       | A magnifier sweeping over a list                           |
+| `empty-vehicles.lottie`     | A car with its key dropping in                             |
+| `empty-customers.lottie`    | Two people and a "+" badge                                 |
+| `empty-repairs.lottie`      | A turning gear over three stages that get checked          |
+| `empty-catalog.lottie`      | A wrench coming out of an open box                         |
+| `empty-photos.lottie`       | A camera taking a shot, with the flash                     |
+| `all-done.lottie`           | A green check with sparkles                                |
+| `car-repair.lottie`         | A car on the lift with a wrench and a turning gear (loops) |
+
+The customer portal also plays them outside empty lists, through `Scene`
+(`src/shared/components/scene.tsx`): the visit in progress by status (`orderStatusScenes` in
+`features/portal/portal.constants.ts`), appointments, the services that are due and the
+one-message screens.
+
+When the viewer prefers reduced motion, a scene that plays once shows its last frame instead
+of the first: `all-done` and others start from an empty canvas.
 
 The empty-state drawings are drawn straight on a 200 × 160 canvas that their art fills, so
 they need no crop. They play once (two seconds) and stay on their last frame, which is the
