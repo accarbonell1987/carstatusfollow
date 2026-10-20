@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, FieldDescription, FieldLabel } from '@core/ui';
-import { XIcon } from 'lucide-react';
+import { Badge, Button, cn, FieldDescription, FieldLabel } from '@core/ui';
+import { StarIcon, XIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { PhotoPickerButton } from '@/shared/components';
@@ -28,7 +28,10 @@ function usePreviewUrls(files: File[]): string[] {
   return urls;
 }
 
-/** The photos a vehicle is registered with: at least one, picked before saving. */
+/**
+ * The photos a vehicle is registered with: at least one, picked before saving. The first one
+ * is the cover lists and the customer portal show; the star moves another one to its place.
+ */
 export function VehiclePhotosField({
   files,
   maxFiles,
@@ -53,19 +56,43 @@ export function VehiclePhotosField({
       <FieldDescription>
         {files.length === 0
           ? 'Hace falta al menos una. El frente con la patente ayuda a reconocerlo.'
-          : `${String(files.length)} de ${String(maxFiles)} como máximo.`}
+          : `${String(files.length)} de ${String(maxFiles)} como máximo. La portada es la que se ve en las listas y en el portal del cliente: tocá la estrella para elegir otra.`}
       </FieldDescription>
       {files.length > 0 ? (
-        <ul className="grid grid-cols-4 gap-2">
+        <ul className="grid grid-cols-3 gap-2">
           {files.map((file, index) => (
             <li
               key={`${file.name}-${String(file.lastModified)}-${String(index)}`}
-              className="bg-muted relative aspect-square overflow-hidden rounded-md"
+              className={cn(
+                'bg-muted relative aspect-square overflow-hidden rounded-md',
+                index === 0 && 'ring-primary ring-2 ring-offset-2'
+              )}
             >
               {previews[index] ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a local preview, not a hosted image
                 <img src={previews[index]} alt="" className="h-full w-full object-cover" />
               ) : null}
+              {index === 0 ? (
+                <Badge className="absolute bottom-1 left-1 gap-1">
+                  <StarIcon className="fill-current" />
+                  Portada
+                </Badge>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon-sm"
+                  className="absolute top-1 left-1"
+                  aria-label={`Usar la foto ${String(index + 1)} como portada`}
+                  title="Usar como portada"
+                  disabled={isDisabled}
+                  onClick={() => {
+                    onChange([file, ...files.filter((_, position) => position !== index)]);
+                  }}
+                >
+                  <StarIcon />
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="secondary"

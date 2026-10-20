@@ -15,9 +15,9 @@ import {
 } from '@core/ui';
 import type { SyntheticEvent } from 'react';
 
-import { isPartFormComplete, type PartFormData } from '../parts.types';
+import { isPartFormComplete, type PartFormData } from '../catalog-forms';
 
-import { MoneyInput } from '@/shared/components';
+import { MoneyInput } from './number-input';
 
 interface PartFormDialogProps {
   open: boolean;

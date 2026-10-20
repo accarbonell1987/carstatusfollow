@@ -15,10 +15,14 @@ import {
   Input,
   ToggleGroup,
   ToggleGroupItem,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from '@core/ui';
+import { PlusIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
 
-import { itemKindLabels } from '../service-orders.constants';
+import { itemKindLabels, newEntryLabels } from '../service-orders.constants';
 import {
   isItemFormComplete,
   type ItemFormData,
@@ -36,6 +40,8 @@ interface ItemFormDialogProps {
   currency: string;
   /** The catalog picker for the chosen kind, built by the page. */
   catalogPicker: ReactNode;
+  /** Opens a form to add the missing service or part to the catalog; absent without permission. */
+  onCreateCatalogEntry?: (() => void) | undefined;
   onKindChange: (kind: ServiceOrderItemKind) => void;
   onFormChange: (formData: ItemFormData) => void;
   onSubmit: () => void;
@@ -49,6 +55,7 @@ export function ItemFormDialog({
   isSaving,
   currency,
   catalogPicker,
+  onCreateCatalogEntry,
   onKindChange,
   onFormChange,
   onSubmit,
@@ -94,7 +101,25 @@ export function ItemFormDialog({
                 </ToggleGroup>
                 <Field>
                   <FieldLabel htmlFor="item-catalog">Del catálogo</FieldLabel>
-                  {catalogPicker}
+                  <div className="flex gap-2">
+                    <div className="min-w-0 flex-1">{catalogPicker}</div>
+                    {onCreateCatalogEntry ? (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            aria-label={newEntryLabels[formData.kind]}
+                            onClick={onCreateCatalogEntry}
+                          >
+                            <PlusIcon />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>{newEntryLabels[formData.kind]}</TooltipContent>
+                      </Tooltip>
+                    ) : null}
+                  </div>
                   <FieldDescription>Opcional: completa el nombre y el precio.</FieldDescription>
                 </Field>
               </>

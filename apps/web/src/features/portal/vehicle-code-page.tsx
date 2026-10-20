@@ -44,6 +44,7 @@ export function PortalVehicleCodePage() {
         {isRequested ? (
           <PortalMessage
             icon={MailCheckIcon}
+            illustration="messages"
             title="Revisá tu email"
             description="Si es el email que tiene el taller, en unos minutos te llega el link para entrar. Mirá también en spam."
           />

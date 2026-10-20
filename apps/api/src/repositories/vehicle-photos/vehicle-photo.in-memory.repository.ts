@@ -19,6 +19,27 @@ export class VehiclePhotoInMemoryRepository implements VehiclePhotoRepository {
     return (await this.listForVehicle(shopId, vehicleId)).length;
   }
 
+  listForVehicles(shopId: string, vehicleIds: string[]): Promise<VehiclePhoto[]> {
+    return Promise.resolve(
+      this.photos
+        .filter((photo) => photo.shopId === shopId && vehicleIds.includes(photo.vehicleId))
+        .map(toPhoto)
+    );
+  }
+
+  setCover(shopId: string, vehicleId: string, id: string): Promise<boolean> {
+    const owned = this.photos.filter(
+      (photo) => photo.shopId === shopId && photo.vehicleId === vehicleId
+    );
+    if (!owned.some((photo) => photo.id === id)) {
+      return Promise.resolve(false);
+    }
+    owned.forEach((photo) => {
+      photo.isCover = photo.id === id;
+    });
+    return Promise.resolve(true);
+  }
+
   create(shopId: string, photo: NewVehiclePhoto): Promise<VehiclePhoto> {
     const stored = { ...photo, shopId, createdAt: new Date() };
     this.photos.push(stored);

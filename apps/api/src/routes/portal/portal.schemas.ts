@@ -137,6 +137,7 @@ const PortalVehicleSchema = z
     plate: z.string().nullable(),
     usageUnit: UsageUnitSchema,
     currentOdometer: z.number().int(),
+    coverPhotoUrl: z.string().nullable(),
     currentOrder: z
       .object({
         id: z.string(),

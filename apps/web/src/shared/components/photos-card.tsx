@@ -1,6 +1,15 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Spinner } from '@core/ui';
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Spinner,
+} from '@core/ui';
+import { StarIcon } from 'lucide-react';
 
 import { EmptyState } from './empty-state';
 import { PhotoPickerButton } from './photo-picker-button';
@@ -51,7 +60,7 @@ export function PhotosCard({
         ) : (
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
             {photos.map((photo, index) => (
-              <li key={photo.id}>
+              <li key={photo.id} className="relative">
                 <button
                   type="button"
                   className="bg-muted block aspect-square w-full overflow-hidden rounded-md focus-visible:outline-2"
@@ -68,6 +77,12 @@ export function PhotosCard({
                     className="h-full w-full object-cover"
                   />
                 </button>
+                {photo.isCover ? (
+                  <Badge className="pointer-events-none absolute bottom-1 left-1 gap-1">
+                    <StarIcon className="fill-current" />
+                    Portada
+                  </Badge>
+                ) : null}
               </li>
             ))}
             {Array.from({ length: pendingUploads }, (_, index) => (

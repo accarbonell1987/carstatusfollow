@@ -57,11 +57,11 @@ export const portalHelpSections: HelpSection[] = [
       {
         kind: 'list',
         items: [
-          'Tus vehículos en el taller y cuál está ahí ahora.',
+          'Tus vehículos en el taller, con su foto, y cuál está ahí ahora. En la página de cada vehículo tocá una foto para verla grande.',
           'Cómo va la visita: **Recibido**, **En reparación** (con aviso si está esperando repuestos) y **Listo para retirar**.',
           'El motivo de la visita, el diagnóstico, los trabajos y repuestos con sus precios y el total.',
           'Las fotos que sacó el taller, con el botón **Ver fotos**.',
-          'El historial de visitas anteriores.',
+          'El historial de visitas anteriores. En la página del vehículo, las reparaciones y las órdenes van en dos secciones, **Reparaciones** y **Órdenes**: tocá el título para abrirlas o cerrarlas. La que tiene algo en curso ya aparece abierta.',
           'Los próximos services: **Vencido**, **Se acerca** o **Al día**.',
           'Tus turnos, y los datos del taller: dirección, teléfono, email, sitio web y el mapa. Con **Ir ahora** se abre Google Maps con el camino hasta el taller (también podés tocar **Abrir en Waze**). Lo ves al pie del inicio y de cada vehículo.',
         ],
@@ -84,7 +84,7 @@ export const portalHelpSections: HelpSection[] = [
           '**Afuera del taller** marca las etapas que se hacen en otro lado, como la rectificadora: el vehículo no avanza en el taller mientras tanto.',
           'Si la reparación está **Pausada**, arriba se ve el motivo.',
           'Si el taller lo muestra, ves cuánto lleva gastado cada etapa, el total y el presupuesto estimado. Los montos con **~** son estimados.',
-          'Cada etapa tiene su orden, con sus trabajos y repuestos, en el **Historial**: ahí dice de qué etapa es.',
+          'Cada etapa tiene su orden, con sus trabajos y repuestos, en **Órdenes**, dentro del **Historial**: ahí dice de qué etapa es.',
         ],
       },
       {

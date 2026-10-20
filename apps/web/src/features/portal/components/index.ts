@@ -11,3 +11,4 @@ export { RequestLinkForm } from './request-link-form';
 export { ShopContactCard } from './shop-contact-card';
 export { UpcomingServicesCard } from './upcoming-services-card';
 export { VehicleCard } from './vehicle-card';
+export { VehicleHeroCard } from './vehicle-hero-card';

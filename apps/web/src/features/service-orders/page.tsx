@@ -19,6 +19,7 @@ import { useHistoryDownload } from '@/hooks/use-history-download';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 import { CrudPageLayout, Pagination, SearchInput, SearchPicker } from '@/shared/components';
 import type { Vehicle } from '@/types/entities';
 
@@ -46,6 +47,7 @@ function ServiceOrdersList() {
   const { vehicles } = useDomainServices();
   const [isVehiclePickerOpen, setIsVehiclePickerOpen] = useState(false);
   const vehicleOptions = useSearchOptions(vehicles, toVehicleOption, isVehiclePickerOpen);
+  const covers = useVehicleCovers(state.items.map((order) => order.vehicle.id));
 
   return (
     <>
@@ -121,6 +123,7 @@ function ServiceOrdersList() {
         ) : null}
         <ServiceOrdersTable
           orders={state.items}
+          covers={covers}
           currency={profile.shop.currency}
           isLoading={state.loading}
           isFiltered={state.search.trim() !== '' || status !== ALL_STATUSES}

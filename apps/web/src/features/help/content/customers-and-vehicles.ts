@@ -50,6 +50,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
             'En **Color** tocá uno de los colores comunes, o el gotero para elegir cualquier otro: se guarda el nombre del color más parecido (Gris plata, Bordó). Si no es ninguno, escribilo a mano.',
             'En **Uso actual** poné el kilometraje de hoy y en **Se mide en** elegí **Kilómetros**, **Millas** u **Horas de motor** (para maquinaria).',
             'En **Fotos** tocá **Agregar fotos** y sacá o elegí al menos una: frente, costados, tablero, lo que sirva para dejar registrado cómo llegó. Sin foto no se puede guardar.',
+            'La primera foto queda como **Portada**, con borde y estrella: es la que se ve en las listas, en las órdenes, en las reparaciones y en el portal del cliente. Para usar otra, tocá la estrella de esa foto.',
             'Tocá **Guardar**.',
           ],
         },
@@ -59,7 +60,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Para ver o sumar fotos después, tocá la fila del vehículo (o la flecha **>** del final) para abrir su ficha. Se puede borrar cualquier foto menos la última: todo vehículo queda siempre con al menos una. El cliente las ve en el portal.',
+          text: 'Para ver o sumar fotos después, tocá la fila del vehículo (o la flecha **>** del final) para abrir su ficha. Se puede borrar cualquier foto menos la última: todo vehículo queda siempre con al menos una. Para cambiar la portada, abrí una foto y tocá **Usar como portada** (dueño y recepción). Si borrás la portada, pasa a serlo la foto más vieja. El cliente las ve en el portal.',
         },
         {
           kind: 'tip',

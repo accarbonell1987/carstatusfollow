@@ -23,6 +23,7 @@ export function PortalHomePage() {
       <>
         <PortalMessage
           icon={CarIcon}
+          illustration="vehicles"
           title={`Hola, ${firstName}`}
           description={`${overview.shop.name} todavía no tiene vehículos tuyos registrados.`}
         />

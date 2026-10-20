@@ -17,17 +17,25 @@ import {
 } from '../service-orders.types';
 
 import { routes, type RepairStageLink as StageLink } from '@/shared';
-import { RepairStageLink } from '@/shared/components';
+import { RepairStageLink, VehicleThumbnail } from '@/shared/components';
 
 interface OrderBoardCardProps {
   order: ServiceOrderSummary;
+  coverUrl: string | undefined;
   now: Date;
   isMoving: boolean;
   stageLink?: StageLink | undefined;
   onMove: (status: ServiceOrderStatus) => void;
 }
 
-export function OrderBoardCard({ order, now, isMoving, stageLink, onMove }: OrderBoardCardProps) {
+export function OrderBoardCard({
+  order,
+  coverUrl,
+  now,
+  isMoving,
+  stageLink,
+  onMove,
+}: OrderBoardCardProps) {
   const actions = statusActions[order.status];
 
   return (
@@ -35,11 +43,14 @@ export function OrderBoardCard({ order, now, isMoving, stageLink, onMove }: Orde
       <div className="flex items-start justify-between gap-2">
         <Link
           href={routes.serviceOrder(order.id)}
-          className="min-w-0 flex-1 rounded-sm focus-visible:outline-2"
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-sm focus-visible:outline-2"
         >
-          <span className="text-muted-foreground font-mono text-xs">#{order.number}</span>
-          <h3 className="truncate text-sm font-medium">{describeVehicle(order.vehicle)}</h3>
-          <p className="text-muted-foreground truncate text-xs">{order.customer.name}</p>
+          <VehicleThumbnail url={coverUrl} size="md" />
+          <div className="min-w-0">
+            <span className="text-muted-foreground font-mono text-xs">#{order.number}</span>
+            <h3 className="truncate text-sm font-medium">{describeVehicle(order.vehicle)}</h3>
+            <p className="text-muted-foreground truncate text-xs">{order.customer.name}</p>
+          </div>
         </Link>
         {actions.length > 0 ? (
           <DropdownMenu>

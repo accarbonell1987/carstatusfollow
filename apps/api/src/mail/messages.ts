@@ -23,6 +23,29 @@ export interface CustomerMessageContext {
 
 type Recipient = Pick<MailMessage, 'to'>;
 
+/**
+ * Animated drawings the web serves under `/mail` (apps/web/public/mail), one per kind of news.
+ * GIF because email clients show neither SVG nor Lottie; Outlook on the desktop shows only the
+ * first frame, which already reads on its own.
+ */
+type MailScene = 'portal-link' | 'in-repair' | 'waiting-parts' | 'ready' | 'appointment';
+
+const orderStatusScenes: Record<NotifiedOrderStatus, MailScene> = {
+  in_progress: 'in-repair',
+  waiting_parts: 'waiting-parts',
+  finished: 'ready',
+};
+
+/**
+ * The scene's public address. The web that serves it is the one the portal link points to, so
+ * it is whatever comes before `/portal/` in that link.
+ */
+function sceneUrl(portalUrl: string, scene: MailScene): string {
+  const portalPath = portalUrl.indexOf('/portal/');
+  const webUrl = portalPath === -1 ? new URL(portalUrl).origin : portalUrl.slice(0, portalPath);
+  return `${webUrl}/mail/${scene}.gif`;
+}
+
 /** The answer to "send me the link" from the QR sticker page. */
 export function portalLinkMessage(
   { shop, customerName, portalUrl }: CustomerMessageContext,
@@ -37,6 +60,7 @@ export function portalLinkMessage(
     shop,
     to,
     subject: `Tu acceso a ${shopName}`,
+    sceneUrl: sceneUrl(portalUrl, 'portal-link'),
     lines,
     action: { label: 'Ver mis vehículos', url: portalUrl },
     footer: `Si no lo pediste, ignorá este email. El link vence en unos días; después pedí uno nuevo desde el QR o al taller.`,
@@ -92,6 +116,7 @@ export function orderStatusMessage(
     shop,
     to,
     subject: `${copy.subject.replace('{vehicle}', vehicle)} · ${shopName}`,
+    sceneUrl: sceneUrl(portalUrl, orderStatusScenes[order.status]),
     lines,
     action: { label: 'Ver el detalle', url: portalUrl },
     footer: `${shopName} te escribe porque aceptaste recibir avisos. Si no los querés más, avisale al taller.`,
@@ -123,8 +148,9 @@ export function repairStageMessage(
   const progress = `Van ${String(job.progress.done)} de ${String(job.progress.total)} etapas hechas.`;
   const lines = [`Hola ${customerName}:`];
   let subject: string;
+  const isRepairDone = status === 'finished' && job.status === 'finished';
 
-  if (status === 'finished' && job.status === 'finished') {
+  if (isRepairDone) {
     subject = `Tu ${shortVehicle} está listo para retirar`;
     lines.push(
       `Terminamos la reparación de tu ${vehicle} (${job.title}). Podés pasar a retirarlo cuando quieras.`
@@ -157,10 +183,13 @@ export function repairStageMessage(
     }
   }
 
+  // A stage that ends while the repair goes on is still work in the shop, not "ready".
+  const scene = status === 'finished' && !isRepairDone ? 'in-repair' : orderStatusScenes[status];
   return compose({
     shop,
     to,
     subject: `${subject} · ${shopName}`,
+    sceneUrl: sceneUrl(portalUrl, scene),
     lines,
     action: { label: 'Ver la reparación', url: portalUrl },
     footer: `${shopName} te escribe porque aceptaste recibir avisos. Si no los querés más, avisale al taller.`,
@@ -210,6 +239,7 @@ export function appointmentAnsweredMessage(
     shop,
     to,
     subject: `${subject} · ${shopName}`,
+    sceneUrl: appointment.status === 'confirmed' ? sceneUrl(portalUrl, 'appointment') : null,
     lines,
     action: { label: 'Ver mis turnos', url: portalUrl },
     footer: `Te escribimos por el turno que pediste en el portal de ${shopName}.`,
@@ -247,6 +277,8 @@ interface Composition {
   shop: MailShop;
   to: string;
   subject: string;
+  /** A drawing above the text; null for news that is not good, such as a declined visit. */
+  sceneUrl: string | null;
   lines: string[];
   action: { label: string; url: string };
   footer: string;
@@ -271,13 +303,26 @@ function brandHtml(shop: MailShop): string {
   return `<p style="margin:0 0 24px"><img src="${escapeHtml(shop.logoUrl)}" alt="${name}" style="display:block;max-width:200px;max-height:72px;width:auto;height:auto;border:0"></p>`;
 }
 
+/** Decoration: empty alt, so a client that blocks images shows nothing in its place. */
+function sceneHtml(url: string): string {
+  return `<p style="margin:0 0 16px;text-align:center"><img src="${escapeHtml(url)}" alt="" width="160" height="128" style="display:inline-block;width:160px;height:128px;border:0"></p>`;
+}
+
 function signatureHtml(shop: MailShop): string {
   const details = contactLines(shop).map((detail) => `<br>${escapeHtml(detail)}`);
   return `<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #e4e4e7;color:#52525b;font-size:13px"><strong>${escapeHtml(shop.name)}</strong>${details.join('')}</p>`;
 }
 
 /** The same content as plain text and as minimal HTML with one button. */
-function compose({ shop, to, subject, lines, action, footer }: Composition): MailMessage {
+function compose({
+  shop,
+  to,
+  subject,
+  sceneUrl: scene,
+  lines,
+  action,
+  footer,
+}: Composition): MailMessage {
   const signature = [shop.name, ...contactLines(shop)].join('\n');
   const text = [...lines, `${action.label}: ${action.url}`, footer, signature].join('\n\n');
   const paragraphs = lines.map((line) => `<p style="margin:0 0 16px">${escapeHtml(line)}</p>`);
@@ -285,6 +330,7 @@ function compose({ shop, to, subject, lines, action, footer }: Composition): Mai
 <html lang="es"><body style="margin:0;padding:24px;background:#f4f4f5;font-family:Arial,sans-serif;color:#18181b">
 <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:8px;padding:24px;font-size:15px;line-height:1.5">
 ${brandHtml(shop)}
+${scene ? sceneHtml(scene) : ''}
 ${paragraphs.join('\n')}
 <p style="margin:24px 0"><a href="${escapeHtml(action.url)}" style="background:#18181b;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">${escapeHtml(action.label)}</a></p>
 <p style="margin:0;color:#71717a;font-size:13px">${escapeHtml(footer)}</p>

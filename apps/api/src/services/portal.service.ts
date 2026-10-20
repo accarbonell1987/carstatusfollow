@@ -38,7 +38,7 @@ interface PortalDependencies {
   repairJobs: Pick<RepairJobRepository, 'list'>;
   maintenance: Pick<MaintenanceDueService, 'list'>;
   photos: Pick<ServiceOrderPhotoService, 'list'>;
-  vehiclePhotos: Pick<VehiclePhotoService, 'list'>;
+  vehiclePhotos: Pick<VehiclePhotoService, 'list' | 'coverUrls'>;
 }
 
 /**
@@ -58,6 +58,10 @@ export class PortalService {
     if (!customer || !shop) {
       throw new NotFoundError('Customer', customerId);
     }
+    const covers = await this.dependencies.vehiclePhotos.coverUrls(
+      shopId,
+      owned.data.map((vehicle) => vehicle.id)
+    );
     return {
       shop: {
         name: shop.name,
@@ -77,7 +81,7 @@ export class PortalService {
             this.ordersOf({ shopId, customerId }, vehicle.id),
             this.repairsOf({ shopId, customerId }, vehicle.id, 'open'),
           ]);
-          return toPortalVehicle(vehicle, orders, repairs);
+          return toPortalVehicle(vehicle, orders, repairs, covers.get(vehicle.id) ?? null);
         })
       ),
     };
@@ -85,9 +89,10 @@ export class PortalService {
 
   async vehicle(context: PortalContext, vehicleId: string): Promise<PortalVehicleDetail> {
     const vehicle = await this.ownVehicle(context, vehicleId);
-    const [orders, repairs, upcoming] = await Promise.all([
+    const [orders, repairs, covers, upcoming] = await Promise.all([
       this.ordersOf(context, vehicleId),
       this.repairsOf(context, vehicleId),
+      this.dependencies.vehiclePhotos.coverUrls(context.shopId, [vehicleId]),
       this.dependencies.maintenance.list(context.shopId, {
         view: 'all',
         vehicleId,
@@ -96,7 +101,7 @@ export class PortalService {
       }),
     ]);
     return {
-      vehicle: toPortalVehicle(vehicle, orders, repairs),
+      vehicle: toPortalVehicle(vehicle, orders, repairs, covers.get(vehicleId) ?? null),
       orders,
       repairs,
       upcoming: upcoming.data.map(
@@ -200,7 +205,8 @@ function toPortalOrder(order: ServiceOrder): PortalOrder {
 function toPortalVehicle(
   vehicle: Vehicle,
   orders: PortalOrder[],
-  repairs: PortalRepair[]
+  repairs: PortalRepair[],
+  coverPhotoUrl: string | null
 ): PortalVehicle {
   const currentRepair = repairs.find((repair) => repair.status !== 'finished');
   const stageOrderIds = new Set(
@@ -221,6 +227,7 @@ function toPortalVehicle(
     plate,
     usageUnit,
     currentOdometer,
+    coverPhotoUrl,
     currentOrder: current
       ? {
           id: current.id,

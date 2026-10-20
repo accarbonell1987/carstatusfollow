@@ -11,10 +11,12 @@ import {
   repairStatusTones,
   routes,
 } from '@/shared';
-import { RepairProgress, StatusBadge } from '@/shared/components';
+import { RepairProgress, StatusBadge, VehicleThumbnail } from '@/shared/components';
 
 interface RepairJobCardProps {
   job: RepairJob;
+  /** The vehicle's cover link, when it has one. */
+  coverUrl: string | undefined;
   currency: string;
   now: Date;
   /** The repair that needs looking at first: drawn in the theme colour, like a featured build. */
@@ -24,7 +26,14 @@ interface RepairJobCardProps {
 }
 
 /** A repair at a glance: what car, how far along, what it cost and how long it has been in. */
-export function RepairJobCard({ job, currency, now, isHighlighted, isLate }: RepairJobCardProps) {
+export function RepairJobCard({
+  job,
+  coverUrl,
+  currency,
+  now,
+  isHighlighted,
+  isLate,
+}: RepairJobCardProps) {
   const currentStage = job.stages.find((stage) => stage.id === job.currentStageId);
   const until = job.finishedAt ? new Date(job.finishedAt) : now;
   const facts = [
@@ -43,7 +52,8 @@ export function RepairJobCard({ job, currency, now, isHighlighted, isLate }: Rep
     >
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
+          <VehicleThumbnail url={coverUrl} size="md" />
+          <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold tracking-widest uppercase opacity-70">
               Reparación {String(job.number).padStart(2, '0')}
             </p>

@@ -6,7 +6,7 @@ export { useMediaQuery } from './use-media-query';
 export type { IllustrationName } from './illustrations';
 export { getErrorMessage } from './error-messages';
 export { routes } from './routes';
-export { shrinkLogo, shrinkPhoto } from './image';
+export { preparePhoto, shrinkLogo, shrinkPhoto, type PreparedPhoto } from './image';
 export { usageUnitLabels, usageUnitShortLabels, vehicleTypeLabels } from './vehicles';
 export { toWhatsAppNumber, whatsAppLink } from './whatsapp';
 export { saveFile } from './download';
@@ -42,3 +42,16 @@ export {
   toStageLinks,
 } from './repairs';
 export type { RepairStageLink, TimelineStage } from './repairs';
+export {
+  EMPTY_PART_FORM,
+  EMPTY_SERVICE_TYPE_FORM,
+  isPartFormComplete,
+  isServiceTypeFormComplete,
+  toPartCreate,
+  toPartFormData,
+  toPartUpdate,
+  toServiceTypeCreate,
+  toServiceTypeFormData,
+  toServiceTypeUpdate,
+} from './catalog-forms';
+export type { PartFormData, ServiceTypeFormData } from './catalog-forms';

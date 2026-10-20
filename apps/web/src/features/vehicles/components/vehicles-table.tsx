@@ -9,12 +9,15 @@ import {
   DataTable,
   ListEmptyState,
   pickRowActions,
+  VehicleThumbnail,
   type DataTableColumn,
   type DataTableRowAction,
 } from '@/shared/components';
 
 interface VehiclesTableProps {
   vehicles: Vehicle[];
+  /** Each vehicle's cover link, by vehicle id. */
+  covers: Record<string, string>;
   isLoading: boolean;
   /** A search or filter is on: an empty list then says nothing matched. */
   isFiltered: boolean;
@@ -35,6 +38,7 @@ function describeVehicle(vehicle: Vehicle): string {
 
 export function VehiclesTable({
   vehicles,
+  covers,
   isLoading,
   isFiltered,
   onEdit,
@@ -61,12 +65,15 @@ export function VehiclesTable({
       header: 'Vehículo',
       mobile: 'title',
       render: (vehicle) => (
-        <div className="flex flex-col">
-          <span className="font-medium">
-            {describeVehicle(vehicle)}
-            {vehicle.year === null ? '' : ` ${String(vehicle.year)}`}
-          </span>
-          <span className="text-muted-foreground text-xs">{vehicleTypeLabels[vehicle.type]}</span>
+        <div className="flex items-center gap-3">
+          <VehicleThumbnail url={covers[vehicle.id]} />
+          <div className="flex flex-col">
+            <span className="font-medium">
+              {describeVehicle(vehicle)}
+              {vehicle.year === null ? '' : ` ${String(vehicle.year)}`}
+            </span>
+            <span className="text-muted-foreground text-xs">{vehicleTypeLabels[vehicle.type]}</span>
+          </div>
         </div>
       ),
     },

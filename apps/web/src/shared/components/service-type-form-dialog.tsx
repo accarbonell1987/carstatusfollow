@@ -16,9 +16,9 @@ import {
 } from '@core/ui';
 import type { SyntheticEvent } from 'react';
 
-import { isServiceTypeFormComplete, type ServiceTypeFormData } from '../service-types.types';
+import { isServiceTypeFormComplete, type ServiceTypeFormData } from '../catalog-forms';
 
-import { MoneyInput } from '@/shared/components';
+import { MoneyInput } from './number-input';
 
 interface ServiceTypeFormDialogProps {
   open: boolean;

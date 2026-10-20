@@ -116,7 +116,7 @@ export const serviceOrdersTopic: HelpTopic = {
           items: [
             'En la orden, en **Trabajos y repuestos**, tocá **Agregar ítem**.',
             'Elegí **Mano de obra** o **Repuesto**.',
-            'En **Del catálogo** buscá el servicio o el repuesto: completa solo la descripción y el precio. Si no está en el catálogo, escribilo a mano.',
+            'En **Del catálogo** buscá el servicio o el repuesto: completa solo la descripción y el precio. Si no está, tocá el **+** al lado del buscador (o **Crear** cuando la búsqueda no encuentra nada): cargás el nombre y el precio, queda en el catálogo y se elige solo. También podés escribirlo a mano sin guardarlo en el catálogo.',
             'Revisá **Descripción**, **Cantidad** (acepta decimales, por ejemplo 1,5) y **Precio unitario**, y tocá **Guardar**.',
             'Si hay impuestos, escribí el monto en **Impuestos** y tocá **Aplicar**. El **Total** es el subtotal más los impuestos.',
           ],

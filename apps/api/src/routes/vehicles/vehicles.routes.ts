@@ -163,8 +163,9 @@ export function createVehicleRoutes(
     const { shopId, userId } = c.get('auth');
     const form = c.req.valid('form');
     const input = toVehicleInput(parseVehicleField(form.vehicle));
+    const thumbnails = toFileList(form.thumbnails);
     const photos = await Promise.all(
-      toFileList(form.photos).map((file) => toPhotoUpload(file, userId))
+      toFileList(form.photos).map((file, index) => toPhotoUpload(file, userId, thumbnails[index]))
     );
     const vehicle = await vehicleService.create(shopId, input, photos);
     return c.json({ success: true as const, data: toVehicleDto(vehicle) }, 201);

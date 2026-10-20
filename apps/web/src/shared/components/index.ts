@@ -28,6 +28,8 @@ export { PhotoPickerButton } from './photo-picker-button';
 export { PhotosCard } from './photos-card';
 
 export { PortalLinkDialog } from './portal-link-dialog';
+export { PartFormDialog } from './part-form-dialog';
+export { ServiceTypeFormDialog } from './service-type-form-dialog';
 
 export { HelpArticle } from './help-article';
 
@@ -53,3 +55,7 @@ export { ShopBrand } from './shop-brand';
 
 export { EmptyState, ListEmptyState } from './empty-state';
 export type { EmptyStateProps, ListEmptyStateProps } from './empty-state';
+
+export { VehicleThumbnail } from './vehicle-thumbnail';
+
+export { Scene } from './scene';

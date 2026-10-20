@@ -10,6 +10,8 @@ import { routes, type RepairStageLink } from '@/shared';
 
 interface OrderBoardColumnProps {
   column: BoardColumn;
+  /** Each vehicle's cover link, by vehicle id. */
+  covers: Record<string, string>;
   now: Date;
   movingId: string | null;
   /** Orders that are a stage of an open repair; their cards say which. */
@@ -19,6 +21,7 @@ interface OrderBoardColumnProps {
 
 export function OrderBoardColumn({
   column,
+  covers,
   now,
   movingId,
   stageLinks,
@@ -42,6 +45,7 @@ export function OrderBoardColumn({
           <OrderBoardCard
             key={order.id}
             order={order}
+            coverUrl={covers[order.vehicle.id]}
             now={now}
             isMoving={movingId === order.id}
             stageLink={stageLinks.get(order.id)}

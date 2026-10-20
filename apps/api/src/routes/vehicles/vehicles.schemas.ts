@@ -76,7 +76,13 @@ export const RegisterVehicleFormSchema = z
       .union([PhotoFileSchema, z.array(PhotoFileSchema)])
       .optional()
       .openapi({
-        description: `From 1 to ${String(MAX_PHOTOS_PER_VEHICLE)} photos, each a "photos" part`,
+        description: `From 1 to ${String(MAX_PHOTOS_PER_VEHICLE)} photos, each a "photos" part. The first one is the cover`,
+      }),
+    thumbnails: z
+      .union([PhotoFileSchema, z.array(PhotoFileSchema)])
+      .optional()
+      .openapi({
+        description: 'Small JPEG copies, each a "thumbnails" part in the same order as photos',
       }),
   })
   .openapi('RegisterVehicle');

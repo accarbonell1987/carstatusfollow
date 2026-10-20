@@ -1,7 +1,7 @@
 'use client';
 
 import { Alert, AlertDescription, Button } from '@core/ui';
-import { ArrowLeftIcon } from 'lucide-react';
+import { ArrowLeftIcon, PlusIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
@@ -13,7 +13,13 @@ import {
   OrderStatusActions,
   OrderSummaryCard,
 } from './components';
-import { useItemDialog, useOrderDetailsForm, useOrderPhotos, useServiceOrder } from './hooks';
+import {
+  useItemDialog,
+  useNewCatalogEntry,
+  useOrderDetailsForm,
+  useOrderPhotos,
+  useServiceOrder,
+} from './hooks';
 import {
   describeOrderForCustomer,
   isOrderEditable,
@@ -26,13 +32,16 @@ import { usePlan } from '@/hooks/use-plan';
 import { usePortalLink } from '@/hooks/use-portal-link';
 import { useOrderRepairStage } from '@/hooks/use-repair-links';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 import { routes } from '@/shared';
 import {
+  PartFormDialog,
   PhotosCard,
   PhotoViewerDialog,
   PortalLinkDialog,
   RepairStageLink,
   SearchPicker,
+  ServiceTypeFormDialog,
 } from '@/shared/components';
 import type { Photo } from '@/types/entities';
 
@@ -44,8 +53,12 @@ export function ServiceOrderPage() {
     useServiceOrder(id);
   const details = useOrderDetailsForm(order);
   const itemDialog = useItemDialog(currency);
+  const newEntry = useNewCatalogEntry(currency, (created) => {
+    itemDialog.picker.selectCreated(created.option, created.price);
+  });
   const photos = useOrderPhotos(id);
-  const { canWriteRecords } = usePermissions();
+  const covers = useVehicleCovers(order ? [order.vehicle.id] : []);
+  const { canWriteRecords, canCreateCatalogEntries } = usePermissions();
   const { hasPortal } = usePlan();
   const portalLink = usePortalLink();
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
@@ -77,6 +90,11 @@ export function ServiceOrderPage() {
 
   const isEditable = isOrderEditable(order.status);
 
+  const handleNewCatalogEntry = () => {
+    itemDialog.picker.setIsOpen(false);
+    newEntry.open(itemDialog.form.kind, itemDialog.picker.search.trim());
+  };
+
   const handleItemSubmit = async () => {
     const { editingItem, form } = itemDialog;
     const isDone = editingItem
@@ -93,6 +111,7 @@ export function ServiceOrderPage() {
       {stageLink ? <RepairStageLink link={stageLink} variant="banner" /> : null}
       <OrderSummaryCard
         order={order}
+        coverUrl={covers[order.vehicle.id]}
         customerMessage={describeOrderForCustomer(order, profile.shop.name, currency)}
         onSharePortal={
           canWriteRecords && hasPortal
@@ -193,6 +212,7 @@ export function ServiceOrderPage() {
           void handleItemSubmit();
         }}
         onClose={itemDialog.close}
+        onCreateCatalogEntry={canCreateCatalogEntries ? handleNewCatalogEntry : undefined}
         catalogPicker={
           <SearchPicker
             id="item-catalog"
@@ -208,11 +228,44 @@ export function ServiceOrderPage() {
               itemDialog.form.kind === 'labor' ? 'Buscar servicio' : 'Buscar por nombre o código'
             }
             emptyMessage="No hay nada en el catálogo con ese dato."
+            emptyAction={
+              canCreateCatalogEntries && itemDialog.picker.search.trim() !== '' ? (
+                <Button type="button" size="sm" variant="outline" onClick={handleNewCatalogEntry}>
+                  <PlusIcon />
+                  Crear “{itemDialog.picker.search.trim()}”
+                </Button>
+              ) : undefined
+            }
             onOpenChange={itemDialog.picker.setIsOpen}
             onSearchChange={itemDialog.picker.setSearch}
             onSelect={itemDialog.picker.select}
           />
         }
+      />
+
+      <ServiceTypeFormDialog
+        open={newEntry.kind === 'labor'}
+        isEditing={false}
+        formData={newEntry.serviceTypeForm}
+        isSaving={newEntry.isSaving}
+        currency={currency}
+        onFormChange={newEntry.setServiceTypeForm}
+        onSubmit={() => {
+          void newEntry.save();
+        }}
+        onClose={newEntry.close}
+      />
+      <PartFormDialog
+        open={newEntry.kind === 'part'}
+        isEditing={false}
+        formData={newEntry.partForm}
+        isSaving={newEntry.isSaving}
+        currency={currency}
+        onFormChange={newEntry.setPartForm}
+        onSubmit={() => {
+          void newEntry.save();
+        }}
+        onClose={newEntry.close}
       />
     </div>
   );

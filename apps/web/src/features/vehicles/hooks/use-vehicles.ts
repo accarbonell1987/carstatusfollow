@@ -10,7 +10,7 @@ import {
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { useResourcePage } from '@/hooks/use-resource-page';
-import { shrinkPhoto } from '@/shared';
+import { preparePhoto } from '@/shared';
 
 export function useVehicles() {
   const { vehicles } = useDomainServices();
@@ -18,7 +18,10 @@ export function useVehicles() {
   // One request with the vehicle and its photos: the API keeps both or neither, so a failed
   // upload leaves no vehicle behind and the form stays open to try again.
   const register = async (form: VehicleFormData) =>
-    vehicles.register(toVehicleCreate(form), await Promise.all(form.photos.map(shrinkPhoto)));
+    vehicles.register(
+      toVehicleCreate(form),
+      await Promise.all(form.photos.map((file) => preparePhoto(file, true)))
+    );
 
   return useResourcePage({
     service: vehicles,

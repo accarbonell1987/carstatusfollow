@@ -347,6 +347,10 @@ model VehiclePhoto {
   contentType  String   @map("content_type")
   sizeBytes    Int      @map("size_bytes")
   caption      String?
+  /// The small copy lists and cards show; null for photos uploaded before thumbnails.
+  thumbnailKey String?  @map("thumbnail_key")
+  /// The photo that stands for the vehicle; without one marked, the oldest does.
+  isCover      Boolean  @default(false) @map("is_cover")
   uploadedById String?  @map("uploaded_by_id")
   createdAt    DateTime @default(now()) @map("created_at")
   shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)

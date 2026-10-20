@@ -22,6 +22,7 @@ import { useDomainServices } from '@/hooks/use-domain-services';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 import { describeRepairVehicle, isStageLate, routes, todayCalendarDate } from '@/shared';
 import {
   CrudPageLayout,
@@ -71,6 +72,7 @@ function RepairJobsList() {
   const isLate = (job: RepairJob) =>
     job.stages.some((stage) => stage.id === job.currentStageId && isStageLate(stage, today));
   const jobs = sortByAttention(state.items, isLate);
+  const covers = useVehicleCovers(jobs.map((job) => job.vehicle.id));
 
   return (
     <>
@@ -172,6 +174,7 @@ function RepairJobsList() {
               <RepairJobCard
                 key={job.id}
                 job={job}
+                coverUrl={covers[job.vehicle.id]}
                 currency={profile.shop.currency}
                 now={now}
                 isLate={isLate(job)}

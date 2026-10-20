@@ -1,4 +1,7 @@
-/** The drawings for empty lists and the sign-in screen, in `public/animations` (see its README). */
+/**
+ * The drawings for empty lists, the sign-in screen and the customer portal, in
+ * `public/animations` (see its README).
+ */
 export const illustrations = {
   orders: '/animations/empty-orders.lottie',
   search: '/animations/empty-search.lottie',
@@ -11,6 +14,9 @@ export const illustrations = {
   calendar: '/animations/today-appointments.lottie',
   'car-ready': '/animations/car-ready.lottie',
   workshop: '/animations/car-working.lottie',
+  'car-repair': '/animations/car-repair.lottie',
+  'car-waiting': '/animations/car-waiting.lottie',
+  messages: '/animations/pending-requests.lottie',
 } as const;
 
 export type IllustrationName = keyof typeof illustrations;

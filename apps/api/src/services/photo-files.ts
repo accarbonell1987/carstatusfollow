@@ -19,7 +19,10 @@ export class PhotoFiles {
     if (!(upload.contentType in photoExtensions)) {
       throw new PhotoTypeNotAllowedError(upload.contentType);
     }
-    if (upload.body.byteLength > MAX_PHOTO_BYTES) {
+    if (
+      upload.body.byteLength > MAX_PHOTO_BYTES ||
+      (upload.thumbnail?.byteLength ?? 0) > MAX_PHOTO_BYTES
+    ) {
       throw new PhotoTooLargeError(MAX_PHOTO_BYTES);
     }
   }
@@ -28,17 +31,26 @@ export class PhotoFiles {
     return randomUUID();
   }
 
-  /** Stores the file first and the row second, removing the file if the row fails. */
+  /**
+   * Stores the files first and the row second, removing the files if the row fails. The
+   * thumbnail is stored only when a key for it is given and the upload carries one.
+   */
   async store<T extends Photo>(
     storageKey: string,
     upload: PhotoUpload,
-    record: () => Promise<T>
+    record: () => Promise<T>,
+    thumbnailKey: string | null = null
   ): Promise<PhotoView<T>> {
-    await this.storage.put(storageKey, upload.body, upload.contentType);
+    const keys = [storageKey];
     try {
+      await this.storage.put(storageKey, upload.body, upload.contentType);
+      if (thumbnailKey && upload.thumbnail) {
+        keys.push(thumbnailKey);
+        await this.storage.put(thumbnailKey, upload.thumbnail, 'image/jpeg');
+      }
       return await this.withUrl(await record());
     } catch (error) {
-      await this.storage.remove([storageKey]);
+      await this.storage.remove(keys);
       throw error;
     }
   }
@@ -51,8 +63,19 @@ export class PhotoFiles {
     return Promise.all(photos.map((photo) => this.withUrl(photo)));
   }
 
-  /** Removes the files only; the rows are the caller's. */
-  removeFiles(photos: Pick<Photo, 'storageKey'>[]): Promise<void> {
-    return this.storage.remove(photos.map((photo) => photo.storageKey));
+  /** A link to any stored file of a photo, such as its thumbnail. */
+  urlFor(storageKey: string): Promise<string> {
+    return this.storage.urlFor(storageKey);
+  }
+
+  /** Removes the files only, thumbnails included; the rows are the caller's. */
+  removeFiles(
+    photos: (Pick<Photo, 'storageKey'> & { thumbnailKey?: string | null })[]
+  ): Promise<void> {
+    return this.storage.remove(
+      photos.flatMap((photo) =>
+        photo.thumbnailKey ? [photo.storageKey, photo.thumbnailKey] : [photo.storageKey]
+      )
+    );
   }
 }

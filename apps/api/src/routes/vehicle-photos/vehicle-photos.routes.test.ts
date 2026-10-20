@@ -9,6 +9,7 @@ interface PhotoBody {
   contentType: string;
   sizeBytes: number;
   caption: string | null;
+  isCover: boolean;
   url: string;
 }
 
@@ -175,6 +176,74 @@ describe('vehicle photo routes', () => {
 
       expect((await owner('DELETE', `/api/vehicles/${vehicleId}`)).status).toBe(200);
       expect(storedKeys()).toEqual([]);
+    });
+  });
+  describe('the cover', () => {
+    const coversOf = async (...vehicleIds: string[]) =>
+      (await owner('GET', `/api/vehicle-covers?ids=${vehicleIds.join(',')}`)).body.data as Record<
+        string,
+        string
+      >;
+
+    const registerWithThumbnails = async () => {
+      const form = new FormData();
+      form.append('vehicle', JSON.stringify(vehicleFields()));
+      form.append('photos', photoFile('image/png', 2048));
+      form.append('photos', photoFile());
+      form.append('thumbnails', photoFile('image/jpeg', 128));
+      form.append('thumbnails', photoFile('image/jpeg', 128));
+      return idOf((await testApp.uploadAs(OWNER, '/api/vehicles', form)).body);
+    };
+
+    it('is the first photo registered, linked by its thumbnail', async () => {
+      const vehicleId = await registerWithThumbnails();
+      const [cover, other] = await photosOf(vehicleId);
+      const thumbnail = `shops/shop-1/vehicles/${vehicleId}/${cover?.id ?? ''}-thumb.jpg`;
+
+      expect(cover?.isCover).toBe(true);
+      expect(other?.isCover).toBe(false);
+      expect(storedKeys()).toContain(thumbnail);
+      expect(await coversOf(vehicleId)).toEqual({
+        [vehicleId]: `https://photos.test/${thumbnail}`,
+      });
+    });
+
+    it('can be changed by the front desk, not by mechanics', async () => {
+      const vehicleId = await registerWithThumbnails();
+      const [, other] = await photosOf(vehicleId);
+      const path = `/api/vehicles/${vehicleId}/photos/${other?.id ?? ''}/cover`;
+      const mechanic = await testApp.signInAs('mechanic@shop-1.test');
+      const desk = await testApp.signInAs('desk@shop-1.test');
+
+      expect((await mechanic('PUT', path)).status).toBe(403);
+      expect((await desk('PUT', path)).status).toBe(200);
+      expect((await photosOf(vehicleId)).map((photo) => photo.isCover)).toEqual([false, true]);
+      expect((await coversOf(vehicleId))[vehicleId]).toContain(`${other?.id ?? ''}-thumb.jpg`);
+    });
+
+    it('falls back to the oldest photo when the cover is removed', async () => {
+      const vehicleId = await registerWithThumbnails();
+      const [first, second] = await photosOf(vehicleId);
+      await owner('PUT', `/api/vehicles/${vehicleId}/photos/${second?.id ?? ''}/cover`);
+
+      await owner('DELETE', `/api/vehicles/${vehicleId}/photos/${second?.id ?? ''}`);
+
+      expect((await coversOf(vehicleId))[vehicleId]).toContain(`${first?.id ?? ''}-thumb.jpg`);
+      expect(storedKeys().some((key) => key.includes(second?.id ?? '-'))).toBe(false);
+    });
+
+    it('uses the full photo when there is no thumbnail and skips other shops', async () => {
+      const vehicleId = idOf((await testApp.registerVehicleAs(OWNER, vehicleFields())).body);
+      const [photo] = await photosOf(vehicleId);
+      const otherShop = await testApp.signInAs('owner@shop-2.test');
+      const elsewhere = await otherShop('GET', `/api/vehicle-covers?ids=${vehicleId}`);
+
+      expect((await coversOf(vehicleId))[vehicleId]).toContain(`${photo?.id ?? ''}.jpg`);
+      expect(elsewhere.body.data).toEqual({});
+      expect(
+        (await otherShop('PUT', `/api/vehicles/${vehicleId}/photos/${photo?.id ?? ''}/cover`))
+          .status
+      ).toBe(404);
     });
   });
 });

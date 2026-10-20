@@ -5,7 +5,7 @@ import { dueStatusLabels } from '../portal.constants';
 import { describeDueTarget, type PortalUpcomingService } from '../portal.types';
 
 import { dueStatusTones } from '@/shared';
-import { StatusBadge } from '@/shared/components';
+import { EmptyState, Scene, StatusBadge } from '@/shared/components';
 import type { UsageUnit } from '@/types/entities';
 
 interface UpcomingServicesCardProps {
@@ -27,14 +27,19 @@ export function UpcomingServicesCard({
       </CardHeader>
       <CardContent>
         {services.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            El taller todavía no tiene services programados para este vehículo.
-          </p>
+          <EmptyState
+            illustration="car-ready"
+            title="Estás al día"
+            description="No hay services pendientes para este vehículo. Te avisamos cuando toque el próximo."
+          />
         ) : (
           <ul className="flex flex-col divide-y">
             {services.map((service) => (
               <li key={service.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="flex flex-col">
+                {service.status === 'overdue' ? (
+                  <Scene illustration="calendar" className="size-12" />
+                ) : null}
+                <div className="flex min-w-0 flex-1 flex-col">
                   <span className="font-medium">{service.serviceType.name}</span>
                   <span className="text-muted-foreground text-sm">
                     {describeDueTarget(service, usageUnit)}

@@ -69,6 +69,20 @@ export function useItemDialog(currency: string) {
     setIsPickerOpen(false);
   };
 
+  /**
+   * An entry created from this dialog is picked as if it had been searched: it fills in name
+   * and price and keeps the quantity typed so far.
+   */
+  const selectCreatedEntry = (option: SearchOption, price: number) => {
+    setForm((current) => ({
+      ...current,
+      catalogEntry: option,
+      description: option.label,
+      unitPrice: formatDecimalInput(price),
+    }));
+    setIsPickerOpen(false);
+  };
+
   return {
     isOpen,
     isEditing: editingItem !== null,
@@ -86,6 +100,7 @@ export function useItemDialog(currency: string) {
       options: catalog.options,
       isLoading: catalog.isLoading,
       select: selectCatalogEntry,
+      selectCreated: selectCreatedEntry,
     },
     openAdd: () => {
       setEditingItem(null);
