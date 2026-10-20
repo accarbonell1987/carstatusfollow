@@ -26,6 +26,9 @@ const tags = ['Parts'];
 
 // Prices are the owner's call; the rest of the staff reads the catalog.
 const canWrite = requireRole('owner');
+// The front desk may add a missing entry while filling an order; changing or deleting one
+// stays with the owner.
+const canCreate = requireRole('owner', 'front_desk');
 
 const listResponses = {
   200: {
@@ -69,7 +72,7 @@ const createPart = createRoute({
   path: '/',
   tags,
   security,
-  middleware: [canWrite] as const,
+  middleware: [canCreate] as const,
   summary: 'Create a part',
   request: {
     body: { content: { 'application/json': { schema: CreatePartSchema } }, required: true },

@@ -1,10 +1,3 @@
-import type { PartFormData } from './parts.types';
+export { EMPTY_PART_FORM } from '@/shared';
 
 export const PAGE_SIZE = 20;
-
-export const EMPTY_PART_FORM: PartFormData = {
-  sku: '',
-  name: '',
-  brand: '',
-  unitPrice: '',
-};

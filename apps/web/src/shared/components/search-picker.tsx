@@ -13,6 +13,7 @@ import {
   PopoverTrigger,
 } from '@core/ui';
 import { ChevronsUpDownIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 export interface SearchOption {
   id: string;
@@ -31,6 +32,8 @@ export interface SearchPickerProps {
   placeholder: string;
   searchPlaceholder: string;
   emptyMessage: string;
+  /** Shown under the empty message once a search finds nothing, such as a "create it" button. */
+  emptyAction?: ReactNode | undefined;
   onOpenChange: (isOpen: boolean) => void;
   onSearchChange: (search: string) => void;
   onSelect: (option: SearchOption) => void;
@@ -47,6 +50,7 @@ export function SearchPicker({
   placeholder,
   searchPlaceholder,
   emptyMessage,
+  emptyAction,
   onOpenChange,
   onSearchChange,
   onSelect,
@@ -78,7 +82,16 @@ export function SearchPicker({
             onValueChange={onSearchChange}
           />
           <CommandList>
-            <CommandEmpty>{isLoading ? 'Buscando…' : emptyMessage}</CommandEmpty>
+            <CommandEmpty>
+              {isLoading ? (
+                'Buscando…'
+              ) : (
+                <div className="flex flex-col items-center gap-2">
+                  <span>{emptyMessage}</span>
+                  {emptyAction}
+                </div>
+              )}
+            </CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem

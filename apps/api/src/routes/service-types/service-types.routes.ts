@@ -26,6 +26,9 @@ const tags = ['ServiceTypes'];
 
 // Prices are the owner's call; the rest of the staff reads the catalog.
 const canWrite = requireRole('owner');
+// The front desk may add a missing entry while filling an order; changing or deleting one
+// stays with the owner.
+const canCreate = requireRole('owner', 'front_desk');
 
 const listResponses = {
   200: {
@@ -69,7 +72,7 @@ const createServiceType = createRoute({
   path: '/',
   tags,
   security,
-  middleware: [canWrite] as const,
+  middleware: [canCreate] as const,
   summary: 'Create a service type',
   request: {
     body: { content: { 'application/json': { schema: CreateServiceTypeSchema } }, required: true },

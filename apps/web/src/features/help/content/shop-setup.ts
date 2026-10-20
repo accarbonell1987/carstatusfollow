@@ -99,6 +99,10 @@ export const shopSetupTopic: HelpTopic = {
           text: 'Donde el precio está en 0 la lista muestra **Sin precio**: editalo con el lápiz y cargá el tuyo.',
         },
         {
+          kind: 'paragraph',
+          text: 'Recepción también puede sumar un servicio o un repuesto que falta desde una orden, con el **+** de **Agregar ítem**. Editar y borrar lo que ya está en el catálogo sigue siendo del dueño.',
+        },
+        {
           kind: 'tip',
           text: 'Cada orden guarda su propio precio: si mañana cambiás el catálogo, las órdenes viejas no cambian. Cargar los services en el catálogo es lo que después permite los recordatorios de mantenimiento.',
         },

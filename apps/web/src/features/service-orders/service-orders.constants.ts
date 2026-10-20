@@ -53,6 +53,12 @@ export const itemKindLabels: Record<ServiceOrderItemKind, string> = {
   part: 'Repuesto',
 };
 
+/** The (+) next to the catalog picker adds what the chosen kind is missing. */
+export const newEntryLabels: Record<ServiceOrderItemKind, string> = {
+  labor: 'Nuevo servicio',
+  part: 'Nuevo repuesto',
+};
+
 export const ALL_STATUSES = 'all';
 
 /** The board shows work still in the shop; delivered and cancelled orders live in the list. */

@@ -28,6 +28,8 @@ export { PhotoPickerButton } from './photo-picker-button';
 export { PhotosCard } from './photos-card';
 
 export { PortalLinkDialog } from './portal-link-dialog';
+export { PartFormDialog } from './part-form-dialog';
+export { ServiceTypeFormDialog } from './service-type-form-dialog';
 
 export { HelpArticle } from './help-article';
 

@@ -78,13 +78,15 @@ describe('service type routes', () => {
     expect((otherList.body.data as { total: number }).total).toBe(0);
   });
 
-  it('lets only the owner change the catalog; the rest of the staff reads it', async () => {
+  it('lets the front desk add services but only the owner change them', async () => {
     const created = await owner('POST', '/api/service-types', { name: 'Frenos' });
     const { id } = created.body.data as ServiceTypeBody;
     const desk = await testApp.signInAs('desk@shop-1.test');
     const mechanic = await testApp.signInAs('mechanic@shop-1.test');
 
-    expect((await desk('POST', '/api/service-types', { name: 'Embrague' })).status).toBe(403);
+    expect((await desk('POST', '/api/service-types', { name: 'Embrague' })).status).toBe(201);
+    expect((await mechanic('POST', '/api/service-types', { name: 'Escape' })).status).toBe(403);
+    expect((await desk('DELETE', `/api/service-types/${id}`)).status).toBe(403);
     expect((await desk('PUT', `/api/service-types/${id}`, { name: 'X' })).status).toBe(403);
     expect((await mechanic('GET', `/api/service-types/${id}`)).status).toBe(200);
     expect((await owner('DELETE', `/api/service-types/${id}`)).status).toBe(200);
