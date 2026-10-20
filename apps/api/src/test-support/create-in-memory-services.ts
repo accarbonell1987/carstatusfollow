@@ -17,6 +17,7 @@ import { ServiceOrderInMemoryRepository } from '../repositories/service-orders/i
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
 import { ShopInMemoryRepository } from '../repositories/shops/index.js';
 import { StarterCatalogInMemoryRepository } from '../repositories/starter-catalog/index.js';
+import { UsageInMemoryRepository } from '../repositories/usage/index.js';
 import { VehicleCatalogInMemoryRepository } from '../repositories/vehicle-catalog/index.js';
 import { VehiclePhotoInMemoryRepository } from '../repositories/vehicle-photos/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
@@ -37,6 +38,7 @@ import { ServiceTypeService } from '../services/service-type.service.js';
 import { ShopPlanService } from '../services/shop-plan.service.js';
 import { ShopService } from '../services/shop.service.js';
 import { StarterCatalogService } from '../services/starter-catalog.service.js';
+import { UsageService } from '../services/usage.service.js';
 import { VehicleCatalogService } from '../services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from '../services/vehicle-history.service.js';
 import { VehiclePhotoService } from '../services/vehicle-photo.service.js';
@@ -148,9 +150,17 @@ export function createInMemoryServices({
       ? { customerId: vehicle.customerId, make: vehicle.make, model: vehicle.model }
       : undefined;
   }, now);
+  const usageRepository = new UsageInMemoryRepository();
+  const usageService = new UsageService(usageRepository, { now });
   const portalAccessService = new PortalAccessService(
     portalRepository,
-    { customers: customerRepository, shops: shopRepository, mailer, isPortalEnabled },
+    {
+      customers: customerRepository,
+      shops: shopRepository,
+      mailer,
+      isPortalEnabled,
+      usage: usageService,
+    },
     { portalUrl: 'https://portal.test', linkTtlDays: 7, sessionTtlDays: 90, now }
   );
 
@@ -311,6 +321,7 @@ export function createInMemoryServices({
       now,
     }),
     shopService: new ShopService(shopRepository, photoStorage),
+    usageService,
     repositories: {
       customerRepository,
       vehicleRepository,
@@ -322,6 +333,7 @@ export function createInMemoryServices({
       portalRepository,
       appointmentRepository,
       serviceOrderRepository,
+      usageRepository,
       mailer,
     },
   };

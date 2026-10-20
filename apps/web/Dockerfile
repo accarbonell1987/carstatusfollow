@@ -8,6 +8,8 @@
 # NEXT_PUBLIC_APP_VERSION, for the footer of every screen.
 # NEXT_PUBLIC_HUB_ORIGIN is the core-platform hub that frames the staff screens and hands
 # them the session; it defaults to the dev hub that pairs with the develop deploy.
+# NEXT_PUBLIC_POSTHOG_KEY turns on product analytics (src/lib/analytics.ts); empty, it is off.
+# It is a PostHog project key, public by design: it only lets a browser send events.
 
 ARG NODE_VERSION=22-alpine
 
@@ -28,8 +30,12 @@ FROM base AS builder
 ARG NEXT_PUBLIC_API_URL=/api
 ARG APP_VERSION=dev
 ARG NEXT_PUBLIC_HUB_ORIGIN=https://dev.corehub.guay.pro
+ARG NEXT_PUBLIC_POSTHOG_KEY=
+ARG NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_HUB_ORIGIN=$NEXT_PUBLIC_HUB_ORIGIN
+ENV NEXT_PUBLIC_POSTHOG_KEY=$NEXT_PUBLIC_POSTHOG_KEY
+ENV NEXT_PUBLIC_POSTHOG_HOST=$NEXT_PUBLIC_POSTHOG_HOST
 ENV NEXT_PUBLIC_APP_VERSION=$APP_VERSION
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=pruner /app/out/json/ .

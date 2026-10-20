@@ -28,9 +28,16 @@ function isSameSecret(received: string, expected: string): boolean {
   return timingSafeEqual(digest(received), digest(expected));
 }
 
-export function requireInternalToken(): MiddlewareHandler {
+/**
+ * `isRequired` closes the route when no token is configured, for routes that hand out data
+ * (usage metrics of every shop): a deploy that forgot the variable must not publish them.
+ */
+export function requireInternalToken({ isRequired = false } = {}): MiddlewareHandler {
   return async (c, next) => {
     const expected = getConfiguredToken();
+    if (expected === undefined && isRequired) {
+      throw new UnauthorizedError('Internal token not configured');
+    }
     if (
       expected !== undefined &&
       !isSameSecret(c.req.header(INTERNAL_TOKEN_HEADER) ?? '', expected)

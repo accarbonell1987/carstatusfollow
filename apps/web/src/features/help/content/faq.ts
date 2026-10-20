@@ -174,7 +174,7 @@ export const faqTopic: HelpTopic = {
           items: [
             'El taller es el responsable de los datos de sus clientes: si un cliente pide ver, corregir o borrar sus datos, el pedido te llega a vos.',
             'Antes de pedir el link del portal por el QR, el cliente ve que al continuar acepta la Política de privacidad.',
-            'No hay aviso de cookies porque el sistema no usa cookies de seguimiento ni analítica.',
+            'No hay aviso de cookies porque el sistema no usa cookies de seguimiento ni de publicidad. Sí mide cómo se usa (qué pantallas y botones), sin nombres ni datos de tus clientes.',
             'El pie también muestra la **Versión** (por ejemplo, 2026.10.15.2+9bb7a9f). Si reportás un problema, decí qué versión ves.',
           ],
         },

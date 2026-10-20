@@ -36,7 +36,9 @@ describe('appointment routes', () => {
 
   const signInCustomer = async (id: string) => {
     const link = await owner('POST', `/api/customers/${id}/portal-link`);
-    const linkToken = (link.body.data as { url: string }).url.split('/portal/link/')[1];
+    const linkToken = (link.body.data as { url: string }).url
+      .split('/portal/link/')[1]
+      ?.split('?')[0];
     const session = await testApp.app.request('/api/portal/sessions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -180,6 +180,8 @@ services:
         # image works from localhost on this computer and from its LAN address on a phone.
         NEXT_PUBLIC_API_URL: http://{host}:3011/api
         APP_VERSION: ${APP_VERSION:-dev}
+        # Empty: no product analytics. Set it to try PostHog against a test project.
+        NEXT_PUBLIC_POSTHOG_KEY: ${POSTHOG_KEY:-}
     container_name: carstatus-web
     ports:
       - '3021:3021'

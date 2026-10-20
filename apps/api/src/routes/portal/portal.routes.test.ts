@@ -28,7 +28,7 @@ describe('customer portal routes', () => {
     };
   };
 
-  const linkTokenOf = (url: string) => url.split('/portal/link/')[1] ?? '';
+  const linkTokenOf = (url: string) => url.split('/portal/link/')[1]?.split('?')[0] ?? '';
 
   /** What the customer gets after opening a link the shop sent. */
   const signInCustomer = async (id = customerId) => {
@@ -67,6 +67,32 @@ describe('customer portal routes', () => {
       unitPrice: 30000,
     });
     await owner('POST', `/api/service-orders/${orderId}/status`, { status: 'in_progress' });
+  });
+
+  it('counts how the customer got in and the days they come back, for usage metrics', async () => {
+    const link = await owner('POST', `/api/customers/${customerId}/portal-link`);
+    const { url } = link.body.data as { url: string };
+    expect(url).toMatch(/\?src=shop_link$/);
+
+    const session = await portal('POST', '/sessions', undefined, {
+      token: linkTokenOf(url),
+      source: 'shop_link',
+    });
+    const token = (session.body.data as { accessToken: string }).accessToken;
+    await portal('GET', '/me', token);
+    await portal('GET', '/me', token);
+    await portal('POST', '/sessions', undefined, { token: linkTokenOf(url), source: 'made-up' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const { usageRepository } = testApp;
+    expect(usageRepository.events.map(({ name, source }) => `${name} ${String(source)}`)).toEqual([
+      'portal_session_opened shop_link',
+      'portal_session_opened undefined',
+    ]);
+    expect(usageRepository.marks.map(({ actorKind, day }) => `${actorKind} ${day}`)).toEqual([
+      'staff 2026-10-15',
+      'customer 2026-10-15',
+    ]);
   });
 
   it('opens a session from a shared link and shows the customer their vehicles', async () => {

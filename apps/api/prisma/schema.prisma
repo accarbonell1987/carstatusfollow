@@ -64,6 +64,8 @@ model Shop {
   appointments           Appointment[]
   repairJobs             RepairJob[]
   repairTemplates        RepairTemplate[]
+  activityDays           ActivityDay[]
+  usageEvents            UsageEvent[]
 
   @@map("shops")
 }
@@ -599,4 +601,43 @@ model RepairTemplateStage {
 
   @@index([repairTemplateId, position])
   @@map("repair_template_stages")
+}
+
+/// Who uses CarStatus: staff (the hub's signed-in people) or customers (portal sessions).
+enum UsageActor {
+  staff
+  customer
+}
+
+/// One row per person per day (UTC) they used CarStatus: active people, active days and
+/// retention come from here. Sign-in lives in the IAM and portal sessions last 90 days, so
+/// nothing else records when someone comes back. Only ids, no personal data.
+model ActivityDay {
+  shopId    String     @map("shop_id")
+  actorKind UsageActor @map("actor_kind")
+  // User id for staff, customer id for the portal.
+  actorId   String     @map("actor_id")
+  day       DateTime   @db.Date
+  shop      Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, actorKind, actorId, day])
+  @@index([day])
+  @@map("activity_days")
+}
+
+/// Facts about use that no business table keeps, written by the API itself: how a customer
+/// reached the portal, for instance. A fixed set of names (`domain/usage.ts`), no personal data.
+model UsageEvent {
+  id        String     @id @default(cuid())
+  shopId    String     @map("shop_id")
+  actorKind UsageActor @map("actor_kind")
+  actorId   String     @map("actor_id")
+  name      String
+  // Where it came from, when the event has one: the link a customer opened, for instance.
+  source    String?
+  createdAt DateTime   @default(now()) @map("created_at")
+  shop      Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, name, createdAt])
+  @@map("usage_events")
 }
