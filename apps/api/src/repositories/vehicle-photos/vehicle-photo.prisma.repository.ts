@@ -10,6 +10,8 @@ const photoFields = {
   contentType: true,
   sizeBytes: true,
   caption: true,
+  thumbnailKey: true,
+  isCover: true,
   uploadedById: true,
   createdAt: true,
 } as const;
@@ -27,6 +29,32 @@ export class VehiclePhotoPrismaRepository implements VehiclePhotoRepository {
 
   countForVehicle(shopId: string, vehicleId: string): Promise<number> {
     return this.database.vehiclePhoto.count({ where: { shopId, vehicleId } });
+  }
+
+  listForVehicles(shopId: string, vehicleIds: string[]): Promise<VehiclePhoto[]> {
+    return this.database.vehiclePhoto.findMany({
+      where: { shopId, vehicleId: { in: vehicleIds } },
+      select: photoFields,
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  setCover(shopId: string, vehicleId: string, id: string): Promise<boolean> {
+    return this.database.$transaction(async (transaction) => {
+      const photo = await transaction.vehiclePhoto.findFirst({
+        where: { id, shopId, vehicleId },
+        select: { id: true },
+      });
+      if (!photo) {
+        return false;
+      }
+      await transaction.vehiclePhoto.updateMany({
+        where: { shopId, vehicleId, isCover: true },
+        data: { isCover: false },
+      });
+      await transaction.vehiclePhoto.update({ where: { id }, data: { isCover: true } });
+      return true;
+    });
   }
 
   create(shopId: string, photo: NewVehiclePhoto): Promise<VehiclePhoto> {

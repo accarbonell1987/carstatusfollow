@@ -1,5 +1,6 @@
-import { photoStorageKey, type PhotoUpload } from '../domain/photo.js';
+import { photoStorageKey, thumbnailStorageKey, type PhotoUpload } from '../domain/photo.js';
 import {
+  coverOf,
   MAX_PHOTOS_PER_VEHICLE,
   MIN_PHOTOS_PER_VEHICLE,
   type VehiclePhoto,
@@ -61,11 +62,42 @@ export class VehiclePhotoService {
     });
   }
 
-  /** Stores already checked photos of a vehicle just created, one after the other. */
+  /**
+   * Stores already checked photos of a vehicle just created, one after the other. The first
+   * one is the cover: the web sends the photo the shop picked in that place.
+   */
   async addAll(shopId: string, vehicleId: string, uploads: PhotoUpload[]): Promise<void> {
-    for (const upload of uploads) {
-      await this.store(shopId, vehicleId, upload);
+    for (const [index, upload] of uploads.entries()) {
+      await this.store(shopId, vehicleId, upload, index === 0);
     }
+  }
+
+  /** The photo shown for the vehicle in lists, cards and the customer portal. */
+  async setCover(shopId: string, vehicleId: string, photoId: string): Promise<void> {
+    if (!(await this.repository.setCover(shopId, vehicleId, photoId))) {
+      throw new NotFoundError('VehiclePhoto', photoId);
+    }
+  }
+
+  /**
+   * A link to the cover of each vehicle that has photos, the thumbnail when there is one.
+   * Vehicles without photos are left out.
+   */
+  async coverUrls(shopId: string, vehicleIds: string[]): Promise<Map<string, string>> {
+    const urls = new Map<string, string>();
+    if (vehicleIds.length === 0) {
+      return urls;
+    }
+    const photos = await this.repository.listForVehicles(shopId, vehicleIds);
+    await Promise.all(
+      [...new Set(vehicleIds)].map(async (vehicleId) => {
+        const cover = coverOf(photos.filter((photo) => photo.vehicleId === vehicleId));
+        if (cover) {
+          urls.set(vehicleId, await this.files.urlFor(cover.thumbnailKey ?? cover.storageKey));
+        }
+      })
+    );
+    return urls;
   }
 
   /** Refuses to remove the last photo: a vehicle is never left without one. */
@@ -90,19 +122,28 @@ export class VehiclePhotoService {
     await this.files.removeFiles(await this.repository.listForVehicle(shopId, vehicleId));
   }
 
-  private store(shopId: string, vehicleId: string, upload: PhotoUpload) {
+  private store(shopId: string, vehicleId: string, upload: PhotoUpload, isCover = false) {
     const id = this.files.newId();
     const storageKey = photoStorageKey(shopId, 'vehicles', vehicleId, id, upload.contentType);
-    return this.files.store(storageKey, upload, () =>
-      this.repository.create(shopId, {
-        id,
-        vehicleId,
-        storageKey,
-        contentType: upload.contentType,
-        sizeBytes: upload.body.byteLength,
-        caption: blankToNull(upload.caption),
-        uploadedById: upload.uploadedById,
-      })
+    const thumbnailKey = upload.thumbnail
+      ? thumbnailStorageKey(shopId, 'vehicles', vehicleId, id)
+      : null;
+    return this.files.store(
+      storageKey,
+      upload,
+      () =>
+        this.repository.create(shopId, {
+          id,
+          vehicleId,
+          storageKey,
+          thumbnailKey,
+          isCover,
+          contentType: upload.contentType,
+          sizeBytes: upload.body.byteLength,
+          caption: blankToNull(upload.caption),
+          uploadedById: upload.uploadedById,
+        }),
+      thumbnailKey
     );
   }
 

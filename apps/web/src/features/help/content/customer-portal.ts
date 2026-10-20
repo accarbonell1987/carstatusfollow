@@ -29,7 +29,7 @@ export const customerPortalTopic: HelpTopic = {
         {
           kind: 'list',
           items: [
-            'Sus vehículos, y cuál está ahora en el taller.',
+            'Sus vehículos con la foto de portada, y cuál está ahora en el taller.',
             'La visita en curso, con su avance: Recibido, En reparación (avisa si está esperando repuestos) y Listo para retirar.',
             'Sus reparaciones por etapas, con el avance, cada etapa y su fecha estimada. Lo gastado y el presupuesto, solo si la reparación tiene marcado **Mostrarle los costos al cliente en el portal**.',
             'El motivo, el diagnóstico, los trabajos y repuestos con sus precios, los impuestos y el total.',

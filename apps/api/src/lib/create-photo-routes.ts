@@ -77,7 +77,8 @@ function defineRoutes(
     path: '/{id}/photos',
     tags,
     security,
-    middleware: [authenticated, photoUploadLimit(1)] as const,
+    // Two files: the photo and, for vehicles, its thumbnail.
+    middleware: [authenticated, photoUploadLimit(2)] as const,
     summary: `Attach a photo to a ${owner}`,
     request: {
       params: IdParamSchema,
@@ -139,9 +140,9 @@ export function createPhotoRoutes(
 
   routes.openapi(uploadPhoto, async (c) => {
     const { shopId, userId } = c.get('auth');
-    const { file, caption } = c.req.valid('form');
+    const { file, caption, thumbnail } = c.req.valid('form');
     const photo = await photos.add(shopId, c.req.valid('param').id, {
-      ...(await toPhotoUpload(file, userId)),
+      ...(await toPhotoUpload(file, userId, thumbnail)),
       caption: caption ?? null,
     });
     return c.json({ success: true as const, data: toPhotoDto(photo) }, 201);
@@ -157,11 +158,16 @@ export function createPhotoRoutes(
 }
 
 /** A received file as the photo services take it. */
-export async function toPhotoUpload(file: File, uploadedById: string): Promise<PhotoUpload> {
+export async function toPhotoUpload(
+  file: File,
+  uploadedById: string,
+  thumbnail?: File
+): Promise<PhotoUpload> {
   return {
     body: new Uint8Array(await file.arrayBuffer()),
     contentType: file.type,
     caption: null,
     uploadedById,
+    ...(thumbnail ? { thumbnail: new Uint8Array(await thumbnail.arrayBuffer()) } : {}),
   };
 }

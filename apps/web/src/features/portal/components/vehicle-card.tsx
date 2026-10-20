@@ -17,8 +17,16 @@ export function VehicleCard({ vehicle }: { vehicle: PortalVehicle }) {
     <Link href={routes.portalVehicle(vehicle.id)} className="block">
       <Card className="hover:border-primary/50 transition-colors">
         <CardContent className="flex flex-col gap-4 p-4">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex min-w-0 flex-col">
+          <div className="flex items-start gap-3">
+            {vehicle.coverPhotoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- signed links from object storage
+              <img
+                src={vehicle.coverPhotoUrl}
+                alt=""
+                className="bg-muted aspect-[4/3] w-28 shrink-0 rounded-md object-cover sm:w-36"
+              />
+            ) : null}
+            <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate font-semibold">
                 {vehicle.make} {vehicle.model}
                 {vehicle.year === null ? '' : ` ${String(vehicle.year)}`}

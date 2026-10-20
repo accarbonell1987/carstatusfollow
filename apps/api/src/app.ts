@@ -26,7 +26,10 @@ import { createServiceTypeRoutes } from './routes/service-types/service-types.ro
 import { createShopLogoRoutes, createShopRoutes } from './routes/shop/shop.routes.js';
 import { createVehicleCatalogRoutes } from './routes/vehicle-catalog/vehicle-catalog.routes.js';
 import { createVehicleHistoryRoutes } from './routes/vehicle-history/vehicle-history.routes.js';
-import { createVehiclePhotoRoutes } from './routes/vehicle-photos/vehicle-photos.routes.js';
+import {
+  createVehicleCoverRoutes,
+  createVehiclePhotoRoutes,
+} from './routes/vehicle-photos/vehicle-photos.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
 import type { AppointmentService } from './services/appointment.service.js';
 import type { AuthService } from './services/auth.service.js';
@@ -132,6 +135,7 @@ export function createApp({
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));
   app.route('/api/vehicles', createVehicleHistoryRoutes(vehicleHistoryService, authService));
   app.route('/api/vehicles', createVehiclePhotoRoutes(vehiclePhotoService, authService));
+  app.route('/api/vehicle-covers', createVehicleCoverRoutes(vehiclePhotoService, authService));
   app.route('/api/vehicle-catalog', createVehicleCatalogRoutes(vehicleCatalogService, authService));
   app.route('/api/service-types', createServiceTypeRoutes(serviceTypeService, authService));
   app.route('/api/parts', createPartRoutes(partService, authService));

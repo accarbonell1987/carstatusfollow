@@ -57,7 +57,7 @@ export const portalHelpSections: HelpSection[] = [
       {
         kind: 'list',
         items: [
-          'Tus vehículos en el taller y cuál está ahí ahora.',
+          'Tus vehículos en el taller, con su foto, y cuál está ahí ahora. En la página de cada vehículo tocá una foto para verla grande.',
           'Cómo va la visita: **Recibido**, **En reparación** (con aviso si está esperando repuestos) y **Listo para retirar**.',
           'El motivo de la visita, el diagnóstico, los trabajos y repuestos con sus precios y el total.',
           'Las fotos que sacó el taller, con el botón **Ver fotos**.',

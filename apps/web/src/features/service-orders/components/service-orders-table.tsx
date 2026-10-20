@@ -3,10 +3,17 @@ import { describeVehicle, type ServiceOrderSummary } from '../service-orders.typ
 import { OrderStatusBadge } from './order-status-badge';
 
 import { formatMoney, routes } from '@/shared';
-import { DataTable, ListEmptyState, type DataTableColumn } from '@/shared/components';
+import {
+  DataTable,
+  ListEmptyState,
+  VehicleThumbnail,
+  type DataTableColumn,
+} from '@/shared/components';
 
 interface ServiceOrdersTableProps {
   orders: ServiceOrderSummary[];
+  /** Each vehicle's cover link, by vehicle id. */
+  covers: Record<string, string>;
   currency: string;
   isLoading: boolean;
   /** A search or filter is on: an empty list then says nothing matched. */
@@ -17,6 +24,7 @@ const dateFormat = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'sh
 
 export function ServiceOrdersTable({
   orders,
+  covers,
   currency,
   isLoading,
   isFiltered,
@@ -34,11 +42,14 @@ export function ServiceOrdersTable({
       header: 'Vehículo',
       mobile: 'title',
       render: (order) => (
-        <div className="flex flex-col">
-          <span className="font-medium">{describeVehicle(order.vehicle)}</span>
-          {order.complaint ? (
-            <span className="text-muted-foreground line-clamp-1 text-xs">{order.complaint}</span>
-          ) : null}
+        <div className="flex items-center gap-3">
+          <VehicleThumbnail url={covers[order.vehicle.id]} />
+          <div className="flex min-w-0 flex-col">
+            <span className="font-medium">{describeVehicle(order.vehicle)}</span>
+            {order.complaint ? (
+              <span className="text-muted-foreground line-clamp-1 text-xs">{order.complaint}</span>
+            ) : null}
+          </div>
         </div>
       ),
     },

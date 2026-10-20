@@ -79,6 +79,8 @@ export interface PortalVehicle {
   plate: string | null;
   usageUnit: UsageUnit;
   currentOdometer: number;
+  /** Short-lived link to the vehicle's cover photo; null when it has none. */
+  coverPhotoUrl: string | null;
   /** The visit in progress, or one finished and waiting to be picked up. */
   currentOrder: Pick<PortalOrder, 'id' | 'number' | 'status' | 'openedAt'> | null;
   /** A long repair still in the shop (active or on hold), newest first. */

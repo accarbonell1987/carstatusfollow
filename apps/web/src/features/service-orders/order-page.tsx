@@ -32,6 +32,7 @@ import { usePlan } from '@/hooks/use-plan';
 import { usePortalLink } from '@/hooks/use-portal-link';
 import { useOrderRepairStage } from '@/hooks/use-repair-links';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 import { routes } from '@/shared';
 import {
   PartFormDialog,
@@ -56,6 +57,7 @@ export function ServiceOrderPage() {
     itemDialog.picker.selectCreated(created.option, created.price);
   });
   const photos = useOrderPhotos(id);
+  const covers = useVehicleCovers(order ? [order.vehicle.id] : []);
   const { canWriteRecords, canCreateCatalogEntries } = usePermissions();
   const { hasPortal } = usePlan();
   const portalLink = usePortalLink();
@@ -109,6 +111,7 @@ export function ServiceOrderPage() {
       {stageLink ? <RepairStageLink link={stageLink} variant="banner" /> : null}
       <OrderSummaryCard
         order={order}
+        coverUrl={covers[order.vehicle.id]}
         customerMessage={describeOrderForCustomer(order, profile.shop.name, currency)}
         onSharePortal={
           canWriteRecords && hasPortal

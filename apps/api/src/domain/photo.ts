@@ -18,6 +18,8 @@ export interface PhotoUpload {
   contentType: string;
   caption: string | null;
   uploadedById: string;
+  /** A small JPEG copy made by the web, kept where the photo's kind uses one (vehicles). */
+  thumbnail?: Uint8Array | undefined;
 }
 
 /** What a shop's phones produce and every browser shows; the web converts the rest to JPEG. */
@@ -46,4 +48,14 @@ export function photoStorageKey(
 ): string {
   const extension = photoExtensions[contentType] ?? 'bin';
   return `shops/${shopId}/${folder}/${ownerId}/${photoId}.${extension}`;
+}
+
+/** The thumbnail sits next to its photo, so removing a folder removes both. */
+export function thumbnailStorageKey(
+  shopId: string,
+  folder: PhotoFolder,
+  ownerId: string,
+  photoId: string
+): string {
+  return photoStorageKey(shopId, folder, ownerId, `${photoId}-thumb`, 'image/jpeg');
 }

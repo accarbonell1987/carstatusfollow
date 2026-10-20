@@ -1,5 +1,6 @@
 import type { HttpHelpers } from '@core/core/services';
 
+import type { PreparedPhoto } from '@/shared';
 import type { Photo } from '@/types/entities';
 
 /**
@@ -12,7 +13,7 @@ export type FormPoster = <R>(path: string, form: FormData) => Promise<R>;
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type PhotoMethods = {
   listPhotos: (id: string) => Promise<Photo[]>;
-  uploadPhoto: (id: string, photo: Blob, caption?: string) => Promise<Photo>;
+  uploadPhoto: (id: string, photo: PreparedPhoto, caption?: string) => Promise<Photo>;
   removePhoto: (id: string, photoId: string) => Promise<void>;
 };
 
@@ -26,7 +27,10 @@ export function createPhotoMethods(
     listPhotos: (id) => http.get<Photo[]>(`${basePath}/${id}/photos`),
     uploadPhoto: (id, photo, caption) => {
       const form = new FormData();
-      form.append('file', photo, 'photo');
+      form.append('file', photo.photo, 'photo');
+      if (photo.thumbnail) {
+        form.append('thumbnail', photo.thumbnail, 'thumbnail');
+      }
       if (caption) {
         form.append('caption', caption);
       }

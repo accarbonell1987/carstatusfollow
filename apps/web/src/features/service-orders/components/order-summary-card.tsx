@@ -5,7 +5,7 @@ import { describeVehicle, type ServiceOrder } from '../service-orders.types';
 
 import { OrderStatusBadge } from './order-status-badge';
 
-import { WhatsAppButton } from '@/shared/components';
+import { VehicleThumbnail, WhatsAppButton } from '@/shared/components';
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', {
   day: 'numeric',
@@ -18,13 +18,20 @@ const numberFormat = new Intl.NumberFormat('es-AR');
 
 interface OrderSummaryCardProps {
   order: ServiceOrder;
+  /** The vehicle's cover link, when it has one. */
+  coverUrl?: string | undefined;
   /** What to tell the customer about the order; the button opens WhatsApp with it. */
   customerMessage: string;
   /** Opens the customer's portal link to copy or send. */
   onSharePortal?: (() => void) | undefined;
 }
 
-export function OrderSummaryCard({ order, customerMessage, onSharePortal }: OrderSummaryCardProps) {
+export function OrderSummaryCard({
+  order,
+  coverUrl,
+  customerMessage,
+  onSharePortal,
+}: OrderSummaryCardProps) {
   const facts = [
     { label: 'Vehículo', value: describeVehicle(order.vehicle) },
     {
@@ -51,8 +58,11 @@ export function OrderSummaryCard({ order, customerMessage, onSharePortal }: Orde
       {/* On a phone the buttons go under the title instead of squeezing next to it. */}
       <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <CardTitle className="text-2xl">Orden #{order.number}</CardTitle>
-          <OrderStatusBadge status={order.status} />
+          <VehicleThumbnail url={coverUrl} size="lg" />
+          <div className="flex flex-wrap items-center gap-3">
+            <CardTitle className="text-2xl">Orden #{order.number}</CardTitle>
+            <OrderStatusBadge status={order.status} />
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {onSharePortal ? (

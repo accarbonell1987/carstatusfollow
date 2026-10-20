@@ -8,7 +8,7 @@ import {
   DialogFooter,
   DialogTitle,
 } from '@core/ui';
-import { Trash2Icon } from 'lucide-react';
+import { StarIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 
 import type { Photo } from '@/types/entities';
@@ -21,6 +21,9 @@ interface PhotoViewerDialogProps {
   isRemoving: boolean;
   onRemove: (photo: Photo) => void;
   onClose: () => void;
+  /** Vehicle photos only: makes the photo the vehicle's cover. */
+  onSetCover?: ((photo: Photo) => void) | undefined;
+  isSettingCover?: boolean | undefined;
 }
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short' });
@@ -33,8 +36,11 @@ export function PhotoViewerDialog({
   isRemoving,
   onRemove,
   onClose,
+  onSetCover,
+  isSettingCover = false,
 }: PhotoViewerDialogProps) {
   const [isConfirming, setIsConfirming] = useState(false);
+  const canSetCover = onSetCover !== undefined && photo !== null && !photo.isCover;
 
   return (
     <Dialog
@@ -59,9 +65,27 @@ export function PhotoViewerDialog({
             className="max-h-[70vh] w-full rounded-md object-contain"
           />
         ) : null}
-        {canRemove && photo ? (
+        {photo?.isCover && onSetCover ? (
+          <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
+            <StarIcon className="fill-primary text-primary size-4" />
+            Es la portada: la que se ve en las listas y en el portal del cliente.
+          </p>
+        ) : null}
+        {(canRemove || canSetCover) && photo ? (
           <DialogFooter className="items-center gap-2">
-            {isConfirming ? (
+            {canSetCover && !isConfirming ? (
+              <Button
+                variant="outline"
+                disabled={isSettingCover}
+                onClick={() => {
+                  onSetCover(photo);
+                }}
+              >
+                <StarIcon />
+                Usar como portada
+              </Button>
+            ) : null}
+            {!canRemove ? null : isConfirming ? (
               <>
                 <span className="text-sm">¿Borrar esta foto? No se puede deshacer.</span>
                 <Button

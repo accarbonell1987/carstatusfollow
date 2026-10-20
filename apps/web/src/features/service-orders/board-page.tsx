@@ -8,11 +8,15 @@ import { OrderBoardColumn, OrdersViewSwitch } from './components';
 import { useOrderBoard } from './hooks';
 
 import { useOpenRepairStageLinks } from '@/hooks/use-repair-links';
+import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 
 /** Open work by status, so the shop sees at a glance what is waiting and what is done. */
 export function ServiceOrderBoardPage() {
   const { columns, isLoading, loadError, movingId, moveOrder, reload } = useOrderBoard();
   const stageLinks = useOpenRepairStageLinks();
+  const covers = useVehicleCovers(
+    columns.flatMap((column) => column.orders.map((order) => order.vehicle.id))
+  );
   // One clock per visit: every card's "Hace N días" agrees with its neighbors.
   const [now] = useState(() => new Date());
 
@@ -58,6 +62,7 @@ export function ServiceOrderBoardPage() {
             <OrderBoardColumn
               key={column.status}
               column={column}
+              covers={covers}
               now={now}
               movingId={movingId}
               stageLinks={stageLinks}

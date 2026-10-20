@@ -6,7 +6,7 @@ export { useMediaQuery } from './use-media-query';
 export type { IllustrationName } from './illustrations';
 export { getErrorMessage } from './error-messages';
 export { routes } from './routes';
-export { shrinkLogo, shrinkPhoto } from './image';
+export { preparePhoto, shrinkLogo, shrinkPhoto, type PreparedPhoto } from './image';
 export { usageUnitLabels, usageUnitShortLabels, vehicleTypeLabels } from './vehicles';
 export { toWhatsAppNumber, whatsAppLink } from './whatsapp';
 export { saveFile } from './download';

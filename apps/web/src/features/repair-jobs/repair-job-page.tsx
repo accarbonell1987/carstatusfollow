@@ -40,6 +40,7 @@ import { usePlan } from '@/hooks/use-plan';
 import { usePortalLink } from '@/hooks/use-portal-link';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 import { parseOdometer, routes, todayCalendarDate, toShopTimelineStage } from '@/shared';
 import {
   DeleteConfirmationDialog,
@@ -72,6 +73,7 @@ export function RepairJobPage() {
   const currency = profile.shop.currency;
   const repair = useRepairJob(id);
   const { job, loadError, isSaving } = repair;
+  const covers = useVehicleCovers(job ? [job.vehicle.id] : []);
   const dialogs = useRepairDialogs();
   const { canWriteRecords, canDeleteRecords } = usePermissions();
   const portalLink = usePortalLink();
@@ -192,6 +194,7 @@ export function RepairJobPage() {
       {backLink}
       <RepairJobHeader
         job={job}
+        coverUrl={covers[job.vehicle.id]}
         now={now}
         customerMessage={describeRepairForCustomer(job, profile.shop.name)}
         isSaving={isSaving}

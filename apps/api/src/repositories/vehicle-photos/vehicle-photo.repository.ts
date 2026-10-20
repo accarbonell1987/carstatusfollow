@@ -9,6 +9,10 @@ export interface VehiclePhotoRepository {
   /** Oldest first, the order they were taken in. */
   listForVehicle(shopId: string, vehicleId: string): Promise<VehiclePhoto[]>;
   countForVehicle(shopId: string, vehicleId: string): Promise<number>;
+  /** The photos of several vehicles at once, each vehicle's oldest first. */
+  listForVehicles(shopId: string, vehicleIds: string[]): Promise<VehiclePhoto[]>;
+  /** Marks the photo as the vehicle's cover and unmarks the rest; false when it is not there. */
+  setCover(shopId: string, vehicleId: string, id: string): Promise<boolean>;
   create(shopId: string, photo: NewVehiclePhoto): Promise<VehiclePhoto>;
   /**
    * Removes the photo unless the vehicle would be left with fewer than `minimum`. The count

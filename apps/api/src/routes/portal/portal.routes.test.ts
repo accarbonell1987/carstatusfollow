@@ -118,6 +118,9 @@ describe('customer portal routes', () => {
         },
       ],
     });
+    const [vehicle] = (overview.body.data as { vehicles: { coverPhotoUrl: string | null }[] })
+      .vehicles;
+    expect(vehicle?.coverPhotoUrl).toContain(`/vehicles/${vehicleId}/`);
     expect(detail.body.data).toMatchObject({
       repairs: [
         {

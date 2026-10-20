@@ -412,6 +412,8 @@ export interface Photo {
   contentType: string;
   sizeBytes: number;
   caption: string | null;
+  /** The vehicle's cover, shown in lists and in the portal; always false for order photos. */
+  isCover: boolean;
   /** Signed link that expires; reload the list to get fresh ones. */
   url: string;
   createdAt: string;
@@ -545,6 +547,8 @@ export interface PortalVehicle {
   plate: string | null;
   usageUnit: UsageUnit;
   currentOdometer: number;
+  /** Short-lived link to the vehicle's cover photo; null when it has none. */
+  coverPhotoUrl: string | null;
   /** The visit in progress, or one finished and waiting to be picked up. */
   currentOrder: Pick<PortalOrder, 'id' | 'number' | 'status' | 'openedAt'> | null;
   /** A long repair still in the shop, active or on hold. */

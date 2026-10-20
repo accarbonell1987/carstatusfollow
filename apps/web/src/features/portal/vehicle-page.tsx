@@ -13,6 +13,7 @@ import {
   RequestAppointmentDialog,
   ShopContactCard,
   UpcomingServicesCard,
+  VehicleHeroCard,
   type AppointmentFormData,
 } from './components';
 import {
@@ -23,7 +24,6 @@ import {
 } from './hooks';
 import { APPOINTMENTS_SHOWN } from './portal.constants';
 import {
-  formatOdometer,
   splitOrders,
   splitRepairs,
   stageLabelsOf,
@@ -35,7 +35,7 @@ import {
 
 import { usePortalSession } from '@/hooks/use-portal-session';
 import { routes, todayCalendarDate } from '@/shared';
-import { EmptyState, PhotosCard, PhotoViewerDialog } from '@/shared/components';
+import { EmptyState, PhotoViewerDialog } from '@/shared/components';
 
 /**
  * One vehicle: the repair or visit in progress, the services coming up and what was done
@@ -48,6 +48,7 @@ export function PortalVehiclePage() {
   const orderPhotos = usePortalOrderPhotos();
   const vehiclePhotos = usePortalVehiclePhotos(id);
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
+  const [isShowingAllPhotos, setIsShowingAllPhotos] = useState(false);
   const appointments = usePortalAppointments();
   // One "now" per visit, so every row agrees on what can still be cancelled.
   const [now] = useState(() => new Date());
@@ -134,27 +135,13 @@ export function PortalVehiclePage() {
   return (
     <>
       {backLink}
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-semibold">
-          {vehicle.make} {vehicle.model}
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          {[
-            vehicle.plate,
-            vehicle.year === null ? null : String(vehicle.year),
-            vehicle.currentOdometer > 0
-              ? formatOdometer(vehicle.currentOdometer, vehicle.usageUnit)
-              : null,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
-      </div>
-      <PhotosCard
+      <VehicleHeroCard
+        vehicle={vehicle}
         photos={vehiclePhotos.photos}
-        loadError={vehiclePhotos.loadError}
-        pendingUploads={0}
-        emptyMessage="El taller todavía no cargó fotos de este vehículo."
+        isShowingAll={isShowingAllPhotos}
+        onShowAll={() => {
+          setIsShowingAllPhotos(true);
+        }}
         onOpen={setViewedPhoto}
       />
       {appointments.earliestDate ? (

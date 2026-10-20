@@ -12,6 +12,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { usePlan } from '@/hooks/use-plan';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStickerDownload } from '@/hooks/use-sticker-download';
+import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 import {
   CrudPageLayout,
   DeleteConfirmationDialog,
@@ -29,6 +30,7 @@ const toOwnerOption = (customer: Customer) => ({
 
 export function VehiclesPage() {
   const { state, loadError, actions, save, remove, isSaving } = useVehicles();
+  const covers = useVehicleCovers(state.items.map((vehicle) => vehicle.id));
   const { canWriteRecords, canDeleteRecords } = usePermissions();
   const { hasPortal } = usePlan();
   const history = useHistoryDownload();
@@ -89,6 +91,7 @@ export function VehiclesPage() {
       >
         <VehiclesTable
           vehicles={state.items}
+          covers={covers}
           isLoading={state.loading}
           isFiltered={state.search.trim() !== ''}
           onEdit={canWriteRecords ? actions.openEdit : undefined}

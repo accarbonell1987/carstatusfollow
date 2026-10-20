@@ -18,7 +18,7 @@ import {
   repairStatusLabels,
   repairStatusTones,
 } from '@/shared';
-import { RepairProgress, StatusBadge, WhatsAppButton } from '@/shared/components';
+import { RepairProgress, StatusBadge, VehicleThumbnail, WhatsAppButton } from '@/shared/components';
 
 const startFormat = new Intl.DateTimeFormat('es-AR', {
   day: 'numeric',
@@ -28,6 +28,8 @@ const startFormat = new Intl.DateTimeFormat('es-AR', {
 
 interface RepairJobHeaderProps {
   job: RepairJob;
+  /** The vehicle's cover link, when it has one. */
+  coverUrl?: string | undefined;
   now: Date;
   /** What to tell the customer about the repair; the button opens WhatsApp with it. */
   customerMessage: string;
@@ -46,6 +48,7 @@ interface RepairJobHeaderProps {
 /** The top of a repair: what it is, for whom, how far along, and what can be done with it. */
 export function RepairJobHeader({
   job,
+  coverUrl,
   now,
   customerMessage,
   isSaving,
@@ -85,19 +88,22 @@ export function RepairJobHeader({
             {repairStatusLabels[job.status]}
           </StatusBadge>
         </div>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl leading-none font-bold tracking-tight uppercase sm:text-3xl">
-            {describeRepairVehicle(job.vehicle)}
-          </h1>
-          <p className="text-lg font-medium">{job.title}</p>
-          <p className="text-muted-foreground text-sm">
-            {job.customer.name}
-            {job.customer.phone ? ` · ${job.customer.phone}` : ''}
-            {job.estimatedEndDate
-              ? ` · Entrega estimada: ${formatCalendarDate(job.estimatedEndDate)}`
-              : ''}
-          </p>
-          {job.summary ? <p className="mt-2 max-w-3xl text-sm">{job.summary}</p> : null}
+        <div className="flex items-start gap-4">
+          <VehicleThumbnail url={coverUrl} size="lg" className="hidden sm:flex" />
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl leading-none font-bold tracking-tight uppercase sm:text-3xl">
+              {describeRepairVehicle(job.vehicle)}
+            </h1>
+            <p className="text-lg font-medium">{job.title}</p>
+            <p className="text-muted-foreground text-sm">
+              {job.customer.name}
+              {job.customer.phone ? ` · ${job.customer.phone}` : ''}
+              {job.estimatedEndDate
+                ? ` · Entrega estimada: ${formatCalendarDate(job.estimatedEndDate)}`
+                : ''}
+            </p>
+            {job.summary ? <p className="mt-2 max-w-3xl text-sm">{job.summary}</p> : null}
+          </div>
         </div>
         {job.status === 'on_hold' && job.holdReason ? (
           <Alert className="border-warning/50 bg-warning/10">

@@ -93,6 +93,18 @@ export function VehiclePage() {
         onClose={() => {
           setViewedPhoto(null);
         }}
+        onSetCover={
+          canWriteRecords
+            ? (photo) => {
+                void photos.setCover(photo).then((isSet) => {
+                  if (isSet) {
+                    setViewedPhoto(null);
+                  }
+                });
+              }
+            : undefined
+        }
+        isSettingCover={photos.isSettingCover}
       />
     </div>
   );

@@ -4,14 +4,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import type { PhotoMethods } from '@/services';
-import { getErrorMessage, shrinkPhoto } from '@/shared';
+import { getErrorMessage, preparePhoto } from '@/shared';
 import type { Photo } from '@/types/entities';
 
 /**
  * The photos of one order or one vehicle: loading, uploading several at once and removing
- * one. Takes the domain service itself, since both share the same photo calls.
+ * one. Takes the domain service itself, since both share the same photo calls. Vehicle
+ * photos also send a thumbnail, which lists show.
  */
-export function usePhotoGallery(service: PhotoMethods, ownerId: string) {
+export function usePhotoGallery(service: PhotoMethods, ownerId: string, hasThumbnails = false) {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -38,7 +39,7 @@ export function usePhotoGallery(service: PhotoMethods, ownerId: string) {
     let failures = 0;
     for (const file of files) {
       try {
-        const photo = await service.uploadPhoto(ownerId, await shrinkPhoto(file));
+        const photo = await service.uploadPhoto(ownerId, await preparePhoto(file, hasThumbnails));
         setPhotos((current) => [...current, photo]);
       } catch (error) {
         failures += 1;
@@ -69,5 +70,15 @@ export function usePhotoGallery(service: PhotoMethods, ownerId: string) {
     }
   };
 
-  return { photos, isLoaded, loadError, pendingUploads, removingId, upload, remove, reload: load };
+  return {
+    photos,
+    setPhotos,
+    isLoaded,
+    loadError,
+    pendingUploads,
+    removingId,
+    upload,
+    remove,
+    reload: load,
+  };
 }
