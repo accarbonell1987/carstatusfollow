@@ -4,6 +4,7 @@ import { ServiceError } from '@core/core/errors';
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
+import { analytics } from '@/lib/analytics';
 import { portalTokenStorage } from '@/lib/services';
 import { getErrorMessage } from '@/shared';
 import type { PortalOverview } from '@/types/entities';
@@ -45,6 +46,7 @@ export function PortalSessionProvider({ children, renderError }: PortalSessionPr
         if (isCurrent) {
           setFailure(null);
           setOverview(loaded);
+          analytics.startPortal();
         }
       } catch (error) {
         if (!isCurrent) {

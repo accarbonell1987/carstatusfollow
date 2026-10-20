@@ -4,6 +4,7 @@ import { ServiceError } from '@core/core/errors';
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
+import { analytics } from '@/lib/analytics';
 import { HUB_ORIGIN, hubSession } from '@/lib/api';
 import { getErrorMessage } from '@/shared';
 import type { StaffProfile } from '@/types/entities';
@@ -38,6 +39,12 @@ export function StaffSessionProvider({ children }: { children: React.ReactNode }
         const loadedProfile = await session.getProfile();
         if (isCurrent) {
           setProfile(loadedProfile);
+          analytics.identifyStaff({
+            userId: loadedProfile.user.id,
+            shopId: loadedProfile.shop.id,
+            role: loadedProfile.role,
+            modules: loadedProfile.modules,
+          });
         }
       } catch (error) {
         if (!isCurrent) {

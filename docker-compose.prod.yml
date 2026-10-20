@@ -121,6 +121,8 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         APP_VERSION: ${APP_VERSION:-dev}
+        NEXT_PUBLIC_POSTHOG_KEY: ${POSTHOG_KEY:-}
+        NEXT_PUBLIC_POSTHOG_HOST: ${POSTHOG_HOST:-https://eu.i.posthog.com}
     image: carstatus-web
     depends_on:
       - api

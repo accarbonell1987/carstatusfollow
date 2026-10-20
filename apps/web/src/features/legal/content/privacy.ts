@@ -73,6 +73,11 @@ export const privacyDocument: LegalDocument = {
               description:
                 'Las sesiones abiertas y los links de acceso al portal, para saber quién entró y cerrar el acceso cuando corresponde.',
             },
+            {
+              term: 'De uso',
+              description:
+                'Qué días entró cada persona y por qué camino llegó el cliente al portal (un email, un link del taller o el QR), y qué pantallas y botones se usan. Se guardan con un número interno, sin nombres, emails ni patentes.',
+            },
           ],
         },
         {
@@ -92,6 +97,7 @@ export const privacyDocument: LegalDocument = {
             'Mostrarle a cada cliente, en el portal, sus vehículos, sus visitas, sus fotos y sus turnos.',
             'Mandar por email el link para entrar al portal, los avisos de cómo va el vehículo (solo si el cliente acepta avisos) y la respuesta a un turno pedido.',
             'Avisarle al taller qué vehículos tienen un mantenimiento próximo o vencido.',
+            'Medir cuánto y cómo se usa CarStatus, para mejorarlo y para saber qué partes le sirven a cada taller.',
           ],
         },
         {
@@ -147,6 +153,11 @@ export const privacyDocument: LegalDocument = {
               term: 'WhatsApp',
               description:
                 'Los botones de WhatsApp abren tu propia app; lo que mandes desde ahí queda sujeto a las reglas de WhatsApp.',
+            },
+            {
+              term: 'PostHog (analítica de uso)',
+              description:
+                'Recibe qué pantallas se abren y qué botones se tocan, con los textos de la pantalla tapados. Al personal lo identifica con un número interno y al cliente no lo identifica. No graba la pantalla.',
             },
           ],
         },

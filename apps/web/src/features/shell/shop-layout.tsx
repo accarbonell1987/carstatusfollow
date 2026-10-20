@@ -10,6 +10,7 @@ import { getActiveHref, getMissingModule, getVisibleGroups } from './shell.types
 import { useGlobalSearch } from '@/hooks/use-global-search';
 import { usePendingAppointments } from '@/hooks/use-pending-appointments';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { analytics } from '@/lib/analytics';
 import { HUB_ORIGIN } from '@/lib/api';
 import { HubThemeSync } from '@/providers/hub-theme-sync';
 import { PendingAppointmentsProvider } from '@/providers/pending-appointments-provider';
@@ -42,6 +43,13 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   });
   // A screen outside the plan never mounts, so its data is never asked for.
   const missingModule = getMissingModule(navigationGroups, pathname, profile.modules);
+
+  // A shop that keeps reaching screens outside its plan is a shop that may want a bigger one.
+  useEffect(() => {
+    if (missingModule) {
+      analytics.track('plan_upgrade_seen', { module: missingModule });
+    }
+  }, [missingModule]);
 
   // Ctrl+K (Cmd+K on a Mac) opens the search from any screen.
   useEffect(() => {

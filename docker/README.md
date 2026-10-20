@@ -178,6 +178,12 @@ servidor de producción con `main`), `DEPLOY_BRANCH=main sh docker/deploy-local.
 Para una urgencia desde un commit que no es la punta de la rama,
 `ALLOW_ANY_COMMIT=1 sh docker/deploy-local.sh` (no mueve el tag de rama de las imágenes).
 
+**Analítica de producto (PostHog).** La web la trae apagada. Para prenderla, creá un proyecto en
+PostHog (región EU) y publicá con su clave de proyecto, que es pública por diseño:
+`POSTHOG_KEY=phc_... sh docker/deploy-local.sh`. Con el workflow, cargala como variable
+`POSTHOG_KEY` del repo (_Settings → Secrets and variables → Actions → Variables_). Va dentro de
+la imagen de la web, así que cambiarla pide un deploy nuevo.
+
 Hace lo mismo que el workflow: numera el deploy y empuja su tag git (si la compilación falla,
 lo borra), arma las dos imágenes para x86-64 (en una Mac con Apple Silicon
 tarda más, porque compila para otra arquitectura), las sube a GitHub y corre `deploy.sh` en el
