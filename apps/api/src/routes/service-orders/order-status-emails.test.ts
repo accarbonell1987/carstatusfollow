@@ -56,6 +56,25 @@ describe('order status emails', () => {
     expect(finished?.text).toContain('https://portal.test/portal/link/');
   });
 
+  it('shows the drawing of each status, served by the web', async () => {
+    const moveTo = await openOrder({ email: 'ana@example.com' });
+
+    await moveTo('in_progress');
+    await moveTo('waiting_parts');
+    await moveTo('in_progress');
+    await moveTo('finished');
+
+    const scenes = testApp.mailer.sent.map(
+      (mail) => /<img src="([^"]+\.gif)"/.exec(mail.html)?.[1]
+    );
+    expect(scenes).toEqual([
+      'https://portal.test/mail/in-repair.gif',
+      'https://portal.test/mail/waiting-parts.gif',
+      'https://portal.test/mail/in-repair.gif',
+      'https://portal.test/mail/ready.gif',
+    ]);
+  });
+
   it("heads the email with the shop's logo and signs it with its contact details", async () => {
     await owner('PUT', '/api/shop', {
       name: 'CBEN Service',
@@ -76,7 +95,7 @@ describe('order status emails', () => {
 
     const [withoutLogo, withLogo] = testApp.mailer.sent;
     const { logoUrl } = logo.body.data as { logoUrl: string };
-    expect(withoutLogo?.html).not.toContain('<img');
+    expect(withoutLogo?.html).not.toContain('alt="Taller shop-1"');
     expect(withoutLogo?.html).toContain('Taller shop-1');
     expect(withLogo?.html).toContain(`<img src="${logoUrl}" alt="Taller shop-1"`);
     expect(withLogo?.text).toContain(

@@ -51,3 +51,13 @@ without the crop the drawing shrinks to a corner of the card. Crop a replacement
 `dotlottie-player.wasm` is the player runtime copied from `@lottiefiles/dotlottie-web` (see
 `kpi-scene.tsx`), so the app never loads it from a CDN. Copy it again when that package is
 upgraded.
+
+## Emails
+
+`public/mail/*.gif` are these animations rendered for the customer emails (email clients play
+neither Lottie nor SVG): `portal-link` from `pending-requests`, `in-repair` from `car-repair`,
+`waiting-parts` from `car-waiting`, `ready` from `car-ready` and `appointment` from
+`today-appointments`. 240 × 192 on white, about 7 frames a second, 32 colors, under 110 KB.
+The API links them from the web's address (`apps/api/src/mail/messages.ts`), so they must stay
+public. Render a replacement with the same settings, and check its first frame: Outlook on the
+desktop shows only that one.
