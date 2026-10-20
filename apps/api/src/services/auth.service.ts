@@ -1,5 +1,6 @@
 import type { AuthContext, IamClaims, IamIdentity, Profile } from '../domain/auth.js';
 import { getRoleFromClaims } from '../domain/auth.js';
+import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
 import { EntitlementRequiredError, UnauthorizedError } from '../errors.js';
 import type { AuthRepository } from '../repositories/auth/index.js';
 
@@ -8,8 +9,11 @@ export interface AuthServiceOptions {
   getIdentity: (token: string) => Promise<IamIdentity | null>;
   /** Runs once per shop created on first sign-in: the suggested starter catalog. */
   onShopCreated?: ((shopId: string) => Promise<unknown>) | undefined;
-  /** Whether the tenant holds CarStatus (plan, trial or grant). Omitted: no check. */
-  isEntitled?: ((tenantId: string) => Promise<boolean>) | undefined;
+  /**
+   * The CarStatus modules the tenant holds (plan, trial or grant); none means no access.
+   * Omitted: no check, every module.
+   */
+  getModules?: ((tenantId: string) => Promise<PlanModule[]>) | undefined;
 }
 
 /**
@@ -31,7 +35,10 @@ export class AuthService {
     if (!claims) {
       return null;
     }
-    if (this.options.isEntitled && !(await this.options.isEntitled(claims.tenantId))) {
+    const modules = this.options.getModules
+      ? await this.options.getModules(claims.tenantId)
+      : [...PLAN_MODULES];
+    if (modules.length === 0) {
       throw new EntitlementRequiredError();
     }
     const role = getRoleFromClaims(claims);
@@ -40,7 +47,13 @@ export class AuthService {
       if (member.role !== role) {
         await this.repository.setRole(member.userId, member.shopId, role);
       }
-      return { sessionId: claims.tokenId, userId: member.userId, shopId: member.shopId, role };
+      return {
+        sessionId: claims.tokenId,
+        userId: member.userId,
+        shopId: member.shopId,
+        role,
+        modules,
+      };
     }
     const identity = await this.options.getIdentity(accessToken);
     if (!identity) {
@@ -63,6 +76,7 @@ export class AuthService {
       userId: provisioned.userId,
       shopId: provisioned.shopId,
       role,
+      modules,
     };
   }
 
@@ -83,6 +97,6 @@ export class AuthService {
     if (!profile) {
       throw new UnauthorizedError();
     }
-    return profile;
+    return { ...profile, modules: context.modules };
   }
 }

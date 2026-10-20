@@ -17,6 +17,10 @@ export const appointmentsTopic: HelpTopic = {
       title: 'Cómo pide turno el cliente',
       blocks: [
         {
+          kind: 'tip',
+          text: 'Los turnos vienen con el portal del cliente, en los planes **Taller** y **Pro** de CarStatus. Con el plan Básico, la sección no aparece en el menú.',
+        },
+        {
           kind: 'paragraph',
           text: 'El cliente pide turno desde el portal, entrando a su vehículo: con el botón **Pedir turno** o desde un service de **Próximos services**.',
         },

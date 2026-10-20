@@ -1,3 +1,5 @@
+import type { PlanModule } from './plan.js';
+
 /** Roles a user can hold inside a shop. Mirrors the MembershipRole enum in the schema. */
 export type MembershipRole = 'owner' | 'front_desk' | 'mechanic';
 
@@ -51,12 +53,19 @@ export interface AuthContext {
   userId: string;
   shopId: string;
   role: MembershipRole;
+  /** What the tenant's plan includes, read with the token so each route can check it. */
+  modules: PlanModule[];
 }
 
-export interface Profile {
+/** The user and shop as stored locally; the session adds the plan's modules. */
+export interface StoredProfile {
   user: { id: string; email: string; name: string };
   shop: { id: string; name: string; slug: string; currency: string; logoUrl: string | null };
   role: MembershipRole;
+}
+
+export interface Profile extends StoredProfile {
+  modules: PlanModule[];
 }
 
 /**

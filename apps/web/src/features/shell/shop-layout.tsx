@@ -3,13 +3,14 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { GlobalSearchDialog, ShopHeader } from './components';
+import { GlobalSearchDialog, PlanUpgradeNotice, ShopHeader } from './components';
 import { navigationGroups } from './shell.constants';
-import { getActiveHref, getVisibleGroups } from './shell.types';
+import { getActiveHref, getMissingModule, getVisibleGroups } from './shell.types';
 
 import { useGlobalSearch } from '@/hooks/use-global-search';
 import { usePendingAppointments } from '@/hooks/use-pending-appointments';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { HUB_ORIGIN } from '@/lib/api';
 import { HubThemeSync } from '@/providers/hub-theme-sync';
 import { PendingAppointmentsProvider } from '@/providers/pending-appointments-provider';
 import { StaffSessionProvider } from '@/providers/staff-session-provider';
@@ -37,7 +38,10 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   const pendingAppointments = usePendingAppointments();
   const groups = getVisibleGroups(navigationGroups, {
     badges: { [routes.appointments]: pendingAppointments.count },
+    modules: profile.modules,
   });
+  // A screen outside the plan never mounts, so its data is never asked for.
+  const missingModule = getMissingModule(navigationGroups, pathname, profile.modules);
 
   // Ctrl+K (Cmd+K on a Mac) opens the search from any screen.
   useEffect(() => {
@@ -95,7 +99,16 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
         }}
       />
       {/* The main area grows, so the footer sits at the bottom even on a short screen. */}
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        {missingModule ? (
+          <PlanUpgradeNotice
+            module={missingModule}
+            changePlanHref={profile.role === 'owner' ? `${HUB_ORIGIN}/settings/billing` : undefined}
+          />
+        ) : (
+          children
+        )}
+      </main>
       <SiteFooter />
     </div>
   );

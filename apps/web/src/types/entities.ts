@@ -10,6 +10,12 @@
 export type StaffRole = 'owner' | 'front_desk' | 'mechanic';
 
 /**
+ * A part of CarStatus the organization's plan in Corehub includes. `workshop` is the base
+ * every plan has; the others are what the bigger plans add.
+ */
+export type PlanModule = 'workshop' | 'portal' | 'maintenance' | 'repairs';
+
+/**
  * The signed-in staff member, the shop they are working in and their role there.
  * Mirrors `GET /auth/me`.
  */
@@ -17,6 +23,8 @@ export interface StaffProfile {
   user: { id: string; email: string; name: string };
   shop: { id: string; name: string; slug: string; currency: string; logoUrl: string | null };
   role: StaffRole;
+  /** What the plan includes; screens outside it are hidden. */
+  modules: PlanModule[];
 }
 
 /**

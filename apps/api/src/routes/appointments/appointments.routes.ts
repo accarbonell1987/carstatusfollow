@@ -2,7 +2,12 @@ import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 
 import { createApiRouter } from '../../lib/create-api-router.js';
 import { errorResponse, IdParamSchema } from '../../lib/shared-schemas.js';
-import { requireAuth, requireRole, type AuthEnv } from '../../middleware/require-auth.js';
+import {
+  requireAuth,
+  requireModule,
+  requireRole,
+  type AuthEnv,
+} from '../../middleware/require-auth.js';
 import type { AppointmentService } from '../../services/appointment.service.js';
 import type { AuthService } from '../../services/auth.service.js';
 
@@ -88,6 +93,7 @@ export function createAppointmentRoutes(
   const routes = createApiRouter<AuthEnv>();
 
   routes.use('*', requireAuth(authService));
+  routes.use('*', requireModule('portal'));
 
   routes.openapi(listAppointments, async (c) => {
     const page = await appointmentService.list(c.get('auth').shopId, c.req.valid('query'));

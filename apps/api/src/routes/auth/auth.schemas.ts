@@ -1,6 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 const RoleSchema = z.enum(['owner', 'front_desk', 'mechanic']);
+const PlanModuleSchema = z.enum(['workshop', 'portal', 'maintenance', 'repairs']);
 
 export const ProfileResponseSchema = z
   .object({
@@ -15,6 +16,9 @@ export const ProfileResponseSchema = z
         logoUrl: z.string().nullable(),
       }),
       role: RoleSchema,
+      modules: z.array(PlanModuleSchema).openapi({
+        description: 'What the plan includes; the web hides what is not here',
+      }),
     }),
   })
   .openapi('ProfileResponse');

@@ -20,6 +20,10 @@ export const repairsTopic: HelpTopic = {
       title: 'Qué es una reparación',
       blocks: [
         {
+          kind: 'tip',
+          text: 'Las reparaciones por etapas vienen con el plan **Pro** de CarStatus. Con otro plan, la sección no aparece en el menú.',
+        },
+        {
           kind: 'paragraph',
           text: 'Algunos trabajos llevan semanas y varios pasos: un motor con el cigüeñal fundido se desarma, se manda a rectificar, se arma y se prueba. Una **reparación** junta esos pasos como **etapas**, y cada etapa tiene su propia **orden** con sus trabajos y repuestos.',
         },

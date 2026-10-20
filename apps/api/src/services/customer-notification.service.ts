@@ -20,6 +20,8 @@ interface CustomerNotificationDependencies {
   repairJobs: Pick<RepairJobRepository, 'list'>;
   portal: Pick<PortalAccessService, 'shareLink'>;
   mailer: Mailer;
+  /** Customer emails come with the portal: they link to it. Omitted: always. */
+  isPortalEnabled?: ((shopId: string) => Promise<boolean>) | undefined;
 }
 
 /** Tells customers by email how their vehicle is doing, with a link to the portal. */
@@ -29,7 +31,7 @@ export class CustomerNotificationService {
   /** Only customers with an email who accepted notifications hear about it. */
   async orderStatusChanged(shopId: string, order: ServiceOrder): Promise<void> {
     const { status } = order;
-    if (!isNotifiedStatus(status)) {
+    if (!isNotifiedStatus(status) || !(await this.isPortalEnabled(shopId))) {
       return;
     }
     const { customers, shops, portal, mailer } = this.dependencies;
@@ -58,6 +60,10 @@ export class CustomerNotificationService {
     );
   }
 
+  private async isPortalEnabled(shopId: string): Promise<boolean> {
+    return (await this.dependencies.isPortalEnabled?.(shopId)) ?? true;
+  }
+
   /** The repair this order is a stage of, unless it was cancelled: then it is a plain order. */
   private async repairOf(shopId: string, orderId: string): Promise<RepairJob | null> {
     const page = await this.dependencies.repairJobs.list(shopId, {
@@ -80,6 +86,9 @@ export class CustomerNotificationService {
   async appointmentAnswered(shopId: string, appointment: Appointment): Promise<void> {
     const { status, customer } = appointment;
     if ((status !== 'confirmed' && status !== 'declined') || !customer.email) {
+      return;
+    }
+    if (!(await this.isPortalEnabled(shopId))) {
       return;
     }
     const { shops, portal, mailer } = this.dependencies;

@@ -81,6 +81,14 @@ export class ShopPrismaRepository implements ShopRepository {
     return shop?.logoKey ?? null;
   }
 
+  async findTenantId(shopId: string): Promise<string | null> {
+    const shop = await this.database.shop.findUnique({
+      where: { id: shopId },
+      select: { tenantId: true },
+    });
+    return shop?.tenantId ?? null;
+  }
+
   async setLogoKey(shopId: string, logoKey: string | null): Promise<ShopProfile | null> {
     const { count } = await this.database.shop.updateMany({
       where: { id: shopId },

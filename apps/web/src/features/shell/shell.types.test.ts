@@ -4,12 +4,15 @@ import { navigationGroups } from './shell.constants';
 import {
   getActiveHref,
   getGroupBadge,
+  getMissingModule,
   getVisibleGroups,
   isGroupActive,
   type NavigationGroup,
 } from './shell.types';
 
 import { routes } from '@/shared';
+
+const ALL_MODULES = ['workshop', 'portal', 'maintenance', 'repairs'] as const;
 
 const findGroup = (groups: NavigationGroup[], id: string): NavigationGroup => {
   const group = groups.find((candidate) => candidate.id === id);
@@ -22,19 +25,49 @@ const findGroup = (groups: NavigationGroup[], id: string): NavigationGroup => {
 describe('getVisibleGroups', () => {
   it('drops a group left with no items', () => {
     expect(
-      getVisibleGroups([{ id: 'admin', label: 'Administración', items: [] }], { badges: {} })
+      getVisibleGroups([{ id: 'admin', label: 'Administración', items: [] }], {
+        badges: {},
+        modules: ALL_MODULES,
+      })
     ).toEqual([]);
   });
 
   it('attaches badges to their items and sums them on the group', () => {
     const groups = getVisibleGroups(navigationGroups, {
       badges: { [routes.appointments]: 3 },
+      modules: ALL_MODULES,
     });
     const work = findGroup(groups, 'work');
 
     expect(work.items.find((item) => item.href === routes.appointments)?.badge).toBe(3);
     expect(getGroupBadge(work)).toBe(3);
     expect(getGroupBadge(findGroup(groups, 'catalog'))).toBe(0);
+  });
+
+  it('leaves out the sections the plan does not include', () => {
+    const work = findGroup(
+      getVisibleGroups(navigationGroups, { badges: {}, modules: ['workshop'] }),
+      'work'
+    );
+
+    expect(work.items.map((item) => item.href)).toEqual([routes.serviceOrders]);
+  });
+});
+
+describe('getMissingModule', () => {
+  it('names the module a screen outside the plan needs, deep links included', () => {
+    expect(getMissingModule(navigationGroups, routes.repairJob('r-1'), ['workshop'])).toBe(
+      'repairs'
+    );
+    expect(getMissingModule(navigationGroups, routes.maintenancePlans, ['workshop'])).toBe(
+      'maintenance'
+    );
+  });
+
+  it('is null for the base screens and for what the plan includes', () => {
+    expect(getMissingModule(navigationGroups, routes.vehicles, ['workshop'])).toBeNull();
+    expect(getMissingModule(navigationGroups, routes.appointments, ALL_MODULES)).toBeNull();
+    expect(getMissingModule(navigationGroups, '/account', ['workshop'])).toBeNull();
   });
 });
 

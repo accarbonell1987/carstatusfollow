@@ -3,21 +3,27 @@
 import { useEffect, useState } from 'react';
 
 import { useDomainServices } from './use-domain-services';
+import { usePlan } from './use-plan';
 
 import { toStageLinks, type RepairStageLink } from '@/shared';
 import type { RepairJob } from '@/types/entities';
 
 /**
  * How other screens point at repairs: the order page, the board and the vehicle page.
- * A failed read only hides the link; those screens work the same without it.
+ * A failed read only hides the link; those screens work the same without it. A plan
+ * without repairs has none to link, so nothing is asked.
  */
 
 /** The repair stage this order belongs to, or null when it is a loose order. */
 export function useOrderRepairStage(orderId: string): RepairStageLink | null {
   const { repairJobs } = useDomainServices();
+  const { hasRepairs } = usePlan();
   const [link, setLink] = useState<RepairStageLink | null>(null);
 
   useEffect(() => {
+    if (!hasRepairs) {
+      return undefined;
+    }
     let isCurrent = true;
     repairJobs
       .listBy({ serviceOrderId: orderId, pageSize: 1 })
@@ -32,7 +38,7 @@ export function useOrderRepairStage(orderId: string): RepairStageLink | null {
     return () => {
       isCurrent = false;
     };
-  }, [repairJobs, orderId]);
+  }, [repairJobs, orderId, hasRepairs]);
 
   return link;
 }
@@ -43,9 +49,13 @@ const OPEN_REPAIRS_READ = 100;
 /** Every order that is a stage of an open repair, keyed by order id. */
 export function useOpenRepairStageLinks(): ReadonlyMap<string, RepairStageLink> {
   const { repairJobs } = useDomainServices();
+  const { hasRepairs } = usePlan();
   const [links, setLinks] = useState<ReadonlyMap<string, RepairStageLink>>(() => new Map());
 
   useEffect(() => {
+    if (!hasRepairs) {
+      return undefined;
+    }
     let isCurrent = true;
     repairJobs
       .listBy({ status: 'open', pageSize: OPEN_REPAIRS_READ })
@@ -60,7 +70,7 @@ export function useOpenRepairStageLinks(): ReadonlyMap<string, RepairStageLink> 
     return () => {
       isCurrent = false;
     };
-  }, [repairJobs]);
+  }, [repairJobs, hasRepairs]);
 
   return links;
 }
@@ -68,11 +78,15 @@ export function useOpenRepairStageLinks(): ReadonlyMap<string, RepairStageLink> 
 /** The most recent repairs of a vehicle. */
 export function useVehicleRepairJobs(vehicleId: string, pageSize: number) {
   const { repairJobs } = useDomainServices();
+  const { hasRepairs } = usePlan();
   const [jobs, setJobs] = useState<RepairJob[]>([]);
   const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(hasRepairs);
 
   useEffect(() => {
+    if (!hasRepairs) {
+      return undefined;
+    }
     let isCurrent = true;
     repairJobs
       .listBy({ vehicleId, pageSize })
@@ -93,7 +107,7 @@ export function useVehicleRepairJobs(vehicleId: string, pageSize: number) {
     return () => {
       isCurrent = false;
     };
-  }, [repairJobs, vehicleId, pageSize]);
+  }, [repairJobs, vehicleId, pageSize, hasRepairs]);
 
   return { jobs, total, isLoading };
 }

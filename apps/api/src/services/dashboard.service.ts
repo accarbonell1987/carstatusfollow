@@ -9,6 +9,7 @@ import type {
 } from '../domain/dashboard.js';
 import { addDays, calendarDateIn, daysBetween } from '../domain/maintenance.js';
 import type { CalendarDate } from '../domain/maintenance.js';
+import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
 import { describeRepairJob } from '../domain/repair-job.js';
 import type { RepairJob } from '../domain/repair-job.js';
 import { NotFoundError } from '../errors.js';
@@ -104,8 +105,16 @@ export class DashboardService {
     private readonly now: () => Date = () => new Date()
   ) {}
 
-  /** The role decides which figures come back: money for the owner, none of the agenda for the mechanic. */
-  async getSummary(shopId: string, role: MembershipRole): Promise<DashboardSummary> {
+  /**
+   * The role decides which figures come back: money for the owner, none of the agenda for
+   * the mechanic. The plan decides the rest: turnos, reminders and repairs only when it
+   * includes them.
+   */
+  async getSummary(
+    shopId: string,
+    role: MembershipRole,
+    modules: readonly PlanModule[] = PLAN_MODULES
+  ): Promise<DashboardSummary> {
     const generatedAt = this.now();
     const shop = await this.shops.findProfile(shopId);
     if (!shop) {
@@ -119,17 +128,25 @@ export class DashboardService {
     const since = startOfDayIn(firstMonday, timezone);
     const isOwner = role === 'owner';
     const seesAgenda = role !== 'mechanic';
+    const hasAppointments = modules.includes('portal');
+    const hasMaintenance = modules.includes('maintenance');
+    const hasRepairs = modules.includes('repairs');
+    const noAppointments = Promise.resolve({ total: 0, data: [] });
     const [received, inProgress, waiting, finished, pending, agenda, activity, mix, visits, dues] =
       await Promise.all([
         this.repository.orders(shopId, 'received', 8, true),
         this.repository.orders(shopId, 'in_progress', 8, true),
         this.repository.orders(shopId, 'waiting_parts', 8, true),
         this.repository.orders(shopId, 'finished', 1),
-        this.repository.appointments(shopId, 'pending', start, end, 8),
-        this.repository.appointments(shopId, 'upcoming', start, end, 8),
+        hasAppointments
+          ? this.repository.appointments(shopId, 'pending', start, end, 8)
+          : noAppointments,
+        hasAppointments
+          ? this.repository.appointments(shopId, 'upcoming', start, end, 8)
+          : noAppointments,
         this.repository.orderActivity(shopId, since),
         isOwner ? this.repository.deliveredItemTotals(shopId, since) : null,
-        seesAgenda
+        seesAgenda && hasAppointments
           ? this.repository.confirmedVisits(
               shopId,
               start,
@@ -137,7 +154,9 @@ export class DashboardService {
             )
           : null,
         // ponytail: one page covers any real shop; paginate if a shop ever tracks thousands of reminders.
-        seesAgenda ? this.maintenance.list(shopId, { view: 'all', page: 1, pageSize: 5000 }) : null,
+        seesAgenda && hasMaintenance
+          ? this.maintenance.list(shopId, { view: 'all', page: 1, pageSize: 5000 })
+          : null,
       ]);
     const stats: DashboardStats = {
       ...buildOrderStats(activity, today, timezone, firstMonday, isOwner),
@@ -184,7 +203,7 @@ export class DashboardService {
     const byDeadline = (a: RepairJob, b: RepairJob) =>
       (a.estimatedEndDate ?? '').localeCompare(b.estimatedEndDate ?? '') ||
       a.id.localeCompare(b.id);
-    for await (const record of this.repository.openRepairs(shopId)) {
+    for await (const record of hasRepairs ? this.repository.openRepairs(shopId) : []) {
       const repair = describeRepairJob(record);
       if (repair.status !== 'active' && repair.status !== 'on_hold') {
         continue;

@@ -19,6 +19,10 @@ export const maintenanceTopic: HelpTopic = {
       title: 'Cómo funciona',
       blocks: [
         {
+          kind: 'tip',
+          text: 'El mantenimiento y los recordatorios vienen con los planes **Taller** y **Pro** de CarStatus. Con el plan Básico, la sección no aparece en el menú.',
+        },
+        {
           kind: 'steps',
           items: [
             'El dueño arma un **plan** por service: por ejemplo "Cambio de aceite, cada 10.000 km o cada 6 meses".',

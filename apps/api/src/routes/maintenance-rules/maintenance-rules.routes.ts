@@ -2,7 +2,12 @@ import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 
 import { createApiRouter } from '../../lib/create-api-router.js';
 import { DeletedResponseSchema, errorResponse, IdParamSchema } from '../../lib/shared-schemas.js';
-import { requireAuth, requireRole, type AuthEnv } from '../../middleware/require-auth.js';
+import {
+  requireAuth,
+  requireModule,
+  requireRole,
+  type AuthEnv,
+} from '../../middleware/require-auth.js';
 import type { AuthService } from '../../services/auth.service.js';
 import type { MaintenanceRuleService } from '../../services/maintenance-rule.service.js';
 
@@ -129,6 +134,7 @@ export function createMaintenanceRuleRoutes(
   const routes = createApiRouter<AuthEnv>();
 
   routes.use('*', requireAuth(authService));
+  routes.use('*', requireModule('maintenance'));
 
   routes.openapi(listRules, async (c) => {
     const rules = await ruleService.list(c.get('auth').shopId);

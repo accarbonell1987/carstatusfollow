@@ -10,6 +10,8 @@ const messagesByCode: Record<string, string> = {
   ENTITLEMENT_REQUIRED:
     'Tu organización no tiene CarStatus activo. Revisá el plan o el período de prueba en Corehub.',
   FORBIDDEN: 'Tu rol no permite hacer esto. Pedíselo al dueño del taller.',
+  MODULE_NOT_IN_PLAN:
+    'Esto no está incluido en el plan actual del taller. Consultalo directamente con el taller.',
   NOT_FOUND: 'No encontramos lo que buscabas. Puede que alguien lo haya borrado.',
   VALIDATION_ERROR: 'Revisá los datos ingresados.',
   CUSTOMER_HAS_VEHICLES:

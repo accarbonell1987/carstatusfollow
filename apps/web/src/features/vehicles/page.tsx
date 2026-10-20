@@ -9,6 +9,7 @@ import { useVehicles, useVehicleSuggestions } from './hooks';
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { useHistoryDownload } from '@/hooks/use-history-download';
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePlan } from '@/hooks/use-plan';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStickerDownload } from '@/hooks/use-sticker-download';
 import {
@@ -29,6 +30,7 @@ const toOwnerOption = (customer: Customer) => ({
 export function VehiclesPage() {
   const { state, loadError, actions, save, remove, isSaving } = useVehicles();
   const { canWriteRecords, canDeleteRecords } = usePermissions();
+  const { hasPortal } = usePlan();
   const history = useHistoryDownload();
   const sticker = useStickerDownload();
   const [isOwnerPickerOpen, setIsOwnerPickerOpen] = useState(false);
@@ -95,9 +97,13 @@ export function VehiclesPage() {
             void history.download(vehicle);
           }}
           downloadingId={history.downloadingId}
-          onDownloadSticker={(vehicle) => {
-            void sticker.download(vehicle);
-          }}
+          onDownloadSticker={
+            hasPortal
+              ? (vehicle) => {
+                  void sticker.download(vehicle);
+                }
+              : undefined
+          }
           downloadingStickerId={sticker.downloadingId}
         />
       </CrudPageLayout>

@@ -8,7 +8,12 @@ import {
   PageQuerySchema,
   toChanges,
 } from '../../lib/shared-schemas.js';
-import { requireAuth, requireRole, type AuthEnv } from '../../middleware/require-auth.js';
+import {
+  requireAuth,
+  requireModule,
+  requireRole,
+  type AuthEnv,
+} from '../../middleware/require-auth.js';
 import type { AuthService } from '../../services/auth.service.js';
 import type { RepairTemplateService } from '../../services/repair-template.service.js';
 
@@ -132,6 +137,7 @@ export function createRepairTemplateRoutes(
   const routes = createApiRouter<AuthEnv>();
 
   routes.use('*', requireAuth(authService));
+  routes.use('*', requireModule('repairs'));
 
   const list: Parameters<typeof routes.openapi<typeof listTemplates>>[1] = async (c) => {
     const page = await repairTemplateService.list(c.get('auth').shopId, c.req.valid('query'));

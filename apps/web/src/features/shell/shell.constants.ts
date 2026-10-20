@@ -30,9 +30,14 @@ export const navigationGroups: NavigationGroup[] = [
     label: 'Trabajo',
     items: [
       { href: routes.serviceOrders, label: 'Órdenes', icon: ClipboardListIcon },
-      { href: routes.repairJobs, label: 'Reparaciones', icon: HammerIcon },
-      { href: routes.appointments, label: 'Turnos', icon: CalendarCheckIcon },
-      { href: routes.maintenance, label: 'Mantenimiento', icon: CalendarClockIcon },
+      { href: routes.repairJobs, label: 'Reparaciones', icon: HammerIcon, module: 'repairs' },
+      { href: routes.appointments, label: 'Turnos', icon: CalendarCheckIcon, module: 'portal' },
+      {
+        href: routes.maintenance,
+        label: 'Mantenimiento',
+        icon: CalendarClockIcon,
+        module: 'maintenance',
+      },
     ],
   },
   {

@@ -42,7 +42,13 @@ const summary: DashboardSummary = {
 describe('operational dashboard', () => {
   it('shows exact counts, shop date and meaningful empty-list links', () => {
     const html = renderToStaticMarkup(
-      <DashboardOverview summary={summary} canWriteRecords={false} currency="PYG" />
+      <DashboardOverview
+        summary={summary}
+        canWriteRecords={false}
+        currency="PYG"
+        hasAppointments
+        hasRepairs
+      />
     );
     expect(html).toContain('America/Asuncion');
     expect(html).toContain('12');
@@ -50,6 +56,21 @@ describe('operational dashboard', () => {
     expect(html).toContain('No hay turnos confirmados para hoy');
     expect(html).toContain('href="/appointments"');
     expect(html).not.toContain('Nuevo cliente');
+  });
+
+  it('leaves turnos and repairs out on a plan without them', () => {
+    const html = renderToStaticMarkup(
+      <DashboardOverview
+        summary={summary}
+        canWriteRecords={false}
+        currency="PYG"
+        hasAppointments={false}
+        hasRepairs={false}
+      />
+    );
+    expect(html).not.toContain('Pedidos por responder');
+    expect(html).not.toContain('href="/appointments"');
+    expect(html).toContain('Órdenes abiertas');
   });
 
   it('uses shop-local appointment time, translated priorities and stage counts', () => {
@@ -95,7 +116,13 @@ describe('operational dashboard', () => {
       ],
     };
     const html = renderToStaticMarkup(
-      <DashboardOverview summary={populated} canWriteRecords={false} currency="PYG" />
+      <DashboardOverview
+        summary={populated}
+        canWriteRecords={false}
+        currency="PYG"
+        hasAppointments
+        hasRepairs
+      />
     );
     expect(html).toContain('09:30');
     expect(html).toContain('Reparación en pausa');
@@ -171,7 +198,13 @@ describe('operational dashboard', () => {
       ],
     };
     const html = renderToStaticMarkup(
-      <DashboardOverview summary={populated} canWriteRecords={false} currency="PYG" />
+      <DashboardOverview
+        summary={populated}
+        canWriteRecords={false}
+        currency="PYG"
+        hasAppointments
+        hasRepairs
+      />
     );
     expect(html).toContain('Abierta el 11/5/2026');
     expect(html).toContain('Solicitado el 11/5/2026');
@@ -188,7 +221,13 @@ describe('operational dashboard', () => {
 
   it('only shows creation navigation to staff allowed to write records', () => {
     const html = renderToStaticMarkup(
-      <DashboardOverview summary={summary} canWriteRecords currency="PYG" />
+      <DashboardOverview
+        summary={summary}
+        canWriteRecords
+        currency="PYG"
+        hasAppointments
+        hasRepairs
+      />
     );
     expect(html).toContain('Nuevo cliente');
     expect(html).toContain('href="/customers"');
