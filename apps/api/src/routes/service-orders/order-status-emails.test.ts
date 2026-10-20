@@ -84,6 +84,36 @@ describe('order status emails', () => {
     );
   });
 
+  // Every shop sends through the platform's mailbox, but in its own name, and replies go to it.
+  it('sends in the shop name and sends replies to the shop email', async () => {
+    await owner('PUT', '/api/shop', {
+      slogan: null,
+      address: null,
+      phone: null,
+      email: 'hola@cben.com.py',
+      website: null,
+      location: null,
+    });
+    const moveTo = await openOrder({ email: 'ana@example.com' });
+
+    await moveTo('in_progress');
+
+    expect(testApp.mailer.sent.at(-1)).toMatchObject({
+      senderName: 'Taller shop-1',
+      replyTo: 'hola@cben.com.py',
+    });
+  });
+
+  it('leaves replies to the platform when the shop has no contact email', async () => {
+    const moveTo = await openOrder({ email: 'ana@example.com' });
+
+    await moveTo('in_progress');
+
+    const sent = testApp.mailer.sent.at(-1);
+    expect(sent?.senderName).toBe('Taller shop-1');
+    expect(sent?.replyTo).toBeUndefined();
+  });
+
   it('stays quiet for customers without email or who opted out', async () => {
     const noEmail = await openOrder({});
     const optedOut = await openOrder({ email: 'beto@example.com', notifyOptIn: false }, 'AC456EF');

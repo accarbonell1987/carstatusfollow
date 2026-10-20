@@ -290,7 +290,14 @@ ${paragraphs.join('\n')}
 <p style="margin:0;color:#71717a;font-size:13px">${escapeHtml(footer)}</p>
 ${signatureHtml(shop)}
 </div></body></html>`;
-  return { to, subject, text, html };
+  return {
+    to,
+    subject,
+    text,
+    html,
+    senderName: shop.name,
+    replyTo: shop.email ?? undefined,
+  };
 }
 
 function escapeHtml(value: string): string {

@@ -23,7 +23,30 @@ export class SmtpMailer implements Mailer {
     });
   }
 
-  async send({ to, subject, text, html }: MailMessage): Promise<void> {
-    await this.transport.sendMail({ from: this.options.from, to, subject, text, html });
+  async send({ to, subject, text, html, senderName, replyTo }: MailMessage): Promise<void> {
+    await this.transport.sendMail({
+      from: toSender(this.options.from, senderName),
+      to,
+      subject,
+      text,
+      html,
+      ...(replyTo ? { replyTo } : {}),
+    });
   }
+}
+
+/**
+ * The platform's address (MAIL_FROM, "Name <address>" or a bare address) under the shop's
+ * name. Sending from the platform's own domain keeps SPF/DKIM valid; the name and the
+ * Reply-To are what make the email the shop's.
+ */
+export function toSender(
+  configuredFrom: string,
+  senderName: string | undefined
+): string | { name: string; address: string } {
+  if (!senderName) {
+    return configuredFrom;
+  }
+  const address = /<([^>]+)>/.exec(configuredFrom)?.[1] ?? configuredFrom.trim();
+  return { name: senderName, address };
 }
