@@ -9,6 +9,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 import type { PhotoStorage, StoredFile } from './photo-storage.js';
 
+const MAX_KEYS_PER_DELETE = 1000;
+
 export interface S3PhotoStorageOptions {
   /** Empty for AWS itself; the account URL for R2; http://localhost:9000 for MinIO. */
   endpoint: string | undefined;
@@ -87,15 +89,16 @@ export class S3PhotoStorage implements PhotoStorage {
     );
   }
 
+  // S3 takes up to 1000 keys per DeleteObjects; a shop reset can hand over more.
   async remove(keys: string[]): Promise<void> {
-    if (keys.length === 0) {
-      return;
+    for (let start = 0; start < keys.length; start += MAX_KEYS_PER_DELETE) {
+      const batch = keys.slice(start, start + MAX_KEYS_PER_DELETE);
+      await this.client.send(
+        new DeleteObjectsCommand({
+          Bucket: this.options.bucket,
+          Delete: { Objects: batch.map((key) => ({ Key: key })), Quiet: true },
+        })
+      );
     }
-    await this.client.send(
-      new DeleteObjectsCommand({
-        Bucket: this.options.bucket,
-        Delete: { Objects: keys.map((key) => ({ Key: key })), Quiet: true },
-      })
-    );
   }
 }

@@ -76,3 +76,8 @@ export {
 } from './portal.extensions';
 export { createAppointmentExtensions, type AppointmentExtensions } from './appointment.extensions';
 export { createRepairJobExtensions, type RepairJobExtensions } from './repair-job.extensions';
+export {
+  createFeedbackExtensions,
+  toFeedbackForm,
+  type FeedbackExtensions,
+} from './feedback.extensions';

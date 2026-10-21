@@ -301,3 +301,12 @@ export class RepairStageLimitReachedError extends AppError {
     });
   }
 }
+
+// ─── Shop reset ────────────────────────────────────────
+
+// The name typed to confirm a reset is not the shop's: the backoffice asked about another one.
+export class ShopResetNameMismatchError extends AppError {
+  constructor() {
+    super(409, 'SHOP_RESET_NAME_MISMATCH', 'The confirmation does not match the shop name');
+  }
+}

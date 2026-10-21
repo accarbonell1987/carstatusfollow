@@ -7,6 +7,8 @@ import { GlobalSearchDialog, PlanUpgradeNotice, ShopHeader } from './components'
 import { navigationGroups } from './shell.constants';
 import { getActiveHref, getMissingModule, getVisibleGroups } from './shell.types';
 
+import { useDomainServices } from '@/hooks/use-domain-services';
+import { useFeedbackDialog } from '@/hooks/use-feedback-dialog';
 import { useGlobalSearch } from '@/hooks/use-global-search';
 import { usePendingAppointments } from '@/hooks/use-pending-appointments';
 import { useStaffSession } from '@/hooks/use-staff-session';
@@ -16,7 +18,7 @@ import { HubThemeSync } from '@/providers/hub-theme-sync';
 import { PendingAppointmentsProvider } from '@/providers/pending-appointments-provider';
 import { StaffSessionProvider } from '@/providers/staff-session-provider';
 import { roleLabels, routes } from '@/shared';
-import { SiteFooter } from '@/shared/components';
+import { FeedbackDialog, SiteFooter } from '@/shared/components';
 
 /** Every signed-in screen: requires a session and shows the shop's navigation. */
 export function ShopLayout({ children }: { children: React.ReactNode }) {
@@ -34,7 +36,9 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { profile } = useStaffSession();
+  const { feedback } = useDomainServices();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const feedbackDialog = useFeedbackDialog(feedback.send);
   const globalSearch = useGlobalSearch(isSearchOpen);
   const pendingAppointments = usePendingAppointments();
   const groups = getVisibleGroups(navigationGroups, {
@@ -87,7 +91,11 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
         onSearchClick={() => {
           setIsSearchOpen(true);
         }}
+        onFeedbackClick={() => {
+          feedbackDialog.openDialog();
+        }}
       />
+      <FeedbackDialog {...feedbackDialog.dialogProps} />
       <GlobalSearchDialog
         open={isSearchOpen}
         search={globalSearch.search}

@@ -1,5 +1,5 @@
 import { Button, cn, Kbd } from '@core/ui';
-import { CircleHelpIcon, SearchIcon } from 'lucide-react';
+import { CircleHelpIcon, MessageSquareIcon, SearchIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import type { NavigationGroup } from '../shell.types';
@@ -22,6 +22,8 @@ interface ShopHeaderProps {
   /** null when the screen is not one of the sections. */
   activeHref: string | null;
   onSearchClick: () => void;
+  /** Opens the comment form for the people who build CarStatus. */
+  onFeedbackClick: () => void;
 }
 
 export function ShopHeader({
@@ -34,6 +36,7 @@ export function ShopHeader({
   isHelpActive,
   activeHref,
   onSearchClick,
+  onFeedbackClick,
 }: ShopHeaderProps) {
   return (
     // The second bar under the core-platform hub's own: the hub already shows the
@@ -52,6 +55,7 @@ export function ShopHeader({
             activeHref={activeHref}
             helpHref={helpHref}
             isHelpActive={isHelpActive}
+            onFeedbackClick={onFeedbackClick}
           />
           <ShopBrand name={shopName} logoUrl={shopLogoUrl} />
         </div>
@@ -87,6 +91,14 @@ export function ShopHeader({
             <CircleHelpIcon className="h-4 w-4" />
             Ayuda
           </Link>
+          <button
+            type="button"
+            onClick={onFeedbackClick}
+            className="text-muted-foreground hover:text-foreground hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 lg:flex"
+          >
+            <MessageSquareIcon className="h-4 w-4" />
+            Comentarios
+          </button>
         </div>
       </div>
     </header>

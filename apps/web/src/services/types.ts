@@ -10,6 +10,7 @@ import type {
   CatalogExtensions,
   CustomerExtensions,
   DashboardExtensions,
+  FeedbackExtensions,
   MaintenanceExtensions,
   PortalExtensions,
   RepairJobExtensions,
@@ -26,6 +27,7 @@ import type {
   Customer,
   CustomerCreate,
   CustomerUpdate,
+  FeedbackResource,
   MaintenanceDue,
   MaintenanceRule,
   MaintenanceRuleCreate,
@@ -66,6 +68,8 @@ export interface DomainServices {
   dashboard: CrudService<{ id: string }, never, never> & DashboardExtensions;
   session: CrudService<Session, never, never> & SessionExtensions;
   shop: CrudService<ShopResource, never, never> & ShopExtensions;
+  /** Comments about CarStatus for the people who build it; anyone on the staff sends them. */
+  feedback: CrudService<FeedbackResource, never, never> & FeedbackExtensions;
   customers: CrudService<Customer, CustomerCreate, CustomerUpdate> & CustomerExtensions;
   vehicles: CrudService<Vehicle, VehicleCreate, VehicleUpdate> & VehicleExtensions;
   /** Make and model suggestions for the vehicle form; the form still takes any text. */

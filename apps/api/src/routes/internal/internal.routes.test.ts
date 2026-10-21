@@ -76,3 +76,125 @@ describe('GET /usage', () => {
     expect(getSummary).not.toHaveBeenCalled();
   });
 });
+
+describe('GET and PATCH /feedback', () => {
+  afterEach(() => {
+    delete process.env['INTERNAL_API_TOKEN'];
+  });
+
+  const entry = {
+    id: 'feedback-1',
+    shopId: 'shop-1',
+    shopName: 'Taller Uno',
+    author: { kind: 'staff', id: 'user-1', name: 'Ana', email: 'ana@example.com', role: 'owner' },
+    kind: 'idea',
+    message: 'Sumar un filtro',
+    page: '/orders',
+    userAgent: null,
+    appVersion: '2026.10.21.1',
+    photoKey: null,
+    photoUrl: null,
+    status: 'new',
+    createdAt: new Date('2026-10-21T10:00:00Z'),
+  } as const;
+
+  it('lists comments by status for a caller with the internal token', async () => {
+    process.env['INTERNAL_API_TOKEN'] = 'secret-1';
+    const list = vi.fn().mockResolvedValue([entry]);
+    const routes = createInternalRoutes({ feedback: { list, setStatus: vi.fn() } });
+
+    const response = await routes.request('/feedback?status=new', {
+      headers: { 'x-internal-token': 'secret-1' },
+    });
+
+    expect(response.status).toBe(200);
+    expect(list).toHaveBeenCalledWith({ status: 'new', limit: 200 });
+    const body = (await response.json()) as { data: { createdAt: string }[] };
+    expect(body.data[0]?.createdAt).toBe('2026-10-21T10:00:00.000Z');
+  });
+
+  it('marks a comment as seen or resolved, and refuses a status that does not exist', async () => {
+    process.env['INTERNAL_API_TOKEN'] = 'secret-1';
+    const setStatus = vi.fn().mockResolvedValue({ ...entry, status: 'resolved' });
+    const routes = createInternalRoutes({ feedback: { list: vi.fn(), setStatus } });
+    routes.onError((error, c) => c.json({ code: error.name }, 400));
+    const patch = (status: string) =>
+      routes.request('/feedback/feedback-1', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-internal-token': 'secret-1' },
+        body: JSON.stringify({ status }),
+      });
+
+    const resolved = await patch('resolved');
+    const unknown = await patch('archived');
+
+    expect(resolved.status).toBe(200);
+    expect(setStatus).toHaveBeenCalledWith('feedback-1', 'resolved');
+    expect(unknown.status).toBe(400);
+    expect(setStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays closed when no internal token is configured', async () => {
+    const list = vi.fn();
+    const routes = createInternalRoutes({ feedback: { list, setStatus: vi.fn() } });
+    routes.onError((error, c) => c.json({ code: error.name }, 401));
+
+    const response = await routes.request('/feedback');
+
+    expect(response.status).toBe(401);
+    expect(list).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /shops/:tenantId/reset', () => {
+  afterEach(() => {
+    delete process.env['INTERNAL_API_TOKEN'];
+  });
+
+  const resetRequest = (body: unknown) => ({
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-internal-token': 'secret-1' },
+    body: JSON.stringify(body),
+  });
+
+  it('empties the tenant shop with the name the SuperAdmin typed', async () => {
+    process.env['INTERNAL_API_TOKEN'] = 'secret-1';
+    const reset = vi
+      .fn()
+      .mockResolvedValue({ shopId: 'shop-1', shopName: 'Taller Uno', counts: {} });
+
+    const response = await createInternalRoutes({ shopReset: { reset } }).request(
+      '/shops/tenant-1/reset',
+      resetRequest({ confirmName: 'Taller Uno' })
+    );
+
+    expect(response.status).toBe(200);
+    expect(reset).toHaveBeenCalledWith('tenant-1', 'Taller Uno');
+  });
+
+  it('does not exist where resetting is not enabled', async () => {
+    process.env['INTERNAL_API_TOKEN'] = 'secret-1';
+
+    const response = await createInternalRoutes({}).request(
+      '/shops/tenant-1/reset',
+      resetRequest({ confirmName: 'Taller Uno' })
+    );
+
+    expect(response.status).toBe(404);
+  });
+
+  it('stays closed when no internal token is configured', async () => {
+    const reset = vi.fn();
+    const routes = createInternalRoutes({ shopReset: { reset } });
+    routes.onError((error, c) => c.json({ code: error.name }, 401));
+
+    const response = await routes.request('/shops/tenant-1/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirmName: 'Taller Uno' }),
+    });
+
+    expect(response.status).toBe(401);
+    expect(reset).not.toHaveBeenCalled();
+  });
+});

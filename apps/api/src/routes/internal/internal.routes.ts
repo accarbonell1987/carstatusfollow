@@ -2,20 +2,52 @@
  * Routes the core-platform IAM calls, not people. Kept out of the OpenAPI docs and guarded
  * by the shared internal token. The IAM posts here whenever it changes what a tenant may
  * use, so a new plan or a revoked trial applies on the next request, not after the cache,
- * and reads every shop's usage for Corehub's backoffice.
+ * and reads every shop's usage and every comment about CarStatus for Corehub's backoffice.
  */
+import { z } from '@hono/zod-openapi';
 import { Hono } from 'hono';
 
+import { FEEDBACK_STATUSES } from '../../domain/feedback.js';
+import { ValidationError } from '../../errors.js';
 import type { EntitlementChecker } from '../../lib/entitlements.js';
 import { requireInternalToken } from '../../lib/internal-token.js';
+import type { FeedbackService } from '../../services/feedback.service.js';
+import type { ShopResetService } from '../../services/shop-reset.service.js';
 import type { UsageService } from '../../services/usage.service.js';
+import { toFeedbackDto } from '../feedback/feedback.schemas.js';
 
 export interface InternalRoutesDependencies {
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
   usage?: Pick<UsageService, 'getSummary'> | undefined;
+  feedback?: Pick<FeedbackService, 'list' | 'setStatus'> | undefined;
+  /** Only where resetting is allowed (SHOP_RESET_ENABLED): without it the route does not exist. */
+  shopReset?: Pick<ShopResetService, 'reset'> | undefined;
 }
 
-export function createInternalRoutes({ entitlements, usage }: InternalRoutesDependencies): Hono {
+const FeedbackQuerySchema = z.object({
+  status: z.enum(FEEDBACK_STATUSES).optional(),
+  limit: z.coerce.number().int().min(1).max(500).default(200),
+});
+
+const FeedbackStatusBodySchema = z.object({ status: z.enum(FEEDBACK_STATUSES) });
+
+const ShopResetBodySchema = z.object({ confirmName: z.string().min(1) });
+
+/** These routes sit outside the OpenAPI router, so they validate by hand with the same error. */
+function parse<S extends z.ZodTypeAny>(schema: S, value: unknown): z.infer<S> {
+  const result = schema.safeParse(value);
+  if (!result.success) {
+    throw new ValidationError('Validation failed', result.error.issues);
+  }
+  return result.data as z.infer<S>;
+}
+
+export function createInternalRoutes({
+  entitlements,
+  usage,
+  feedback,
+  shopReset,
+}: InternalRoutesDependencies): Hono {
   const routes = new Hono();
 
   if (entitlements) {
@@ -30,6 +62,28 @@ export function createInternalRoutes({ entitlements, usage }: InternalRoutesDepe
     routes.get('/usage', requireInternalToken({ isRequired: true }), async (c) =>
       c.json({ success: true as const, data: await usage.getSummary() }, 200)
     );
+  }
+
+  if (feedback) {
+    routes.get('/feedback', requireInternalToken({ isRequired: true }), async (c) => {
+      const filter = parse(FeedbackQuerySchema, c.req.query());
+      const entries = await feedback.list(filter);
+      return c.json({ success: true as const, data: entries.map(toFeedbackDto) }, 200);
+    });
+
+    routes.patch('/feedback/:id', requireInternalToken({ isRequired: true }), async (c) => {
+      const { status } = parse(FeedbackStatusBodySchema, await c.req.json().catch(() => ({})));
+      const updated = await feedback.setStatus(c.req.param('id'), status);
+      return c.json({ success: true as const, data: toFeedbackDto(updated) }, 200);
+    });
+  }
+
+  if (shopReset) {
+    routes.post('/shops/:tenantId/reset', requireInternalToken({ isRequired: true }), async (c) => {
+      const { confirmName } = parse(ShopResetBodySchema, await c.req.json().catch(() => ({})));
+      const summary = await shopReset.reset(c.req.param('tenantId'), confirmName);
+      return c.json({ success: true as const, data: summary }, 200);
+    });
   }
 
   return routes;

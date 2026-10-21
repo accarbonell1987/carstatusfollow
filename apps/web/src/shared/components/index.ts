@@ -59,3 +59,5 @@ export type { EmptyStateProps, ListEmptyStateProps } from './empty-state';
 export { VehicleThumbnail } from './vehicle-thumbnail';
 
 export { Scene } from './scene';
+
+export { FeedbackDialog } from './feedback-dialog';

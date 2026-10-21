@@ -63,6 +63,15 @@ const ConfigSchema = z.object({
   // the log and the rest of the API works.
   MAIL_SMTP_URL: optional(z.string().url()),
   MAIL_FROM: z.string().default('CarStatus <no-reply@carstatus.local>'),
+  // Who reads the comments staff and customers send about CarStatus. Unset: they are only
+  // stored, and read in Corehub's backoffice.
+  FEEDBACK_EMAIL: optional(z.string().email()),
+  // Lets Corehub's SuperAdmin empty a pilot shop of what it recorded. Off unless a deploy
+  // says so: it is meant for the development VPS, not for shops that pay.
+  SHOP_RESET_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;
