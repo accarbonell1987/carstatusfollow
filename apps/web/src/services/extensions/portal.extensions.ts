@@ -1,7 +1,11 @@
 import type { HttpHelpers } from '@core/core/services';
 
+import { toFeedbackForm } from './feedback.extensions';
+
 import type {
   AppointmentRequest,
+  FeedbackInput,
+  FeedbackReceipt,
   PortalAppointment,
   PortalAppointments,
   PortalOverview,
@@ -17,6 +21,7 @@ export type PortalClient = {
   get: <R>(path: string) => Promise<R>;
   post: <R>(path: string, body?: unknown) => Promise<R>;
   delete: <R>(path: string) => Promise<R>;
+  postForm: <R>(path: string, form: FormData) => Promise<R>;
 };
 
 // `type`, not `interface`: ServiceExtender requires it (.atl/webapp-architecture.md §4).
@@ -26,7 +31,7 @@ export type PortalExtensions = {
   /** The API answers the same whether or not the email matched. */
   requestLink: (code: string, email: string) => Promise<void>;
   /** `source` is the link's `src`: how the customer got it, for the shop's usage metrics. */
-  openSession: (linkToken: string, source?: string  ) => Promise<PortalSessionToken>;
+  openSession: (linkToken: string, source?: string) => Promise<PortalSessionToken>;
   signOut: () => Promise<void>;
   getOverview: () => Promise<PortalOverview>;
   getVehicle: (id: string) => Promise<PortalVehicleDetail>;
@@ -36,6 +41,8 @@ export type PortalExtensions = {
   listAppointments: () => Promise<PortalAppointments>;
   requestAppointment: (request: AppointmentRequest) => Promise<PortalAppointment>;
   cancelAppointment: (id: string) => Promise<PortalAppointment>;
+  /** A comment about CarStatus itself, for the people who build it, not for the shop. */
+  sendFeedback: (input: FeedbackInput) => Promise<FeedbackReceipt>;
 };
 
 /**
@@ -64,5 +71,7 @@ export function createPortalExtensions(client: PortalClient) {
       client.post<PortalAppointment>(`${basePath}/appointments`, request),
     cancelAppointment: (id) =>
       client.post<PortalAppointment>(`${basePath}/appointments/${id}/cancel`),
+    sendFeedback: (input) =>
+      client.postForm<FeedbackReceipt>(`${basePath}/feedback`, toFeedbackForm(input)),
   });
 }

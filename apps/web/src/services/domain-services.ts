@@ -12,6 +12,7 @@ import {
   createCatalogExtensions,
   createCustomerExtensions,
   createDashboardExtensions,
+  createFeedbackExtensions,
   createMaintenanceExtensions,
   createShopExtensions,
   createPortalExtensions,
@@ -24,6 +25,7 @@ import {
   type CatalogExtensions,
   type CustomerExtensions,
   type DashboardExtensions,
+  type FeedbackExtensions,
   type MaintenanceExtensions,
   type ShopExtensions,
   type PortalExtensions,
@@ -42,6 +44,7 @@ import type {
   Customer,
   CustomerCreate,
   CustomerUpdate,
+  FeedbackResource,
   MaintenanceDue,
   MaintenanceRule,
   MaintenanceRuleCreate,
@@ -96,6 +99,10 @@ export function getDomainServices(): DomainServices {
       shop: createService<ShopResource, never, never, ShopExtensions>(
         '/shop',
         createShopExtensions(postForm)
+      ),
+      feedback: createService<FeedbackResource, never, never, FeedbackExtensions>(
+        '/feedback',
+        createFeedbackExtensions(postForm)
       ),
       customers: createService<Customer, CustomerCreate, CustomerUpdate, CustomerExtensions>(
         '/customers',

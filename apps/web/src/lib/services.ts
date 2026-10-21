@@ -69,6 +69,13 @@ const portalClient = {
     (await coreServices.httpClient.post<R>(path, body, withPortalToken())).data,
   delete: async <R>(path: string): Promise<R> =>
     (await coreServices.httpClient.delete<R>(path, withPortalToken())).data,
+  // Same header trick as postForm, on top of the portal session's.
+  postForm: async <R>(path: string, form: FormData): Promise<R> =>
+    (
+      await coreServices.httpClient.post<R>(path, form, {
+        headers: { ...withPortalToken().headers, 'Content-Type': 'multipart/form-data' },
+      })
+    ).data,
 };
 
 // ─── Zustand store + hooks ─────────────────────────────

@@ -37,7 +37,11 @@ export async function createTestApp({
     authRepository.memberships.push({ userId, shopId, role });
   });
 
-  const { repositories, ...services } = createInMemoryServices({ now, modules });
+  const { repositories, ...services } = createInMemoryServices({
+    now,
+    modules,
+    staff: authRepository,
+  });
   const authService = new AuthService(authRepository, {
     verifyAccessToken: iam.verifyAccessToken,
     getIdentity: () => Promise.resolve(null),

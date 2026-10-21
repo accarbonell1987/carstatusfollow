@@ -66,6 +66,7 @@ model Shop {
   repairTemplates        RepairTemplate[]
   activityDays           ActivityDay[]
   usageEvents            UsageEvent[]
+  feedback               Feedback[]
 
   @@map("shops")
 }
@@ -644,4 +645,47 @@ model UsageEvent {
 
   @@index([shopId, name, createdAt])
   @@map("usage_events")
+}
+
+enum FeedbackKind {
+  problem
+  idea
+  praise
+}
+
+enum FeedbackStatus {
+  new
+  seen
+  resolved
+}
+
+// What staff and customers tell us about CarStatus itself, read in Corehub's backoffice.
+// The author is a snapshot (name, email), not a relation: a comment outlives a shop reset
+// that deletes the customer who wrote it.
+model Feedback {
+  id          String         @id @default(cuid())
+  shopId      String         @map("shop_id")
+  authorKind  UsageActor     @map("author_kind")
+  // User id for staff, customer id for the portal.
+  authorId    String         @map("author_id")
+  authorName  String         @map("author_name")
+  authorEmail String?        @map("author_email")
+  // The staff role at the time; null for customers.
+  authorRole  String?        @map("author_role")
+  kind        FeedbackKind
+  message     String
+  // The screen they were on, as a path, so a report can be reproduced.
+  page        String?
+  userAgent   String?        @map("user_agent")
+  appVersion  String?        @map("app_version")
+  // An optional screenshot in photo storage (shops/{id}/feedback/...).
+  photoKey    String?        @map("photo_key")
+  status      FeedbackStatus @default(new)
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  shop        Shop           @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([shopId, createdAt])
+  @@map("feedback")
 }

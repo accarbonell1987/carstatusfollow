@@ -11,6 +11,12 @@ export { usageUnitLabels, usageUnitShortLabels, vehicleTypeLabels } from './vehi
 export { toWhatsAppNumber, whatsAppLink } from './whatsapp';
 export { saveFile } from './download';
 export { copyText } from './clipboard';
+export {
+  feedbackKindLabels,
+  feedbackKinds,
+  MAX_FEEDBACK_LENGTH,
+  type FeedbackFormData,
+} from './feedback';
 export { roleDescriptions, roleLabels, staffRoles } from './roles';
 export { planModuleLabels, planModuleRequiredPlans } from './plans';
 export { isPasswordLongEnough, looksLikeEmail, MIN_PASSWORD_LENGTH } from './credentials';

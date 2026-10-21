@@ -16,6 +16,7 @@ import { AppointmentPrismaRepository } from './repositories/appointments/index.j
 import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
 import { DashboardPrismaRepository } from './repositories/dashboard/index.js';
+import { FeedbackPrismaRepository } from './repositories/feedback/index.js';
 import { MaintenanceDuePrismaRepository } from './repositories/maintenance-dues/index.js';
 import { MaintenanceRulePrismaRepository } from './repositories/maintenance-rules/index.js';
 import { MaintenanceSettingsPrismaRepository } from './repositories/maintenance-settings/index.js';
@@ -26,6 +27,7 @@ import { RepairTemplatePrismaRepository } from './repositories/repair-templates/
 import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-photos/index.js';
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
+import { ShopResetPrismaRepository } from './repositories/shop-reset/index.js';
 import { ShopPrismaRepository } from './repositories/shops/index.js';
 import { StarterCatalogPrismaRepository } from './repositories/starter-catalog/index.js';
 import { UsagePrismaRepository } from './repositories/usage/index.js';
@@ -37,6 +39,7 @@ import { AuthService } from './services/auth.service.js';
 import { CustomerNotificationService } from './services/customer-notification.service.js';
 import { CustomerService } from './services/customer.service.js';
 import { DashboardService } from './services/dashboard.service.js';
+import { FeedbackService } from './services/feedback.service.js';
 import { MaintenanceDueService } from './services/maintenance-due.service.js';
 import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { PartService } from './services/part.service.js';
@@ -48,6 +51,7 @@ import { ServiceOrderPhotoService } from './services/service-order-photo.service
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
 import { ShopPlanService } from './services/shop-plan.service.js';
+import { ShopResetService } from './services/shop-reset.service.js';
 import { ShopService } from './services/shop.service.js';
 import { StarterCatalogService } from './services/starter-catalog.service.js';
 import { UsageService } from './services/usage.service.js';
@@ -68,7 +72,8 @@ const entitlements = createEntitlementChecker({
   iamUrl: config.IAM_URL,
   productId: CARSTATUS_PRODUCT_ID,
 });
-const authService = new AuthService(new AuthPrismaRepository(prisma, logoUrl), {
+const authRepository = new AuthPrismaRepository(prisma, logoUrl);
+const authService = new AuthService(authRepository, {
   verifyAccessToken: createAccessTokenVerifier({
     keySet: createRemoteKeySet(config.IAM_URL),
     issuer: config.IAM_JWT_ISSUER,
@@ -260,6 +265,14 @@ const app = createApp({
     notifications: customerNotificationService,
   }),
   shopService: new ShopService(shopRepository, photoStorage),
+  feedbackService: new FeedbackService(
+    new FeedbackPrismaRepository(prisma),
+    { staff: authRepository, customers: customerRepository, storage: photoStorage, mailer },
+    { recipient: config.FEEDBACK_EMAIL ?? null, appVersion: config.APP_VERSION }
+  ),
+  shopResetService: config.SHOP_RESET_ENABLED
+    ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)
+    : undefined,
   corsOrigin: config.CORS_ORIGIN,
   appVersion: config.APP_VERSION,
 });

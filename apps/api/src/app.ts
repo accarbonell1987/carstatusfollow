@@ -10,6 +10,10 @@ import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCatalogRoutes } from './routes/catalog/catalog.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
 import { createDashboardRoutes } from './routes/dashboard/dashboard.routes.js';
+import {
+  createFeedbackRoutes,
+  createPortalFeedbackRoutes,
+} from './routes/feedback/feedback.routes.js';
 import { createHealthRoutes } from './routes/health/health.routes.js';
 import { createInternalRoutes } from './routes/internal/internal.routes.js';
 import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes.js';
@@ -35,6 +39,7 @@ import type { AppointmentService } from './services/appointment.service.js';
 import type { AuthService } from './services/auth.service.js';
 import type { CustomerService } from './services/customer.service.js';
 import type { DashboardService } from './services/dashboard.service.js';
+import type { FeedbackService } from './services/feedback.service.js';
 import type { MaintenanceDueService } from './services/maintenance-due.service.js';
 import type { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import type { PartService } from './services/part.service.js';
@@ -45,6 +50,7 @@ import type { RepairTemplateService } from './services/repair-template.service.j
 import type { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
+import type { ShopResetService } from './services/shop-reset.service.js';
 import type { ShopService } from './services/shop.service.js';
 import type { StarterCatalogService } from './services/starter-catalog.service.js';
 import type { UsageService } from './services/usage.service.js';
@@ -76,10 +82,13 @@ export interface AppDependencies {
   portalService: PortalService;
   appointmentService: AppointmentService;
   shopService: ShopService;
+  feedbackService: FeedbackService;
   /** The IAM entitlement cache; the IAM purges it through /api/internal. Omitted in tests. */
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
   /** Usage metrics, read by Corehub through /api/internal. Omitted in tests. */
   usageService?: Pick<UsageService, 'getSummary'> | undefined;
+  /** Empties a pilot shop on Corehub's request; only wired where SHOP_RESET_ENABLED is set. */
+  shopResetService?: Pick<ShopResetService, 'reset'> | undefined;
   corsOrigin: string | string[];
   /** The deployed version, reported by /health; 'dev' outside a built image. */
   appVersion?: string | undefined;
@@ -113,8 +122,10 @@ export function createApp({
   portalService,
   appointmentService,
   shopService,
+  feedbackService,
   entitlements,
   usageService,
+  shopResetService,
   corsOrigin,
   appVersion = 'dev',
   isLoggingEnabled = true,
@@ -135,6 +146,7 @@ export function createApp({
   app.route('/api/dashboard', createDashboardRoutes(dashboardService, authService));
   app.route('/api/shop', createShopRoutes(shopService, authService));
   app.route('/api/shop-logos', createShopLogoRoutes(shopService));
+  app.route('/api/feedback', createFeedbackRoutes(feedbackService, authService));
   app.route('/api/customers', createCustomerRoutes(customerService, authService));
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));
   app.route('/api/vehicles', createVehicleHistoryRoutes(vehicleHistoryService, authService));
@@ -170,9 +182,21 @@ export function createApp({
     createPortalAppointmentRoutes(portalAccessService, appointmentService)
   );
 
-  if (entitlements || usageService) {
-    app.route('/api/internal', createInternalRoutes({ entitlements, usage: usageService }));
-  }
+  app.route(
+    '/api/portal/feedback',
+    createPortalFeedbackRoutes(feedbackService, portalAccessService)
+  );
+
+  // Feedback is always wired, so the internal routes always exist; each one checks the token.
+  app.route(
+    '/api/internal',
+    createInternalRoutes({
+      entitlements,
+      usage: usageService,
+      feedback: feedbackService,
+      shopReset: shopResetService,
+    })
+  );
 
   app.get('/', (c) => c.json({ name: 'carstatusfollow-api', version: '0.0.0', docs: '/docs' }));
 

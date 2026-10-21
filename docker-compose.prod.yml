@@ -92,6 +92,10 @@ services:
       PUBLIC_API_URL: ${PUBLIC_URL}/api
       MAIL_SMTP_URL: ${MAIL_SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-CarStatus <no-reply@carstatus.local>}
+      # Who reads the comments staff and customers send about CarStatus (empty: stored only).
+      FEEDBACK_EMAIL: ${FEEDBACK_EMAIL:-}
+      # Lets Corehub's SuperAdmin empty a pilot shop. Only the development VPS sets it to true.
+      SHOP_RESET_ENABLED: ${SHOP_RESET_ENABLED:-false}
       # Sign-in is the core-platform IAM's: where this API reaches it (JWKS, /auth/me,
       # entitlements) and the issuer its tokens carry.
       IAM_URL: ${IAM_URL:?set IAM_URL}

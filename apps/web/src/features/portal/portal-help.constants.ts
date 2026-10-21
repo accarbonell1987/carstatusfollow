@@ -145,6 +145,10 @@ export const portalHelpSections: HelpSection[] = [
         kind: 'paragraph',
         text: 'Si el link dice que venció, pedí uno nuevo por el QR o al taller. Para cualquier otra duda, escribile o llamá al taller: el teléfono está en la pantalla de tus vehículos.',
       },
+      {
+        kind: 'paragraph',
+        text: 'Si querés contarnos algo del portal (algo que no anda, una idea o algo que te gustó), tocá **¿Algo para mejorar? Contanos**, abajo de todo en tus vehículos. Le llega al equipo que hace CarStatus, no al taller: para tu vehículo o tu turno, hablá con el taller.',
+      },
     ],
     links: [{ href: routes.portal, label: 'Ver mis vehículos' }],
   },

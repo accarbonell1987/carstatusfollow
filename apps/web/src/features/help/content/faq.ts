@@ -162,6 +162,24 @@ export const faqTopic: HelpTopic = {
       ],
     },
     {
+      id: 'feedback',
+      title: 'Quiero reportar un problema o proponer una idea',
+      blocks: [
+        {
+          kind: 'steps',
+          items: [
+            'Tocá **Comentarios** arriba a la derecha, al lado de **Ayuda** (en el celular, **Enviar comentario** al final del menú **☰**).',
+            'Elegí **Algo no anda**, **Tengo una idea** o **Me gusta** y contá qué pasó o qué te gustaría. Si ayuda, tocá **Adjuntar captura** y sumá una foto de la pantalla.',
+            'Tocá **Enviar**. Le llega al equipo que hace CarStatus con tu nombre, tu email, la pantalla donde estabas y la versión, así que no hace falta que los escribas.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Lo puede mandar cualquiera del taller, también los mecánicos. Tus clientes tienen el mismo botón en el portal (**¿Algo para mejorar? Contanos**), y esos comentarios también nos llegan a nosotros, no al taller.',
+        },
+      ],
+    },
+    {
       id: 'legal-and-privacy',
       title: 'Términos, privacidad y la versión del sistema',
       blocks: [
@@ -175,7 +193,7 @@ export const faqTopic: HelpTopic = {
             'El taller es el responsable de los datos de sus clientes: si un cliente pide ver, corregir o borrar sus datos, el pedido te llega a vos.',
             'Antes de pedir el link del portal por el QR, el cliente ve que al continuar acepta la Política de privacidad.',
             'No hay aviso de cookies porque el sistema no usa cookies de seguimiento ni de publicidad. Sí mide cómo se usa (qué pantallas y botones), sin nombres ni datos de tus clientes.',
-            'El pie también muestra la **Versión** (por ejemplo, 2026.10.15.2+9bb7a9f). Si reportás un problema, decí qué versión ves.',
+            'El pie también muestra la **Versión** (por ejemplo, 2026.10.15.2+9bb7a9f). Si reportás un problema con **Comentarios**, la versión se manda sola.',
           ],
         },
       ],

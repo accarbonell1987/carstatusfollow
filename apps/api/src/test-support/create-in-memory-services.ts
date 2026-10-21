@@ -3,8 +3,10 @@ import { roundMoney } from '../domain/service-order.js';
 import { createShopLogoLinker } from '../domain/shop.js';
 import { InMemoryMailer } from '../mail/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
+import type { AuthRepository } from '../repositories/auth/index.js';
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
 import { DashboardListRepository } from '../repositories/dashboard/index.js';
+import { FeedbackInMemoryRepository } from '../repositories/feedback/index.js';
 import { MaintenanceDueInMemoryRepository } from '../repositories/maintenance-dues/index.js';
 import { MaintenanceRuleInMemoryRepository } from '../repositories/maintenance-rules/index.js';
 import { MaintenanceSettingsInMemoryRepository } from '../repositories/maintenance-settings/index.js';
@@ -25,6 +27,7 @@ import { AppointmentService } from '../services/appointment.service.js';
 import { CustomerNotificationService } from '../services/customer-notification.service.js';
 import { CustomerService } from '../services/customer.service.js';
 import { DashboardService } from '../services/dashboard.service.js';
+import { FeedbackService } from '../services/feedback.service.js';
 import { MaintenanceDueService } from '../services/maintenance-due.service.js';
 import { MaintenanceRuleService } from '../services/maintenance-rule.service.js';
 import { PartService } from '../services/part.service.js';
@@ -49,12 +52,18 @@ import { InMemoryPhotoStorage } from '../storage/index.js';
 /**
  * Every domain service over in-memory repositories, wired the way index.ts wires the Prisma
  * ones. The repositories come back too, so tests can arrange data the API cannot. Every
- * shop's plan holds `modules`, all of them unless a test says otherwise.
+ * shop's plan holds `modules`, all of them unless a test says otherwise. `staff` is where
+ * comments find their author; the test app passes its signed-in users.
  */
 export function createInMemoryServices({
   now,
   modules = PLAN_MODULES,
-}: { now?: (() => Date) | undefined; modules?: readonly PlanModule[] | undefined } = {}) {
+  staff = { getProfile: () => Promise.resolve(null) },
+}: {
+  now?: (() => Date) | undefined;
+  modules?: readonly PlanModule[] | undefined;
+  staff?: Pick<AuthRepository, 'getProfile'> | undefined;
+} = {}) {
   const customerRepository = new CustomerInMemoryRepository();
   const vehicleRepository = new VehicleInMemoryRepository((shopId, customerId) => {
     const owner = customerRepository.customers.find(
@@ -142,6 +151,10 @@ export function createInMemoryServices({
   const shopPlanService = new ShopPlanService(shopRepository, () => Promise.resolve([...modules]));
   const isPortalEnabled = (shopId: string) => shopPlanService.hasModule(shopId, 'portal');
   const mailer = new InMemoryMailer();
+  const feedbackRepository = new FeedbackInMemoryRepository(
+    { 'shop-1': 'Shop 1', 'shop-2': 'Shop 2' },
+    now
+  );
   const portalRepository = new PortalInMemoryRepository((shopId, vehicleId) => {
     const vehicle = vehicleRepository.vehicles.find(
       (stored) => stored.shopId === shopId && stored.id === vehicleId
@@ -321,6 +334,11 @@ export function createInMemoryServices({
       now,
     }),
     shopService: new ShopService(shopRepository, photoStorage),
+    feedbackService: new FeedbackService(
+      feedbackRepository,
+      { staff, customers: customerRepository, storage: photoStorage, mailer },
+      { recipient: 'feedback@carstatus.test', appVersion: 'test' }
+    ),
     usageService,
     repositories: {
       customerRepository,
@@ -334,6 +352,7 @@ export function createInMemoryServices({
       appointmentRepository,
       serviceOrderRepository,
       usageRepository,
+      feedbackRepository,
       mailer,
     },
   };

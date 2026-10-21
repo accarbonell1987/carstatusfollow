@@ -494,6 +494,31 @@ export type MaintenanceSettingsUpdate = Pick<
   'reminderDistanceWindow' | 'reminderDaysWindow'
 >;
 
+// ─── Feedback ──────────────────────────────────────────
+
+/** What someone tells the people behind CarStatus; mirrors the API's FEEDBACK_KINDS. */
+export type FeedbackKind = 'problem' | 'idea' | 'praise';
+
+/** The form staff and customers fill in; the screenshot is already shrunk to JPEG. */
+export interface FeedbackInput {
+  kind: FeedbackKind;
+  message: string;
+  /** The path of the screen they were on. */
+  page: string;
+  screenshot: Blob | null;
+}
+
+/** Mirrors `POST /feedback` and `POST /portal/feedback`. */
+export interface FeedbackReceipt {
+  id: string;
+  createdAt: string;
+}
+
+/** The resource behind `/feedback`: send only, the backoffice reads them. */
+export interface FeedbackResource {
+  id: string;
+}
+
 // ─── Customer portal ───────────────────────────────────
 
 /** The resource behind `/portal`. Like Session, it has no CRUD; every call is an extension. */

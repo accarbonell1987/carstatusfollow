@@ -157,6 +157,8 @@ services:
       # MAIL_FROM in the repository's .env.
       MAIL_SMTP_URL: ${MAIL_SMTP_URL:-smtp://maildev:1025}
       MAIL_FROM: ${MAIL_FROM:-CarStatus <no-reply@carstatus.local>}
+      FEEDBACK_EMAIL: ${FEEDBACK_EMAIL:-feedback@carstatus.local}
+      SHOP_RESET_ENABLED: 'true'
     ports:
       - '3011:3011'
     depends_on:

@@ -15,7 +15,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@core/ui';
-import { CircleHelpIcon, MenuIcon } from 'lucide-react';
+import { CircleHelpIcon, MenuIcon, MessageSquareIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -39,6 +39,7 @@ interface MobileNavigationProps {
   activeHref: string | null;
   helpHref: string;
   isHelpActive: boolean;
+  onFeedbackClick: () => void;
 }
 
 export function MobileNavigation({
@@ -50,6 +51,7 @@ export function MobileNavigation({
   activeHref,
   helpHref,
   isHelpActive,
+  onFeedbackClick,
 }: MobileNavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const pendingCount = groups.reduce((total, group) => total + getGroupBadge(group), 0);
@@ -80,7 +82,7 @@ export function MobileNavigation({
             <section key={group.id} className="flex flex-col gap-1">
               {/* A lone section needs no heading repeating its own name. */}
               {group.items.length > 1 ? (
-                <h2 className="text-muted-foreground px-2.5 text-xs font-medium tracking-wide uppercase">
+                <h2 className="text-muted-foreground px-2.5 text-xs font-medium uppercase tracking-wide">
                   {group.label}
                 </h2>
               ) : null}
@@ -107,6 +109,17 @@ export function MobileNavigation({
             <CircleHelpIcon className="h-4 w-4" />
             Ayuda
           </Link>
+          <button
+            type="button"
+            className={navigationEntryClassName}
+            onClick={() => {
+              setIsOpen(false);
+              onFeedbackClick();
+            }}
+          >
+            <MessageSquareIcon className="h-4 w-4" />
+            Enviar comentario
+          </button>
         </div>
       </SheetContent>
     </Sheet>
