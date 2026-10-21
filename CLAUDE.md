@@ -35,7 +35,11 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   IAM purga esa caché en `POST /api/internal/entitlements/purge` con `INTERNAL_API_TOKEN`.
 - **Planes.** Tres planes en Corehub, por funciones y no por cantidades: **Básico**
   (`carstatus-basic`), **Taller** (`carstatus-shop`, el de por defecto) y **Pro**
-  (`carstatus-pro`); se cargan con una migración de core-platform. Cada parte es un módulo
+  (`carstatus-pro`). CarStatus se registra solo en el IAM al arrancar: manda su manifiesto
+  (`domain/product-manifest.ts`: módulos, roles, ícono y planes iniciales) a
+  `PUT /internal/products/carstatus/manifest` con `PORTAL_URL` como dirección
+  (`lib/product-registration.ts`). Módulos y roles siguen al archivo en cada arranque; los
+  planes se crean solo si faltan, después mandan precio y cuotas desde el backoffice. Cada parte es un módulo
   del IAM (`carstatus-{workshop,portal,maintenance,repairs}`, `domain/plan.ts`): Básico tiene
   `workshop`; Taller suma `portal` (portal, QR, mails al cliente, turnos) y `maintenance`;
   Pro suma `repairs`. El token resuelve los módulos (`AuthContext.modules`, también en
