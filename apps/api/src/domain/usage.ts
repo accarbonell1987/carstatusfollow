@@ -65,6 +65,10 @@ export interface ShopUsage {
   vehicles: number;
   orders: {
     total: number;
+    /** Open now: received, in progress or waiting for parts. */
+    inProgress: number;
+    /** Finished and waiting for the customer to pick the vehicle up. */
+    readyForPickup: number;
     opened30d: number;
     delivered30d: number;
     firstOpenedAt: Date | null;
