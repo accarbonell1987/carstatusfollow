@@ -3,6 +3,7 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
+import { CARSTATUS_MANIFEST } from './domain/product-manifest.js';
 import { createShopLogoLinker } from './domain/shop.js';
 import { createEntitlementChecker } from './lib/entitlements.js';
 import {
@@ -11,6 +12,7 @@ import {
   createRemoteKeySet,
 } from './lib/iam-client.js';
 import { createPrismaClient } from './lib/prisma.js';
+import { registerProduct } from './lib/product-registration.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
@@ -275,6 +277,13 @@ const app = createApp({
     : undefined,
   corsOrigin: config.CORS_ORIGIN,
   appVersion: config.APP_VERSION,
+});
+
+// Tell the IAM what CarStatus is (modules, roles, starting plans), in the background.
+void registerProduct({
+  iamUrl: config.IAM_URL,
+  manifest: CARSTATUS_MANIFEST,
+  webUrl: config.PORTAL_URL,
 });
 
 serve({ fetch: app.fetch, port: config.PORT });
