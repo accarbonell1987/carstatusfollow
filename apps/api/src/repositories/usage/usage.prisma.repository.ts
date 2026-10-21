@@ -13,6 +13,9 @@ import type { UsageRepository } from './usage.repository.js';
 
 type SourceCounts = ShopUsage['customers']['signIns30dBySource'];
 
+/** What "open" means on the board: the order is in the shop and not finished yet. */
+const OPEN_STATUSES = ['received', 'in_progress', 'waiting_parts'] as const;
+
 /** Counts keyed by shop, read with a default of zero for shops without rows. */
 class ShopCounter {
   private readonly counts = new Map<string, number>();
@@ -73,6 +76,7 @@ export class UsagePrismaRepository implements UsageRepository {
       portalCustomers,
       signIns,
       orders,
+      ordersByStatus,
       ordersOpened,
       ordersDelivered,
       firstDelivered,
@@ -108,6 +112,11 @@ export class UsagePrismaRepository implements UsageRepository {
         _count: { _all: true },
         _min: { openedAt: true },
         _max: { openedAt: true },
+      }),
+      database.serviceOrder.groupBy({
+        by: ['shopId', 'status'],
+        where: { status: { in: [...OPEN_STATUSES, 'finished'] } },
+        _count: { _all: true },
       }),
       database.serviceOrder.groupBy({
         by: ['shopId'],
@@ -196,6 +205,11 @@ export class UsagePrismaRepository implements UsageRepository {
     const repairJobOpenedCount = countOf(repairJobsOpened);
     const appointmentCount = (shopId: string, status: string): number =>
       appointments.find((row) => row.shopId === shopId && row.status === status)?._count._all ?? 0;
+    const inProgressCount = new ShopCounter();
+    const readyCount = new ShopCounter();
+    ordersByStatus.forEach((row) => {
+      (row.status === 'finished' ? readyCount : inProgressCount).add(row.shopId, row._count._all);
+    });
 
     return shops.map((shop) => {
       const order = orderRow(shop.id);
@@ -221,6 +235,8 @@ export class UsagePrismaRepository implements UsageRepository {
         vehicles: vehicleCount.get(shop.id),
         orders: {
           total: order?._count._all ?? 0,
+          inProgress: inProgressCount.get(shop.id),
+          readyForPickup: readyCount.get(shop.id),
           opened30d: openedCount.get(shop.id),
           delivered30d: deliveredCount.get(shop.id),
           firstOpenedAt: order?._min.openedAt ?? null,
