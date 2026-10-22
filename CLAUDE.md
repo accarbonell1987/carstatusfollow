@@ -8,7 +8,7 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
 - `apps/api` — API Hono 4 + zod-openapi. Dueña de su esquema Prisma y su base
   (`CARSTATUS_DATABASE_URL` → `carstatus_app`, migraciones versionadas). El login es
   del IAM de core-platform: la API verifica su JWT RS256 contra el JWKS (`IAM_URL`,
-  `IAM_JWT_ISSUER`, `lib/iam-client.ts`). Roles `owner` / `front_desk` / `mechanic`.
+  `IAM_JWT_ISSUER`, `lib/iam-client.ts`). Roles `owner` (Dueño) y `front_desk` (Asesor, el encargado de recepción); `mechanic` se sacó el 22/10/2026.
 - `apps/web` — Next.js 15 para el personal del taller. Sigue el patrón canónico de
   `internal/webapp-example`. Corre adentro del hub de core-platform (iframe): el hub
   manda el token del IAM y el tema por `postMessage` (`src/lib/api/hub-session.ts`,
@@ -29,7 +29,7 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   de cada persona crea su `User` (`iam_user_id`, uno por usuario del IAM; el email no es
   único porque el IAM lo repite entre tenants) y su `Membership`.
   El rol sale del token en cada request: `TenantAdmin` → `owner`; si no, el primer rol de
-  producto `carstatus` entre `owner`/`front_desk`/`mechanic`; sin rol, `mechanic`.
+  producto `carstatus` entre `owner`/`front_desk`; sin rol (o con el viejo `mechanic`), `front_desk`.
   Cada request exige que el tenant tenga CarStatus (plan, trial o grant) según el IAM
   (`lib/entitlements.ts`, caché de 60 s, falla cerrado → 403 `ENTITLEMENT_REQUIRED`). El
   IAM purga esa caché en `POST /api/internal/entitlements/purge` con `INTERNAL_API_TOKEN`.

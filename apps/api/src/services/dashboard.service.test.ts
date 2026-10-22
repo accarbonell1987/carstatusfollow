@@ -286,11 +286,6 @@ describe('DashboardService', () => {
     expect(desk.weeks[7]?.revenue).toBeNull();
     expect(desk.mix).toBeNull();
     expect(desk.agenda).not.toBeNull();
-
-    const mechanic = (await service.getSummary('shop-1', 'mechanic')).stats;
-    expect(mechanic.workload[0]?.inProgress).toBe(1);
-    expect(mechanic.agenda).toBeNull();
-    expect(mechanic.maintenance).toBeNull();
-    expect(mechanic.mix).toBeNull();
+    expect(desk.maintenance).not.toBeNull();
   });
 });

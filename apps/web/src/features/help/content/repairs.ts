@@ -36,7 +36,7 @@ export const repairsTopic: HelpTopic = {
     {
       id: 'open',
       title: 'Abrir una reparación',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'steps',
@@ -56,7 +56,7 @@ export const repairsTopic: HelpTopic = {
     {
       id: 'templates',
       title: 'Plantillas de etapas',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'paragraph',
@@ -81,7 +81,7 @@ export const repairsTopic: HelpTopic = {
     {
       id: 'stages',
       title: 'Las etapas y sus órdenes',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'paragraph',

@@ -7,7 +7,8 @@
 
 // ─── Session ───────────────────────────────────────────
 
-export type StaffRole = 'owner' | 'front_desk' | 'mechanic';
+/** `front_desk` is the service advisor ("Asesor"). */
+export type StaffRole = 'owner' | 'front_desk';
 
 /**
  * A part of CarStatus the organization's plan in Corehub includes. `workshop` is the base

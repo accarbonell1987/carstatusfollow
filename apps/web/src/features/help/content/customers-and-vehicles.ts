@@ -14,7 +14,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
     {
       id: 'new-customer',
       title: 'Cargar un cliente',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'steps',
@@ -34,7 +34,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
     {
       id: 'new-vehicle',
       title: 'Cargar un vehículo',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'paragraph',
@@ -60,7 +60,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Para ver o sumar fotos después, tocá la fila del vehículo (o la flecha **>** del final) para abrir su ficha. Se puede borrar cualquier foto menos la última: todo vehículo queda siempre con al menos una. Para cambiar la portada, abrí una foto y tocá **Usar como portada** (dueño y recepción). Si borrás la portada, pasa a serlo la foto más vieja. El cliente las ve en el portal.',
+          text: 'Para ver o sumar fotos después, tocá la fila del vehículo (o la flecha **>** del final) para abrir su ficha. Se puede borrar cualquier foto menos la última: todo vehículo queda siempre con al menos una. Para cambiar la portada, abrí una foto y tocá **Usar como portada** (dueño y asesor). Si borrás la portada, pasa a serlo la foto más vieja. El cliente las ve en el portal.',
         },
         {
           kind: 'tip',

@@ -56,8 +56,7 @@ export const CARSTATUS_MANIFEST = {
   // hide CarStatus from that member in the hub.
   roles: [
     { key: 'owner', name: 'Dueño', modules: ALL_MODULES },
-    { key: 'front_desk', name: 'Recepción', modules: ALL_MODULES },
-    { key: 'mechanic', name: 'Mecánico', modules: ALL_MODULES },
+    { key: 'front_desk', name: 'Asesor', modules: ALL_MODULES },
   ],
   plans: [
     {

@@ -39,15 +39,15 @@ describe('dashboard charts', () => {
   });
 
   it('shows only the blocks the API returned for the role', () => {
-    const mechanic = renderToStaticMarkup(
+    const withoutAgenda = renderToStaticMarkup(
       <DashboardCharts stats={stats} counts={counts} currency="PYG" />
     );
-    expect(mechanic).toContain('Estado de las órdenes');
-    expect(mechanic).toContain('Carga de trabajo');
-    expect(mechanic).toContain('Órdenes por semana');
-    expect(mechanic).not.toContain('Facturación');
-    expect(mechanic).not.toContain('Turnos de la semana');
-    expect(mechanic).not.toContain('Mantenimientos');
+    expect(withoutAgenda).toContain('Estado de las órdenes');
+    expect(withoutAgenda).toContain('Carga de trabajo');
+    expect(withoutAgenda).toContain('Órdenes por semana');
+    expect(withoutAgenda).not.toContain('Facturación');
+    expect(withoutAgenda).not.toContain('Turnos de la semana');
+    expect(withoutAgenda).not.toContain('Mantenimientos');
 
     const owner = renderToStaticMarkup(
       <DashboardCharts

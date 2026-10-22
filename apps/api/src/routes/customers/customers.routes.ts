@@ -24,7 +24,7 @@ import {
 const security = [{ bearerAuth: [] }];
 const tags = ['Customers'];
 
-// Front desk registers customers; mechanics only read. Owners pass every check.
+// The service advisor (front desk) registers customers; deleting is the owner's call.
 const canWrite = requireRole('front_desk');
 const canDelete = requireRole('owner');
 

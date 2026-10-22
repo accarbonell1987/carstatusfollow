@@ -13,10 +13,10 @@ datasource db {
   provider = "postgresql"
 }
 
+// front_desk is the service advisor ("Asesor"); the mechanic role was dropped on 2026-10-22.
 enum MembershipRole {
   owner
   front_desk
-  mechanic
 }
 
 model Shop {

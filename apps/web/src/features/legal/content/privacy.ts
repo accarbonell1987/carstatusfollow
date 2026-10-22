@@ -123,7 +123,7 @@ export const privacyDocument: LegalDocument = {
         {
           kind: 'list',
           items: [
-            'El personal del taller, según su rol (dueño, recepción o mecánico).',
+            'El personal del taller, según su rol (dueño o asesor).',
             'El cliente, en el portal, solo lo suyo. Nunca ve las notas internas del taller.',
             'Quien tenga un link del portal mientras sirve (7 días): no lo reenvíes.',
           ],

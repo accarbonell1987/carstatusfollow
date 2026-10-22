@@ -285,7 +285,7 @@ describe('customer portal routes', () => {
 
   it('emails a link from the QR sticker only to the address on file, once a minute', async () => {
     const sticker = await testApp.app.request(`/api/vehicles/${vehicleId}/portal-sticker.pdf`, {
-      headers: { Authorization: `Bearer ${await testApp.accessTokenFor('mechanic@shop-1.test')}` },
+      headers: { Authorization: `Bearer ${await testApp.accessTokenFor('desk@shop-1.test')}` },
     });
     const [code = ''] = testApp.portalRepository.vehicleCodes.keys();
 
@@ -318,11 +318,9 @@ describe('customer portal routes', () => {
     expect((await portal('GET', '/vehicle-codes/NOPE')).status).toBe(404);
   });
 
-  it('lets the front desk share links and keeps shops apart', async () => {
-    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
+  it('keeps shops apart when sharing links', async () => {
     const otherShop = await testApp.signInAs('owner@shop-2.test');
 
-    expect((await mechanic('POST', `/api/customers/${customerId}/portal-link`)).status).toBe(403);
     expect((await otherShop('POST', `/api/customers/${customerId}/portal-link`)).status).toBe(404);
     expect((await otherShop('GET', `/api/vehicles/${vehicleId}/portal-sticker.pdf`)).status).toBe(
       404

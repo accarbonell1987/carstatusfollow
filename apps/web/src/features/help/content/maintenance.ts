@@ -91,7 +91,7 @@ export const maintenanceTopic: HelpTopic = {
     {
       id: 'call-list',
       title: 'La lista de llamados',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'paragraph',

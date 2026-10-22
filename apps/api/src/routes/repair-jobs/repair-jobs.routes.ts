@@ -33,8 +33,8 @@ import {
 const security = [{ bearerAuth: [] }];
 const tags = ['Repair jobs'];
 
-// The front desk plans repairs and opens their orders, as it opens orders; mechanics see them
-// and move the orders on the board. Deleting and unlinking orders is the owner's call.
+// The service advisor (front desk) plans repairs and opens their orders, as it opens orders.
+// Deleting and unlinking orders is the owner's call.
 const canPlan = requireRole('front_desk');
 const canDelete = requireRole('owner');
 

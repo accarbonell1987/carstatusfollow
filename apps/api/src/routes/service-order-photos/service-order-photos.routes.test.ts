@@ -61,14 +61,12 @@ describe('service order photo routes', () => {
     expect(list.body.data).toEqual([photo]);
   });
 
-  it('lets mechanics add photos but only the front desk remove them', async () => {
-    const { body } = await upload(photoForm(), 'mechanic@shop-1.test');
+  it('lets the front desk add and remove photos', async () => {
+    const { body } = await upload(photoForm(), 'desk@shop-1.test');
     const photoId = (body.data as PhotoBody).id;
-    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
     const desk = await testApp.signInAs('desk@shop-1.test');
 
     const path = `/api/service-orders/${orderId}/photos/${photoId}`;
-    expect((await mechanic('DELETE', path)).status).toBe(403);
     expect((await desk('DELETE', path)).status).toBe(200);
     expect(orderFiles()).toEqual([]);
     expect((await desk('DELETE', path)).status).toBe(404);

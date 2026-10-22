@@ -17,7 +17,7 @@ export const serviceOrdersTopic: HelpTopic = {
     {
       id: 'open',
       title: 'Abrir una orden',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'paragraph',
@@ -152,7 +152,7 @@ export const serviceOrdersTopic: HelpTopic = {
           items: [
             'Sacale fotos al vehículo cuando entra: sirven ante cualquier reclamo.',
             'Cada orden admite hasta 30 fotos.',
-            'Para borrar una, abrila y tocá **Borrar foto** (lo pueden hacer el dueño y recepción).',
+            'Para borrar una, abrila y tocá **Borrar foto** (lo pueden hacer el dueño y el asesor).',
           ],
         },
         {

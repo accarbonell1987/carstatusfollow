@@ -190,17 +190,17 @@ describe('maintenance routes', () => {
     await finishOrder([oilId], 45200);
     const [due] = await dueList('?view=upcoming');
     const otherShop = await testApp.signInAs('owner@shop-2.test');
-    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
+    const desk = await testApp.signInAs('desk@shop-1.test');
 
     const foreignList = await otherShop('GET', '/api/maintenance/due?view=all');
     const foreignDismiss = await otherShop('DELETE', `/api/maintenance/due/${due?.id ?? ''}`);
-    const mechanicSettings = await mechanic('PUT', '/api/maintenance/settings', {
+    const deskSettings = await desk('PUT', '/api/maintenance/settings', {
       reminderDistanceWindow: 1,
       reminderDaysWindow: 1,
     });
 
     expect((foreignList.body.data as { total: number }).total).toBe(0);
     expect(foreignDismiss.status).toBe(404);
-    expect(mechanicSettings.status).toBe(403);
+    expect(deskSettings.status).toBe(403);
   });
 });

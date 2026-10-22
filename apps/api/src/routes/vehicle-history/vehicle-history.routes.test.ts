@@ -40,7 +40,7 @@ describe('vehicle history routes', () => {
   });
 
   it('sends the history as a PDF named after the plate', async () => {
-    const response = await download('mechanic@shop-1.test');
+    const response = await download('desk@shop-1.test');
     const content = new Uint8Array(await response.arrayBuffer());
 
     expect(response.status).toBe(200);

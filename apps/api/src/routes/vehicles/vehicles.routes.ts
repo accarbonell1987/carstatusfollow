@@ -24,7 +24,7 @@ import {
 const security = [{ bearerAuth: [] }];
 const tags = ['Vehicles'];
 
-// Front desk registers vehicles; mechanics only read. Owners pass every check.
+// The service advisor (front desk) registers vehicles. Owners pass every check.
 const canWrite = requireRole('front_desk');
 const canDelete = requireRole('owner');
 

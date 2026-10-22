@@ -4,7 +4,7 @@ import { createTestApp, type ApiCaller } from '../../test-support/create-test-ap
 
 describe('vehicle catalog routes', () => {
   let testApp: Awaited<ReturnType<typeof createTestApp>>;
-  let mechanic: ApiCaller;
+  let desk: ApiCaller;
 
   const registerVehicle = async (email: string, vehicle: Record<string, unknown>) => {
     const owner = await testApp.signInAs(email);
@@ -20,12 +20,12 @@ describe('vehicle catalog routes', () => {
       { make: 'Kenton', models: { motorcycle: [] } },
       { make: 'Scania', models: { truck: ['R'] } },
     ]);
-    mechanic = await testApp.signInAs('mechanic@shop-1.test');
+    desk = await testApp.signInAs('desk@shop-1.test');
   });
 
   it('suggests the makes of the vehicle type, for any signed-in staff member', async () => {
-    const cars = await mechanic('GET', '/api/vehicle-catalog/makes?type=car');
-    const motorcycles = await mechanic('GET', '/api/vehicle-catalog/makes?type=motorcycle&q=');
+    const cars = await desk('GET', '/api/vehicle-catalog/makes?type=car');
+    const motorcycles = await desk('GET', '/api/vehicle-catalog/makes?type=motorcycle&q=');
 
     expect(cars.status).toBe(200);
     expect(cars.body.data).toEqual(['Toyota']);
@@ -33,7 +33,7 @@ describe('vehicle catalog routes', () => {
   });
 
   it('suggests every make for machinery, which the catalog does not classify', async () => {
-    const { body } = await mechanic('GET', '/api/vehicle-catalog/makes?type=machinery');
+    const { body } = await desk('GET', '/api/vehicle-catalog/makes?type=machinery');
 
     expect(body.data).toEqual(['Kenton', 'Scania', 'Toyota']);
   });
@@ -43,7 +43,7 @@ describe('vehicle catalog routes', () => {
     await registerVehicle('owner@shop-1.test', { type: 'car', make: 'Tata', model: 'Nano' });
     await registerVehicle('owner@shop-2.test', { type: 'car', make: 'Talbot', model: 'Horizon' });
 
-    const { body } = await mechanic('GET', '/api/vehicle-catalog/makes?type=car&q=t');
+    const { body } = await desk('GET', '/api/vehicle-catalog/makes?type=car&q=t');
 
     // Talbot belongs to another shop: suggestions never leak what other shops typed.
     expect(body.data).toEqual(['Tata', 'Toyota']);
@@ -53,9 +53,9 @@ describe('vehicle catalog routes', () => {
     await registerVehicle('owner@shop-1.test', { type: 'car', make: 'toyota', model: 'Etios' });
     await registerVehicle('owner@shop-1.test', { type: 'car', make: 'Toyota', model: 'HILUX' });
 
-    const cars = await mechanic('GET', '/api/vehicle-catalog/models?make=TOYOTA&type=car');
-    const search = await mechanic('GET', '/api/vehicle-catalog/models?make=Toyota&type=car&q=hi');
-    const vans = await mechanic('GET', '/api/vehicle-catalog/models?make=Toyota&type=van');
+    const cars = await desk('GET', '/api/vehicle-catalog/models?make=TOYOTA&type=car');
+    const search = await desk('GET', '/api/vehicle-catalog/models?make=Toyota&type=car&q=hi');
+    const vans = await desk('GET', '/api/vehicle-catalog/models?make=Toyota&type=van');
 
     expect(cars.body.data).toEqual(['Corolla', 'Etios', 'Hilux']);
     expect(search.body.data).toEqual(['Hilux']);
@@ -63,7 +63,7 @@ describe('vehicle catalog routes', () => {
   });
 
   it('requires a make for models and a signed-in user for both', async () => {
-    const withoutMake = await mechanic('GET', '/api/vehicle-catalog/models?type=car');
+    const withoutMake = await desk('GET', '/api/vehicle-catalog/models?type=car');
     const anonymous = await testApp.app.request('/api/vehicle-catalog/makes');
 
     expect(withoutMake.status).toBe(400);

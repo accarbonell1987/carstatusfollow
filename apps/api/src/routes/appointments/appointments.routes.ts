@@ -23,7 +23,7 @@ import {
 const security = [{ bearerAuth: [] }];
 const tags = ['Appointments'];
 
-// Front desk answers the requests; mechanics can see what is coming.
+// The service advisor (front desk) and the owner answer the requests.
 const canAnswer = requireRole('front_desk');
 
 const listAppointments = createRoute({

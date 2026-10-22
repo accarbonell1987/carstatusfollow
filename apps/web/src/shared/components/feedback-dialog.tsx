@@ -48,7 +48,7 @@ const emptyForm: FeedbackFormData = { kind: 'problem', message: '', screenshot: 
 const placeholders: Record<FeedbackKind, string> = {
   problem:
     'Contanos qué hiciste y qué pasó. Ej.: “Quise agregar una foto a la orden y no hizo nada.”',
-  idea: 'Ej.: “Estaría bueno poder filtrar las órdenes por mecánico.”',
+  idea: 'Ej.: “Estaría bueno poder filtrar las órdenes por asesor.”',
   praise: 'Ej.: “El tablero me ahorra un montón de llamadas.”',
 };
 

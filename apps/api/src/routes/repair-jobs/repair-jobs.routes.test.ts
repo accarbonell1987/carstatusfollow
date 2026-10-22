@@ -258,13 +258,13 @@ describe('repair job routes', () => {
     expect(reopened.repair.status).toBe('active');
   });
 
-  it('lets mechanics read but not plan, and keeps shops apart', async () => {
+  it('lets the advisor read and plan, and keeps shops apart', async () => {
     const { repair } = await openRepair();
-    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
+    const desk = await testApp.signInAs('desk@shop-1.test');
     const otherShop = await testApp.signInAs('owner@shop-2.test');
 
-    expect((await mechanic('GET', `/api/repair-jobs/${repair.id}`)).status).toBe(200);
-    expect((await openRepair(mechanic)).status).toBe(403);
+    expect((await desk('GET', `/api/repair-jobs/${repair.id}`)).status).toBe(200);
+    expect((await openRepair(desk)).status).toBe(201);
     expect((await otherShop('GET', `/api/repair-jobs/${repair.id}`)).status).toBe(404);
     expect((await openRepair(otherShop)).status).toBe(404);
   });

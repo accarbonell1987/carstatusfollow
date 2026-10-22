@@ -175,7 +175,7 @@ export const faqTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Lo puede mandar cualquiera del taller, también los mecánicos. Tus clientes tienen el mismo botón en el portal (**¿Algo para mejorar? Contanos**), y esos comentarios también nos llegan a nosotros, no al taller.',
+          text: 'Lo puede mandar cualquiera del taller. Tus clientes tienen el mismo botón en el portal (**¿Algo para mejorar? Contanos**), y esos comentarios también nos llegan a nosotros, no al taller.',
         },
       ],
     },

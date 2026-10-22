@@ -13,7 +13,8 @@ const kindCopy: Record<FeedbackKind, string> = {
 
 const roleCopy: Record<string, string> = {
   owner: 'dueño',
-  front_desk: 'recepción',
+  front_desk: 'asesor',
+  // Feedback copies its author's role, so rows from before the role was dropped keep it.
   mechanic: 'mecánico',
 };
 

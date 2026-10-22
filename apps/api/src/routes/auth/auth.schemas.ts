@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
-const RoleSchema = z.enum(['owner', 'front_desk', 'mechanic']);
+const RoleSchema = z.enum(['owner', 'front_desk']);
 const PlanModuleSchema = z.enum(['workshop', 'portal', 'maintenance', 'repairs']);
 
 export const ProfileResponseSchema = z
