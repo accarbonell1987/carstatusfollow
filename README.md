@@ -52,11 +52,14 @@ Si tu volumen de Postgres es anterior a la base `carstatus_app`, corré
 
 ## Docker
 
-`bash dev.sh up` levanta todo en Docker: Postgres, MailDev, Adminer, el almacenamiento de fotos
+`cp apps/api/.env.example apps/api/.env` y `bash dev.sh up` levanta todo en Docker: Postgres, MailDev, Adminer, el almacenamiento de fotos
 y la API y la web en modo desarrollo (con tu código montado y recarga en caliente), en su propio
 grupo `carstatusfollow`. El login es del IAM de core-platform, así que primero va su `./dev.sh`;
 la API lo encuentra en `host.docker.internal:8080`. La web se abre desde el hub
 (http://localhost:3001) o en http://localhost:3021.
+
+Guía del entorno completo (core-platform, Instagram y CarStatus): `docs/LOCAL-SETUP.md` en
+core-platform. Para asistentes de IA: [`AGENTS.md`](AGENTS.md).
 
 Los puertos por defecto (Postgres 5433, MailDev 1081, SMTP 1026, Adminer 8082) dejan los de
 siempre a core-platform. `bash dev.sh down` lo apaga sin tocar los datos.
