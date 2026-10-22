@@ -11,6 +11,7 @@ import {
   createAppointmentExtensions,
   createCatalogExtensions,
   createCustomerExtensions,
+  createCustomerNoticeExtensions,
   createDashboardExtensions,
   createFeedbackExtensions,
   createMaintenanceExtensions,
@@ -24,6 +25,7 @@ import {
   type AppointmentExtensions,
   type CatalogExtensions,
   type CustomerExtensions,
+  type CustomerNoticeExtensions,
   type DashboardExtensions,
   type FeedbackExtensions,
   type MaintenanceExtensions,
@@ -43,6 +45,7 @@ import type {
   CatalogResource,
   Customer,
   CustomerCreate,
+  CustomerNoticeResource,
   CustomerUpdate,
   FeedbackResource,
   MaintenanceDue,
@@ -154,6 +157,12 @@ export function getDomainServices(): DomainServices {
         '/appointments',
         createAppointmentExtensions
       ),
+      customerNotices: createService<
+        CustomerNoticeResource,
+        never,
+        never,
+        CustomerNoticeExtensions
+      >('/customer-notices', createCustomerNoticeExtensions),
     };
   }
 

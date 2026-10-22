@@ -64,6 +64,31 @@ export const shopSetupTopic: HelpTopic = {
       links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],
     },
     {
+      id: 'customer-notices',
+      title: 'Avisos al cliente',
+      audience: 'Solo el dueño',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Elegí si los clientes reciben un mail cuando su orden cambia de estado. Viene con los planes **Taller** y **Pro**.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Entrá a **Taller** y bajá hasta **Avisos al cliente**.',
+            'Con **Avisar automáticamente en órdenes nuevas** prendido, cada orden nueva arranca avisando. Apagado, arrancan sin avisar y se prende orden por orden.',
+            'En **Avisar cuando la orden pasa a** marcá los estados que mandan mail: **Recibida**, **En trabajo**, **Esperando repuestos** y **Terminada**.',
+            'Tocá **Guardar avisos**.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Aunque apagues todo, desde cada orden se puede tocar **Enviar aviso ahora** cuando el cliente lo pide.',
+        },
+      ],
+      links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],
+    },
+    {
       id: 'staff',
       title: 'Sumar empleados y cambiar su rol',
       audience: 'El administrador de la organización',

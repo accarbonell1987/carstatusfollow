@@ -9,6 +9,7 @@ import type {
   AppointmentExtensions,
   CatalogExtensions,
   CustomerExtensions,
+  CustomerNoticeExtensions,
   DashboardExtensions,
   FeedbackExtensions,
   MaintenanceExtensions,
@@ -26,6 +27,7 @@ import type {
   CatalogResource,
   Customer,
   CustomerCreate,
+  CustomerNoticeResource,
   CustomerUpdate,
   FeedbackResource,
   MaintenanceDue,
@@ -90,4 +92,6 @@ export interface DomainServices {
   portal: CrudService<PortalResource, never, never> & PortalExtensions;
   /** Visits customers ask for from the portal; the shop answers them. */
   appointments: CrudService<Appointment, never, never> & AppointmentExtensions;
+  /** How the shop emails customers about their orders; the owner changes it. */
+  customerNotices: CrudService<CustomerNoticeResource, never, never> & CustomerNoticeExtensions;
 }

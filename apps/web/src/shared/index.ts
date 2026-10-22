@@ -61,3 +61,4 @@ export {
   toServiceTypeUpdate,
 } from './catalog-forms';
 export type { PartFormData, ServiceTypeFormData } from './catalog-forms';
+export { isNoticeStatus, noticeStatuses, noticeStatusLabels } from './customer-notices';

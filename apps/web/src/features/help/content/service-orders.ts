@@ -6,7 +6,7 @@ import { routes } from '@/shared';
 
 /**
  * A visit from start to finish. The statuses and buttons mirror statusActions in the
- * service-orders feature; the emails mirror the API's isNotifiedStatus.
+ * service-orders feature; the emails mirror the API's CustomerNotificationService.
  */
 export const serviceOrdersTopic: HelpTopic = {
   slug: 'service-orders',
@@ -183,7 +183,7 @@ export const serviceOrdersTopic: HelpTopic = {
           kind: 'steps',
           items: [
             'Revisá que estén todos los trabajos y repuestos con su precio, y los impuestos.',
-            'Tocá **Marcar terminada**. Si el cliente tiene email y acepta avisos, le llega un mail de que está listo, con el total.',
+            'Tocá **Marcar terminada**. Si la orden avisa al cliente y el cliente tiene email y acepta avisos, le llega un mail de que está listo, con el total.',
             'En ese momento el sistema agenda los próximos services según los planes de mantenimiento.',
             'Cuando el cliente lo retira, tocá **Entregar al cliente**.',
           ],
@@ -197,13 +197,16 @@ export const serviceOrdersTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'El sistema le manda un email al cliente, solo, cuando la orden pasa a **En trabajo**, **Esperando repuestos** o **Terminada**. El mail trae un link al portal para ver el detalle.',
+          text: 'El sistema le manda un email al cliente, solo, cuando la orden cambia de estado. De entrada avisa al pasar a **En trabajo**, **Esperando repuestos** o **Terminada**; el dueño puede sumar **Recibida** o sacar cualquiera en **Taller**, en **Avisos al cliente**. El mail trae un link al portal para ver el detalle.',
         },
         {
           kind: 'list',
           items: [
-            'Solo si el cliente tiene **Email** y tiene prendido **Acepta avisos de servicio** en su ficha.',
-            'Al abrir, entregar o cancelar una orden no se manda mail.',
+            'Cada orden tiene **Avisar al cliente en esta orden**, en la tarjeta **Avisos al cliente**. Arranca prendido o apagado según **Avisar automáticamente en órdenes nuevas** de Taller, y lo podés cambiar mientras la orden está abierta.',
+            'Si el cliente pide que le avises, tocá **Enviar aviso ahora**: le manda el mail del estado actual aunque los avisos automáticos estén apagados. Sirve hasta que la orden se entrega o se cancela.',
+            'Siempre hace falta que el cliente tenga **Email** y tenga prendido **Acepta avisos de servicio** en su ficha.',
+            'Abajo de la tarjeta queda la lista de avisos que salieron: estado, a qué email, cuándo y si fue automático o quién lo mandó.',
+            'Al entregar o cancelar una orden no se manda mail.',
             'Si el mail no sale, el cambio de estado se guarda igual.',
             'Cada vez que la orden vuelve a En trabajo (**Retomar trabajo** o **Reabrir**) se manda otro mail.',
           ],

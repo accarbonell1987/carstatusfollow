@@ -56,6 +56,10 @@ export const customersAndVehiclesTopic: HelpTopic = {
         },
         {
           kind: 'tip',
+          text: 'Cada vez que se carga un vehículo nuevo, a los dueños del taller les llega un mail con el vehículo, el cliente, quién lo cargó y cuántas fotos tiene. El dueño que lo cargó no recibe ese mail.',
+        },
+        {
+          kind: 'tip',
           text: 'Las sugerencias de **Marca** salen de una lista de marcas que se venden en Paraguay (autos, motos y camiones) y de las que el taller ya cargó; las de **Modelo** siguen a la marca y al **Tipo** elegidos. Elegir una sugerencia evita que la misma marca quede escrita de varias formas (Toyota, TOYOTA, Toyta). Si la marca o el modelo no aparece, escribilo igual: se guarda tal cual y la próxima vez ya se sugiere.',
         },
         {

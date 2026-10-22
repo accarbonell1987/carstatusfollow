@@ -70,6 +70,10 @@ export {
 } from './vehicle-catalog.extensions';
 export { createCustomerExtensions, type CustomerExtensions } from './customer.extensions';
 export {
+  createCustomerNoticeExtensions,
+  type CustomerNoticeExtensions,
+} from './customer-notice.extensions';
+export {
   createPortalExtensions,
   type PortalClient,
   type PortalExtensions,

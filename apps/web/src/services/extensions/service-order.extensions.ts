@@ -3,6 +3,7 @@ import type { HttpHelpers } from '@core/core/services';
 import { createPhotoMethods, type FormPoster, type PhotoMethods } from './photo.extensions';
 
 import type {
+  CustomerNotice,
   ServiceOrder,
   ServiceOrderItemCreate,
   ServiceOrderItemUpdate,
@@ -23,6 +24,10 @@ export type ServiceOrderExtensions = PhotoMethods & {
     changes: ServiceOrderItemUpdate
   ) => Promise<ServiceOrder>;
   removeItem: (id: string, itemId: string) => Promise<ServiceOrder>;
+  /** The emails the customer got about the order, newest first. */
+  listNotices: (id: string) => Promise<CustomerNotice[]>;
+  /** Emails the customer where the order stands now, because they asked. */
+  sendNotice: (id: string) => Promise<CustomerNotice>;
 };
 
 /**
@@ -38,6 +43,8 @@ export function createServiceOrderExtensions(postForm: FormPoster) {
     updateItem: (id, itemId, changes) =>
       http.put<ServiceOrder>(`${basePath}/${id}/items/${itemId}`, changes),
     removeItem: (id, itemId) => http.delete<ServiceOrder>(`${basePath}/${id}/items/${itemId}`),
+    listNotices: (id) => http.get<CustomerNotice[]>(`${basePath}/${id}/notices`),
+    sendNotice: (id) => http.post<CustomerNotice>(`${basePath}/${id}/notices`),
     ...createPhotoMethods(http, postForm, basePath),
   });
 }

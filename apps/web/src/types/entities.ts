@@ -255,6 +255,8 @@ export interface ServiceOrderItem {
 
 /** Mirrors the API's ServiceOrder schema (`/service-orders/:id`). */
 export interface ServiceOrder extends ServiceOrderSummary {
+  /** Whether status changes email the customer. */
+  notifyCustomer: boolean;
   odometerIn: number | null;
   diagnosis: string | null;
   notes: string | null;
@@ -268,17 +270,51 @@ export interface ServiceOrder extends ServiceOrderSummary {
 
 export interface ServiceOrderCreate {
   vehicleId: string;
+  /** Left out, it follows the shop's setting. */
+  notifyCustomer?: boolean | undefined;
   odometerIn: number | null;
   complaint: string | null;
   notes: string | null;
 }
 
 export interface ServiceOrderUpdate {
+  notifyCustomer?: boolean | undefined;
   odometerIn?: number | null | undefined;
   complaint?: string | null | undefined;
   diagnosis?: string | null | undefined;
   notes?: string | null | undefined;
   tax?: number | undefined;
+}
+
+// ─── Customer notices ──────────────────────────────────
+
+/** The statuses an email can tell the customer about; mirrors the API's NOTICE_STATUSES. */
+export type NoticeStatus = Extract<
+  ServiceOrderStatus,
+  'received' | 'in_progress' | 'waiting_parts' | 'finished'
+>;
+
+/** Mirrors `/customer-notices/settings`. */
+export interface CustomerNoticeSettings {
+  /** Where each new order's "Avisar al cliente" starts. */
+  isOnByDefault: boolean;
+  /** Status changes that email the customer on their own. */
+  statuses: NoticeStatus[];
+}
+
+/** An email the customer got about an order; mirrors `/service-orders/:id/notices`. */
+export interface CustomerNotice {
+  id: string;
+  status: NoticeStatus;
+  trigger: 'auto' | 'manual';
+  recipient: string;
+  sentBy: { id: string; name: string } | null;
+  createdAt: string;
+}
+
+/** The notice settings are one resource per shop, not a collection. */
+export interface CustomerNoticeResource {
+  id: string;
 }
 
 /** Catalog references fill in description and price when they are left out. */
