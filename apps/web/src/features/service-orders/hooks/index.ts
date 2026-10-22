@@ -7,3 +7,4 @@ export { useOrderPhotos } from './use-order-photos';
 export { useNewCatalogEntry, type CreatedCatalogEntry } from './use-new-catalog-entry';
 export { useOrderNotices } from './use-order-notices';
 export { useOrderIntake } from './use-order-intake';
+export { useIntakeAssistant } from './use-intake-assistant';

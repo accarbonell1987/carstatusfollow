@@ -2,6 +2,8 @@ import 'dotenv/config';
 
 import { z } from 'zod';
 
+import { DEFAULT_INTAKE_AUDIO_RETENTION_DAYS } from './domain/transcription.js';
+
 /**
  * An optional setting left blank counts as unset. Docker Compose passes `${VAR:-}` as an empty
  * string, and `MAIL_SMTP_URL=` in an env file reads as "no SMTP", not as a malformed URL.
@@ -66,6 +68,16 @@ const ConfigSchema = z.object({
   // Who reads the comments staff and customers send about CarStatus. Unset: they are only
   // stored, and read in Corehub's backoffice.
   FEEDBACK_EMAIL: optional(z.string().email()),
+  // Seals the keys each shop loads for its reception assistant: Claude's and its
+  // transcription provider's (lib/secret-box.ts).
+  // Unset: the API runs and the assistant cannot be configured. Changing it means every
+  // shop loads its key again, so it is set once per environment and kept.
+  AI_KEYS_SECRET: optional(z.string().min(32)),
+  // Reception voice notes are kept this many days to listen to again; the transcript stays.
+  INTAKE_AUDIO_RETENTION_DAYS: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.coerce.number().int().positive().default(DEFAULT_INTAKE_AUDIO_RETENTION_DAYS)
+  ),
   // Lets Corehub's SuperAdmin empty a pilot shop of what it recorded. Off unless a deploy
   // says so: it is meant for the development VPS, not for shops that pay.
   SHOP_RESET_ENABLED: z

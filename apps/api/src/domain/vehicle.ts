@@ -1,4 +1,14 @@
-export type VehicleType = 'car' | 'motorcycle' | 'truck' | 'van' | 'bus' | 'machinery' | 'other';
+export const VEHICLE_TYPES = [
+  'car',
+  'motorcycle',
+  'truck',
+  'van',
+  'bus',
+  'machinery',
+  'other',
+] as const;
+
+export type VehicleType = (typeof VEHICLE_TYPES)[number];
 
 export type UsageUnit = 'km' | 'mi' | 'hours';
 

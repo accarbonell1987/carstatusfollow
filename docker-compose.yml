@@ -165,6 +165,8 @@ services:
       MAIL_SMTP_URL: ${MAIL_SMTP_URL:-smtp://maildev:1025}
       MAIL_FROM: ${MAIL_FROM:-CarStatus <no-reply@carstatus.local>}
       FEEDBACK_EMAIL: ${FEEDBACK_EMAIL:-feedback@carstatus.local}
+      # Seals the Claude keys shops load for the reception assistant; a fixed one for local use.
+      AI_KEYS_SECRET: ${AI_KEYS_SECRET:-local-development-secret-not-for-real-keys}
       SHOP_RESET_ENABLED: 'true'
       # core-platform's IAM from its ./dev.sh, as in the dev profile. The image has no .env,
       # so the issuer and the shared secret come from here (or the repository's .env).

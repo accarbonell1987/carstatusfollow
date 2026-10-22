@@ -277,6 +277,8 @@ export interface ServiceOrderCreate {
   notes: string | null;
   /** What the shop wrote down at the counter, when it did. */
   intake?: ServiceOrderIntakeInput | undefined;
+  /** The assistant's draft it opens from; the order keeps its text as the dictation. */
+  intakeDraftId?: string | undefined;
 }
 
 /** How much fuel the vehicle came in with. */
@@ -808,4 +810,105 @@ export interface VehicleFilters {
   odometerMax?: number | undefined;
   /** ISO instant: only vehicles with an order opened since then. */
   visitedSince?: string | undefined;
+}
+
+// ─── Reception assistant ───────────────────────────────
+
+/** The assistant's settings are one resource per shop, not a collection. */
+export interface AssistantResource {
+  id: string;
+}
+
+/** Mirrors `/assistant/settings`: the key itself never leaves the API. */
+export interface AssistantSettings {
+  isConfigured: boolean;
+  /** The key's last characters, so the owner can tell which one is loaded. */
+  keyHint: string | null;
+  instructions: string | null;
+  vocabulary: string | null;
+  transcription: TranscriptionSettings;
+  updatedAt: string | null;
+}
+
+/** Who turns voice notes into text: the phone itself, or a provider with the shop's key. */
+export type TranscriptionProvider = 'browser' | 'openai' | 'deepgram';
+
+export interface TranscriptionSettings {
+  provider: TranscriptionProvider;
+  /** A provider other than the phone, with its key: voice notes can be sent. */
+  isConfigured: boolean;
+  keyHint: string | null;
+  /** Null runs the provider's default. */
+  model: string | null;
+}
+
+/** A key left out stays as it was; null removes it. */
+export interface AssistantSettingsUpdate {
+  apiKey?: string | null | undefined;
+  instructions: string | null;
+  vocabulary: string | null;
+  /** Changing it drops the old provider's key. */
+  transcriptionProvider?: TranscriptionProvider | undefined;
+  transcriptionKey?: string | null | undefined;
+  transcriptionModel?: string | null | undefined;
+}
+
+/** The fields the assistant may have guessed rather than been told. */
+export type InferableField =
+  | 'vehicle'
+  | 'odometer'
+  | 'complaint'
+  | 'fuelLevel'
+  | 'priorDamage'
+  | 'belongings'
+  | 'warningLights'
+  | 'observations'
+  | 'items';
+
+export interface IntakeProposalItem {
+  kind: ServiceOrderItemKind;
+  serviceTypeId: string | null;
+  partId: string | null;
+  description: string;
+  quantity: number;
+  /** The catalog's price; null for something new, which the person prices. */
+  unitPrice: number | null;
+}
+
+/** Mirrors the API's IntakeProposal: references checked, prices from the catalog. */
+export interface IntakeProposal {
+  vehicle: { id: string; make: string; model: string; plate: string | null } | null;
+  /** What it read about a vehicle the shop does not have yet. */
+  vehicleHint: {
+    plate: string | null;
+    make: string | null;
+    model: string | null;
+    year: number | null;
+    type: VehicleType | null;
+  } | null;
+  odometer: number | null;
+  complaint: string | null;
+  notes: string | null;
+  intake: ServiceOrderIntakeInput;
+  items: IntakeProposalItem[];
+  repairTemplate: { id: string; name: string } | null;
+  questions: string[];
+  inferredFields: InferableField[];
+}
+
+export interface IntakeDraft {
+  id: string;
+  /** What the person typed. */
+  text: string;
+  /** What their voice note said, when they recorded one. */
+  transcript: string | null;
+  photoCount: number;
+  proposal: IntakeProposal;
+  createdAt: string;
+}
+
+/** A voice note to listen to again: a signed link, valid for a short while. */
+export interface VoiceNote {
+  url: string;
+  contentType: string;
 }

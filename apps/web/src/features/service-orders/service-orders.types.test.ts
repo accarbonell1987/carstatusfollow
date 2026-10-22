@@ -5,8 +5,13 @@ import {
   describeTimeInShop,
   parseOdometer,
   parseQuantity,
+  toDraftItemCreates,
   toItemCreate,
+  toOpenOrderForm,
+  toServiceOrderCreate,
 } from './service-orders.types';
+
+import type { IntakeDraft } from '@/types/entities';
 
 describe('parseOdometer', () => {
   it('reads thousands separators and blanks', () => {
@@ -77,5 +82,91 @@ describe('describeOrderForCustomer', () => {
     expect(
       describeOrderForCustomer({ ...order, status: 'waiting_parts' }, 'Taller Norte', 'ARS')
     ).toContain('está esperando repuestos');
+  });
+});
+
+describe('an order from the assistant', () => {
+  const draft: IntakeDraft = {
+    id: 'draft-1',
+    text: 'Hilux, cambio de aceite',
+    transcript: null,
+    photoCount: 1,
+    createdAt: '2026-10-22T12:00:00.000Z',
+    proposal: {
+      vehicle: { id: 'v-1', make: 'Toyota', model: 'Hilux', plate: 'AB123CD' },
+      vehicleHint: null,
+      odometer: 152340,
+      complaint: 'Cambio de aceite',
+      notes: 'Cliente de flota',
+      intake: {
+        fuelLevel: 'half',
+        priorDamage: 'Raspón',
+        belongings: null,
+        warningLights: ['oil'],
+        observations: null,
+      },
+      items: [
+        {
+          kind: 'labor',
+          serviceTypeId: 'st-1',
+          partId: null,
+          description: 'Cambio de aceite',
+          quantity: 1,
+          unitPrice: 50000,
+        },
+        {
+          kind: 'part',
+          serviceTypeId: null,
+          partId: null,
+          description: 'Aditivo',
+          quantity: 2,
+          unitPrice: null,
+        },
+      ],
+      repairTemplate: null,
+      questions: [],
+      inferredFields: ['odometer'],
+    },
+  };
+  const photo = { photo: new Blob(), thumbnail: null };
+
+  it('fills the open-order form with every suggestion selected', () => {
+    const form = toOpenOrderForm(draft, [photo]);
+
+    expect(form).toMatchObject({
+      vehicle: { id: 'v-1', label: 'Toyota Hilux · AB123CD' },
+      odometerIn: '152340',
+      complaint: 'Cambio de aceite',
+      intake: { fuelLevel: 'half', priorDamage: 'Raspón', warningLights: ['oil'] },
+      draft: { id: 'draft-1', selectedItems: [0, 1], photos: [photo] },
+    });
+  });
+
+  it('opens the order linked to the draft, with its notes', () => {
+    const create = toServiceOrderCreate(toOpenOrderForm(draft, []));
+
+    expect(create).toMatchObject({
+      vehicleId: 'v-1',
+      odometerIn: 152340,
+      notes: 'Cliente de flota',
+      intakeDraftId: 'draft-1',
+      intake: { fuelLevel: 'half' },
+    });
+  });
+
+  it('adds only the items kept, something new at 0 for the shop to price', () => {
+    const form = toOpenOrderForm(draft, []);
+    const kept = form.draft ? { ...form.draft, selectedItems: [1] } : null;
+
+    expect(kept ? toDraftItemCreates(kept) : []).toEqual([
+      {
+        kind: 'part',
+        serviceTypeId: null,
+        partId: null,
+        description: 'Aditivo',
+        quantity: 2,
+        unitPrice: 0,
+      },
+    ]);
   });
 });

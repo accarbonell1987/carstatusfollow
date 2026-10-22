@@ -19,12 +19,18 @@ export class ShopResetPrismaRepository implements ShopResetRepository {
   reset(shopId: string): Promise<ShopResetResult> {
     const where = { shopId };
     return this.prisma.$transaction(async (tx) => {
-      const [orderPhotoFiles, vehiclePhotoFiles] = await Promise.all([
+      const [orderPhotoFiles, vehiclePhotoFiles, voiceNotes] = await Promise.all([
         tx.serviceOrderPhoto.findMany({ where, select: { storageKey: true } }),
         tx.vehiclePhoto.findMany({ where, select: { storageKey: true, thumbnailKey: true } }),
+        tx.intakeDraft.findMany({
+          where: { shopId, audioKey: { not: null } },
+          select: { audioKey: true },
+        }),
       ]);
 
       const repairJobs = await tx.repairJob.deleteMany({ where });
+      // The assistant's drafts quote plates and customers' words; they go with the orders.
+      await tx.intakeDraft.deleteMany({ where });
       const orderPhotos = await tx.serviceOrderPhoto.deleteMany({ where });
       const serviceOrders = await tx.serviceOrder.deleteMany({ where });
       const appointments = await tx.appointment.deleteMany({ where });
@@ -62,6 +68,7 @@ export class ShopResetPrismaRepository implements ShopResetRepository {
           ...vehiclePhotoFiles.flatMap((photo) =>
             photo.thumbnailKey ? [photo.storageKey, photo.thumbnailKey] : [photo.storageKey]
           ),
+          ...voiceNotes.flatMap((draft) => (draft.audioKey ? [draft.audioKey] : [])),
         ],
       };
     });

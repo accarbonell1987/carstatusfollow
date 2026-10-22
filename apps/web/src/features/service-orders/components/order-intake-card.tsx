@@ -13,10 +13,12 @@ import {
 
 import type { IntakeFormData } from '@/shared';
 import { FormActions, IntakeFields } from '@/shared/components';
-import type { ServiceOrderIntake } from '@/types/entities';
+import type { ServiceOrderIntake, VoiceNote } from '@/types/entities';
 
 interface OrderIntakeCardProps {
   intake: ServiceOrderIntake | null;
+  /** The voice note the vehicle was received with, while the shop keeps it. */
+  voiceNote?: VoiceNote | null | undefined;
   form: IntakeFormData;
   isDirty: boolean;
   isSaving: boolean;
@@ -35,6 +37,7 @@ function describeLastSave(intake: ServiceOrderIntake): string {
 /** How the vehicle came in: fuel, lights on, damage it already had and what was left inside. */
 export function OrderIntakeCard({
   intake,
+  voiceNote,
   form,
   isDirty,
   isSaving,
@@ -68,6 +71,11 @@ export function OrderIntakeCard({
             <p className="text-muted-foreground text-sm whitespace-pre-line">
               Lo que se dictó: “{intake.transcript}”
             </p>
+          ) : null}
+          {voiceNote ? (
+            <audio controls preload="none" src={voiceNote.url} className="w-full">
+              <track kind="captions" />
+            </audio>
           ) : null}
           {onChange ? (
             <FormActions>

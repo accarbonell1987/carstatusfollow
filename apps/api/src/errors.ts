@@ -335,3 +335,78 @@ export class NoticeNotAvailableError extends AppError {
     });
   }
 }
+
+// ─── Reception assistant ───────────────────────────────
+
+// Each shop pays for its own Claude key; until the owner loads one, there is no assistant.
+export class AiNotConfiguredError extends AppError {
+  constructor() {
+    super(409, 'AI_NOT_CONFIGURED', 'The shop has not loaded its Claude key yet');
+  }
+}
+
+// The server has no AI_KEYS_SECRET, so it cannot keep a shop's key safely.
+export class AiKeysUnavailableError extends AppError {
+  constructor() {
+    super(503, 'AI_KEYS_UNAVAILABLE', 'This server cannot store assistant keys');
+  }
+}
+
+// Anthropic turned the shop's key down: wrong, revoked, or without credit.
+export class AiKeyRejectedError extends AppError {
+  constructor() {
+    super(422, 'AI_KEY_REJECTED', 'Claude rejected the shop key');
+  }
+}
+
+// Claude is busy, rate limited the key, or could not be reached; trying again later works.
+export class AiUnavailableError extends AppError {
+  constructor() {
+    super(502, 'AI_UNAVAILABLE', 'Claude could not answer right now');
+  }
+}
+
+// Claude answered, but not with a draft the shop can use.
+export class AiDraftFailedError extends AppError {
+  constructor(reason: string) {
+    super(502, 'AI_DRAFT_FAILED', `The assistant could not prepare a draft: ${reason}`);
+  }
+}
+
+// A draft opens one order; a second order starts from a new reception.
+export class IntakeDraftUsedError extends AppError {
+  constructor() {
+    super(409, 'INTAKE_DRAFT_USED', 'This draft already opened an order');
+  }
+}
+
+// The shop dictates with the phone, or its provider has no key: voice notes cannot be read.
+export class TranscriptionNotConfiguredError extends AppError {
+  constructor() {
+    super(409, 'TRANSCRIPTION_NOT_CONFIGURED', 'The shop has no transcription provider set up');
+  }
+}
+
+// The transcription provider turned the shop's key down: wrong, revoked, or without credit.
+export class TranscriptionKeyRejectedError extends AppError {
+  constructor() {
+    super(422, 'TRANSCRIPTION_KEY_REJECTED', 'The transcription provider rejected the shop key');
+  }
+}
+
+// The provider is down, busy, or heard nothing; typing or dictating with the phone still works.
+export class TranscriptionFailedError extends AppError {
+  constructor(reason: string) {
+    super(502, 'TRANSCRIPTION_FAILED', `The voice note could not be transcribed: ${reason}`);
+  }
+}
+
+export class AudioTypeNotAllowedError extends AppError {
+  constructor(contentType: string) {
+    super(
+      415,
+      'AUDIO_TYPE_NOT_ALLOWED',
+      `Voice notes must be audio the providers read, not ${contentType}`
+    );
+  }
+}

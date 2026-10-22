@@ -9,6 +9,7 @@
  */
 import {
   createAppointmentExtensions,
+  createAssistantExtensions,
   createCatalogExtensions,
   createCustomerExtensions,
   createCustomerNoticeExtensions,
@@ -23,6 +24,7 @@ import {
   createVehicleCatalogExtensions,
   createVehicleExtensions,
   type AppointmentExtensions,
+  type AssistantExtensions,
   type CatalogExtensions,
   type CustomerExtensions,
   type CustomerNoticeExtensions,
@@ -42,6 +44,7 @@ import type { DomainServices } from './types';
 import { coreServices, getFile, portalClient, postForm } from '@/lib/services';
 import type {
   Appointment,
+  AssistantResource,
   CatalogResource,
   Customer,
   CustomerCreate,
@@ -163,6 +166,10 @@ export function getDomainServices(): DomainServices {
         never,
         CustomerNoticeExtensions
       >('/customer-notices', createCustomerNoticeExtensions),
+      assistant: createService<AssistantResource, never, never, AssistantExtensions>(
+        '/assistant',
+        createAssistantExtensions(postForm)
+      ),
     };
   }
 

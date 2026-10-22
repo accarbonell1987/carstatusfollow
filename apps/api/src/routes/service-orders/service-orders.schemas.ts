@@ -95,6 +95,11 @@ export const OpenServiceOrderSchema = z
     complaint: optionalText(2000),
     notes: optionalText(2000),
     intake: IntakeInputSchema.optional(),
+    intakeDraftId: z
+      .string()
+      .min(1)
+      .optional()
+      .openapi({ description: "The assistant's draft it opens from, used once" }),
   })
   .openapi('OpenServiceOrder');
 

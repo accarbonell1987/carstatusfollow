@@ -3,11 +3,15 @@ import {
   isIntakeFormEmpty,
   parseMoneyInput,
   parseOdometer,
+  toIntakeFormData,
   toIntakeInput,
   type IntakeFormData,
+  type PreparedPhoto,
 } from '@/shared';
 import type { SearchOption } from '@/shared/components';
 import type {
+  IntakeDraft,
+  IntakeProposal,
   ServiceOrder,
   ServiceOrderCreate,
   ServiceOrderItem,
@@ -28,12 +32,60 @@ export type {
   ServiceOrderSummary,
 } from '@/types/entities';
 
+/** What the assistant prepared, kept with the form until the order opens. */
+export interface OrderDraft {
+  id: string;
+  proposal: IntakeProposal;
+  /** The suggested items the person keeps, by position. */
+  selectedItems: number[];
+  /** Already shrunk; they become the order's photos. */
+  photos: PreparedPhoto[];
+}
+
 /** The open-order dialog. Plain strings keep every input controlled. */
 export interface OpenOrderFormData {
   vehicle: SearchOption | null;
   odometerIn: string;
   complaint: string;
   intake: IntakeFormData;
+  /** Set when the assistant prepared the reception. */
+  draft: OrderDraft | null;
+}
+
+/** The form as the assistant filled it: every suggested item starts selected. */
+export function toOpenOrderForm(draft: IntakeDraft, photos: PreparedPhoto[]): OpenOrderFormData {
+  const { proposal } = draft;
+  return {
+    vehicle: proposal.vehicle
+      ? {
+          id: proposal.vehicle.id,
+          label: describeVehicle(proposal.vehicle),
+        }
+      : null,
+    odometerIn: proposal.odometer === null ? '' : String(proposal.odometer),
+    complaint: proposal.complaint ?? '',
+    intake: toIntakeFormData(proposal.intake),
+    draft: {
+      id: draft.id,
+      proposal,
+      selectedItems: proposal.items.map((_item, index) => index),
+      photos,
+    },
+  };
+}
+
+/** The suggested items the person kept; something new goes in at 0 for the shop to price. */
+export function toDraftItemCreates(draft: OrderDraft): ServiceOrderItemCreate[] {
+  return draft.proposal.items
+    .filter((_item, index) => draft.selectedItems.includes(index))
+    .map((item) => ({
+      kind: item.kind,
+      serviceTypeId: item.serviceTypeId,
+      partId: item.partId,
+      description: item.description,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice ?? 0,
+    }));
 }
 
 export function isOpenOrderFormComplete(form: OpenOrderFormData): boolean {
@@ -45,8 +97,9 @@ export function toServiceOrderCreate(form: OpenOrderFormData): ServiceOrderCreat
     vehicleId: form.vehicle?.id ?? '',
     odometerIn: parseOdometer(form.odometerIn) ?? null,
     complaint: form.complaint || null,
-    notes: null,
+    notes: form.draft?.proposal.notes ?? null,
     ...(isIntakeFormEmpty(form.intake) ? {} : { intake: toIntakeInput(form.intake) }),
+    ...(form.draft ? { intakeDraftId: form.draft.id } : {}),
   };
 }
 

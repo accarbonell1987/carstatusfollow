@@ -1,6 +1,5 @@
 import type {
   FuelLevel,
-  ServiceOrderIntake,
   ServiceOrderIntakeInput,
   WarningLight,
 } from '@/types/entities';
@@ -61,7 +60,7 @@ export const EMPTY_INTAKE_FORM: IntakeFormData = {
   observations: '',
 };
 
-export function toIntakeFormData(intake: ServiceOrderIntake | null): IntakeFormData {
+export function toIntakeFormData(intake: ServiceOrderIntakeInput | null): IntakeFormData {
   if (!intake) {
     return EMPTY_INTAKE_FORM;
   }

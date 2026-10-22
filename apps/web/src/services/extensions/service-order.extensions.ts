@@ -11,6 +11,7 @@ import type {
   ServiceOrderItemUpdate,
   ServiceOrderStatus,
   ServiceOrderUpdate,
+  VoiceNote,
 } from '@/types/entities';
 
 // `type`, not `interface`: ServiceExtender requires it (.atl/webapp-architecture.md §4).
@@ -33,6 +34,8 @@ export type ServiceOrderExtensions = PhotoMethods & {
   /** What the shop wrote down when the vehicle came in; null while nobody did. */
   getIntake: (id: string) => Promise<ServiceOrderIntake | null>;
   saveIntake: (id: string, intake: ServiceOrderIntakeInput) => Promise<ServiceOrderIntake>;
+  /** The voice note the order was received with; null without one or once it expired. */
+  getVoiceNote: (id: string) => Promise<VoiceNote | null>;
 };
 
 /**
@@ -52,6 +55,7 @@ export function createServiceOrderExtensions(postForm: FormPoster) {
     sendNotice: (id) => http.post<CustomerNotice>(`${basePath}/${id}/notices`),
     getIntake: (id) => http.get<ServiceOrderIntake | null>(`${basePath}/${id}/intake`),
     saveIntake: (id, intake) => http.put<ServiceOrderIntake>(`${basePath}/${id}/intake`, intake),
+    getVoiceNote: (id) => http.get<VoiceNote | null>(`${basePath}/${id}/intake/voice-note`),
     ...createPhotoMethods(http, postForm, basePath),
   });
 }

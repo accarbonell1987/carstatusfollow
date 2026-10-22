@@ -33,10 +33,10 @@ export interface PhotoRoutesOptions {
   removeConflict?: string | undefined;
 }
 
-/** Room for the form fields around `files` photos of the largest size allowed. */
-export function photoUploadLimit(files: number) {
+/** Room for the form fields around `files` photos of the largest size allowed, plus any other file. */
+export function photoUploadLimit(files: number, extraBytes = 0) {
   return bodyLimit({
-    maxSize: files * MAX_PHOTO_BYTES + 64 * 1024,
+    maxSize: files * MAX_PHOTO_BYTES + extraBytes + 64 * 1024,
     onError: () => {
       throw new PhotoTooLargeError(MAX_PHOTO_BYTES);
     },

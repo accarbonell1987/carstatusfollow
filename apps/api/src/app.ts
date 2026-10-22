@@ -6,6 +6,7 @@ import { logger } from 'hono/logger';
 import type { EntitlementChecker } from './lib/entitlements.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { createAppointmentRoutes } from './routes/appointments/appointments.routes.js';
+import { createAssistantRoutes } from './routes/assistant/assistant.routes.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCatalogRoutes } from './routes/catalog/catalog.routes.js';
 import { createCustomerNoticeRoutes } from './routes/customer-notices/customer-notices.routes.js';
@@ -16,6 +17,7 @@ import {
   createPortalFeedbackRoutes,
 } from './routes/feedback/feedback.routes.js';
 import { createHealthRoutes } from './routes/health/health.routes.js';
+import { createIntakeDraftRoutes } from './routes/intake-drafts/intake-drafts.routes.js';
 import { createInternalRoutes } from './routes/internal/internal.routes.js';
 import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes.js';
 import { createMaintenanceRuleRoutes } from './routes/maintenance-rules/maintenance-rules.routes.js';
@@ -38,11 +40,13 @@ import {
 } from './routes/vehicle-photos/vehicle-photos.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
 import type { AppointmentService } from './services/appointment.service.js';
+import type { AssistantSettingsService } from './services/assistant-settings.service.js';
 import type { AuthService } from './services/auth.service.js';
 import type { CustomerNotificationService } from './services/customer-notification.service.js';
 import type { CustomerService } from './services/customer.service.js';
 import type { DashboardService } from './services/dashboard.service.js';
 import type { FeedbackService } from './services/feedback.service.js';
+import type { IntakeDraftService } from './services/intake-draft.service.js';
 import type { MaintenanceDueService } from './services/maintenance-due.service.js';
 import type { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import type { PartService } from './services/part.service.js';
@@ -89,6 +93,8 @@ export interface AppDependencies {
   appointmentService: AppointmentService;
   shopService: ShopService;
   feedbackService: FeedbackService;
+  assistantSettingsService: AssistantSettingsService;
+  intakeDraftService: IntakeDraftService;
   /** The IAM entitlement cache; the IAM purges it through /api/internal. Omitted in tests. */
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
   /** Usage metrics, read by Corehub through /api/internal. Omitted in tests. */
@@ -131,6 +137,8 @@ export function createApp({
   appointmentService,
   shopService,
   feedbackService,
+  assistantSettingsService,
+  intakeDraftService,
   entitlements,
   usageService,
   shopResetService,
@@ -177,6 +185,11 @@ export function createApp({
     '/api',
     createCustomerNoticeRoutes(customerNotificationService, serviceOrderService, authService)
   );
+  app.route(
+    '/api/assistant',
+    createAssistantRoutes(assistantSettingsService, intakeDraftService, authService)
+  );
+  app.route('/api/intake-drafts', createIntakeDraftRoutes(intakeDraftService, authService));
   app.route('/api/repair-jobs', createRepairJobRoutes(repairJobService, authService));
   app.route(
     '/api/repair-templates',
