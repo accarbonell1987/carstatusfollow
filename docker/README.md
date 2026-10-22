@@ -92,6 +92,10 @@ Cuando la VPS ya corre otros sistemas, CarStatus no toca nada de lo que hay:
   Traefik, etc.) manda el dominio de CarStatus a ese puerto y se encarga del HTTPS.
 - **Todo queda aparte.** Proyecto `carstatus`, con su propia red y sus volúmenes `carstatus_*`.
   El deploy reinicia solo esos contenedores.
+- **Habla con Corehub por adentro.** La API también se suma a la red de la plataforma
+  (`COREHUB_NETWORK`, `corehub-dev` por defecto): llega al IAM en `http://api-iam:8080` y el IAM
+  la llama en `http://carstatus-api:3011/api`, sin salir a internet. Esa red la crea el deploy de
+  core-platform, así que la plataforma tiene que estar arriba antes.
 - **El servidor no compila.** GitHub arma las imágenes y la VPS solo las descarga.
 - **Tiene límite de memoria.** Cada contenedor tiene un tope (unos 2,4 GB en total), así que
   CarStatus no les puede quitar memoria a los demás sistemas.

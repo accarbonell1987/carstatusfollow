@@ -11,6 +11,8 @@
 #
 # Everything else stays apart on its own: project name `carstatus`, its own network and its
 # own volumes (carstatus_*). `--remove-orphans` only ever touches containers of this project.
+# Only the API also joins Corehub's network (COREHUB_NETWORK, corehub-dev by default) to talk
+# to the IAM from inside the server.
 #
 #   docker compose -f docker-compose.prod.yml -f docker-compose.vps.yml \
 #     --env-file .env.production up -d --remove-orphans
@@ -31,6 +33,12 @@ services:
   api:
     image: ${IMAGE_REGISTRY:-ghcr.io/accarbonell1987}/carstatus-api:${IMAGE_TAG:-develop}
     mem_limit: 512m
+    # Also on Corehub's network, so the API reaches the IAM as http://api-iam:8080 and the IAM
+    # reaches it as http://carstatus-api:3011, neither going out to the internet and back.
+    networks:
+      default:
+      corehub:
+        aliases: [carstatus-api]
 
   web:
     image: ${IMAGE_REGISTRY:-ghcr.io/accarbonell1987}/carstatus-web:${IMAGE_TAG:-develop}
@@ -43,3 +51,10 @@ services:
       SITE_ADDRESS: ':80'
     ports: !override
       - '127.0.0.1:${CARSTATUS_PORT:-8088}:80'
+
+networks:
+  # The platform's network, named corehub-<env> by core-platform's compose. It has to exist
+  # before this stack comes up: deploy the platform first.
+  corehub:
+    name: ${COREHUB_NETWORK:-corehub-dev}
+    external: true
