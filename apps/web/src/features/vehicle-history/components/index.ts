@@ -6,3 +6,4 @@ export { TimelineFilters } from './timeline-filters';
 export { TimelineTotalsCard } from './timeline-totals-card';
 export { UpcomingCard } from './upcoming-card';
 export { VehicleSummaryCard } from './vehicle-summary-card';
+export { VehicleQuestionsCard } from './vehicle-questions-card';

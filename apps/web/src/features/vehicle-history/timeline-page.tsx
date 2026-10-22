@@ -12,9 +12,15 @@ import {
   TimelineFilters,
   TimelineTotalsCard,
   UpcomingCard,
+  VehicleQuestionsCard,
   VehicleSummaryCard,
 } from './components';
-import { useVehicleSummary, useVehicleTimeline } from './hooks';
+import {
+  MAX_QUESTION_LENGTH,
+  useVehicleQuestions,
+  useVehicleSummary,
+  useVehicleTimeline,
+} from './hooks';
 import { toTimelineEvents, type TimelineKind, type TimelinePeriod } from './vehicle-history.types';
 
 import { useHistoryDownload } from '@/hooks/use-history-download';
@@ -32,6 +38,7 @@ export function VehicleTimelinePage() {
   const currency = profile.shop.currency;
   const pdf = useHistoryDownload();
   const assistantSummary = useVehicleSummary(id);
+  const questions = useVehicleQuestions(id);
   const { canConfigureShop } = usePermissions();
   const [kind, setKind] = useState<TimelineKind>('all');
   const [period, setPeriod] = useState<TimelinePeriod>('all');
@@ -112,6 +119,19 @@ export function VehicleTimelinePage() {
           }}
           onListen={assistantSummary.listen}
           onStop={assistantSummary.stop}
+        />
+      ) : null}
+      {assistantSummary.isConfigured && timeline.orders.length > 0 ? (
+        <VehicleQuestionsCard
+          question={questions.question}
+          maxLength={MAX_QUESTION_LENGTH}
+          answers={questions.answers}
+          isAsking={questions.isAsking}
+          dictation={questions.dictation}
+          onQuestionChange={questions.setQuestion}
+          onAsk={() => {
+            void questions.ask();
+          }}
         />
       ) : null}
       <TimelineTotalsCard totals={timeline.totals} currency={currency} />

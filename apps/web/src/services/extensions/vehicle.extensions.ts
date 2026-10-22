@@ -6,6 +6,7 @@ import type { PreparedPhoto } from '@/shared';
 import type {
   Vehicle,
   VehicleCreate,
+  VehicleAnswer,
   VehicleSummary,
   VehicleTimeline,
   VoiceNote,
@@ -30,6 +31,8 @@ export type VehicleExtensions = PhotoMethods & {
   summarize: (id: string) => Promise<VehicleSummary>;
   /** The current summary read aloud by the shop's voice provider. */
   getSummaryAudio: (id: string) => Promise<VoiceNote>;
+  /** "Preguntale al historial": an answer that cites orders; nothing is kept. */
+  ask: (id: string, question: string) => Promise<VehicleAnswer>;
   /** The service history as a PDF to hand to the customer. */
   downloadHistory: (id: string) => Promise<Blob>;
   /** The QR sticker that takes the owner to the customer portal. */
@@ -68,6 +71,7 @@ export function createVehicleExtensions(getFile: FileGetter, postForm: FormPoste
     getSummary: (id) => http.get<VehicleSummary | null>(`${basePath}/${id}/summary`),
     summarize: (id) => http.post<VehicleSummary>(`${basePath}/${id}/summary`),
     getSummaryAudio: (id) => http.post<VoiceNote>(`${basePath}/${id}/summary/audio`),
+    ask: (id, question) => http.post<VehicleAnswer>(`${basePath}/${id}/questions`, { question }),
     downloadHistory: (id) => getFile(`${basePath}/${id}/history.pdf`),
     downloadSticker: (id) => getFile(`${basePath}/${id}/portal-sticker.pdf`),
     ...createPhotoMethods(http, postForm, basePath),

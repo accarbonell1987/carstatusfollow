@@ -961,6 +961,13 @@ export interface VoiceNote {
   contentType: string;
 }
 
+/** Mirrors `/vehicles/{id}/questions`: an answer from the history, with the orders it cites. */
+export interface VehicleAnswer {
+  question: string;
+  answer: string;
+  orders: { id: string; number: number; openedAt: string }[];
+}
+
 /** Mirrors `/vehicles/{id}/summary`: what the assistant says about the vehicle's history. */
 export interface VehicleSummary {
   id: string;

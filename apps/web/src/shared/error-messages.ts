@@ -46,6 +46,7 @@ const messagesByCode: Record<string, string> = {
   SPEECH_KEY_REJECTED:
     'El proveedor de voz rechazó la clave del taller. Revisá que esté bien y tenga saldo.',
   SPEECH_FAILED: 'No pudimos leer el resumen en voz alta. Probá de nuevo en un rato.',
+  AI_ANSWER_FAILED: 'El asistente no pudo responder. Probá de nuevo en un rato.',
   AI_SUMMARY_FAILED: 'El asistente no pudo resumir el historial. Probá de nuevo en un rato.',
   NOTHING_TO_SUMMARIZE: 'Este vehículo todavía no tiene visitas para resumir.',
   ORDER_LOCKED: 'La orden ya está terminada. Reabrila para cambiar ítems o precios.',
