@@ -52,15 +52,20 @@ Si tu volumen de Postgres es anterior a la base `carstatus_app`, corré
 
 ## Docker
 
-La infraestructura (Postgres, Adminer y MailDev) corre con `pnpm infra:up`. La API
-tiene su imagen en `apps/api/Dockerfile`, que es la que usa el deploy. Para levantarla
-también en local, con las migraciones aplicadas al arrancar:
+`bash dev.sh up` levanta todo en Docker: Postgres, MailDev, Adminer, el almacenamiento de fotos
+y la API y la web en modo desarrollo (con tu código montado y recarga en caliente), en su propio
+grupo `carstatusfollow`. El login es del IAM de core-platform, así que primero va su `./dev.sh`;
+la API lo encuentra en `host.docker.internal:8080`. La web se abre desde el hub
+(http://localhost:3001) o en http://localhost:3021.
 
-```bash
-docker compose --profile app up --build
-```
+Los puertos por defecto (Postgres 5433, MailDev 1081, SMTP 1026, Adminer 8082) dejan los de
+siempre a core-platform. `bash dev.sh down` lo apaga sin tocar los datos.
 
-La web no tiene imagen: Vercel la compila directo.
+¿Preferís correr las apps en tu máquina? `bash dev.sh infra` (o `pnpm infra:up`) levanta solo
+la infraestructura, y después `pnpm dev`.
+
+Las imágenes de producción (`apps/*/Dockerfile`, las que usa el deploy) se prueban en local con
+`docker compose --profile app up --build`, en los mismos puertos que el modo desarrollo.
 
 ## Scripts
 

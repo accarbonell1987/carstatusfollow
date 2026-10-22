@@ -1,24 +1,31 @@
 # =============================================================================
 # Development infrastructure
 # =============================================================================
-# Backing services start by default; apps run on the host with `pnpm dev`.
-# The API and web images run only with the `app` profile:
-#
-#   docker compose --profile app up --build
+# `bash dev.sh up` starts everything: the backing services plus the API and web
+# in development mode (profile `dev`: source mounted, hot reload). Sign-in is the
+# core-platform IAM's, so start core-platform's ./dev.sh first; the API reaches
+# it at host.docker.internal:8080 (CARSTATUS_IAM_URL to change it).
 #
 #   API:        http://localhost:3011 (applies migrations on start)
-#   Web:        http://localhost:3021
+#   Web:        http://localhost:3021 (open it from the hub, http://localhost:3001)
+#
+# `bash dev.sh infra` starts only the backing services, for `pnpm dev` on the host.
+#
+# The production images run with the `app` profile instead (same ports, so not both):
+#
+#   docker compose --profile app up --build
 #
 # `pnpm docker:local` does the same from origin/develop plus every open pull request against
 # it, built from a copy so this checkout stays as it is (docker/local-preview.sh).
 #
-#   PostgreSQL: localhost:5432 (user: app)
+#   PostgreSQL: localhost:5433 (user: app)
 #               databases: carstatus_development, carstatus_payments — see docker/init-db.sql
-#   Adminer:    http://localhost:8081
-#   MailDev:    http://localhost:1080 (SMTP on 1025)
+#   Adminer:    http://localhost:8082
+#   MailDev:    http://localhost:1081 (SMTP on 1026)
 #   RustFS:     http://localhost:9000 (S3 API), console http://localhost:9001
 #               user carstatus / carstatus_dev_password, bucket carstatus-photos
 #
+# The defaults leave 5432, 1080, 1025 and 8081 to core-platform, which runs alongside.
 # Ports taken by another project? Each host port can move, the containers keep talking to each
 # other as before. Set the ones you need in the repository's .env (or inline):
 #
@@ -53,7 +60,7 @@ services:
       POSTGRES_PASSWORD: carstatus_dev_password
       POSTGRES_DB: carstatus_development
     ports:
-      - '${CARSTATUS_POSTGRES_PORT:-5432}:5432'
+      - '${CARSTATUS_POSTGRES_PORT:-5433}:5432'
     volumes:
       - carstatus_pg_data:/var/lib/postgresql/data
       # Creates the databases POSTGRES_DB does not. Runs only on an empty volume.
@@ -70,8 +77,8 @@ services:
     image: maildev/maildev:latest
     container_name: carstatus-maildev
     ports:
-      - '${CARSTATUS_MAILDEV_PORT:-1080}:1080'
-      - '${CARSTATUS_SMTP_PORT:-1025}:1025'
+      - '${CARSTATUS_MAILDEV_PORT:-1081}:1080'
+      - '${CARSTATUS_SMTP_PORT:-1026}:1025'
     networks:
       - carstatus-dev
 
@@ -79,7 +86,7 @@ services:
     image: adminer:latest
     container_name: carstatus-adminer
     ports:
-      - '${CARSTATUS_ADMINER_PORT:-8081}:8080'
+      - '${CARSTATUS_ADMINER_PORT:-8082}:8080'
     environment:
       ADMINER_DEFAULT_SERVER: postgres
     depends_on:
@@ -189,6 +196,67 @@ services:
       - '3021:3021'
     depends_on:
       - api
+    networks:
+      - carstatus-dev
+
+  # ─── Development: source mounted, hot reload (profile dev, `bash dev.sh up`) ───
+  # Values a container can't take from apps/api/.env (hosts inside this network)
+  # are set here and win over the file; everything else, secrets included, still
+  # comes from that .env through the bind mount.
+  api-dev:
+    profiles: ['dev']
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      labels:
+        com.carstatus.dev: 'true'
+    image: carstatus-dev:local
+    container_name: carstatus-api-dev
+    working_dir: /app/apps/api
+    command:
+      ['sh', '-c', 'pnpm db:generate && pnpm db:deploy && pnpm dev']
+    environment:
+      CARSTATUS_DATABASE_URL: postgresql://carstatus:carstatus_dev_password@postgres:5432/carstatus_app
+      STORAGE_ENDPOINT: http://storage:9000
+      STORAGE_PUBLIC_ENDPOINT: http://${CARSTATUS_HOST:-localhost}:${CARSTATUS_STORAGE_PORT:-9000}
+      MAIL_SMTP_URL: ${MAIL_SMTP_URL:-smtp://maildev:1025}
+      # core-platform's api-iam, published on the host by its dev.sh.
+      IAM_URL: ${CARSTATUS_IAM_URL:-http://host.docker.internal:8080}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes: &dev-volumes
+      - .:/app
+      # Linux node_modules from the image, not the host's.
+      - /app/node_modules
+      - /app/apps/api/node_modules
+      - /app/apps/web/node_modules
+      - /app/packages/config/node_modules
+      - /app/packages/core/node_modules
+      - /app/packages/shared/node_modules
+      - /app/packages/ui/node_modules
+    ports:
+      - '3011:3011'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+    networks:
+      - carstatus-dev
+
+  web-dev:
+    profiles: ['dev']
+    image: carstatus-dev:local
+    pull_policy: never
+    container_name: carstatus-web-dev
+    working_dir: /app/apps/web
+    # The design tokens are generated, not committed.
+    command: ['sh', '-c', 'pnpm --filter @core/config tokens:build && pnpm dev']
+    volumes: *dev-volumes
+    ports:
+      - '3021:3021'
+    depends_on:
+      - api-dev
     networks:
       - carstatus-dev
 

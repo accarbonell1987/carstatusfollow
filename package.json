@@ -8,7 +8,7 @@
   },
   "scripts": {
     "///// INFRA (DOCKER) /////": "",
-    "infra:up": "bash dev.sh up",
+    "infra:up": "bash dev.sh infra",
     "infra:down": "bash dev.sh down",
     "infra:reset": "bash dev.sh reset",
     "infra:logs": "bash dev.sh logs",
