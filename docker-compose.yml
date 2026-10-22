@@ -166,6 +166,13 @@ services:
       MAIL_FROM: ${MAIL_FROM:-CarStatus <no-reply@carstatus.local>}
       FEEDBACK_EMAIL: ${FEEDBACK_EMAIL:-feedback@carstatus.local}
       SHOP_RESET_ENABLED: 'true'
+      # core-platform's IAM from its ./dev.sh, as in the dev profile. The image has no .env,
+      # so the issuer and the shared secret come from here (or the repository's .env).
+      IAM_URL: ${CARSTATUS_IAM_URL:-http://host.docker.internal:8080}
+      IAM_JWT_ISSUER: ${CARSTATUS_IAM_JWT_ISSUER:-https://iam.corehub.com}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     ports:
       - '3011:3011'
     depends_on:
@@ -188,6 +195,8 @@ services:
         # {host} is replaced in the browser by the address the page was opened with, so the same
         # image works from localhost on this computer and from its LAN address on a phone.
         NEXT_PUBLIC_API_URL: http://{host}:3011/api
+        # The local hub that frames the staff screens (the image defaults to the dev VPS).
+        NEXT_PUBLIC_HUB_ORIGIN: ${CARSTATUS_HUB_ORIGIN:-http://localhost:3001}
         APP_VERSION: ${APP_VERSION:-dev}
         # Empty: no product analytics. Set it to try PostHog against a test project.
         NEXT_PUBLIC_POSTHOG_KEY: ${POSTHOG_KEY:-}
