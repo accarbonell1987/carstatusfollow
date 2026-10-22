@@ -72,3 +72,7 @@ next-env.d.ts
 # Transient output of scripts/verify-generator.mjs, removed on exit.
 apps/generator-check-*
 pnpm-lock.yaml.generator-check-backup
+
+# Reception assistant evaluation: real receptions of a shop, never committed
+intake-cases*.jsonl
+intake-report*.json
