@@ -12,7 +12,7 @@ import {
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { useResourcePage } from '@/hooks/use-resource-page';
-import { routes } from '@/shared';
+import { EMPTY_INTAKE_FORM, routes } from '@/shared';
 
 export type PartyFilter = { vehicleId: string } | { customerId: string } | null;
 
@@ -23,7 +23,12 @@ function toPartyFilter(vehicleId: string | null, customerId: string | null): Par
   return customerId ? { customerId } : null;
 }
 
-const EMPTY_OPEN_ORDER_FORM: OpenOrderFormData = { vehicle: null, odometerIn: '', complaint: '' };
+const EMPTY_OPEN_ORDER_FORM: OpenOrderFormData = {
+  vehicle: null,
+  odometerIn: '',
+  complaint: '',
+  intake: EMPTY_INTAKE_FORM,
+};
 
 /** The order list, filtered by status, and the dialog that opens a new order. */
 export function useServiceOrders() {

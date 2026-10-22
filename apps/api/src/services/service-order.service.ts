@@ -28,6 +28,7 @@ import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
 import type { CustomerNotificationService } from './customer-notification.service.js';
 import type { MaintenanceDueService } from './maintenance-due.service.js';
+import type { IntakeInput, ServiceOrderIntakeService } from './service-order-intake.service.js';
 import type { ServiceOrderPhotoService } from './service-order-photo.service.js';
 
 export interface OpenServiceOrder {
@@ -37,6 +38,10 @@ export interface OpenServiceOrder {
   odometerIn: number | null;
   complaint: string | null;
   notes: string | null;
+  /** What the shop wrote down at the counter, when it did. */
+  intake?: IntakeInput | undefined;
+  /** Who opened it; the reception record is signed with it. */
+  openedById?: string | null | undefined;
 }
 
 /** An item as people add it: catalog references fill in what they leave out. */
@@ -63,6 +68,7 @@ interface ServiceOrderDependencies {
   maintenance: Pick<MaintenanceDueService, 'recordFinishedOrder'>;
   /** Status changes are emailed to the customer, as the shop and the order say. */
   notifications: Pick<CustomerNotificationService, 'orderStatusChanged' | 'settings'>;
+  intakes: Pick<ServiceOrderIntakeService, 'saveForOrder'>;
 }
 
 export class ServiceOrderService {
@@ -100,6 +106,14 @@ export class ServiceOrderService {
       complaint: blankToNull(input.complaint),
       notes: blankToNull(input.notes),
     });
+    if (input.intake) {
+      await this.dependencies.intakes.saveForOrder(
+        shopId,
+        order.id,
+        input.intake,
+        input.openedById ?? null
+      );
+    }
     await this.recordOdometer(shopId, vehicle.id, input.odometerIn);
     await this.notifyCustomer(shopId, order);
     return order;

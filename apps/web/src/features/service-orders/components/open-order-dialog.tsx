@@ -2,6 +2,9 @@
 
 import {
   Button,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -13,11 +16,12 @@ import {
   FieldLabel,
   Textarea,
 } from '@core/ui';
+import { ChevronDownIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
 
 import { isOpenOrderFormComplete, type OpenOrderFormData } from '../service-orders.types';
 
-import { NumberInput } from '@/shared/components';
+import { IntakeFields, NumberInput } from '@/shared/components';
 
 interface OpenOrderDialogProps {
   open: boolean;
@@ -88,6 +92,24 @@ export function OpenOrderDialog({
                 placeholder="Ruido al frenar, service de los 50.000…"
               />
             </Field>
+            <Collapsible className="group/intake flex flex-col gap-4">
+              <CollapsibleTrigger asChild>
+                <Button type="button" variant="ghost" className="justify-between px-0">
+                  Recepción (opcional)
+                  <ChevronDownIcon className="transition-transform group-data-[state=open]/intake:rotate-180" />
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="flex flex-col gap-4">
+                <IntakeFields
+                  idPrefix="open-order-intake"
+                  formData={formData.intake}
+                  isDisabled={isSaving}
+                  onChange={(intake) => {
+                    onFormChange({ ...formData, intake });
+                  }}
+                />
+              </CollapsibleContent>
+            </Collapsible>
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>

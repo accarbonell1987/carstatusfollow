@@ -62,3 +62,15 @@ export {
 } from './catalog-forms';
 export type { PartFormData, ServiceTypeFormData } from './catalog-forms';
 export { isNoticeStatus, noticeStatuses, noticeStatusLabels } from './customer-notices';
+export {
+  EMPTY_INTAKE_FORM,
+  fuelLevelLabels,
+  fuelLevels,
+  isIntakeFormEmpty,
+  isSameIntake,
+  toIntakeFormData,
+  toIntakeInput,
+  warningLightLabels,
+  warningLights,
+  type IntakeFormData,
+} from './intake';

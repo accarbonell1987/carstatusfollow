@@ -2,6 +2,7 @@ export { ItemFormDialog } from './item-form-dialog';
 export { OpenOrderDialog } from './open-order-dialog';
 export { OrderBoardColumn } from './order-board-column';
 export { OrderHistoryBanner } from './order-history-banner';
+export { OrderIntakeCard } from './order-intake-card';
 export { OrderItemsCard } from './order-items-card';
 export { OrderNotesCard } from './order-notes-card';
 export { OrderNoticesCard } from './order-notices-card';

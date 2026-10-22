@@ -275,6 +275,40 @@ export interface ServiceOrderCreate {
   odometerIn: number | null;
   complaint: string | null;
   notes: string | null;
+  /** What the shop wrote down at the counter, when it did. */
+  intake?: ServiceOrderIntakeInput | undefined;
+}
+
+/** How much fuel the vehicle came in with. */
+export type FuelLevel = 'empty' | 'quarter' | 'half' | 'three_quarters' | 'full';
+
+/** Dashboard lights checked at reception; mirrors the API's WARNING_LIGHTS. */
+export type WarningLight =
+  | 'check_engine'
+  | 'oil'
+  | 'battery'
+  | 'brakes'
+  | 'abs'
+  | 'airbag'
+  | 'temperature'
+  | 'tire_pressure';
+
+/** What a person writes at the counter; each save replaces the record. */
+export interface ServiceOrderIntakeInput {
+  fuelLevel: FuelLevel | null;
+  priorDamage: string | null;
+  belongings: string | null;
+  warningLights: WarningLight[];
+  observations: string | null;
+}
+
+/** Mirrors `/service-orders/:id/intake`. */
+export interface ServiceOrderIntake extends ServiceOrderIntakeInput {
+  /** What the person dictated, when the reception agent filled it in. */
+  transcript: string | null;
+  source: 'manual' | 'ai';
+  updatedBy: { id: string; name: string } | null;
+  updatedAt: string;
 }
 
 export interface ServiceOrderUpdate {

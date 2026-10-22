@@ -5,7 +5,6 @@ import { whatsAppLink } from '../whatsapp';
 
 import { analytics } from '@/lib/analytics';
 
-
 interface WhatsAppButtonProps {
   phone: string | null;
   message: string;

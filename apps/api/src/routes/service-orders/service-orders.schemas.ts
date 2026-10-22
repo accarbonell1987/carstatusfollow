@@ -8,6 +8,7 @@ import {
   pageSchema,
   PriceSchema,
 } from '../../lib/shared-schemas.js';
+import { IntakeInputSchema } from '../service-order-intakes/service-order-intakes.schemas.js';
 
 export const ServiceOrderStatusSchema = z.enum([
   'received',
@@ -93,6 +94,7 @@ export const OpenServiceOrderSchema = z
     odometerIn: OdometerSchema.optional(),
     complaint: optionalText(2000),
     notes: optionalText(2000),
+    intake: IntakeInputSchema.optional(),
   })
   .openapi('OpenServiceOrder');
 

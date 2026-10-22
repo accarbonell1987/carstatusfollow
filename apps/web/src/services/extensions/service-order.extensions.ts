@@ -4,6 +4,8 @@ import { createPhotoMethods, type FormPoster, type PhotoMethods } from './photo.
 
 import type {
   CustomerNotice,
+  ServiceOrderIntake,
+  ServiceOrderIntakeInput,
   ServiceOrder,
   ServiceOrderItemCreate,
   ServiceOrderItemUpdate,
@@ -28,6 +30,9 @@ export type ServiceOrderExtensions = PhotoMethods & {
   listNotices: (id: string) => Promise<CustomerNotice[]>;
   /** Emails the customer where the order stands now, because they asked. */
   sendNotice: (id: string) => Promise<CustomerNotice>;
+  /** What the shop wrote down when the vehicle came in; null while nobody did. */
+  getIntake: (id: string) => Promise<ServiceOrderIntake | null>;
+  saveIntake: (id: string, intake: ServiceOrderIntakeInput) => Promise<ServiceOrderIntake>;
 };
 
 /**
@@ -45,6 +50,8 @@ export function createServiceOrderExtensions(postForm: FormPoster) {
     removeItem: (id, itemId) => http.delete<ServiceOrder>(`${basePath}/${id}/items/${itemId}`),
     listNotices: (id) => http.get<CustomerNotice[]>(`${basePath}/${id}/notices`),
     sendNotice: (id) => http.post<CustomerNotice>(`${basePath}/${id}/notices`),
+    getIntake: (id) => http.get<ServiceOrderIntake | null>(`${basePath}/${id}/intake`),
+    saveIntake: (id, intake) => http.put<ServiceOrderIntake>(`${basePath}/${id}/intake`, intake),
     ...createPhotoMethods(http, postForm, basePath),
   });
 }
