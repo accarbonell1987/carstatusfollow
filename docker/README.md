@@ -125,6 +125,22 @@ demás sitios como están. Corré `nginx -t` antes de recargar y después `certb
 Con otro proxy, hay que mandar el dominio a `127.0.0.1:8088` **conservando el header `Host`**,
 porque los links de las fotos están firmados para ese dominio.
 
+**El certificado es el del hub.** CarStatus se abre dentro del hub de Corehub en un iframe. Si su
+dominio está en el mismo certificado y en la misma IP que el hub, el navegador reusa la conexión
+HTTP/2 del hub y la primera carga del iframe se ahorra la conexión y el TLS (en carstatus.guay.pro
+bajó de ~610 ms a ~200 ms). Por eso el dominio se suma al certificado del hub con `--expand` y
+`--cert-name`, nunca con un certificado propio:
+
+```bash
+certbot --nginx --non-interactive --no-redirect --expand --cert-name dev.corehub.guay.pro \
+  -d dev.corehub.guay.pro -d dev.api.corehub.guay.pro -d dev.ig.corehub.guay.pro \
+  -d dev.iga.corehub.guay.pro -d carstatus.guay.pro
+```
+
+La lista `-d` reemplaza la del certificado: tiene que llevar **todos** los dominios que ya cubre
+(`certbot certificates` los muestra), o el que falte se queda sin HTTPS. Un `certbot --nginx -d`
+solo para CarStatus le vuelve a dar un certificado propio y pierde la mejora.
+
 ### 4. Conectar GitHub con el servidor
 
 GitHub entra con una llave propia que **solo puede correr el deploy de CarStatus**. No abre una
