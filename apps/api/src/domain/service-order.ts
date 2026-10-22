@@ -28,6 +28,8 @@ export interface ServiceOrderSummary {
 }
 
 export interface ServiceOrder extends ServiceOrderSummary {
+  /** Whether status changes email the customer. */
+  notifyCustomer: boolean;
   odometerIn: number | null;
   diagnosis: string | null;
   notes: string | null;
@@ -49,6 +51,7 @@ export interface ServiceOrderQuery {
 export interface NewServiceOrder {
   vehicleId: string;
   customerId: string;
+  notifyCustomer: boolean;
   odometerIn: number | null;
   complaint: string | null;
   notes: string | null;
@@ -56,6 +59,7 @@ export interface NewServiceOrder {
 
 /** Header fields people edit while the order is open. */
 export interface ServiceOrderDetails {
+  notifyCustomer: boolean;
   odometerIn: number | null;
   complaint: string | null;
   diagnosis: string | null;

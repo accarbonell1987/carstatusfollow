@@ -32,6 +32,8 @@ import type { ServiceOrderPhotoService } from './service-order-photo.service.js'
 
 export interface OpenServiceOrder {
   vehicleId: string;
+  /** Left out, it follows the shop's setting. */
+  notifyCustomer?: boolean | undefined;
   odometerIn: number | null;
   complaint: string | null;
   notes: string | null;
@@ -59,8 +61,8 @@ interface ServiceOrderDependencies {
   photos: Pick<ServiceOrderPhotoService, 'removeAllFor'>;
   /** Finishing an order moves the vehicle's maintenance reminders forward. */
   maintenance: Pick<MaintenanceDueService, 'recordFinishedOrder'>;
-  /** Status changes are emailed to the customer. */
-  notifications: Pick<CustomerNotificationService, 'orderStatusChanged'>;
+  /** Status changes are emailed to the customer, as the shop and the order say. */
+  notifications: Pick<CustomerNotificationService, 'orderStatusChanged' | 'settings'>;
 }
 
 export class ServiceOrderService {
@@ -87,14 +89,19 @@ export class ServiceOrderService {
     if (!vehicle) {
       throw new NotFoundError('Vehicle', input.vehicleId);
     }
+    const notifyCustomer =
+      input.notifyCustomer ??
+      (await this.dependencies.notifications.settings(shopId)).isOnByDefault;
     const order = await this.repository.create(shopId, {
       vehicleId: vehicle.id,
       customerId: vehicle.customerId,
+      notifyCustomer,
       odometerIn: input.odometerIn,
       complaint: blankToNull(input.complaint),
       notes: blankToNull(input.notes),
     });
     await this.recordOdometer(shopId, vehicle.id, input.odometerIn);
+    await this.notifyCustomer(shopId, order);
     return order;
   }
 
@@ -106,6 +113,9 @@ export class ServiceOrderService {
   ): Promise<ServiceOrder> {
     const order = await this.get(shopId, id);
     const update: ServiceOrderChanges = {};
+    if (changes.notifyCustomer !== undefined) {
+      update.notifyCustomer = changes.notifyCustomer;
+    }
     if (changes.complaint !== undefined) {
       update.complaint = blankToNull(changes.complaint);
     }
@@ -157,13 +167,17 @@ export class ServiceOrderService {
         ),
       });
     }
-    // The change stands even when the email cannot go out: the shop already made it.
-    await this.dependencies.notifications
-      .orderStatusChanged(shopId, updated)
-      .catch((error: unknown) => {
-        console.error(`Could not email the customer about order ${id}:`, error);
-      });
+    await this.notifyCustomer(shopId, updated);
     return updated;
+  }
+
+  /** The change stands even when the email cannot go out: the shop already made it. */
+  private async notifyCustomer(shopId: string, order: ServiceOrder): Promise<void> {
+    await this.dependencies.notifications
+      .orderStatusChanged(shopId, order)
+      .catch((error: unknown) => {
+        console.error(`Could not email the customer about order ${order.id}:`, error);
+      });
   }
 
   /** Orders with history stay; only an untouched or cancelled order can go. */

@@ -1,6 +1,7 @@
 import type { Appointment, AppointmentSlot } from '../domain/appointment.js';
+import type { NoticeStatus } from '../domain/customer-notice.js';
 import type { RepairJob } from '../domain/repair-job.js';
-import type { ServiceOrder, ServiceOrderStatus } from '../domain/service-order.js';
+import type { ServiceOrder } from '../domain/service-order.js';
 import type { ShopProfile } from '../domain/shop.js';
 import { formatMoney } from '../lib/money.js';
 
@@ -30,7 +31,8 @@ type Recipient = Pick<MailMessage, 'to'>;
  */
 type MailScene = 'portal-link' | 'in-repair' | 'waiting-parts' | 'ready' | 'appointment';
 
-const orderStatusScenes: Record<NotifiedOrderStatus, MailScene> = {
+const orderStatusScenes: Record<NoticeStatus, MailScene> = {
+  received: 'in-repair',
   in_progress: 'in-repair',
   waiting_parts: 'waiting-parts',
   finished: 'ready',
@@ -67,22 +69,16 @@ export function portalLinkMessage(
   });
 }
 
-/** Statuses worth an email: the customer is waiting on the work, not at the counter. */
-export type NotifiedOrderStatus = Extract<
-  ServiceOrderStatus,
-  'in_progress' | 'waiting_parts' | 'finished'
->;
-
-export function isNotifiedStatus(status: ServiceOrderStatus): status is NotifiedOrderStatus {
-  return status === 'in_progress' || status === 'waiting_parts' || status === 'finished';
-}
-
 type OrderForMessage = Pick<ServiceOrder, 'number' | 'total'> & {
-  status: NotifiedOrderStatus;
+  status: NoticeStatus;
   vehicle: Pick<ServiceOrder['vehicle'], 'make' | 'model' | 'plate'>;
 };
 
-const statusCopy: Record<NotifiedOrderStatus, { subject: string; line: string }> = {
+const statusCopy: Record<NoticeStatus, { subject: string; line: string }> = {
+  received: {
+    subject: 'Recibimos tu {vehicle}',
+    line: 'Recibimos tu {vehicle} en el taller. Te vamos avisando cómo sigue.',
+  },
   in_progress: {
     subject: 'Estamos trabajando en tu {vehicle}',
     line: 'Empezamos a trabajar en tu {vehicle}.',
@@ -135,7 +131,7 @@ export function repairStageMessage(
     'title' | 'status' | 'stages' | 'progress' | 'currentStageId' | 'costs' | 'areCostsVisible'
   > & { vehicle: Pick<RepairJob['vehicle'], 'make' | 'model' | 'plate'> },
   stageId: string,
-  status: NotifiedOrderStatus,
+  status: Exclude<NoticeStatus, 'received'>,
   currency: string
 ): MailMessage {
   const shopName = shop.name;

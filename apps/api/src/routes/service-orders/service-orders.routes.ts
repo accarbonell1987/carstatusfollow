@@ -205,6 +205,7 @@ export function createServiceOrderRoutes(
     const body = c.req.valid('json');
     const order = await orderService.open(c.get('auth').shopId, {
       vehicleId: body.vehicleId,
+      notifyCustomer: body.notifyCustomer,
       odometerIn: body.odometerIn ?? null,
       complaint: body.complaint ?? null,
       notes: body.notes ?? null,

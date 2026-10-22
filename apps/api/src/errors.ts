@@ -310,3 +310,28 @@ export class ShopResetNameMismatchError extends AppError {
     super(409, 'SHOP_RESET_NAME_MISMATCH', 'The confirmation does not match the shop name');
   }
 }
+
+// ─── Customer notices ──────────────────────────────────
+
+// "Enviar aviso ahora" needs somewhere to send it.
+export class CustomerEmailMissingError extends AppError {
+  constructor() {
+    super(409, 'CUSTOMER_EMAIL_MISSING', 'The customer has no email to send the notice to');
+  }
+}
+
+// The customer said they do not want notices; the shop changes that on the customer first.
+export class CustomerNoticesDeclinedError extends AppError {
+  constructor() {
+    super(409, 'CUSTOMER_NOTICES_DECLINED', 'The customer does not want notices');
+  }
+}
+
+// Delivered and cancelled orders are told at the counter; there is no email for them.
+export class NoticeNotAvailableError extends AppError {
+  constructor(status: string) {
+    super(409, 'NOTICE_NOT_AVAILABLE', `There is no notice for an order that is ${status}`, {
+      status,
+    });
+  }
+}

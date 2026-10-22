@@ -16,6 +16,7 @@ import { registerProduct } from './lib/product-registration.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
+import { CustomerNoticePrismaRepository } from './repositories/customer-notices/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
 import { DashboardPrismaRepository } from './repositories/dashboard/index.js';
 import { FeedbackPrismaRepository } from './repositories/feedback/index.js';
@@ -55,6 +56,7 @@ import { ServiceTypeService } from './services/service-type.service.js';
 import { ShopPlanService } from './services/shop-plan.service.js';
 import { ShopResetService } from './services/shop-reset.service.js';
 import { ShopService } from './services/shop.service.js';
+import { StaffNotificationService } from './services/staff-notification.service.js';
 import { StarterCatalogService } from './services/starter-catalog.service.js';
 import { UsageService } from './services/usage.service.js';
 import { VehicleCatalogService } from './services/vehicle-catalog.service.js';
@@ -150,6 +152,7 @@ const customerNotificationService = new CustomerNotificationService({
   shops: shopRepository,
   repairJobs: repairJobRepository,
   portal: portalAccessService,
+  notices: new CustomerNoticePrismaRepository(prisma),
   mailer,
   isPortalEnabled,
 });
@@ -218,7 +221,13 @@ const app = createApp({
     vehicleRepository,
     customerRepository,
     serviceOrderRepository,
-    vehiclePhotoService
+    vehiclePhotoService,
+    new StaffNotificationService({
+      staff: authRepository,
+      customers: customerRepository,
+      shops: shopRepository,
+      mailer,
+    })
   ),
   vehiclePhotoService,
   vehicleCatalogService,
@@ -229,6 +238,7 @@ const app = createApp({
   usageService,
   serviceOrderService,
   serviceOrderPhotoService,
+  customerNotificationService,
   repairJobService: new RepairJobService(repairJobRepository, {
     vehicles: vehicleRepository,
     orders: serviceOrderService,

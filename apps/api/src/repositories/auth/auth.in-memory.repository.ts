@@ -1,4 +1,10 @@
-import type { MemberRecord, MembershipRole, NewMember, StoredProfile } from '../../domain/auth.js';
+import type {
+  MemberRecord,
+  MembershipRole,
+  NewMember,
+  StaffContact,
+  StoredProfile,
+} from '../../domain/auth.js';
 
 import type { AuthRepository } from './auth.repository.js';
 
@@ -89,6 +95,17 @@ export class AuthInMemoryRepository implements AuthRepository {
     return Promise.resolve(
       this.profiles.find((profile) => profile.user.id === userId && profile.shop.id === shopId) ??
         null
+    );
+  }
+
+  listOwners(shopId: string): Promise<StaffContact[]> {
+    return Promise.resolve(
+      this.memberships
+        .filter((membership) => membership.shopId === shopId && membership.role === 'owner')
+        .flatMap((membership) => {
+          const user = this.users.find((candidate) => candidate.id === membership.userId);
+          return user ? [{ id: user.id, email: user.email, name: user.name }] : [];
+        })
     );
   }
 }

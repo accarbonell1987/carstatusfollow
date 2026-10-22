@@ -29,6 +29,13 @@ export interface IamIdentity {
   tenantName: string;
 }
 
+/** Who to write to on the staff. */
+export interface StaffContact {
+  id: string;
+  email: string;
+  name: string;
+}
+
 /** A user's place in the shop of their tenant, as stored locally. */
 export interface MemberRecord {
   userId: string;

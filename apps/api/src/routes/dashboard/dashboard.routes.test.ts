@@ -90,6 +90,7 @@ describe('GET /api/dashboard', () => {
       const order = await fixture.serviceOrderRepository.create('shop-1', {
         customerId,
         vehicleId,
+        notifyCustomer: true,
         complaint: null,
         odometerIn: null,
         notes: null,
