@@ -178,6 +178,12 @@ sola vez.
 
 - **E2E.** Ni runner ni task: se suma en `apps/web` cuando haya flujos que lo justifiquen, en el mismo PR que el runner.
 
+## Desarrollo local
+
+`bash dev.sh up` levanta todo en Docker, pero el login es del IAM de core-platform: su
+`./dev.sh up` va primero. Pasos, puertos y problemas conocidos en `AGENTS.md` y, para el
+entorno completo, en `docs/LOCAL-SETUP.md` de core-platform.
+
 ## Reglas de desarrollo
 
 - Antes de modificar un módulo existente, leer su `CLAUDE.md` local si existe
