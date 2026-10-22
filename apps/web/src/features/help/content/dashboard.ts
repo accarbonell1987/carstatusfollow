@@ -40,7 +40,7 @@ export const dashboardTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Lo que ve cada rol cambia. El dueño ve además **Facturación por semana** y **Mano de obra y repuestos**, armados con el total de las órdenes entregadas. Recepción y el dueño ven **Turnos de la semana** (confirmados para los próximos siete días, mañana o tarde según la hora del taller) y **Mantenimientos** (avisos vencidos, por vencer y próximos, sin contar los pospuestos). El mecánico ve solo los gráficos de órdenes: la API no le envía montos ni agenda.',
+          text: 'Lo que ve cada rol cambia. El dueño ve además **Facturación por semana** y **Mano de obra y repuestos**, armados con el total de las órdenes entregadas. El asesor y el dueño ven **Turnos de la semana** (confirmados para los próximos siete días, mañana o tarde según la hora del taller) y **Mantenimientos** (avisos vencidos, por vencer y próximos, sin contar los pospuestos). Turnos y mantenimientos aparecen solo si el plan del taller los incluye.',
         },
         {
           kind: 'tip',
@@ -58,7 +58,7 @@ export const dashboardTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Los accesos para cargar clientes, vehículos u órdenes llevan a sus pantallas: no abren formularios automáticamente. El mecánico puede consultar el resumen, pero no ve los accesos de creación que corresponden a recepción y al dueño.',
+          text: 'Los accesos para cargar clientes, vehículos u órdenes llevan a sus pantallas: no abren formularios automáticamente.',
         },
       ],
     },

@@ -87,6 +87,7 @@ export class ServiceOrderInMemoryRepository implements ServiceOrderRepository {
       shopId,
       number,
       status: 'received',
+      notifyCustomer: input.notifyCustomer,
       odometerIn: input.odometerIn,
       complaint: input.complaint,
       diagnosis: null,

@@ -74,6 +74,7 @@ export const ServiceOrderItemSchema = z
   .openapi('ServiceOrderItem');
 
 export const ServiceOrderSchema = ServiceOrderSummarySchema.extend({
+  notifyCustomer: z.boolean(),
   odometerIn: z.number().int().nullable(),
   diagnosis: z.string().nullable(),
   notes: z.string().nullable(),
@@ -88,6 +89,7 @@ export const ServiceOrderSchema = ServiceOrderSummarySchema.extend({
 export const OpenServiceOrderSchema = z
   .object({
     vehicleId: z.string().min(1),
+    notifyCustomer: z.boolean().optional(),
     odometerIn: OdometerSchema.optional(),
     complaint: optionalText(2000),
     notes: optionalText(2000),
@@ -96,6 +98,7 @@ export const OpenServiceOrderSchema = z
 
 export const UpdateServiceOrderSchema = z
   .object({
+    notifyCustomer: z.boolean(),
     odometerIn: OdometerSchema,
     complaint: optionalText(2000),
     diagnosis: optionalText(4000),
@@ -156,6 +159,7 @@ export function toServiceOrderSummaryDto(
 export function toServiceOrderDto(order: ServiceOrder): z.infer<typeof ServiceOrderSchema> {
   return {
     ...toServiceOrderSummaryDto(order),
+    notifyCustomer: order.notifyCustomer,
     odometerIn: order.odometerIn,
     diagnosis: order.diagnosis,
     notes: order.notes,

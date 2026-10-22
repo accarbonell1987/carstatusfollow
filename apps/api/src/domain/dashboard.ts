@@ -23,7 +23,7 @@ export const orderAgeBuckets: readonly OrderAgeBucket[] = ['0-2', '3-7', '8-14',
 export interface DashboardStats {
   /** Last eight weeks, oldest first; `weekStart` is a Monday in the shop's calendar. */
   weeks: { weekStart: string; opened: number; delivered: number; revenue: number | null }[];
-  /** Open orders by age, for the mechanic's queue. */
+  /** Open orders by age: the floor's queue. */
   workload: { bucket: OrderAgeBucket; inProgress: number; waitingParts: number }[];
   /** Confirmed visits for the next seven days, today first, by half of the day. */
   agenda: { date: string; morning: number; afternoon: number }[] | null;

@@ -10,6 +10,7 @@ import {
   ItemFormDialog,
   OrderItemsCard,
   OrderNotesCard,
+  OrderNoticesCard,
   OrderStatusActions,
   OrderSummaryCard,
 } from './components';
@@ -17,6 +18,7 @@ import {
   useItemDialog,
   useNewCatalogEntry,
   useOrderDetailsForm,
+  useOrderNotices,
   useOrderPhotos,
   useServiceOrder,
 } from './hooks';
@@ -33,7 +35,7 @@ import { usePortalLink } from '@/hooks/use-portal-link';
 import { useOrderRepairStage } from '@/hooks/use-repair-links';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
-import { routes } from '@/shared';
+import { isNoticeStatus, routes } from '@/shared';
 import {
   PartFormDialog,
   PhotosCard,
@@ -63,6 +65,7 @@ export function ServiceOrderPage() {
   const portalLink = usePortalLink();
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
   const stageLink = useOrderRepairStage(id);
+  const notices = useOrderNotices(id);
 
   const backLink = (
     <Button variant="ghost" size="sm" asChild className="self-start">
@@ -125,7 +128,7 @@ export function ServiceOrderPage() {
         status={order.status}
         isSaving={isSaving}
         onChange={(status) => {
-          void changeStatus(status);
+          void changeStatus(status).then(notices.reload);
         }}
       />
       <OrderItemsCard
@@ -160,6 +163,28 @@ export function ServiceOrderPage() {
         }}
         onOpen={setViewedPhoto}
       />
+      {hasPortal ? (
+        <OrderNoticesCard
+          notices={notices.notices}
+          isNotifyOn={order.notifyCustomer}
+          isSaving={isSaving}
+          isSending={notices.isSending}
+          onNotifyChange={
+            canWriteRecords && isEditable
+              ? (isOn) => {
+                  void saveDetails({ notifyCustomer: isOn });
+                }
+              : undefined
+          }
+          onSend={
+            canWriteRecords && isNoticeStatus(order.status)
+              ? () => {
+                  void notices.send();
+                }
+              : undefined
+          }
+        />
+      ) : null}
       <OrderNotesCard
         form={details.form}
         isDirty={details.isDetailsDirty}

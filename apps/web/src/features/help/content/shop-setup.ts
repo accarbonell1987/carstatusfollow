@@ -64,17 +64,42 @@ export const shopSetupTopic: HelpTopic = {
       links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],
     },
     {
+      id: 'customer-notices',
+      title: 'Avisos al cliente',
+      audience: 'Solo el dueño',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Elegí si los clientes reciben un mail cuando su orden cambia de estado. Viene con los planes **Taller** y **Pro**.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Entrá a **Taller** y bajá hasta **Avisos al cliente**.',
+            'Con **Avisar automáticamente en órdenes nuevas** prendido, cada orden nueva arranca avisando. Apagado, arrancan sin avisar y se prende orden por orden.',
+            'En **Avisar cuando la orden pasa a** marcá los estados que mandan mail: **Recibida**, **En trabajo**, **Esperando repuestos** y **Terminada**.',
+            'Tocá **Guardar avisos**.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Aunque apagues todo, desde cada orden se puede tocar **Enviar aviso ahora** cuando el cliente lo pide.',
+        },
+      ],
+      links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],
+    },
+    {
       id: 'staff',
       title: 'Sumar empleados y cambiar su rol',
       audience: 'El administrador de la organización',
       blocks: [
         {
           kind: 'paragraph',
-          text: 'El equipo se maneja en **Corehub**, no en CarStatus. El administrador invita a cada persona desde la configuración de la organización y, en sus accesos, le elige el rol de CarStatus: **Dueño**, **Recepción** o **Mecánico**.',
+          text: 'El equipo se maneja en **Corehub**, no en CarStatus. El administrador invita a cada persona desde la configuración de la organización y, en sus accesos, le elige el rol de CarStatus: **Dueño** o **Asesor**.',
         },
         {
           kind: 'tip',
-          text: 'El administrador de la organización entra a CarStatus como dueño. Quien no tiene rol de CarStatus asignado entra como **Mecánico**, que es el que menos puede hacer. Un cambio de rol vale desde la próxima vez que la persona abre CarStatus.',
+          text: 'El administrador de la organización entra a CarStatus como dueño. Quien no tiene rol de CarStatus asignado entra como **Asesor**. Un cambio de rol vale desde la próxima vez que la persona abre CarStatus.',
         },
       ],
     },
@@ -100,7 +125,7 @@ export const shopSetupTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Recepción también puede sumar un servicio o un repuesto que falta desde una orden, con el **+** de **Agregar ítem**. Editar y borrar lo que ya está en el catálogo sigue siendo del dueño.',
+          text: 'El asesor también puede sumar un servicio o un repuesto que falta desde una orden, con el **+** de **Agregar ítem**. Editar y borrar lo que ya está en el catálogo sigue siendo del dueño.',
         },
         {
           kind: 'tip',

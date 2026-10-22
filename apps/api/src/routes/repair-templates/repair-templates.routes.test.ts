@@ -99,14 +99,13 @@ describe('repair template routes', () => {
     expect((await desk('GET', `/api/repair-templates/${template.id}`)).status).toBe(404);
   });
 
-  it('lets mechanics read but not write, and keeps shops apart', async () => {
+  it('lets the advisor read and write, and keeps shops apart', async () => {
     const { template } = await create();
-    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
+    const desk = await testApp.signInAs('desk@shop-1.test');
     const otherShop = await testApp.signInAs('owner@shop-2.test');
 
-    expect((await mechanic('GET', `/api/repair-templates/${template.id}`)).status).toBe(200);
-    expect((await create(mechanic, { ...crankshaft, name: 'Otra' })).status).toBe(403);
-    expect((await mechanic('DELETE', `/api/repair-templates/${template.id}`)).status).toBe(403);
+    expect((await desk('GET', `/api/repair-templates/${template.id}`)).status).toBe(200);
+    expect((await create(desk, { ...crankshaft, name: 'Otra' })).status).toBe(201);
     expect((await otherShop('GET', `/api/repair-templates/${template.id}`)).status).toBe(404);
   });
 });

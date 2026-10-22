@@ -4,6 +4,7 @@ import { createShopLogoLinker } from '../domain/shop.js';
 import { InMemoryMailer } from '../mail/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
 import type { AuthRepository } from '../repositories/auth/index.js';
+import { CustomerNoticeInMemoryRepository } from '../repositories/customer-notices/index.js';
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
 import { DashboardListRepository } from '../repositories/dashboard/index.js';
 import { FeedbackInMemoryRepository } from '../repositories/feedback/index.js';
@@ -40,6 +41,7 @@ import { ServiceOrderService } from '../services/service-order.service.js';
 import { ServiceTypeService } from '../services/service-type.service.js';
 import { ShopPlanService } from '../services/shop-plan.service.js';
 import { ShopService } from '../services/shop.service.js';
+import { StaffNotificationService } from '../services/staff-notification.service.js';
 import { StarterCatalogService } from '../services/starter-catalog.service.js';
 import { UsageService } from '../services/usage.service.js';
 import { VehicleCatalogService } from '../services/vehicle-catalog.service.js';
@@ -53,16 +55,17 @@ import { InMemoryPhotoStorage } from '../storage/index.js';
  * Every domain service over in-memory repositories, wired the way index.ts wires the Prisma
  * ones. The repositories come back too, so tests can arrange data the API cannot. Every
  * shop's plan holds `modules`, all of them unless a test says otherwise. `staff` is where
- * comments find their author; the test app passes its signed-in users.
+ * comments find their author and the owners who hear about new vehicles; the test app
+ * passes its signed-in users.
  */
 export function createInMemoryServices({
   now,
   modules = PLAN_MODULES,
-  staff = { getProfile: () => Promise.resolve(null) },
+  staff = { getProfile: () => Promise.resolve(null), listOwners: () => Promise.resolve([]) },
 }: {
   now?: (() => Date) | undefined;
   modules?: readonly PlanModule[] | undefined;
-  staff?: Pick<AuthRepository, 'getProfile'> | undefined;
+  staff?: Pick<AuthRepository, 'getProfile' | 'listOwners'> | undefined;
 } = {}) {
   const customerRepository = new CustomerInMemoryRepository();
   const vehicleRepository = new VehicleInMemoryRepository((shopId, customerId) => {
@@ -217,11 +220,13 @@ export function createInMemoryServices({
     }
   );
 
+  const customerNoticeRepository = new CustomerNoticeInMemoryRepository();
   const customerNotificationService = new CustomerNotificationService({
     customers: customerRepository,
     shops: shopRepository,
     repairJobs: repairJobRepository,
     portal: portalAccessService,
+    notices: customerNoticeRepository,
     mailer,
     isPortalEnabled,
   });
@@ -278,7 +283,13 @@ export function createInMemoryServices({
       vehicleRepository,
       customerRepository,
       serviceOrderRepository,
-      vehiclePhotoService
+      vehiclePhotoService,
+      new StaffNotificationService({
+        staff,
+        customers: customerRepository,
+        shops: shopRepository,
+        mailer,
+      })
     ),
     vehiclePhotoService,
     vehicleCatalogService: new VehicleCatalogService(vehicleCatalogRepository, vehicleRepository),
@@ -294,6 +305,7 @@ export function createInMemoryServices({
     ),
     serviceOrderService,
     serviceOrderPhotoService,
+    customerNotificationService,
     repairJobService: new RepairJobService(repairJobRepository, {
       vehicles: vehicleRepository,
       orders: serviceOrderService,
@@ -351,6 +363,7 @@ export function createInMemoryServices({
       portalRepository,
       appointmentRepository,
       serviceOrderRepository,
+      customerNoticeRepository,
       usageRepository,
       feedbackRepository,
       mailer,

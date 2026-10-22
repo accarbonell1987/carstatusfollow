@@ -204,20 +204,20 @@ describe('appointment routes', () => {
     expect(await listView('upcoming')).toHaveLength(0);
   });
 
-  it('only confirms times still ahead, and only for the front desk', async () => {
+  it('only confirms times still ahead, and lets the advisor confirm', async () => {
     const id = idOf((await requestVisit()).body);
-    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
+    const desk = await testApp.signInAs('desk@shop-1.test');
 
     const inThePast = await owner('POST', `/api/appointments/${id}/confirm`, {
       scheduledAt: '2026-10-15T08:00:00-03:00',
     });
-    const byMechanic = await mechanic('POST', `/api/appointments/${id}/confirm`, {
+    const byDesk = await desk('POST', `/api/appointments/${id}/confirm`, {
       scheduledAt: '2026-10-20T09:00:00-03:00',
     });
 
     expect(inThePast.body.error?.code).toBe('APPOINTMENT_TIME_PASSED');
-    expect(byMechanic.status).toBe(403);
-    expect(await listView('pending', mechanic)).toHaveLength(1);
+    expect(byDesk.status).toBe(200);
+    expect(await listView('pending', desk)).toHaveLength(0);
   });
 
   it('keeps the answer when the email cannot go out', async () => {

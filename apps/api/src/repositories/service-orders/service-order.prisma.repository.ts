@@ -183,6 +183,7 @@ function toSummary(row: SummaryRow): ServiceOrderSummary {
 function toServiceOrder(row: DetailRow): ServiceOrder {
   return {
     ...toSummary(row),
+    notifyCustomer: row.notifyCustomer,
     odometerIn: row.odometerIn,
     diagnosis: row.diagnosis,
     notes: row.notes,

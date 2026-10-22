@@ -12,6 +12,7 @@ import type { CustomerRepository } from '../repositories/customers/index.js';
 import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
+import type { StaffNotificationService } from './staff-notification.service.js';
 import type { VehiclePhotoService } from './vehicle-photo.service.js';
 
 export class VehicleService {
@@ -22,7 +23,9 @@ export class VehicleService {
     private readonly photos: Pick<
       VehiclePhotoService,
       'assertRegistrationPhotos' | 'addAll' | 'removeAllFor'
-    >
+    >,
+    /** The owners hear about every new vehicle. */
+    private readonly staff: Pick<StaffNotificationService, 'vehicleRegistered'>
   ) {}
 
   list(shopId: string, query: PageQuery & VehicleQuery): Promise<Page<Vehicle>> {
@@ -42,7 +45,12 @@ export class VehicleService {
    * vehicle is written, and if storing one fails the vehicle and the photos already stored
    * are removed, so no vehicle is ever left without a photo.
    */
-  async create(shopId: string, input: VehicleInput, photos: PhotoUpload[]): Promise<Vehicle> {
+  async create(
+    shopId: string,
+    input: VehicleInput,
+    photos: PhotoUpload[],
+    registeredById: string
+  ): Promise<Vehicle> {
     this.photos.assertRegistrationPhotos(photos);
     const normalized = normalizeVehicle(input);
     await this.assertWritable(shopId, normalized);
@@ -53,6 +61,12 @@ export class VehicleService {
       await this.discard(shopId, vehicle.id);
       throw error;
     }
+    // The vehicle stands even when the owners' email cannot go out.
+    await this.staff
+      .vehicleRegistered(shopId, vehicle, registeredById, photos.length)
+      .catch((error: unknown) => {
+        console.error(`Could not tell the owners about vehicle ${vehicle.id}:`, error);
+      });
     return vehicle;
   }
 

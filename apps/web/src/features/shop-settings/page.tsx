@@ -3,16 +3,19 @@
 import { StoreIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { ShopLogoCard, ShopProfileForm } from './components';
-import { useShopSettings } from './hooks';
+import { CustomerNoticesCard, ShopLogoCard, ShopProfileForm } from './components';
+import { useCustomerNoticeSettings, useShopSettings } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePlan } from '@/hooks/use-plan';
 import { DeleteConfirmationDialog } from '@/shared/components';
 
-/** The shop's own profile: its logo, name, contact details, money and clock. */
+/** The shop's own profile: its logo, name, contact details, money, clock and customer notices. */
 export function ShopSettingsPage() {
   const settings = useShopSettings();
   const { canConfigureShop } = usePermissions();
+  const { hasPortal } = usePlan();
+  const notices = useCustomerNoticeSettings(hasPortal);
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
 
   const handleRemoveLogo = async () => {
@@ -68,6 +71,17 @@ export function ShopSettingsPage() {
             void settings.save();
           }}
         />
+        {hasPortal && notices.formData ? (
+          <CustomerNoticesCard
+            formData={notices.formData}
+            isDirty={notices.isDirty}
+            isSaving={notices.isSaving}
+            onFormChange={canConfigureShop ? notices.setFormData : undefined}
+            onSubmit={() => {
+              void notices.save();
+            }}
+          />
+        ) : null}
       </div>
 
       <DeleteConfirmationDialog

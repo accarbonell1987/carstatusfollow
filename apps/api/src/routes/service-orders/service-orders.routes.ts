@@ -28,7 +28,7 @@ import {
 const security = [{ bearerAuth: [] }];
 const tags = ['Service orders'];
 
-// The front desk opens orders; everyone working on them (mechanics too) updates them.
+// The service advisor (front desk) opens and updates orders.
 // Deleting is the owner's call. Owners pass every check.
 const canOpen = requireRole('front_desk');
 const canDelete = requireRole('owner');
@@ -205,6 +205,7 @@ export function createServiceOrderRoutes(
     const body = c.req.valid('json');
     const order = await orderService.open(c.get('auth').shopId, {
       vehicleId: body.vehicleId,
+      notifyCustomer: body.notifyCustomer,
       odometerIn: body.odometerIn ?? null,
       complaint: body.complaint ?? null,
       notes: body.notes ?? null,

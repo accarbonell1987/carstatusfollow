@@ -66,11 +66,9 @@ describe('starter catalog routes', () => {
 
   it('is for the owner only', async () => {
     const desk = await testApp.signInAs('desk@shop-1.test');
-    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
 
     expect((await desk('GET', '/api/catalog/starter')).status).toBe(403);
     expect((await desk('POST', '/api/catalog/starter')).status).toBe(403);
-    expect((await mechanic('POST', '/api/catalog/starter')).status).toBe(403);
   });
 
   it('loads into the signed-in shop only', async () => {

@@ -8,6 +8,7 @@ import { errorHandler } from './middleware/error-handler.js';
 import { createAppointmentRoutes } from './routes/appointments/appointments.routes.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCatalogRoutes } from './routes/catalog/catalog.routes.js';
+import { createCustomerNoticeRoutes } from './routes/customer-notices/customer-notices.routes.js';
 import { createCustomerRoutes } from './routes/customers/customers.routes.js';
 import { createDashboardRoutes } from './routes/dashboard/dashboard.routes.js';
 import {
@@ -37,6 +38,7 @@ import {
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
 import type { AppointmentService } from './services/appointment.service.js';
 import type { AuthService } from './services/auth.service.js';
+import type { CustomerNotificationService } from './services/customer-notification.service.js';
 import type { CustomerService } from './services/customer.service.js';
 import type { DashboardService } from './services/dashboard.service.js';
 import type { FeedbackService } from './services/feedback.service.js';
@@ -72,6 +74,7 @@ export interface AppDependencies {
   starterCatalogService: StarterCatalogService;
   serviceOrderService: ServiceOrderService;
   serviceOrderPhotoService: ServiceOrderPhotoService;
+  customerNotificationService: CustomerNotificationService;
   repairJobService: RepairJobService;
   repairTemplateService: RepairTemplateService;
   maintenanceRuleService: MaintenanceRuleService;
@@ -112,6 +115,7 @@ export function createApp({
   starterCatalogService,
   serviceOrderService,
   serviceOrderPhotoService,
+  customerNotificationService,
   repairJobService,
   repairTemplateService,
   maintenanceRuleService,
@@ -160,6 +164,10 @@ export function createApp({
   app.route(
     '/api/service-orders',
     createServiceOrderPhotoRoutes(serviceOrderPhotoService, authService)
+  );
+  app.route(
+    '/api',
+    createCustomerNoticeRoutes(customerNotificationService, serviceOrderService, authService)
   );
   app.route('/api/repair-jobs', createRepairJobRoutes(repairJobService, authService));
   app.route(

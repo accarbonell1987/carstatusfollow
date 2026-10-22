@@ -43,8 +43,8 @@ export function photoUploadLimit(files: number) {
   });
 }
 
-// Whoever works on the car takes pictures, mechanics included. Removing them is the front
-// desk's call, so a photo that documents damage does not quietly disappear.
+// Whoever works on the car takes pictures. Removing them is the front desk's call, so a
+// photo that documents damage does not quietly disappear.
 const canRemove = requireRole('front_desk');
 
 function defineRoutes(

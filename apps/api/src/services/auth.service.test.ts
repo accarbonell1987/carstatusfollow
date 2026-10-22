@@ -96,24 +96,24 @@ describe('AuthService (core-platform IAM tokens)', () => {
   });
 
   it('applies a role changed in the hub on the next token', async () => {
-    const asMechanic = await iam.signAccessToken({
-      sub: 'iam-ana',
-      tenantUuid: 'tenant-1',
-      tenantSlug: 'centro',
-      productRoles: { carstatus: ['mechanic'] },
-    });
-    await service.authenticate(asMechanic);
-
-    const asFrontDesk = await iam.signAccessToken({
+    const asAdvisor = await iam.signAccessToken({
       sub: 'iam-ana',
       tenantUuid: 'tenant-1',
       tenantSlug: 'centro',
       productRoles: { carstatus: ['front_desk'] },
     });
-    const context = await service.authenticate(asFrontDesk);
+    await service.authenticate(asAdvisor);
 
-    expect(context?.role).toBe('front_desk');
-    expect(repository.memberships[0]?.role).toBe('front_desk');
+    const asOwner = await iam.signAccessToken({
+      sub: 'iam-ana',
+      tenantUuid: 'tenant-1',
+      tenantSlug: 'centro',
+      productRoles: { carstatus: ['owner'] },
+    });
+    const context = await service.authenticate(asOwner);
+
+    expect(context?.role).toBe('owner');
+    expect(repository.memberships[0]?.role).toBe('owner');
   });
 
   it.each([
@@ -182,14 +182,14 @@ describe('AuthService (core-platform IAM tokens)', () => {
       tenantSlug: 'centro',
       role: 'TenantAdmin',
     });
-    const mechanic = await iam.signAccessToken({
+    const advisor = await iam.signAccessToken({
       sub: 'iam-beto',
       tenantUuid: 'tenant-1',
       tenantSlug: 'centro',
     });
 
     await service.authenticate(owner);
-    await service.authenticate(mechanic);
+    await service.authenticate(advisor);
 
     expect(onShopCreated).toHaveBeenCalledTimes(1);
     expect(onShopCreated).toHaveBeenCalledWith('shop-1');
@@ -306,10 +306,12 @@ describe('AuthService — CarStatus entitlement', () => {
 describe('getRoleFromClaims', () => {
   it.each([
     [{ tenantRole: 'TenantAdmin', productRoles: [] }, 'owner'],
-    [{ tenantRole: 'SuperAdmin', productRoles: ['mechanic'] }, 'owner'],
+    [{ tenantRole: 'SuperAdmin', productRoles: ['front_desk'] }, 'owner'],
     [{ tenantRole: 'User', productRoles: ['front_desk'] }, 'front_desk'],
-    [{ tenantRole: 'User', productRoles: ['content-editor', 'mechanic'] }, 'mechanic'],
-    [{ tenantRole: 'User', productRoles: [] }, 'mechanic'],
+    [{ tenantRole: 'User', productRoles: ['owner'] }, 'owner'],
+    // The dropped mechanic role, or none at all, makes a service advisor.
+    [{ tenantRole: 'User', productRoles: ['content-editor', 'mechanic'] }, 'front_desk'],
+    [{ tenantRole: 'User', productRoles: [] }, 'front_desk'],
   ] as const)('maps %o to %s', (claims, role) => {
     expect(
       getRoleFromClaims({ tenantRole: claims.tenantRole, productRoles: [...claims.productRoles] })

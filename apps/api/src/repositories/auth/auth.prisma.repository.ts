@@ -1,4 +1,10 @@
-import type { MemberRecord, MembershipRole, NewMember, StoredProfile } from '../../domain/auth.js';
+import type {
+  MemberRecord,
+  MembershipRole,
+  NewMember,
+  StaffContact,
+  StoredProfile,
+} from '../../domain/auth.js';
 import type { ShopLogoLinker } from '../../domain/shop.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 
@@ -74,6 +80,15 @@ export class AuthPrismaRepository implements AuthRepository {
       },
       role,
     };
+  }
+
+  async listOwners(shopId: string): Promise<StaffContact[]> {
+    const memberships = await this.database.membership.findMany({
+      where: { shopId, role: 'owner' },
+      select: { user: { select: { id: true, email: true, name: true } } },
+      orderBy: { createdAt: 'asc' },
+    });
+    return memberships.map(({ user }) => user);
   }
 
   private async createShop(transaction: Transaction, member: NewMember) {

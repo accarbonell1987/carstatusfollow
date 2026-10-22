@@ -10,7 +10,6 @@ import { createTestIam } from './test-iam.js';
 const STAFF: { email: string; shopId: string; role: MembershipRole }[] = [
   { email: 'owner@shop-1.test', shopId: 'shop-1', role: 'owner' },
   { email: 'desk@shop-1.test', shopId: 'shop-1', role: 'front_desk' },
-  { email: 'mechanic@shop-1.test', shopId: 'shop-1', role: 'mechanic' },
   { email: 'owner@shop-2.test', shopId: 'shop-2', role: 'owner' },
 ];
 

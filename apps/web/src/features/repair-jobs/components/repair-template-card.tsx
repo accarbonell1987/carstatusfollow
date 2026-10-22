@@ -8,7 +8,7 @@ import { formatMoney } from '@/shared';
 interface RepairTemplateCardProps {
   template: RepairTemplate;
   currency: string;
-  /** Without these the person only reads: mechanics see templates, they do not keep them. */
+  /** Without these the person only reads. */
   onEdit?: ((template: RepairTemplate) => void) | undefined;
   onDelete?: ((template: RepairTemplate) => void) | undefined;
 }

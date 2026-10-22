@@ -57,7 +57,7 @@ export const appointmentsTopic: HelpTopic = {
     {
       id: 'confirm',
       title: 'Confirmar un turno',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'steps',
@@ -81,7 +81,7 @@ export const appointmentsTopic: HelpTopic = {
     {
       id: 'change',
       title: 'Cambiar la hora',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'steps',
@@ -95,7 +95,7 @@ export const appointmentsTopic: HelpTopic = {
     {
       id: 'decline',
       title: 'Rechazar un pedido o cancelar un turno',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'steps',

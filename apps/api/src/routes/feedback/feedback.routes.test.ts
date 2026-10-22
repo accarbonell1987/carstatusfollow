@@ -22,16 +22,16 @@ describe('feedback routes', () => {
     testApp.authRepository.profiles.push(
       { user: { id: 'user-1', email: 'owner@shop-1.test', name: 'Dueña' }, shop, role: 'owner' },
       {
-        user: { id: 'user-3', email: 'mechanic@shop-1.test', name: 'Mecánico' },
+        user: { id: 'user-2', email: 'desk@shop-1.test', name: 'Asesor' },
         shop,
-        role: 'mechanic',
+        role: 'front_desk',
       }
     );
   });
 
   it('takes a comment from any role, with who sent it and from which screen, and emails it', async () => {
     const response = await testApp.uploadAs(
-      'mechanic@shop-1.test',
+      'desk@shop-1.test',
       '/api/feedback',
       feedbackForm({
         kind: 'problem',
@@ -49,15 +49,15 @@ describe('feedback routes', () => {
       page: '/orders/1',
       appVersion: 'test',
       photoKey: null,
-      author: { kind: 'staff', email: 'mechanic@shop-1.test', role: 'mechanic' },
+      author: { kind: 'staff', email: 'desk@shop-1.test', role: 'front_desk' },
     });
     const [email] = testApp.mailer.sent;
     expect(email).toMatchObject({
       to: 'feedback@carstatus.test',
       subject: '[CarStatus] Problema de Shop 1',
-      replyTo: 'mechanic@shop-1.test',
+      replyTo: 'desk@shop-1.test',
     });
-    expect(email?.text).toContain('mecánico');
+    expect(email?.text).toContain('asesor');
   });
 
   it('keeps an optional screenshot under the shop folder', async () => {

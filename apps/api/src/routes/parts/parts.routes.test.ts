@@ -66,15 +66,13 @@ describe('part routes', () => {
     const created = await owner('POST', '/api/parts', { name: 'Filtro' });
     const { id } = created.body.data as PartBody;
     const otherShop = await testApp.signInAs('owner@shop-2.test');
-    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
 
     expect((await otherShop('GET', `/api/parts/${id}`)).status).toBe(404);
     expect((await otherShop('DELETE', `/api/parts/${id}`)).status).toBe(404);
     const desk = await testApp.signInAs('desk@shop-1.test');
-    expect((await mechanic('POST', '/api/parts', { name: 'Bujía' })).status).toBe(403);
     expect((await desk('POST', '/api/parts', { name: 'Bujía' })).status).toBe(201);
     expect((await desk('PUT', `/api/parts/${id}`, { unitPrice: 1 })).status).toBe(403);
     expect((await desk('DELETE', `/api/parts/${id}`)).status).toBe(403);
-    expect((await mechanic('GET', '/api/parts')).status).toBe(200);
+    expect((await desk('GET', '/api/parts')).status).toBe(200);
   });
 });

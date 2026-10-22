@@ -22,6 +22,7 @@ function createTestApp(role: MembershipRole) {
   app.use('*', requireAuth(authService));
   app.get('/orders', (c) => c.json({ shopId: c.get('auth').shopId }));
   app.get('/settings', requireRole('front_desk'), (c) => c.json({ isAllowed: true }));
+  app.get('/prices', requireRole('owner'), (c) => c.json({ isAllowed: true }));
   app.get('/repairs', requireModule('repairs'), (c) => c.json({ isAllowed: true }));
   app.get('/vehicles', requireModule('workshop'), (c) => c.json({ isAllowed: true }));
   app.onError(errorHandler);
@@ -30,7 +31,7 @@ function createTestApp(role: MembershipRole) {
 
 describe('requireAuth', () => {
   it('exposes the caller to the handler', async () => {
-    const response = await createTestApp('mechanic').request('/orders', {
+    const response = await createTestApp('front_desk').request('/orders', {
       headers: { Authorization: 'Bearer good' },
     });
 
@@ -38,7 +39,7 @@ describe('requireAuth', () => {
   });
 
   it('rejects a missing, malformed or unknown token', async () => {
-    const app = createTestApp('mechanic');
+    const app = createTestApp('front_desk');
 
     expect((await app.request('/orders')).status).toBe(401);
     expect((await app.request('/orders', { headers: { Authorization: 'good' } })).status).toBe(401);
@@ -66,7 +67,7 @@ describe('requireRole', () => {
   });
 
   it('forbids other roles', async () => {
-    const response = await createTestApp('mechanic').request('/settings', {
+    const response = await createTestApp('front_desk').request('/prices', {
       headers: { Authorization: 'Bearer good' },
     });
 
@@ -76,7 +77,7 @@ describe('requireRole', () => {
 
 describe('requireModule', () => {
   it('lets the request through when the plan includes the module', async () => {
-    const response = await createTestApp('mechanic').request('/vehicles', {
+    const response = await createTestApp('front_desk').request('/vehicles', {
       headers: { Authorization: 'Bearer good' },
     });
 

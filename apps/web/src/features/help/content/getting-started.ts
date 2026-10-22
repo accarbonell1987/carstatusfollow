@@ -49,23 +49,18 @@ export const gettingStartedTopic: HelpTopic = {
             {
               term: 'Dueño',
               description:
-                'Puede todo: además de lo de recepción, fija los precios de **Servicios** y **Repuestos**, arma los planes de mantenimiento, carga los datos del **Taller**, y borra clientes y vehículos.',
+                'Puede todo: además de lo del asesor, fija los precios de **Servicios** y **Repuestos**, arma los planes de mantenimiento, carga los datos del **Taller**, y borra clientes y vehículos.',
             },
             {
-              term: 'Recepción',
+              term: 'Asesor',
               description:
-                'Carga y edita clientes y vehículos, abre órdenes, responde los pedidos de turno, manda el link del portal, sigue los recordatorios de mantenimiento y puede borrar fotos. No borra clientes ni vehículos y no cambia los precios del catálogo.',
-            },
-            {
-              term: 'Mecánico',
-              description:
-                'Trabaja las órdenes: cambia el estado, agrega trabajos y repuestos, sube fotos y escribe el diagnóstico y las notas. No abre órdenes, no carga clientes ni vehículos y no responde turnos.',
+                'El encargado de recepción. Carga y edita clientes y vehículos, abre y trabaja las órdenes (estados, trabajos, repuestos, fotos, diagnóstico y notas), responde los pedidos de turno, manda el link del portal, sigue los recordatorios de mantenimiento y puede borrar fotos. No borra clientes ni vehículos y no cambia los precios del catálogo.',
             },
           ],
         },
         {
           kind: 'tip',
-          text: 'Si al intentar algo ves "Tu rol no permite hacer esto", pedíselo a alguien con otro rol o al dueño. El rol solo lo cambia el dueño.',
+          text: 'Si al intentar algo ves "Tu rol no permite hacer esto", pedíselo al dueño. El rol solo lo cambia el dueño.',
         },
       ],
     },

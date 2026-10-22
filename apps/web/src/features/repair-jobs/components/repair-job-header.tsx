@@ -34,7 +34,7 @@ interface RepairJobHeaderProps {
   /** What to tell the customer about the repair; the button opens WhatsApp with it. */
   customerMessage: string;
   isSaving: boolean;
-  /** Without these the person only reads: mechanics follow repairs, they do not plan them. */
+  /** Without these the person only reads. */
   onEdit?: (() => void) | undefined;
   onPause?: (() => void) | undefined;
   onResume?: (() => void) | undefined;

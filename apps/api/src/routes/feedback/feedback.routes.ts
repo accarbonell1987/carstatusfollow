@@ -48,7 +48,7 @@ function defineSubmitRoute<
   });
 }
 
-/** Anyone on the staff may send one, mechanics included: they are the ones on the floor. */
+/** Anyone on the staff may send one. */
 export function createFeedbackRoutes(
   feedbackService: FeedbackService,
   authService: AuthService

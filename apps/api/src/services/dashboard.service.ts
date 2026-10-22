@@ -106,9 +106,8 @@ export class DashboardService {
   ) {}
 
   /**
-   * The role decides which figures come back: money for the owner, none of the agenda for
-   * the mechanic. The plan decides the rest: turnos, reminders and repairs only when it
-   * includes them.
+   * The role decides whether money comes back: only the owner sees it. The plan decides the
+   * rest: turnos, reminders and repairs only when it includes them.
    */
   async getSummary(
     shopId: string,
@@ -127,7 +126,6 @@ export class DashboardService {
     const firstMonday = addDays(mondayOf(today), -(WEEKS - 1) * 7);
     const since = startOfDayIn(firstMonday, timezone);
     const isOwner = role === 'owner';
-    const seesAgenda = role !== 'mechanic';
     const hasAppointments = modules.includes('portal');
     const hasMaintenance = modules.includes('maintenance');
     const hasRepairs = modules.includes('repairs');
@@ -146,7 +144,7 @@ export class DashboardService {
           : noAppointments,
         this.repository.orderActivity(shopId, since),
         isOwner ? this.repository.deliveredItemTotals(shopId, since) : null,
-        seesAgenda && hasAppointments
+        hasAppointments
           ? this.repository.confirmedVisits(
               shopId,
               start,
@@ -154,7 +152,7 @@ export class DashboardService {
             )
           : null,
         // ponytail: one page covers any real shop; paginate if a shop ever tracks thousands of reminders.
-        seesAgenda && hasMaintenance
+        hasMaintenance
           ? this.maintenance.list(shopId, { view: 'all', page: 1, pageSize: 5000 })
           : null,
       ]);

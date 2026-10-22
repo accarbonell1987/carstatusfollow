@@ -114,12 +114,6 @@ describe('vehicle photo routes', () => {
       expect(notJson.body.error?.code).toBe('VALIDATION_ERROR');
       expect(storedKeys()).toEqual([]);
     });
-
-    it('is still for the front desk only', async () => {
-      const { status } = await testApp.registerVehicleAs('mechanic@shop-1.test', vehicleFields());
-
-      expect(status).toBe(403);
-    });
   });
 
   describe('a registered vehicle', () => {
@@ -129,8 +123,8 @@ describe('vehicle photo routes', () => {
       vehicleId = idOf((await testApp.registerVehicleAs(OWNER, vehicleFields())).body);
     });
 
-    it('takes more photos, from mechanics too, up to the limit', async () => {
-      const added = await uploadTo(vehicleId, photoFile('image/webp'), 'mechanic@shop-1.test');
+    it('takes more photos, from the advisor too, up to the limit', async () => {
+      const added = await uploadTo(vehicleId, photoFile('image/webp'), 'desk@shop-1.test');
       for (let count = 2; count < MAX_PHOTOS_PER_VEHICLE; count += 1) {
         await uploadTo(vehicleId);
       }
@@ -145,11 +139,9 @@ describe('vehicle photo routes', () => {
     it('lets the front desk remove a photo but never the last one', async () => {
       const [first] = await photosOf(vehicleId);
       const second = idOf((await uploadTo(vehicleId)).body);
-      const mechanic = await testApp.signInAs('mechanic@shop-1.test');
       const desk = await testApp.signInAs('desk@shop-1.test');
       const pathOf = (photoId: string) => `/api/vehicles/${vehicleId}/photos/${photoId}`;
 
-      expect((await mechanic('DELETE', pathOf(second))).status).toBe(403);
       expect((await desk('DELETE', pathOf(second))).status).toBe(200);
       expect((await desk('DELETE', pathOf(second))).status).toBe(404);
 
@@ -208,14 +200,12 @@ describe('vehicle photo routes', () => {
       });
     });
 
-    it('can be changed by the front desk, not by mechanics', async () => {
+    it('can be changed by the front desk', async () => {
       const vehicleId = await registerWithThumbnails();
       const [, other] = await photosOf(vehicleId);
       const path = `/api/vehicles/${vehicleId}/photos/${other?.id ?? ''}/cover`;
-      const mechanic = await testApp.signInAs('mechanic@shop-1.test');
       const desk = await testApp.signInAs('desk@shop-1.test');
 
-      expect((await mechanic('PUT', path)).status).toBe(403);
       expect((await desk('PUT', path)).status).toBe(200);
       expect((await photosOf(vehicleId)).map((photo) => photo.isCover)).toEqual([false, true]);
       expect((await coversOf(vehicleId))[vehicleId]).toContain(`${other?.id ?? ''}-thumb.jpg`);

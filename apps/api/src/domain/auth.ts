@@ -1,9 +1,9 @@
 import type { PlanModule } from './plan.js';
 
 /** Roles a user can hold inside a shop. Mirrors the MembershipRole enum in the schema. */
-export type MembershipRole = 'owner' | 'front_desk' | 'mechanic';
+export type MembershipRole = 'owner' | 'front_desk';
 
-export const MEMBERSHIP_ROLES: readonly MembershipRole[] = ['owner', 'front_desk', 'mechanic'];
+export const MEMBERSHIP_ROLES: readonly MembershipRole[] = ['owner', 'front_desk'];
 
 /** CarStatus's product id in the core-platform IAM: plans, roles and entitlements hang off it. */
 export const CARSTATUS_PRODUCT_ID = 'carstatus';
@@ -27,6 +27,13 @@ export interface IamIdentity {
   email: string;
   name: string;
   tenantName: string;
+}
+
+/** Who to write to on the staff. */
+export interface StaffContact {
+  id: string;
+  email: string;
+  name: string;
 }
 
 /** A user's place in the shop of their tenant, as stored locally. */
@@ -69,9 +76,9 @@ export interface Profile extends StoredProfile {
 }
 
 /**
- * The shop role a token grants. Tenant admins run the shop. Anyone else gets the first
- * CarStatus role the admin assigned them; with none, the least privileged one, because
- * the IAM treats "no product role" as "everything the plan allows".
+ * The shop role a token grants. Tenant admins run the shop; everyone else is a service
+ * advisor (`front_desk`), the only other role. A role CarStatus no longer has, like the
+ * old `mechanic`, lands there too.
  */
 export function getRoleFromClaims(
   claims: Pick<IamClaims, 'tenantRole' | 'productRoles'>
@@ -79,5 +86,5 @@ export function getRoleFromClaims(
   if (claims.tenantRole === 'TenantAdmin' || claims.tenantRole === 'SuperAdmin') {
     return 'owner';
   }
-  return MEMBERSHIP_ROLES.find((role) => claims.productRoles.includes(role)) ?? 'mechanic';
+  return MEMBERSHIP_ROLES.find((role) => claims.productRoles.includes(role)) ?? 'front_desk';
 }

@@ -48,7 +48,7 @@ export const customerPortalTopic: HelpTopic = {
     {
       id: 'share-by-whatsapp',
       title: 'Darle acceso por WhatsApp',
-      audience: 'Dueño y recepción',
+      audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'steps',

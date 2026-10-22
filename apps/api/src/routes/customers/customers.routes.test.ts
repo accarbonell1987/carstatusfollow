@@ -90,17 +90,15 @@ describe('customer routes', () => {
     expect(update.status).toBe(404);
   });
 
-  it('lets the front desk write but not delete, and the mechanic only read', async () => {
+  it('lets the front desk write but not delete', async () => {
     const desk = await testApp.signInAs('desk@shop-1.test');
-    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
 
     const created = await desk('POST', '/api/customers', { name: 'Ana' });
     const { id } = created.body.data as CustomerBody;
 
     expect(created.status).toBe(201);
     expect((await desk('DELETE', `/api/customers/${id}`)).status).toBe(403);
-    expect((await mechanic('POST', '/api/customers', { name: 'Bruno' })).status).toBe(403);
-    expect((await mechanic('GET', `/api/customers/${id}`)).status).toBe(200);
+    expect((await desk('GET', `/api/customers/${id}`)).status).toBe(200);
   });
 
   it('refuses to delete a customer who still has vehicles', async () => {

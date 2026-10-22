@@ -168,15 +168,13 @@ describe('service order routes', () => {
     expect(numbers(working)).toEqual([2]);
   });
 
-  it('lets mechanics work the order but not open or delete it', async () => {
-    const mechanic = await testApp.signInAs('mechanic@shop-1.test');
+  it('lets the advisor work the order but not delete it', async () => {
     const desk = await testApp.signInAs('desk@shop-1.test');
     const { order } = await openOrder(desk);
     const path = `/api/service-orders/${order.id}`;
 
-    expect((await openOrder(mechanic)).status).toBe(403);
-    expect((await mechanic('PUT', path, { diagnosis: 'Pastillas gastadas' })).status).toBe(200);
-    expect((await mechanic('POST', `${path}/status`, { status: 'in_progress' })).status).toBe(200);
+    expect((await desk('PUT', path, { diagnosis: 'Pastillas gastadas' })).status).toBe(200);
+    expect((await desk('POST', `${path}/status`, { status: 'in_progress' })).status).toBe(200);
     expect((await desk('DELETE', path)).status).toBe(403);
   });
 
