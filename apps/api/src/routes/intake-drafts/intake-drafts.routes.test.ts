@@ -31,7 +31,12 @@ describe('intake draft routes', () => {
   let desk: ApiCaller;
   let vehicleId: string;
 
-  const draftAs = (email: string, fields: Record<string, string>, photos: File[] = []) => {
+  const draftAs = (
+    email: string,
+    fields: Record<string, string>,
+    photos: File[] = [],
+    audio?: File
+  ) => {
     const form = new FormData();
     Object.entries(fields).forEach(([name, value]) => {
       form.append(name, value);
@@ -39,6 +44,9 @@ describe('intake draft routes', () => {
     photos.forEach((photo) => {
       form.append('photos', photo);
     });
+    if (audio) {
+      form.append('audio', audio);
+    }
     return testApp.uploadAs(email, '/api/intake-drafts', form);
   };
 
@@ -269,6 +277,105 @@ describe('intake draft routes', () => {
     const { status } = await draftAs('desk@shop-1.test', { text: 'Service' }, [
       photoFile('application/pdf'),
     ]);
+
+    expect(status).toBe(415);
+  });
+
+  const voiceNote = (type = 'audio/mp4') =>
+    new File([new Uint8Array(4096)], 'voice-note', { type });
+  const setUpVoiceNotes = () =>
+    owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'deepgram',
+      transcriptionKey: 'dg-secret-9876',
+    });
+
+  it('needs a transcription provider for voice notes', async () => {
+    await loadKey();
+
+    const { status, body } = await draftAs('desk@shop-1.test', {}, [], voiceNote());
+
+    expect(status).toBe(409);
+    expect(body.error?.code).toBe('TRANSCRIPTION_NOT_CONFIGURED');
+    expect(testApp.intakeModel.requests).toHaveLength(0);
+  });
+
+  it('transcribes the voice note, keeps it, and lets the order play it back', async () => {
+    await loadKey();
+    await setUpVoiceNotes();
+    await owner('POST', '/api/service-types', { name: 'Service 10.000', defaultLaborPrice: 1 });
+    testApp.transcriber.text = 'Hilux de Ana, service de los diez mil';
+    testApp.intakeModel.answer = answer({ complaint: 'Service' });
+
+    const draft = await draftAs(
+      'desk@shop-1.test',
+      { text: 'Tanque a la mitad' },
+      [],
+      voiceNote('audio/mp4')
+    );
+
+    expect(draft.status).toBe(201);
+    expect(draft.body.data).toMatchObject({
+      text: 'Tanque a la mitad',
+      transcript: 'Hilux de Ana, service de los diez mil',
+    });
+    expect(testApp.transcriber.requests[0]).toMatchObject({
+      apiKey: 'dg-secret-9876',
+      model: 'nova-3',
+      contentType: 'audio/mp4',
+      terms: ['Service 10.000'],
+    });
+    expect(testApp.intakeModel.requests[0]?.message.text).toContain(
+      'Hilux de Ana, service de los diez mil\n\nTanque a la mitad'
+    );
+    const key = `shops/shop-1/intakes/${idOf(draft.body)}/audio.m4a`;
+    expect(testApp.photoStorage.files.get(key)?.contentType).toBe('audio/mp4');
+
+    const order = await desk('POST', '/api/service-orders', {
+      vehicleId,
+      intakeDraftId: idOf(draft.body),
+    });
+    const intake = await desk('GET', `/api/service-orders/${idOf(order.body)}/intake`);
+    const played = await desk('GET', `/api/service-orders/${idOf(order.body)}/intake/voice-note`);
+
+    expect(intake.body.data).toMatchObject({
+      source: 'ai',
+      transcript: 'Hilux de Ana, service de los diez mil\n\nTanque a la mitad',
+    });
+    expect(played.body.data).toEqual({
+      url: `https://photos.test/${key}`,
+      contentType: 'audio/mp4',
+    });
+  });
+
+  it('has nothing to play for an order received without a voice note', async () => {
+    const order = await desk('POST', '/api/service-orders', { vehicleId });
+
+    const { status, body } = await desk(
+      'GET',
+      `/api/service-orders/${idOf(order.body)}/intake/voice-note`
+    );
+
+    expect(status).toBe(200);
+    expect(body.data).toBeNull();
+  });
+
+  it('says so when the voice note had nothing in it', async () => {
+    await loadKey();
+    await setUpVoiceNotes();
+    testApp.transcriber.text = '  ';
+
+    const { status, body } = await draftAs('desk@shop-1.test', {}, [], voiceNote());
+
+    expect(status).toBe(502);
+    expect(body.error?.code).toBe('TRANSCRIPTION_FAILED');
+    expect(testApp.intakeModel.requests).toHaveLength(0);
+  });
+
+  it('only takes audio as a voice note', async () => {
+    await loadKey();
+    await setUpVoiceNotes();
+
+    const { status } = await draftAs('desk@shop-1.test', {}, [], voiceNote('video/mp4'));
 
     expect(status).toBe(415);
   });

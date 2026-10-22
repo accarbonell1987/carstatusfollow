@@ -86,6 +86,12 @@ describe('assistant form', () => {
     keyHint: 'AbCd',
     instructions: 'Revisar frenos en cada service.',
     vocabulary: null,
+    transcription: {
+      provider: 'deepgram' as const,
+      isConfigured: true,
+      keyHint: '9876',
+      model: null,
+    },
     updatedAt: '2026-10-22T12:00:00.000Z',
   };
 
@@ -97,6 +103,8 @@ describe('assistant form', () => {
     expect(toAssistantUpdate({ ...form, vocabulary: '  ' })).toEqual({
       instructions: 'Revisar frenos en cada service.',
       vocabulary: null,
+      transcriptionProvider: 'deepgram',
+      transcriptionModel: null,
     });
   });
 
@@ -105,5 +113,37 @@ describe('assistant form', () => {
 
     expect(isAssistantFormDirty(form, saved)).toBe(true);
     expect(toAssistantUpdate(form)).toMatchObject({ apiKey: 'sk-ant-new' });
+  });
+
+  it("sends the transcription provider's new key and model", () => {
+    const form = {
+      ...toAssistantFormData(saved),
+      transcriptionKey: ' dg-new ',
+      transcriptionModel: 'nova-2',
+    };
+
+    expect(isAssistantFormDirty(form, saved)).toBe(true);
+    expect(toAssistantUpdate(form)).toMatchObject({
+      transcriptionProvider: 'deepgram',
+      transcriptionKey: 'dg-new',
+      transcriptionModel: 'nova-2',
+    });
+  });
+
+  it('sends no key or model for the phone dictation', () => {
+    const form = {
+      ...toAssistantFormData(saved),
+      transcriptionProvider: 'browser' as const,
+      transcriptionKey: 'left over',
+      transcriptionModel: 'nova-2',
+    };
+
+    expect(isAssistantFormDirty(form, saved)).toBe(true);
+    expect(toAssistantUpdate(form)).toEqual({
+      instructions: 'Revisar frenos en cada service.',
+      vocabulary: null,
+      transcriptionProvider: 'browser',
+      transcriptionModel: null,
+    });
   });
 });

@@ -10,6 +10,10 @@ import { FUEL_LEVELS, WARNING_LIGHTS, type FuelLevel } from '../../domain/servic
 import { VEHICLE_TYPES } from '../../domain/vehicle.js';
 import { PhotoFileSchema } from '../../lib/photo-schemas.js';
 
+export const AudioFileSchema = z
+  .instanceof(File)
+  .openapi({ type: 'string', format: 'binary', description: 'WebM, Ogg, MP4/M4A, MP3 or WAV' });
+
 /** Multipart, so the photos travel with the text. */
 export const CreateIntakeDraftSchema = z.object({
   text: z.string().max(MAX_INTAKE_TEXT_LENGTH).optional().openapi({
@@ -22,6 +26,9 @@ export const CreateIntakeDraftSchema = z.object({
     .union([PhotoFileSchema, z.array(PhotoFileSchema)])
     .optional()
     .openapi({ description: 'Up to 10 photos: dashboard, body, plate' }),
+  audio: AudioFileSchema.optional().openapi({
+    description: "A voice note of up to 3 minutes, transcribed by the shop's provider",
+  }),
 });
 
 export const IntakeProposalSchema = z
@@ -75,6 +82,7 @@ export const IntakeDraftSchema = z
   .object({
     id: z.string(),
     text: z.string(),
+    transcript: z.string().nullable().openapi({ description: 'What the voice note said' }),
     photoCount: z.number().int(),
     proposal: IntakeProposalSchema,
     createdAt: z.string().datetime(),
@@ -96,6 +104,7 @@ export function toIntakeDraftDto(draft: IntakeDraft): z.infer<typeof IntakeDraft
   return {
     id: draft.id,
     text: draft.text,
+    transcript: draft.transcript,
     photoCount: draft.photoCount,
     proposal: toIntakeProposalDto(draft.proposal),
     createdAt: draft.createdAt.toISOString(),

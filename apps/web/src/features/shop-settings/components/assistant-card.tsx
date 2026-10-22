@@ -19,7 +19,9 @@ import {
 
 import type { AssistantFormData } from '../shop-settings.types';
 
-import { MAX_INTAKE_TEXT_LENGTH } from '@/shared';
+import { TranscriptionFields } from './transcription-fields';
+
+import { MAX_INTAKE_TEXT_LENGTH, type VoiceRecorderControls } from '@/shared';
 import { FormActions, ProposalItems } from '@/shared/components';
 import type { AssistantSettings, IntakeProposal } from '@/types/entities';
 
@@ -38,6 +40,10 @@ interface AssistantCardProps {
   trial: IntakeProposal | null;
   isTrying: boolean;
   onTry: () => void;
+  voiceSample: VoiceRecorderControls;
+  heard: string | null;
+  isTranscribing: boolean;
+  onTryTranscription: () => void;
 }
 
 /**
@@ -58,6 +64,10 @@ export function AssistantCard({
   trial,
   isTrying,
   onTry,
+  voiceSample,
+  heard,
+  isTranscribing,
+  onTryTranscription,
 }: AssistantCardProps) {
   const isOwner = Boolean(onFormChange);
 
@@ -134,9 +144,22 @@ export function AssistantCard({
                   }}
                 />
                 <FieldDescription>
-                  Los servicios, repuestos y plantillas del taller los conoce solo.
+                  Los servicios, repuestos y plantillas del taller los conoce solo. Estas palabras
+                  también ayudan a pasar las notas de voz a texto.
                 </FieldDescription>
               </Field>
+              <TranscriptionFields
+                settings={settings.transcription}
+                formData={formData}
+                isSaving={isSaving}
+                onFormChange={(next) => {
+                  onFormChange?.(next);
+                }}
+                voiceSample={voiceSample}
+                heard={heard}
+                isTranscribing={isTranscribing}
+                onTryTranscription={onTryTranscription}
+              />
               <FormActions>
                 <Button onClick={onSave} disabled={!isDirty || isSaving}>
                   {isSaving ? 'Guardando…' : 'Guardar asistente'}

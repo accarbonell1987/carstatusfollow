@@ -74,6 +74,7 @@ import { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import { VehicleService } from './services/vehicle.service.js';
 import { S3PhotoStorage, UnconfiguredPhotoStorage, type PhotoStorage } from './storage/index.js';
+import { createTranscribers } from './transcription/index.js';
 
 // Composition root: the only place that knows which implementations are wired together.
 const prisma = createPrismaClient(config.CARSTATUS_DATABASE_URL);
@@ -107,9 +108,12 @@ const serviceTypeRepository = new ServiceTypePrismaRepository(prisma);
 const partRepository = new PartPrismaRepository(prisma);
 const serviceOrderRepository = new ServiceOrderPrismaRepository(prisma);
 const serviceOrderIntakeRepository = new ServiceOrderIntakePrismaRepository(prisma);
+const photoStorage = createPhotoStorage();
+const intakeDraftRepository = new IntakeDraftPrismaRepository(prisma);
 const serviceOrderIntakeService = new ServiceOrderIntakeService(
   serviceOrderIntakeRepository,
-  serviceOrderRepository
+  serviceOrderRepository,
+  { voiceNotes: intakeDraftRepository, storage: photoStorage }
 );
 const shopRepository = new ShopPrismaRepository(prisma, logoUrl);
 
@@ -181,7 +185,6 @@ const maintenanceDueService = new MaintenanceDueService(
   }
 );
 
-const photoStorage = createPhotoStorage();
 const serviceOrderPhotoService = new ServiceOrderPhotoService(
   new ServiceOrderPhotoPrismaRepository(prisma),
   serviceOrderRepository,
@@ -214,7 +217,6 @@ async function importCuratedVehicleCatalog(): Promise<void> {
 }
 void importCuratedVehicleCatalog();
 
-const intakeDraftRepository = new IntakeDraftPrismaRepository(prisma);
 const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
   vehicles: vehicleRepository,
   serviceTypes: serviceTypeRepository,
@@ -251,6 +253,8 @@ const assistantSettingsService = new AssistantSettingsService(
 const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   settings: assistantSettingsService,
   model: new ClaudeIntakeModel({ model: ASSISTANT_MODEL }),
+  transcribers: createTranscribers(),
+  storage: photoStorage,
   shops: shopRepository,
   vehicles: vehicleRepository,
   serviceTypes: serviceTypeRepository,
@@ -333,6 +337,23 @@ const app = createApp({
   corsOrigin: config.CORS_ORIGIN,
   appVersion: config.APP_VERSION,
 });
+
+// Voice notes expire; the sweep runs at start and once a day, and never stops the API.
+const DAY_MS = 24 * 60 * 60 * 1000;
+function purgeExpiredVoiceNotes(): void {
+  intakeDraftService
+    .purgeExpiredAudio(config.INTAKE_AUDIO_RETENTION_DAYS)
+    .then((purged) => {
+      if (purged > 0) {
+        console.log(`Removed ${String(purged)} expired reception voice notes`);
+      }
+    })
+    .catch((error: unknown) => {
+      console.error('Could not remove expired reception voice notes:', error);
+    });
+}
+purgeExpiredVoiceNotes();
+setInterval(purgeExpiredVoiceNotes, DAY_MS).unref();
 
 // Tell the IAM what CarStatus is (modules, roles, starting plans), in the background.
 void registerProduct({

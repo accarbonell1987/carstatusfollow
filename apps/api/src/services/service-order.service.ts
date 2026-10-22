@@ -13,6 +13,7 @@ import {
   type ServiceOrderStatus,
   type ServiceOrderSummary,
 } from '../domain/service-order.js';
+import { combineDictation } from '../domain/transcription.js';
 import {
   InvalidStatusChangeError,
   NotFoundError,
@@ -122,7 +123,7 @@ export class ServiceOrderService {
         order.id,
         input.intake ?? {},
         input.openedById ?? null,
-        draft?.text
+        draft ? combineDictation(draft.transcript, draft.text) : undefined
       );
     }
     await this.recordOdometer(shopId, vehicle.id, input.odometerIn);

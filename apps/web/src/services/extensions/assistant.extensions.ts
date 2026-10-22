@@ -13,6 +13,8 @@ import type {
 export interface IntakeDraftRequest {
   text: string;
   photos: PreparedPhoto[];
+  /** A recorded voice note, transcribed by the shop's provider. */
+  audio: Blob | null;
 }
 
 // `type`, not `interface`: ServiceExtender requires it (.atl/webapp-architecture.md §4).
@@ -22,9 +24,17 @@ export type AssistantExtensions = {
   updateSettings: (settings: AssistantSettingsUpdate) => Promise<AssistantSettings>;
   /** The owner's "Probar": what it would propose for a sample, not kept. */
   tryOut: (text: string) => Promise<IntakeProposal>;
-  /** A reception from text and photos; nothing is created until the order opens. */
+  /** The owner's try of the transcription provider: what it heard. */
+  tryTranscription: (audio: Blob) => Promise<string>;
+  /** A reception from text, a voice note and photos; nothing is created until the order opens. */
   createDraft: (request: IntakeDraftRequest) => Promise<IntakeDraft>;
 };
+
+/** "audio/webm;codecs=opus" → "voice-note.webm": the API reads the type, providers the name. */
+function voiceNoteName(audio: Blob): string {
+  const subtype = audio.type.split(';')[0]?.split('/')[1] ?? 'webm';
+  return `voice-note.${subtype === 'mp4' ? 'm4a' : subtype}`;
+}
 
 /** The shop's reception assistant: its settings, the owner's try, and the drafts. */
 export function createAssistantExtensions(postForm: FormPoster) {
@@ -32,12 +42,21 @@ export function createAssistantExtensions(postForm: FormPoster) {
     getSettings: () => http.get<AssistantSettings>(`${basePath}/settings`),
     updateSettings: (settings) => http.put<AssistantSettings>(`${basePath}/settings`, settings),
     tryOut: (text) => http.post<IntakeProposal>(`${basePath}/try`, { text }),
-    createDraft: ({ text, photos }) => {
+    tryTranscription: async (audio) => {
+      const form = new FormData();
+      form.append('audio', audio, voiceNoteName(audio));
+      const { text } = await postForm<{ text: string }>(`${basePath}/try-transcription`, form);
+      return text;
+    },
+    createDraft: ({ text, photos, audio }) => {
       const form = new FormData();
       form.append('text', text);
       photos.forEach(({ photo }, index) => {
         form.append('photos', photo, `photo-${String(index + 1)}.jpg`);
       });
+      if (audio) {
+        form.append('audio', audio, voiceNoteName(audio));
+      }
       return postForm<IntakeDraft>('/intake-drafts', form);
     },
   });

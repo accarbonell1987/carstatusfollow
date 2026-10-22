@@ -11,10 +11,17 @@ import {
 } from '../shop-settings.types';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
+import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
 import { getErrorMessage } from '@/shared';
 import type { AssistantSettings, IntakeProposal } from '@/types/entities';
 
-/** The shop's reception assistant: its key, the owner's instructions and the "Probar" button. */
+/** A sample is a sentence or two: long enough to hear the shop's words. */
+const VOICE_SAMPLE_SECONDS = 30;
+
+/**
+ * The shop's reception assistant: its key, the owner's instructions, who transcribes voice
+ * notes, and a try of each before anyone uses it at the counter.
+ */
 export function useAssistantSettings() {
   const { assistant } = useDomainServices();
   const [saved, setSaved] = useState<AssistantSettings | null>(null);
@@ -23,6 +30,9 @@ export function useAssistantSettings() {
   const [sample, setSample] = useState('');
   const [trial, setTrial] = useState<IntakeProposal | null>(null);
   const [isTrying, setIsTrying] = useState(false);
+  const voiceSample = useVoiceRecorder(VOICE_SAMPLE_SECONDS);
+  const [heard, setHeard] = useState<string | null>(null);
+  const [isTranscribing, setIsTranscribing] = useState(false);
 
   useEffect(() => {
     assistant
@@ -80,6 +90,21 @@ export function useAssistantSettings() {
     }
   };
 
+  const tryTranscription = async () => {
+    if (!voiceSample.recording) {
+      return;
+    }
+    setIsTranscribing(true);
+    setHeard(null);
+    try {
+      setHeard(await assistant.tryTranscription(voiceSample.recording));
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setIsTranscribing(false);
+    }
+  };
+
   return {
     saved,
     formData,
@@ -93,5 +118,9 @@ export function useAssistantSettings() {
     trial,
     isTrying,
     tryOut,
+    voiceSample,
+    heard,
+    isTranscribing,
+    tryTranscription,
   };
 }

@@ -54,6 +54,16 @@ export const faqTopic: HelpTopic = {
               description: 'Fue un problema momentáneo. Probá de nuevo en un rato.',
             },
             {
+              term: 'Las notas de voz no están prendidas',
+              description:
+                'El dueño elige **OpenAI** o **Deepgram** en **Taller** → **Asistente de recepción** → **Notas de voz** y carga su clave. Mientras tanto, escribilo o tocá **Dictar**.',
+            },
+            {
+              term: 'El proveedor de notas de voz rechazó la clave o no pudo pasarla a texto',
+              description:
+                'Si rechazó la clave, el dueño revisa que esté bien copiada y que la cuenta tenga saldo. Si no pudo pasarla a texto, grabala de nuevo más cerca del celular o escribilo.',
+            },
+            {
               term: 'El asistente no pudo armar la recepción',
               description:
                 'Contalo con otras palabras o sumá una foto del tablero o la patente. Mientras tanto, abrí la orden con **Nueva orden**.',

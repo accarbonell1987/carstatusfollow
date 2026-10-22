@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeInferredFields, describeVehicleHint } from './assistant';
+import {
+  appendDictation,
+  describeInferredFields,
+  describeVehicleHint,
+  MAX_INTAKE_TEXT_LENGTH,
+} from './assistant';
 
 describe('describeInferredFields', () => {
   it('names what to double-check in one phrase', () => {
@@ -27,5 +32,21 @@ describe('describeVehicleHint', () => {
     expect(
       describeVehicleHint({ plate: null, make: null, model: null, year: null, type: 'car' })
     ).toBeNull();
+  });
+});
+
+describe('appendDictation', () => {
+  it('adds each phrase after what is written, with one space', () => {
+    expect(appendDictation('', ' Hilux de Ana ')).toBe('Hilux de Ana');
+    expect(appendDictation('Hilux de Ana  ', 'cambio de aceite')).toBe(
+      'Hilux de Ana cambio de aceite'
+    );
+    expect(appendDictation('Hilux', '  ')).toBe('Hilux');
+  });
+
+  it('stops at what the API takes', () => {
+    const long = 'a'.repeat(MAX_INTAKE_TEXT_LENGTH);
+
+    expect(appendDictation(long, 'más')).toHaveLength(MAX_INTAKE_TEXT_LENGTH);
   });
 });

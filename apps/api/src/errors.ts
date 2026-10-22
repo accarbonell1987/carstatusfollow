@@ -379,3 +379,34 @@ export class IntakeDraftUsedError extends AppError {
     super(409, 'INTAKE_DRAFT_USED', 'This draft already opened an order');
   }
 }
+
+// The shop dictates with the phone, or its provider has no key: voice notes cannot be read.
+export class TranscriptionNotConfiguredError extends AppError {
+  constructor() {
+    super(409, 'TRANSCRIPTION_NOT_CONFIGURED', 'The shop has no transcription provider set up');
+  }
+}
+
+// The transcription provider turned the shop's key down: wrong, revoked, or without credit.
+export class TranscriptionKeyRejectedError extends AppError {
+  constructor() {
+    super(422, 'TRANSCRIPTION_KEY_REJECTED', 'The transcription provider rejected the shop key');
+  }
+}
+
+// The provider is down, busy, or heard nothing; typing or dictating with the phone still works.
+export class TranscriptionFailedError extends AppError {
+  constructor(reason: string) {
+    super(502, 'TRANSCRIPTION_FAILED', `The voice note could not be transcribed: ${reason}`);
+  }
+}
+
+export class AudioTypeNotAllowedError extends AppError {
+  constructor(contentType: string) {
+    super(
+      415,
+      'AUDIO_TYPE_NOT_ALLOWED',
+      `Voice notes must be audio the providers read, not ${contentType}`
+    );
+  }
+}

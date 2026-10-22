@@ -5,19 +5,33 @@ import {
 } from '../domain/service-order-intake.js';
 import { NotFoundError } from '../errors.js';
 import { blankToNull } from '../lib/text.js';
+import type { IntakeDraftRepository } from '../repositories/intake-drafts/index.js';
 import type { ServiceOrderIntakeRepository } from '../repositories/service-order-intakes/index.js';
 import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
+import type { PhotoStorage } from '../storage/index.js';
 
 /** What a person types at the counter; the transcript only comes from the agent. */
 export type IntakeInput = {
   [K in keyof Omit<IntakeDetails, 'transcript' | 'source'>]?: IntakeDetails[K] | undefined;
 };
 
+/** A voice note to listen to again: a signed link, valid for a short while. */
+export interface VoiceNoteLink {
+  url: string;
+  contentType: string;
+}
+
+interface VoiceNoteSources {
+  voiceNotes: Pick<IntakeDraftRepository, 'findAudioForOrder'>;
+  storage: Pick<PhotoStorage, 'urlFor'>;
+}
+
 /** The reception record of each order: fuel, prior damage, belongings, lights and notes. */
 export class ServiceOrderIntakeService {
   constructor(
     private readonly repository: ServiceOrderIntakeRepository,
-    private readonly orders: Pick<ServiceOrderRepository, 'findById'>
+    private readonly orders: Pick<ServiceOrderRepository, 'findById'>,
+    private readonly sources: VoiceNoteSources
   ) {}
 
   /** Null while nobody wrote one down. */
@@ -63,6 +77,15 @@ export class ServiceOrderIntakeService {
       },
       userId
     );
+  }
+
+  /** The voice note the order was received with; null without one or once it expired. */
+  async voiceNote(shopId: string, serviceOrderId: string): Promise<VoiceNoteLink | null> {
+    await this.assertOrder(shopId, serviceOrderId);
+    const audio = await this.sources.voiceNotes.findAudioForOrder(shopId, serviceOrderId);
+    return audio
+      ? { url: await this.sources.storage.urlFor(audio.key), contentType: audio.contentType }
+      : null;
   }
 
   private async assertOrder(shopId: string, serviceOrderId: string): Promise<void> {

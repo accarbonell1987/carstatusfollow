@@ -1,8 +1,56 @@
-import type { InferableField, IntakeProposal } from '@/types/entities';
+import type { InferableField, IntakeProposal, TranscriptionProvider } from '@/types/entities';
 
 /** As the API takes them: more photos or text than this is refused. */
 export const MAX_INTAKE_PHOTOS = 10;
 export const MAX_INTAKE_TEXT_LENGTH = 4000;
+/** Voice notes stop recording here; a reception rarely takes two minutes. */
+export const MAX_VOICE_NOTE_SECONDS = 180;
+
+/** Adds a dictated phrase after what is already written, within what the API takes. */
+export function appendDictation(text: string, phrase: string): string {
+  const said = phrase.trim();
+  if (said === '') {
+    return text;
+  }
+  const written = text.trimEnd();
+  return `${written}${written === '' ? '' : ' '}${said}`.slice(0, MAX_INTAKE_TEXT_LENGTH);
+}
+
+/** Where a voice note is: not yet, being recorded, or ready to listen to and send. */
+export type RecorderState = 'idle' | 'recording' | 'recorded';
+
+/** A voice note recorder, as `useVoiceRecorder` hands it to a screen. */
+export interface VoiceRecorderControls {
+  isSupported: boolean;
+  state: RecorderState;
+  seconds: number;
+  maxSeconds: number;
+  /** The recording, to listen to before sending. */
+  url: string | null;
+  start: () => Promise<void>;
+  stop: () => void;
+  clear: () => void;
+}
+
+/** The browser's own dictation, as `useSpeechDictation` hands it to a screen. */
+export interface DictationControls {
+  isSupported: boolean;
+  isListening: boolean;
+  start: () => void;
+  stop: () => void;
+}
+
+/** The transcription providers, in the order the owner picks from. */
+export const transcriptionProviderOptions: readonly {
+  value: TranscriptionProvider;
+  label: string;
+  /** The model the API runs when the owner names none. */
+  defaultModel: string | null;
+}[] = [
+  { value: 'browser', label: 'El celular (gratis)', defaultModel: null },
+  { value: 'openai', label: 'OpenAI', defaultModel: 'gpt-4o-mini-transcribe' },
+  { value: 'deepgram', label: 'Deepgram', defaultModel: 'nova-3' },
+];
 
 /** The fields the assistant guessed, in the words of the open-order form. */
 export const inferredFieldLabels: Record<InferableField, string> = {

@@ -10,6 +10,7 @@ import {
   IntakeInputSchema,
   IntakeResponseSchema,
   toIntakeDto,
+  VoiceNoteResponseSchema,
 } from './service-order-intakes.schemas.js';
 
 const security = [{ bearerAuth: [] }];
@@ -52,6 +53,23 @@ const saveIntake = createRoute({
   },
 });
 
+const getVoiceNote = createRoute({
+  method: 'get',
+  path: '/{id}/intake/voice-note',
+  tags,
+  security,
+  summary: 'The voice note the order was received with; null without one or once it expired',
+  request: { params: IdParamSchema },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: VoiceNoteResponseSchema } },
+      description: 'A link to listen to it',
+    },
+    404: errorResponse('Not found'),
+    503: errorResponse('Photo storage is not configured'),
+  },
+});
+
 /** The reception record of an order. Mounted at /api/service-orders. */
 export function createServiceOrderIntakeRoutes(
   intakes: ServiceOrderIntakeService,
@@ -70,6 +88,11 @@ export function createServiceOrderIntakeRoutes(
     const { shopId, userId } = c.get('auth');
     const intake = await intakes.save(shopId, c.req.valid('param').id, c.req.valid('json'), userId);
     return c.json({ success: true as const, data: toIntakeDto(intake) }, 200);
+  });
+
+  routes.openapi(getVoiceNote, async (c) => {
+    const voiceNote = await intakes.voiceNote(c.get('auth').shopId, c.req.valid('param').id);
+    return c.json({ success: true as const, data: voiceNote }, 200);
   });
 
   return routes;

@@ -45,3 +45,15 @@ export function toIntakeDto(
 ): z.infer<typeof ServiceOrderIntakeSchema> | null {
   return intake ? { ...intake, updatedAt: intake.updatedAt.toISOString() } : null;
 }
+
+export const VoiceNoteResponseSchema = z
+  .object({
+    success: z.literal(true),
+    data: z
+      .object({
+        url: z.string().openapi({ description: 'Signed link, valid for a short while' }),
+        contentType: z.string(),
+      })
+      .nullable(),
+  })
+  .openapi('VoiceNoteResponse');

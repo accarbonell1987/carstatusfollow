@@ -89,6 +89,7 @@ describe('an order from the assistant', () => {
   const draft: IntakeDraft = {
     id: 'draft-1',
     text: 'Hilux, cambio de aceite',
+    transcript: null,
     photoCount: 1,
     createdAt: '2026-10-22T12:00:00.000Z',
     proposal: {

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { TranscriptionKeyRejectedError } from '../../errors.js';
 import { createTestApp, type ApiCaller } from '../../test-support/create-test-app.js';
 
 const emptyAnswer = {
@@ -40,6 +41,7 @@ describe('assistant routes', () => {
       keyHint: null,
       instructions: null,
       vocabulary: null,
+      transcription: { provider: 'browser', isConfigured: false, keyHint: null, model: null },
       updatedAt: null,
     });
   });
@@ -126,5 +128,99 @@ describe('assistant routes', () => {
     const { status } = await desk('POST', '/api/assistant/try', { text: 'Service' });
 
     expect(status).toBe(403);
+  });
+
+  it("seals the transcription provider's key, and drops it when the provider changes", async () => {
+    const saved = await owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'deepgram',
+      transcriptionKey: 'dg-secret-9876',
+    });
+    const changed = await owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'openai',
+    });
+
+    expect(saved.body.data).toMatchObject({
+      transcription: { provider: 'deepgram', isConfigured: true, keyHint: '9876', model: null },
+    });
+    expect(JSON.stringify(saved.body)).not.toContain('dg-secret');
+    expect(
+      testApp.assistantSettingsRepository.settings.get('shop-1')?.encryptedTranscriptionKey
+    ).toBeNull();
+    expect(changed.body.data).toMatchObject({
+      transcription: { provider: 'openai', isConfigured: false, keyHint: null },
+    });
+  });
+
+  it('keeps no key for the phone dictation', async () => {
+    const { body } = await owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'browser',
+      transcriptionKey: 'anything',
+    });
+
+    expect(body.data).toMatchObject({ transcription: { provider: 'browser', keyHint: null } });
+  });
+
+  const tryTranscription = (email: string, file: File) => {
+    const form = new FormData();
+    form.append('audio', file);
+    return testApp.uploadAs(email, '/api/assistant/try-transcription', form);
+  };
+  const voiceNote = (type = 'audio/webm;codecs=opus') =>
+    new File([new Uint8Array(2048)], 'voice-note', { type });
+
+  it('asks for a transcription provider before trying one', async () => {
+    const { status, body } = await tryTranscription('owner@shop-1.test', voiceNote());
+
+    expect(status).toBe(409);
+    expect(body.error?.code).toBe('TRANSCRIPTION_NOT_CONFIGURED');
+  });
+
+  it("transcribes a sample with the shop's provider and words", async () => {
+    await owner('PUT', '/api/assistant/settings', {
+      vocabulary: 'chapería = carrocería, tren delantero',
+      transcriptionProvider: 'openai',
+      transcriptionKey: 'sk-openai-1234',
+      transcriptionModel: 'gpt-4o-transcribe',
+    });
+    testApp.transcriber.text = 'Hilux con ruido en el tren delantero';
+
+    const { status, body } = await tryTranscription('owner@shop-1.test', voiceNote());
+
+    expect(status).toBe(200);
+    expect(body.data).toEqual({ text: 'Hilux con ruido en el tren delantero' });
+    const [request] = testApp.transcriber.requests;
+    expect(request).toMatchObject({
+      apiKey: 'sk-openai-1234',
+      model: 'gpt-4o-transcribe',
+      contentType: 'audio/webm',
+    });
+    expect(request?.terms).toEqual(['chapería', 'carrocería', 'tren delantero']);
+  });
+
+  it('says when the provider turns the key down', async () => {
+    await owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'deepgram',
+      transcriptionKey: 'dg-secret-9876',
+    });
+    testApp.transcriber.failure = new TranscriptionKeyRejectedError();
+
+    const { status, body } = await tryTranscription('owner@shop-1.test', voiceNote());
+
+    expect(status).toBe(422);
+    expect(body.error?.code).toBe('TRANSCRIPTION_KEY_REJECTED');
+  });
+
+  it('only takes audio, and only from the owner', async () => {
+    await owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'deepgram',
+      transcriptionKey: 'dg-secret-9876',
+    });
+
+    const notAudio = await tryTranscription('owner@shop-1.test', voiceNote('image/png'));
+    const byDesk = await tryTranscription('desk@shop-1.test', voiceNote());
+
+    expect(notAudio.status).toBe(415);
+    expect(notAudio.body.error?.code).toBe('AUDIO_TYPE_NOT_ALLOWED');
+    expect(byDesk.status).toBe(403);
   });
 });

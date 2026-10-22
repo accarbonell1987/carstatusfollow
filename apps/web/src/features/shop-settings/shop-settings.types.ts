@@ -4,6 +4,7 @@ import type {
   Shop,
   ShopLocation,
   ShopSettings,
+  TranscriptionProvider,
 } from '@/types/entities';
 
 /**
@@ -93,6 +94,9 @@ export interface AssistantFormData {
   apiKey: string;
   instructions: string;
   vocabulary: string;
+  transcriptionProvider: TranscriptionProvider;
+  transcriptionKey: string;
+  transcriptionModel: string;
 }
 
 export function toAssistantFormData(settings: AssistantSettings): AssistantFormData {
@@ -100,16 +104,24 @@ export function toAssistantFormData(settings: AssistantSettings): AssistantFormD
     apiKey: '',
     instructions: settings.instructions ?? '',
     vocabulary: settings.vocabulary ?? '',
+    transcriptionProvider: settings.transcription.provider,
+    transcriptionKey: '',
+    transcriptionModel: settings.transcription.model ?? '',
   };
 }
 
-/** A blank key field keeps the saved key; removing it is its own button. */
+/** Blank key fields keep the saved keys; removing the Claude key is its own button. */
 export function toAssistantUpdate(form: AssistantFormData): AssistantSettingsUpdate {
   const apiKey = form.apiKey.trim();
+  const transcriptionKey = form.transcriptionKey.trim();
+  const isBrowser = form.transcriptionProvider === 'browser';
   return {
     ...(apiKey === '' ? {} : { apiKey }),
     instructions: form.instructions.trim() || null,
     vocabulary: form.vocabulary.trim() || null,
+    transcriptionProvider: form.transcriptionProvider,
+    ...(transcriptionKey === '' || isBrowser ? {} : { transcriptionKey }),
+    transcriptionModel: isBrowser ? null : form.transcriptionModel.trim() || null,
   };
 }
 
@@ -117,6 +129,9 @@ export function isAssistantFormDirty(form: AssistantFormData, saved: AssistantSe
   return (
     form.apiKey.trim() !== '' ||
     form.instructions.trim() !== (saved.instructions ?? '') ||
-    form.vocabulary.trim() !== (saved.vocabulary ?? '')
+    form.vocabulary.trim() !== (saved.vocabulary ?? '') ||
+    form.transcriptionProvider !== saved.transcription.provider ||
+    form.transcriptionKey.trim() !== '' ||
+    form.transcriptionModel.trim() !== (saved.transcription.model ?? '')
   );
 }

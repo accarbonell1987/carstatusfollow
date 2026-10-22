@@ -169,6 +169,7 @@ export function ServiceOrderPage() {
       {intake.form ? (
         <OrderIntakeCard
           intake={intake.intake}
+          voiceNote={intake.voiceNote}
           form={intake.form}
           isDirty={intake.isDirty}
           isSaving={intake.isSaving}

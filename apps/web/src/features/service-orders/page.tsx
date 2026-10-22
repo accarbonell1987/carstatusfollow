@@ -196,6 +196,9 @@ function ServiceOrdersList() {
         text={intakeAssistant.text}
         photos={intakeAssistant.photos}
         isPreparing={intakeAssistant.isPreparing}
+        canRecord={intakeAssistant.canRecord}
+        recorder={intakeAssistant.recorder}
+        dictation={intakeAssistant.dictation}
         onTextChange={intakeAssistant.setText}
         onAddPhotos={intakeAssistant.addPhotos}
         onRemovePhoto={intakeAssistant.removePhoto}

@@ -17,12 +17,18 @@ import {
   Spinner,
   Textarea,
 } from '@core/ui';
-import { XIcon } from 'lucide-react';
+import { MicIcon, SquareIcon, XIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { SyntheticEvent } from 'react';
 
-import { MAX_INTAKE_PHOTOS, MAX_INTAKE_TEXT_LENGTH, routes } from '@/shared';
-import { PhotoPickerButton } from '@/shared/components';
+import {
+  MAX_INTAKE_PHOTOS,
+  MAX_INTAKE_TEXT_LENGTH,
+  routes,
+  type DictationControls,
+  type VoiceRecorderControls,
+} from '@/shared';
+import { PhotoPickerButton, VoiceNoteRecorder } from '@/shared/components';
 
 interface IntakeAssistantDialogProps {
   open: boolean;
@@ -33,6 +39,11 @@ interface IntakeAssistantDialogProps {
   text: string;
   photos: readonly File[];
   isPreparing: boolean;
+  /** The shop has a transcription provider: the person records a voice note. */
+  canRecord: boolean;
+  recorder: VoiceRecorderControls;
+  /** Without a provider, the browser's own dictation writes into the text. */
+  dictation: DictationControls;
   onTextChange: (text: string) => void;
   onAddPhotos: (files: File[]) => void;
   onRemovePhoto: (index: number) => void;
@@ -48,6 +59,9 @@ export function IntakeAssistantDialog({
   text,
   photos,
   isPreparing,
+  canRecord,
+  recorder,
+  dictation,
   onTextChange,
   onAddPhotos,
   onRemovePhoto,
@@ -58,7 +72,9 @@ export function IntakeAssistantDialog({
     event.preventDefault();
     onSubmit();
   };
-  const isEmpty = text.trim() === '' && photos.length === 0;
+  const hasVoiceNote = canRecord && recorder.state === 'recorded';
+  const isEmpty = text.trim() === '' && photos.length === 0 && !hasVoiceNote;
+  const isRecording = recorder.state === 'recording' || dictation.isListening;
 
   return (
     <Dialog
@@ -74,8 +90,8 @@ export function IntakeAssistantDialog({
           <DialogHeader>
             <DialogTitle>Recepción con IA</DialogTitle>
             <DialogDescription>
-              Contá qué trae el vehículo y sacale fotos al tablero, la patente y los golpes. El
-              asistente arma la orden y vos la revisás antes de abrirla.
+              Contá qué trae el vehículo, por escrito o en voz, y sacale fotos al tablero, la
+              patente y los golpes. El asistente arma la orden y vos la revisás antes de abrirla.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup className="py-4">
@@ -96,8 +112,31 @@ export function IntakeAssistantDialog({
                 </AlertDescription>
               </Alert>
             ) : null}
+            {canRecord ? (
+              <Field>
+                <FieldLabel>Nota de voz</FieldLabel>
+                <VoiceNoteRecorder
+                  isSupported={recorder.isSupported}
+                  state={recorder.state}
+                  seconds={recorder.seconds}
+                  maxSeconds={recorder.maxSeconds}
+                  url={recorder.url}
+                  isDisabled={isPreparing}
+                  onStart={() => {
+                    void recorder.start();
+                  }}
+                  onStop={recorder.stop}
+                  onClear={recorder.clear}
+                />
+                <FieldDescription>
+                  Hasta 3 minutos. Se pasa a texto y queda en la orden para volver a escucharla.
+                </FieldDescription>
+              </Field>
+            ) : null}
             <Field>
-              <FieldLabel htmlFor="intake-text">Qué trae el vehículo</FieldLabel>
+              <FieldLabel htmlFor="intake-text">
+                {canRecord ? 'Algo más por escrito (opcional)' : 'Qué trae el vehículo'}
+              </FieldLabel>
               <Textarea
                 id="intake-text"
                 rows={5}
@@ -109,9 +148,26 @@ export function IntakeAssistantDialog({
                   onTextChange(event.target.value);
                 }}
               />
-              <FieldDescription>
-                Podés dictarlo con el micrófono del teclado del celular.
-              </FieldDescription>
+              {!canRecord && dictation.isSupported ? (
+                <div>
+                  <Button
+                    type="button"
+                    variant={dictation.isListening ? 'secondary' : 'outline'}
+                    disabled={isPreparing}
+                    onClick={dictation.isListening ? dictation.stop : dictation.start}
+                  >
+                    {dictation.isListening ? <SquareIcon /> : <MicIcon />}
+                    {dictation.isListening ? 'Dejar de dictar' : 'Dictar'}
+                  </Button>
+                </div>
+              ) : null}
+              {canRecord ? null : (
+                <FieldDescription>
+                  {dictation.isSupported
+                    ? 'Tocá Dictar y hablá: lo va escribiendo acá. También sirve el micrófono del teclado.'
+                    : 'Podés dictarlo con el micrófono del teclado del celular.'}
+                </FieldDescription>
+              )}
             </Field>
             <Field>
               <FieldLabel>Fotos (hasta {MAX_INTAKE_PHOTOS})</FieldLabel>
@@ -151,7 +207,10 @@ export function IntakeAssistantDialog({
             <Button type="button" variant="outline" onClick={onClose} disabled={isPreparing}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={isPreparing || isEmpty || isConfigured !== true}>
+            <Button
+              type="submit"
+              disabled={isPreparing || isEmpty || isRecording || isConfigured !== true}
+            >
               {isPreparing ? <Spinner /> : null}
               {isPreparing ? 'Armando la orden…' : 'Armar la orden'}
             </Button>

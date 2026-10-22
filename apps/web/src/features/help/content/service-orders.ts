@@ -51,12 +51,12 @@ export const serviceOrdersTopic: HelpTopic = {
           kind: 'steps',
           items: [
             'Entrá a **Órdenes** y tocá **Recepción con IA**.',
-            'En **Qué trae el vehículo** escribí o dictá con el micrófono del teclado lo que pide el cliente y lo que ves: patente, marca, golpes, lo que deja adentro.',
+            'Contá lo que pide el cliente y lo que ves: patente, marca, golpes, lo que deja adentro. Si el taller tiene notas de voz, tocá **Grabar nota de voz** (hasta 3 minutos), después **Detener**, y escuchala antes de mandar; si querés, sumá algo en **Algo más por escrito**. Si no, escribilo en **Qué trae el vehículo** o tocá **Dictar** y hablá: lo va escribiendo solo.',
             'Con **Agregar fotos** sumá hasta 10: el tablero (kilometraje, combustible y testigos), la patente y los golpes.',
             'Tocá **Armar la orden**. En unos segundos se abre **Nueva orden** ya llena.',
             'Revisá lo que dice el cuadro **Lo armó el asistente**: qué sacó de las fotos o del historial y qué conviene preguntar. Corregí lo que haga falta.',
             'En **Trabajos y repuestos a sumar** destildá lo que no va. Los precios salen del catálogo; lo que el catálogo no tiene aparece como **Nuevo, sin precio** y entra en 0 para que le pongas precio en la orden.',
-            'Tocá **Abrir orden**. Los trabajos, los repuestos y las fotos se suman solos, y la recepción queda marcada como **Dictada** con el texto que escribiste.',
+            'Tocá **Abrir orden**. Los trabajos, los repuestos y las fotos se suman solos, y la recepción queda marcada como **Dictada** con lo que dijiste y escribiste. La nota de voz se puede volver a escuchar desde la tarjeta **Recepción** de la orden durante 90 días.',
           ],
         },
         {
@@ -65,7 +65,7 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Para usarlo, el dueño tiene que cargar la clave de Claude del taller en **Taller** → **Asistente de recepción**. Sin clave, el botón explica cómo prenderlo.',
+          text: 'Para usarlo, el dueño tiene que cargar la clave de Claude del taller en **Taller** → **Asistente de recepción**. Sin clave, el botón explica cómo prenderlo. **Dictar** anda en Chrome, Edge y Safari; en otros navegadores usá el micrófono del teclado.',
         },
       ],
       links: [{ href: routes.helpTopic('shop-setup'), label: 'Cómo prender el asistente' }],

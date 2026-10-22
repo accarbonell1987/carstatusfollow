@@ -34,6 +34,13 @@ const messagesByCode: Record<string, string> = {
   AI_UNAVAILABLE: 'Claude no respondió. Probá de nuevo en un momento.',
   AI_DRAFT_FAILED: 'El asistente no pudo armar la recepción. Probá contándolo de otra forma.',
   INTAKE_DRAFT_USED: 'Esa recepción ya abrió una orden. Para otra, armá una recepción nueva.',
+  TRANSCRIPTION_NOT_CONFIGURED:
+    'Las notas de voz no están prendidas: el dueño elige el proveedor y carga su clave en Taller → Asistente.',
+  TRANSCRIPTION_KEY_REJECTED:
+    'El proveedor de notas de voz rechazó la clave del taller. Revisá que esté bien y tenga saldo.',
+  TRANSCRIPTION_FAILED:
+    'No pudimos pasar la nota de voz a texto. Probá de nuevo o escribilo y dictalo con el teclado.',
+  AUDIO_TYPE_NOT_ALLOWED: 'Ese archivo no es una grabación que podamos leer.',
   ORDER_LOCKED: 'La orden ya está terminada. Reabrila para cambiar ítems o precios.',
   ORDER_NOT_DELETABLE: 'Solo se pueden borrar órdenes recién abiertas o canceladas.',
   VEHICLE_HAS_ORDERS: 'El vehículo tiene órdenes de servicio y su historial no se puede borrar.',

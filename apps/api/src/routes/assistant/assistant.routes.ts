@@ -1,18 +1,23 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 
+import { MAX_INTAKE_AUDIO_BYTES } from '../../domain/transcription.js';
 import { createApiRouter } from '../../lib/create-api-router.js';
+import { photoUploadLimit } from '../../lib/create-photo-routes.js';
 import { errorResponse } from '../../lib/shared-schemas.js';
 import { requireAuth, requireRole, type AuthEnv } from '../../middleware/require-auth.js';
 import type { AssistantSettingsService } from '../../services/assistant-settings.service.js';
 import type { AuthService } from '../../services/auth.service.js';
 import type { IntakeDraftService } from '../../services/intake-draft.service.js';
 import { toIntakeProposalDto } from '../intake-drafts/intake-drafts.schemas.js';
+import { toVoiceNote } from '../intake-drafts/voice-note.js';
 
 import {
   AssistantSettingsResponseSchema,
   toAssistantSettingsDto,
   TryAssistantResponseSchema,
   TryAssistantSchema,
+  TryTranscriptionResponseSchema,
+  TryTranscriptionSchema,
   UpdateAssistantSettingsSchema,
 } from './assistant.schemas.js';
 
@@ -82,7 +87,33 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     },
   });
 
-  return { getSettings, updateSettings, tryAssistant };
+  const tryTranscription = createRoute({
+    method: 'post',
+    path: '/try-transcription',
+    tags,
+    security,
+    middleware: [authenticated, canConfigure, photoUploadLimit(0, MAX_INTAKE_AUDIO_BYTES)] as const,
+    summary: "Transcribe a sample voice note with the shop's provider; nothing is kept",
+    request: {
+      body: {
+        content: { 'multipart/form-data': { schema: TryTranscriptionSchema } },
+        required: true,
+      },
+    },
+    responses: {
+      200: {
+        content: { 'application/json': { schema: TryTranscriptionResponseSchema } },
+        description: 'What the provider heard',
+      },
+      403: errorResponse('Only the owner'),
+      409: errorResponse('No provider or key (TRANSCRIPTION_NOT_CONFIGURED)'),
+      415: errorResponse('Not audio the providers read'),
+      422: errorResponse('The provider rejected the shop key'),
+      502: errorResponse('The provider could not transcribe it'),
+    },
+  });
+
+  return { getSettings, updateSettings, tryAssistant, tryTranscription };
 }
 
 export function createAssistantRoutes(
@@ -91,7 +122,9 @@ export function createAssistantRoutes(
   authService: AuthService
 ): OpenAPIHono<AuthEnv> {
   const routes = createApiRouter<AuthEnv>();
-  const { getSettings, updateSettings, tryAssistant } = defineRoutes(requireAuth(authService));
+  const { getSettings, updateSettings, tryAssistant, tryTranscription } = defineRoutes(
+    requireAuth(authService)
+  );
 
   routes.openapi(getSettings, async (c) => {
     const current = await settings.get(c.get('auth').shopId);
@@ -106,6 +139,12 @@ export function createAssistantRoutes(
   routes.openapi(tryAssistant, async (c) => {
     const proposal = await drafts.preview(c.get('auth'), c.req.valid('json').text);
     return c.json({ success: true as const, data: toIntakeProposalDto(proposal) }, 200);
+  });
+
+  routes.openapi(tryTranscription, async (c) => {
+    const audio = await toVoiceNote(c.req.valid('form').audio);
+    const text = await drafts.transcribeSample(c.get('auth'), audio);
+    return c.json({ success: true as const, data: { text } }, 200);
   });
 
   return routes;

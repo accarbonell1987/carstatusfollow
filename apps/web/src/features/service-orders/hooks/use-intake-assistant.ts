@@ -6,12 +6,16 @@ import { toast } from 'sonner';
 import { toOpenOrderForm, type OpenOrderFormData } from '../service-orders.types';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
-import { getErrorMessage, MAX_INTAKE_PHOTOS, preparePhoto } from '@/shared';
+import { useSpeechDictation } from '@/hooks/use-speech-dictation';
+import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
+import { appendDictation, getErrorMessage, MAX_INTAKE_PHOTOS, preparePhoto } from '@/shared';
 import type { AssistantSettings } from '@/types/entities';
 
 /**
- * "Recepción con IA": what the person writes or dictates and the photos they take go to the
- * assistant, and its draft comes back as the open-order form, ready to review.
+ * "Recepción con IA": what the person writes, dictates or records and the photos they take go
+ * to the assistant, and its draft comes back as the open-order form, ready to review. With a
+ * transcription provider the person records a voice note; without one, the browser's own
+ * dictation writes into the text box.
  */
 export function useIntakeAssistant(onDraft: (form: OpenOrderFormData) => void) {
   const { assistant } = useDomainServices();
@@ -20,6 +24,10 @@ export function useIntakeAssistant(onDraft: (form: OpenOrderFormData) => void) {
   const [text, setText] = useState('');
   const [photos, setPhotos] = useState<File[]>([]);
   const [isPreparing, setIsPreparing] = useState(false);
+  const recorder = useVoiceRecorder();
+  const dictation = useSpeechDictation((phrase) => {
+    setText((current) => appendDictation(current, phrase));
+  });
 
   const open = () => {
     setIsOpen(true);
@@ -36,6 +44,9 @@ export function useIntakeAssistant(onDraft: (form: OpenOrderFormData) => void) {
     setIsOpen(false);
     setText('');
     setPhotos([]);
+    recorder.stop();
+    recorder.clear();
+    dictation.stop();
   };
 
   const addPhotos = (files: File[]) => {
@@ -50,7 +61,11 @@ export function useIntakeAssistant(onDraft: (form: OpenOrderFormData) => void) {
     setIsPreparing(true);
     try {
       const prepared = await Promise.all(photos.map((file) => preparePhoto(file, false)));
-      const draft = await assistant.createDraft({ text, photos: prepared });
+      const draft = await assistant.createDraft({
+        text,
+        photos: prepared,
+        audio: recorder.recording,
+      });
       close();
       onDraft(toOpenOrderForm(draft, prepared));
     } catch (error) {
@@ -64,6 +79,10 @@ export function useIntakeAssistant(onDraft: (form: OpenOrderFormData) => void) {
     isOpen,
     /** Null while it loads. */
     isConfigured: settings?.isConfigured ?? null,
+    /** Voice notes go to the shop's provider; without one, the browser dictates. */
+    canRecord: settings?.transcription.isConfigured ?? false,
+    recorder,
+    dictation,
     text,
     photos,
     isPreparing,

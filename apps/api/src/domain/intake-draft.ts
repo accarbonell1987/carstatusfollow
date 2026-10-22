@@ -170,7 +170,10 @@ export interface IntakeProposal {
 export interface IntakeDraft {
   id: string;
   shopId: string;
+  /** What the person typed. */
   text: string;
+  /** What their voice note said, when they recorded one. */
+  transcript: string | null;
   photoCount: number;
   proposal: IntakeProposal;
   serviceOrderId: string | null;

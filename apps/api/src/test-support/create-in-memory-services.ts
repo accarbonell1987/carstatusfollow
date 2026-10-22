@@ -58,6 +58,7 @@ import { VehiclePhotoService } from '../services/vehicle-photo.service.js';
 import { VehicleStickerService } from '../services/vehicle-sticker.service.js';
 import { VehicleService } from '../services/vehicle.service.js';
 import { InMemoryPhotoStorage } from '../storage/index.js';
+import { FakeTranscriber } from '../transcription/index.js';
 
 /**
  * Every domain service over in-memory repositories, wired the way index.ts wires the Prisma
@@ -272,12 +273,13 @@ export function createInMemoryServices({
   const vehicleCatalogRepository = new VehicleCatalogInMemoryRepository();
 
   const serviceOrderIntakeRepository = new ServiceOrderIntakeInMemoryRepository();
+  const intakeDraftRepository = new IntakeDraftInMemoryRepository();
   const serviceOrderIntakeService = new ServiceOrderIntakeService(
     serviceOrderIntakeRepository,
-    serviceOrderRepository
+    serviceOrderRepository,
+    { voiceNotes: intakeDraftRepository, storage: photoStorage }
   );
 
-  const intakeDraftRepository = new IntakeDraftInMemoryRepository();
   const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
     vehicles: vehicleRepository,
     serviceTypes: serviceTypeRepository,
@@ -310,9 +312,12 @@ export function createInMemoryServices({
     createSecretBox('a test secret that is long enough to use')
   );
   const intakeModel = new FakeIntakeModel();
+  const transcriber = new FakeTranscriber();
   const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
     settings: assistantSettingsService,
     model: intakeModel,
+    transcribers: { openai: transcriber, deepgram: transcriber },
+    storage: photoStorage,
     shops: shopRepository,
     vehicles: vehicleRepository,
     serviceTypes: serviceTypeRepository,
@@ -404,6 +409,7 @@ export function createInMemoryServices({
       assistantSettingsRepository,
       intakeDraftRepository,
       intakeModel,
+      transcriber,
       customerRepository,
       vehicleRepository,
       photoRepository,

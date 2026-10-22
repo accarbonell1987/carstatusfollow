@@ -107,6 +107,12 @@ export function ShopSettingsPage() {
             onTry={() => {
               void assistant.tryOut();
             }}
+            voiceSample={assistant.voiceSample}
+            heard={assistant.heard}
+            isTranscribing={assistant.isTranscribing}
+            onTryTranscription={() => {
+              void assistant.tryTranscription();
+            }}
           />
         ) : null}
       </div>

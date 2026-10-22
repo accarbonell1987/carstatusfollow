@@ -826,7 +826,20 @@ export interface AssistantSettings {
   keyHint: string | null;
   instructions: string | null;
   vocabulary: string | null;
+  transcription: TranscriptionSettings;
   updatedAt: string | null;
+}
+
+/** Who turns voice notes into text: the phone itself, or a provider with the shop's key. */
+export type TranscriptionProvider = 'browser' | 'openai' | 'deepgram';
+
+export interface TranscriptionSettings {
+  provider: TranscriptionProvider;
+  /** A provider other than the phone, with its key: voice notes can be sent. */
+  isConfigured: boolean;
+  keyHint: string | null;
+  /** Null runs the provider's default. */
+  model: string | null;
 }
 
 /** A key left out stays as it was; null removes it. */
@@ -834,6 +847,10 @@ export interface AssistantSettingsUpdate {
   apiKey?: string | null | undefined;
   instructions: string | null;
   vocabulary: string | null;
+  /** Changing it drops the old provider's key. */
+  transcriptionProvider?: TranscriptionProvider | undefined;
+  transcriptionKey?: string | null | undefined;
+  transcriptionModel?: string | null | undefined;
 }
 
 /** The fields the assistant may have guessed rather than been told. */
@@ -881,8 +898,17 @@ export interface IntakeProposal {
 
 export interface IntakeDraft {
   id: string;
+  /** What the person typed. */
   text: string;
+  /** What their voice note said, when they recorded one. */
+  transcript: string | null;
   photoCount: number;
   proposal: IntakeProposal;
   createdAt: string;
+}
+
+/** A voice note to listen to again: a signed link, valid for a short while. */
+export interface VoiceNote {
+  url: string;
+  contentType: string;
 }

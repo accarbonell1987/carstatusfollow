@@ -76,9 +76,13 @@ export {
 } from './intake';
 export { dueStatusLabels, orderStatusLabels } from './status-labels';
 export {
+  appendDictation,
   describeInferredFields,
   describeVehicleHint,
   inferredFieldLabels,
   MAX_INTAKE_PHOTOS,
   MAX_INTAKE_TEXT_LENGTH,
+  MAX_VOICE_NOTE_SECONDS,
+  transcriptionProviderOptions,
 } from './assistant';
+export type { DictationControls, RecorderState, VoiceRecorderControls } from './assistant';

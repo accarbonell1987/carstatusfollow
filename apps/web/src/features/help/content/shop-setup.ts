@@ -113,6 +113,19 @@ export const shopSetupTopic: HelpTopic = {
           kind: 'tip',
           text: 'Para apagarlo, tocá **Quitar clave**. Para cambiar de clave, pegá la nueva y guardá: dejar el campo vacío mantiene la actual.',
         },
+        {
+          kind: 'paragraph',
+          text: 'En **Notas de voz** elegís cómo se dicta. Con **El celular (gratis)** el asesor dicta con el micrófono del teléfono o con el botón **Dictar**, y no se guarda audio. Con **OpenAI** o **Deepgram** el asesor graba una nota de voz, el proveedor la pasa a texto usando las **Palabras del taller** y los nombres del catálogo, y el audio queda 90 días en la orden para volver a escucharlo. Ese uso lo paga el taller en su cuenta del proveedor (unos centavos de dólar por recepción).',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'En **Notas de voz** elegí **OpenAI** o **Deepgram**.',
+            'Pegá la clave del proveedor (de platform.openai.com o console.deepgram.com). **Modelo** es opcional: vacío usa el recomendado.',
+            'Tocá **Guardar asistente**.',
+            'En **Probar el dictado** tocá **Grabar una frase**, decí algo con las palabras del taller, tocá **Detener** y después **Pasar a texto** para ver cómo lo escribe.',
+          ],
+        },
       ],
       links: [
         { href: routes.shopSettings, label: 'Ir a Taller' },

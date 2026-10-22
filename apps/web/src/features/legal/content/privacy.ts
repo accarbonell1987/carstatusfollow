@@ -155,6 +155,16 @@ export const privacyDocument: LegalDocument = {
                 'Los botones de WhatsApp abren tu propia app; lo que mandes desde ahí queda sujeto a las reglas de WhatsApp.',
             },
             {
+              term: 'Anthropic (asistente de recepción, si el taller lo usa)',
+              description:
+                'Cuando el taller arma una orden con el asistente, lo que se escribió o dictó, las fotos y el historial del vehículo van a Claude, de Anthropic, con la cuenta del propio taller, para preparar el borrador. Lo que propone queda guardado junto a la orden.',
+            },
+            {
+              term: 'OpenAI o Deepgram (notas de voz, si el taller las usa)',
+              description:
+                'Si el taller graba la recepción en una nota de voz, el audio va al proveedor que eligió, con la cuenta del propio taller, para pasarlo a texto. Con el dictado del celular, el audio lo procesa el navegador o el teléfono según sus propias reglas.',
+            },
+            {
               term: 'PostHog (analítica de uso)',
               description:
                 'Recibe qué pantallas se abren y qué botones se tocan, con los textos de la pantalla tapados. Al personal lo identifica con un número interno y al cliente no lo identifica. No graba la pantalla.',
@@ -171,6 +181,7 @@ export const privacyDocument: LegalDocument = {
           kind: 'list',
           items: [
             'Los datos de clientes y vehículos, mientras el taller los tenga cargados. El historial de servicio se conserva como registro del vehículo hasta que el taller lo borre o se pida su supresión cuando corresponda.',
+            'Las notas de voz de la recepción se borran a los 90 días; lo que se dijo queda escrito en la orden.',
             'El link del portal sirve 7 días; la sesión del portal dura 90 días o hasta tocar **Salir**.',
             'La sesión del personal se renueva sola hasta 30 días sin entrar, o hasta tocar **Salir**.',
             'Si un taller deja de usar CarStatus, se acuerda con él cómo se le entregan sus datos y cuándo se borran.',
