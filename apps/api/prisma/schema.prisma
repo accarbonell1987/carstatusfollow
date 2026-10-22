@@ -454,12 +454,19 @@ model IntakeDraft {
   // Set when the person opens an order from it; a draft is used once.
   serviceOrderId   String?       @unique @map("service_order_id")
   usedAt           DateTime?     @map("used_at")
+  // The order as the person opened it (domain/intake-learning.ts), compared once the
+  // reception is over; null while it is not, or when the order was deleted first.
+  confirmed        Json?
+  // The fields the person changed before opening the order.
+  corrections      String[]      @default([])
+  settledAt        DateTime?     @map("settled_at")
   createdAt        DateTime      @default(now()) @map("created_at")
   shop             Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
   createdBy        User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
   serviceOrder     ServiceOrder? @relation(fields: [serviceOrderId], references: [id], onDelete: SetNull)
 
   @@index([shopId, createdAt])
+  @@index([shopId, usedAt])
   @@index([createdAt])
   @@map("intake_drafts")
 }

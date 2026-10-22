@@ -36,7 +36,7 @@ function scriptedClient(responses: Response[]) {
 
 const request = (runTool: IntakeModelRequest['runTool']): IntakeModelRequest => ({
   apiKey: 'sk-ant-test',
-  system: { base: 'BASE', shop: 'SHOP' },
+  system: { base: 'BASE', shop: 'SHOP', examples: 'EXAMPLES' },
   tools: [
     {
       name: 'search_parts',
@@ -99,6 +99,7 @@ describe('ClaudeIntakeModel', () => {
       system: [
         { text: 'BASE', cache_control: { type: 'ephemeral' } },
         { text: 'SHOP', cache_control: { type: 'ephemeral' } },
+        { text: 'EXAMPLES', cache_control: { type: 'ephemeral' } },
       ],
       tools: [{ name: 'search_parts', strict: true }],
     });

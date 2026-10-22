@@ -1,10 +1,18 @@
 import type { IntakeDraft, IntakeProposal } from '../../domain/intake-draft.js';
-import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import type {
+  ConfirmedReception,
+  CorrectableField,
+  DraftUsageRow,
+  LearnedReception,
+} from '../../domain/intake-learning.js';
+import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 
 import type {
   IntakeAudio,
   IntakeDraftRepository,
   NewIntakeDraft,
+  SettledDraft,
+  UnsettledDraft,
 } from './intake-draft.repository.js';
 
 type IntakeDraftRow = Prisma.IntakeDraftGetPayload<object>;
@@ -69,6 +77,87 @@ export class IntakeDraftPrismaRepository implements IntakeDraftRepository {
       where: { id: { in: [...ids] } },
       data: { audioKey: null, audioContentType: null },
     });
+  }
+
+  async listUnsettled(shopId: string, usedBefore: Date, limit: number): Promise<UnsettledDraft[]> {
+    const rows = await this.database.intakeDraft.findMany({
+      where: { shopId, settledAt: null, serviceOrderId: { not: null }, usedAt: { lt: usedBefore } },
+      select: { id: true, serviceOrderId: true, usedAt: true, proposal: true },
+      orderBy: { usedAt: 'asc' },
+      take: limit,
+    });
+    return rows.flatMap((row) =>
+      row.serviceOrderId && row.usedAt
+        ? [
+            {
+              id: row.id,
+              serviceOrderId: row.serviceOrderId,
+              usedAt: row.usedAt,
+              proposal: row.proposal as unknown as IntakeProposal,
+            },
+          ]
+        : []
+    );
+  }
+
+  async settle(shopId: string, id: string, result: SettledDraft): Promise<void> {
+    await this.database.intakeDraft.updateMany({
+      where: { shopId, id },
+      data: {
+        confirmed:
+          result.confirmed === null
+            ? Prisma.DbNull
+            : (result.confirmed as unknown as Prisma.InputJsonValue),
+        corrections: result.corrections,
+        settledAt: new Date(),
+      },
+    });
+  }
+
+  async listLearned(shopId: string, limit: number): Promise<LearnedReception[]> {
+    const rows = await this.database.intakeDraft.findMany({
+      where: { shopId, settledAt: { not: null }, confirmed: { not: Prisma.DbNull } },
+      select: {
+        text: true,
+        transcript: true,
+        photoCount: true,
+        proposal: true,
+        confirmed: true,
+        corrections: true,
+      },
+      orderBy: { usedAt: 'desc' },
+      take: limit,
+    });
+    return rows.map((row) => ({
+      text: row.text,
+      transcript: row.transcript,
+      photoCount: row.photoCount,
+      proposal: row.proposal as unknown as IntakeProposal,
+      confirmed: row.confirmed as unknown as ConfirmedReception,
+      corrections: row.corrections as CorrectableField[],
+    }));
+  }
+
+  async listUsage(shopId: string, since: Date): Promise<DraftUsageRow[]> {
+    const rows = await this.database.intakeDraft.findMany({
+      where: { shopId, createdAt: { gte: since } },
+      select: {
+        createdAt: true,
+        usedAt: true,
+        transcript: true,
+        photoCount: true,
+        settledAt: true,
+        corrections: true,
+        inputTokens: true,
+        outputTokens: true,
+        cacheReadTokens: true,
+      },
+    });
+    return rows.map(({ transcript, settledAt, ...row }) => ({
+      ...row,
+      hasVoice: transcript !== null,
+      settled: settledAt !== null,
+    }));
   }
 }
 

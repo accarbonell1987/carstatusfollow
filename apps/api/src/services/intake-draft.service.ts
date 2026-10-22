@@ -13,6 +13,7 @@ import {
   type IntakeProposal,
   type IntakeUsage,
 } from '../domain/intake-draft.js';
+import { renderLearnedExamples, type LearnedReception } from '../domain/intake-learning.js';
 import {
   describeVehicleForPrompt,
   INTAKE_BASE_PROMPT,
@@ -39,6 +40,7 @@ import type { PhotoStorage } from '../storage/index.js';
 import type { Transcribers } from '../transcription/index.js';
 
 import type { AssistantSettingsService, ReceptionSettings } from './assistant-settings.service.js';
+import type { IntakeLearningService } from './intake-learning.service.js';
 import type { VehicleHistoryService } from './vehicle-history.service.js';
 
 /** Enough for any shop's list of services; the prompt stays a few thousand tokens. */
@@ -76,6 +78,7 @@ interface IntakeDraftDependencies {
   parts: Pick<PartRepository, 'list' | 'findById'>;
   templates: Pick<RepairTemplateRepository, 'list'>;
   history: Pick<VehicleHistoryService, 'timeline'>;
+  learning: Pick<IntakeLearningService, 'examples'>;
 }
 
 const PlateInput = z.object({ plate: z.string() });
@@ -206,11 +209,12 @@ export class IntakeDraftService {
     if (request.vehicleId && !chosen) {
       throw new NotFoundError('Vehicle', request.vehicleId);
     }
-    const [shop, servicePage, templatePage, chosenHistory] = await Promise.all([
+    const [shop, servicePage, templatePage, chosenHistory, examples] = await Promise.all([
       shops.findProfile(shopId),
       serviceTypes.list(shopId, { page: 1, pageSize: MAX_PROMPT_SERVICES }),
       templates.list(shopId, { page: 1, pageSize: MAX_PROMPT_TEMPLATES }),
       chosen ? this.historyOf(auth, chosen) : null,
+      this.learnedExamples(shopId),
     ]);
     if (!shop) {
       throw new NotFoundError('Shop', shopId);
@@ -228,6 +232,7 @@ export class IntakeDraftService {
           instructions: reception.instructions,
           vocabulary: reception.vocabulary,
         }),
+        examples: renderLearnedExamples(examples),
       },
       tools: INTAKE_TOOLS,
       outputSchema: AGENT_DRAFT_JSON_SCHEMA,
@@ -261,6 +266,16 @@ export class IntakeDraftService {
       templates: new Map(templatePage.data.map((template) => [template.id, template])),
     });
     return { proposal, usage: result.usage };
+  }
+
+  /** The shop's own examples help, but a reception never fails for want of them. */
+  private async learnedExamples(shopId: string): Promise<LearnedReception[]> {
+    try {
+      return await this.dependencies.learning.examples(shopId);
+    } catch (error) {
+      console.error(`The learned examples of shop ${shopId} were not read:`, error);
+      return [];
+    }
   }
 
   /** The tools Claude may call: lookups in this shop only, never a write. */

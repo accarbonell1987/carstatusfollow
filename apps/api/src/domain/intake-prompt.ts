@@ -6,7 +6,7 @@ import type { Vehicle } from './vehicle.js';
 /**
  * The reception assistant's prompt, in the layers the plan describes: the common base (the
  * same for every shop, first so it stays cached), then the shop's own data, then what its
- * owner wrote. The fourth layer, the shop's confirmed receptions, comes later.
+ * owner wrote. The fourth layer, the shop's confirmed receptions, is in intake-learning.ts.
  */
 
 /** Layer 1: how a reception is done and the rules no shop can change. */

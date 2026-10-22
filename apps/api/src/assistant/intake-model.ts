@@ -15,8 +15,11 @@ export interface IntakeImage {
 export interface IntakeModelRequest {
   /** The shop's own key: each shop pays for its receptions. */
   apiKey: string;
-  /** The common base first, the shop's layers after, so both stay cached. */
-  system: { base: string; shop: string };
+  /**
+   * The common base first, the shop's data and instructions after, then its learned examples,
+   * so each part stays cached as long as it does not change.
+   */
+  system: { base: string; shop: string; examples: string | null };
   tools: readonly IntakeToolDefinition[];
   /** The JSON schema the final answer must follow. */
   outputSchema: Record<string, unknown>;

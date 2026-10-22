@@ -37,6 +37,7 @@ import { CustomerService } from '../services/customer.service.js';
 import { DashboardService } from '../services/dashboard.service.js';
 import { FeedbackService } from '../services/feedback.service.js';
 import { IntakeDraftService } from '../services/intake-draft.service.js';
+import { IntakeLearningService } from '../services/intake-learning.service.js';
 import { MaintenanceDueService } from '../services/maintenance-due.service.js';
 import { MaintenanceRuleService } from '../services/maintenance-rule.service.js';
 import { PartService } from '../services/part.service.js';
@@ -316,6 +317,11 @@ export function createInMemoryServices({
   );
   const intakeModel = new FakeIntakeModel();
   const transcriber = new FakeTranscriber();
+  const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
+    orders: serviceOrderRepository,
+    intakes: serviceOrderIntakeRepository,
+    now,
+  });
   const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
     settings: assistantSettingsService,
     model: intakeModel,
@@ -327,6 +333,7 @@ export function createInMemoryServices({
     parts: partRepository,
     templates: repairTemplateRepository,
     history: vehicleHistoryService,
+    learning: intakeLearningService,
   });
 
   const vehicleSummaryRepository = new VehicleSummaryInMemoryRepository();
@@ -421,6 +428,7 @@ export function createInMemoryServices({
     ),
     assistantSettingsService,
     intakeDraftService,
+    intakeLearningService,
     usageService,
     repositories: {
       assistantSettingsRepository,

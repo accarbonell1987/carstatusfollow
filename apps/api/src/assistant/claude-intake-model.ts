@@ -97,6 +97,15 @@ export class ClaudeIntakeModel implements IntakeModel {
         system: [
           { type: 'text', text: request.system.base, cache_control: { type: 'ephemeral' } },
           { type: 'text', text: request.system.shop, cache_control: { type: 'ephemeral' } },
+          ...(request.system.examples
+            ? [
+                {
+                  type: 'text' as const,
+                  text: request.system.examples,
+                  cache_control: { type: 'ephemeral' as const },
+                },
+              ]
+            : []),
         ],
         tools: request.tools.map((tool) => ({ ...tool, strict: true })),
         messages,

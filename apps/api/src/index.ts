@@ -52,6 +52,7 @@ import { CustomerService } from './services/customer.service.js';
 import { DashboardService } from './services/dashboard.service.js';
 import { FeedbackService } from './services/feedback.service.js';
 import { IntakeDraftService } from './services/intake-draft.service.js';
+import { IntakeLearningService } from './services/intake-learning.service.js';
 import { MaintenanceDueService } from './services/maintenance-due.service.js';
 import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { PartService } from './services/part.service.js';
@@ -253,6 +254,10 @@ const assistantSettingsService = new AssistantSettingsService(
   new AssistantSettingsPrismaRepository(prisma),
   config.AI_KEYS_SECRET ? createSecretBox(config.AI_KEYS_SECRET) : null
 );
+const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
+  orders: serviceOrderRepository,
+  intakes: serviceOrderIntakeRepository,
+});
 const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   settings: assistantSettingsService,
   model: new ClaudeIntakeModel({ model: ASSISTANT_MODEL }),
@@ -264,6 +269,7 @@ const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   parts: partRepository,
   templates: repairTemplateRepository,
   history: vehicleHistoryService,
+  learning: intakeLearningService,
 });
 
 const vehicleSummaryService = new VehicleSummaryService(
@@ -347,6 +353,7 @@ const app = createApp({
   ),
   assistantSettingsService,
   intakeDraftService,
+  intakeLearningService,
   shopResetService: config.SHOP_RESET_ENABLED
     ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)
     : undefined,

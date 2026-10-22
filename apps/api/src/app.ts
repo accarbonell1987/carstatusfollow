@@ -48,6 +48,7 @@ import type { CustomerService } from './services/customer.service.js';
 import type { DashboardService } from './services/dashboard.service.js';
 import type { FeedbackService } from './services/feedback.service.js';
 import type { IntakeDraftService } from './services/intake-draft.service.js';
+import type { IntakeLearningService } from './services/intake-learning.service.js';
 import type { MaintenanceDueService } from './services/maintenance-due.service.js';
 import type { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import type { PartService } from './services/part.service.js';
@@ -98,6 +99,7 @@ export interface AppDependencies {
   feedbackService: FeedbackService;
   assistantSettingsService: AssistantSettingsService;
   intakeDraftService: IntakeDraftService;
+  intakeLearningService: IntakeLearningService;
   /** The IAM entitlement cache; the IAM purges it through /api/internal. Omitted in tests. */
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
   /** Usage metrics, read by Corehub through /api/internal. Omitted in tests. */
@@ -143,6 +145,7 @@ export function createApp({
   feedbackService,
   assistantSettingsService,
   intakeDraftService,
+  intakeLearningService,
   entitlements,
   usageService,
   shopResetService,
@@ -196,6 +199,7 @@ export function createApp({
       assistantSettingsService,
       intakeDraftService,
       vehicleSummaryService,
+      intakeLearningService,
       authService
     )
   );
