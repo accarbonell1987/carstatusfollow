@@ -7,9 +7,12 @@ import type { AuthService } from '../../services/auth.service.js';
 import type { VehicleSummaryService } from '../../services/vehicle-summary.service.js';
 
 import {
+  AskVehicleSchema,
   MaybeVehicleSummaryResponseSchema,
   SummaryAudioResponseSchema,
+  toVehicleAnswerDto,
   toVehicleSummaryDto,
+  VehicleAnswerResponseSchema,
   VehicleSummaryResponseSchema,
 } from './vehicle-summaries.schemas.js';
 
@@ -75,7 +78,31 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     },
   });
 
-  return { getSummary, summarize, listen };
+  const ask = createRoute({
+    method: 'post',
+    path: '/{id}/questions',
+    tags,
+    security,
+    middleware: [authenticated] as const,
+    summary: "Ask the shop's assistant about the history; the answer cites orders, nothing is kept",
+    request: {
+      params: IdParamSchema,
+      body: { content: { 'application/json': { schema: AskVehicleSchema } }, required: true },
+    },
+    responses: {
+      200: {
+        content: { 'application/json': { schema: VehicleAnswerResponseSchema } },
+        description: 'The answer',
+      },
+      400: errorResponse('Validation error'),
+      404: errorResponse('Not found'),
+      409: errorResponse('No Claude key (AI_NOT_CONFIGURED) or no visits (NOTHING_TO_SUMMARIZE)'),
+      422: errorResponse('Claude rejected the shop key'),
+      502: errorResponse('Claude could not answer (AI_ANSWER_FAILED)'),
+    },
+  });
+
+  return { getSummary, summarize, listen, ask };
 }
 
 /** Mounted at /api/vehicles, next to the vehicle and history routes. */
@@ -85,7 +112,7 @@ export function createVehicleSummaryRoutes(
 ): OpenAPIHono<AuthEnv> {
   const routes = createApiRouter<AuthEnv>();
   // Auth per route, not use('*'): this router shares /api/vehicles with the vehicle routes.
-  const { getSummary, summarize, listen } = defineRoutes(requireAuth(authService));
+  const { getSummary, summarize, listen, ask } = defineRoutes(requireAuth(authService));
 
   routes.openapi(getSummary, async (c) => {
     const summary = await summaries.current(c.get('auth'), c.req.valid('param').id);
@@ -103,6 +130,15 @@ export function createVehicleSummaryRoutes(
   routes.openapi(listen, async (c) => {
     const audio = await summaries.listen(c.get('auth'), c.req.valid('param').id);
     return c.json({ success: true as const, data: audio }, 200);
+  });
+
+  routes.openapi(ask, async (c) => {
+    const answer = await summaries.ask(
+      c.get('auth'),
+      c.req.valid('param').id,
+      c.req.valid('json').question
+    );
+    return c.json({ success: true as const, data: toVehicleAnswerDto(answer) }, 200);
   });
 
   return routes;

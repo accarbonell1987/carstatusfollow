@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-import { AiSummaryFailedError } from '../errors.js';
+import { AiAnswerFailedError, AiSummaryFailedError } from '../errors.js';
 
 import { parseJsonAnswer, toClaudeError } from './claude-errors.js';
 import type { SummaryModel, SummaryModelRequest, SummaryModelResult } from './summary-model.js';
@@ -15,7 +15,11 @@ export interface ClaudeSummaryModelOptions {
   createClient?: ((apiKey: string) => Anthropic) | undefined;
 }
 
-/** Summarizes a history with Claude in one call, answering as structured output. */
+/**
+ * Summarizes a history, or answers a question about it, with Claude in one call and as
+ * structured output. The history goes first and cached, so several questions about the same
+ * vehicle read it once.
+ */
 export class ClaudeSummaryModel implements SummaryModel {
   private readonly createClient: (apiKey: string) => Anthropic;
 
@@ -26,7 +30,10 @@ export class ClaudeSummaryModel implements SummaryModel {
   }
 
   async summarize(request: SummaryModelRequest): Promise<SummaryModelResult> {
-    const failed = (reason: string) => new AiSummaryFailedError(reason);
+    const failed = (reason: string) =>
+      request.question === undefined
+        ? new AiSummaryFailedError(reason)
+        : new AiAnswerFailedError(reason);
     let response: Anthropic.Beta.BetaMessage;
     try {
       response = await this.createClient(request.apiKey).beta.messages.create({
@@ -41,7 +48,7 @@ export class ClaudeSummaryModel implements SummaryModel {
           format: { type: 'json_schema', schema: request.outputSchema },
         },
         system: [{ type: 'text', text: request.system, cache_control: { type: 'ephemeral' } }],
-        messages: [{ role: 'user', content: request.history }],
+        messages: [{ role: 'user', content: userContent(request) }],
       });
     } catch (error) {
       throw toClaudeError(error, failed);
@@ -53,7 +60,9 @@ export class ClaudeSummaryModel implements SummaryModel {
       throw failed('the answer was cut short');
     }
     return {
-      output: parseJsonAnswer(response.content, () => failed('the answer was not a summary')),
+      output: parseJsonAnswer(response.content, () =>
+        failed('the answer did not follow the schema')
+      ),
       usage: {
         model: response.model,
         inputTokens: response.usage.input_tokens,
@@ -62,4 +71,14 @@ export class ClaudeSummaryModel implements SummaryModel {
       },
     };
   }
+}
+
+function userContent(request: SummaryModelRequest): string | Anthropic.Beta.BetaTextBlockParam[] {
+  if (request.question === undefined) {
+    return request.history;
+  }
+  return [
+    { type: 'text', text: request.history, cache_control: { type: 'ephemeral' } },
+    { type: 'text', text: `Question: ${request.question}` },
+  ];
 }

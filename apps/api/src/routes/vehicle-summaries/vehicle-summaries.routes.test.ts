@@ -183,4 +183,56 @@ describe('vehicle summary routes', () => {
     expect(status).toBe(422);
     expect(body.error?.code).toBe('SPEECH_KEY_REJECTED');
   });
+  describe('questions about the history', () => {
+    const ask = (question: string) =>
+      desk('POST', `/api/vehicles/${vehicleId}/questions`, { question });
+
+    it('answers citing the orders it read, only those of the vehicle', async () => {
+      await loadKey();
+      const orderId = await visit('Cambio de correa de distribución');
+      const order = await desk('GET', `/api/service-orders/${orderId}`);
+      const number = (order.body.data as { number: number }).number;
+      testApp.summaryModel.answer = {
+        answer: '  Se cambió la correa el 3 de marzo, a unos 87.000 km.  ',
+        orderNumbers: [number, number, 999],
+      };
+
+      const { status, body } = await ask('  ¿Cuándo se cambió la correa?  ');
+
+      expect(status).toBe(200);
+      expect(body.data).toEqual({
+        question: '¿Cuándo se cambió la correa?',
+        answer: 'Se cambió la correa el 3 de marzo, a unos 87.000 km.',
+        orders: [{ id: orderId, number, openedAt: expect.any(String) as string }],
+      });
+      const request = testApp.summaryModel.requests.at(-1);
+      expect(request?.question).toBe('¿Cuándo se cambió la correa?');
+      expect(request?.history).toContain('Cambio de correa de distribución x1');
+      expect(request?.history).not.toContain('150000');
+    });
+
+    it('needs visits and a question', async () => {
+      await loadKey();
+
+      const empty = await ask('¿Qué aceite usa?');
+      await visit('Service');
+      const blank = await ask('   ');
+
+      expect(empty.status).toBe(409);
+      expect(empty.body.error?.code).toBe('NOTHING_TO_SUMMARIZE');
+      expect(blank.status).toBe(400);
+      expect(testApp.summaryModel.requests).toHaveLength(0);
+    });
+
+    it('refuses an answer outside the schema', async () => {
+      await loadKey();
+      await visit('Service');
+      testApp.summaryModel.answer = { summary: 'Otra cosa', alerts: [] };
+
+      const { status, body } = await ask('¿Qué aceite usa?');
+
+      expect(status).toBe(502);
+      expect(body.error?.code).toBe('AI_ANSWER_FAILED');
+    });
+  });
 });

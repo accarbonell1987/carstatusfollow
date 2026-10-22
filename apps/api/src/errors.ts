@@ -439,6 +439,13 @@ export class AiSummaryFailedError extends AppError {
   }
 }
 
+// Claude could not answer a question about the history.
+export class AiAnswerFailedError extends AppError {
+  constructor(reason: string) {
+    super(502, 'AI_ANSWER_FAILED', `The assistant could not answer about the history: ${reason}`);
+  }
+}
+
 // The vehicle has no visits yet: there is nothing to summarize.
 export class NothingToSummarizeError extends AppError {
   constructor() {

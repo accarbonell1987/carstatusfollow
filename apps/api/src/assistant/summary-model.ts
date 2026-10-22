@@ -7,6 +7,8 @@ export interface SummaryModelRequest {
   system: string;
   /** The vehicle's history, as text. */
   history: string;
+  /** A question about the history, asked after it; without one, the history is summarized. */
+  question?: string | undefined;
   /** The JSON schema the answer must follow. */
   outputSchema: Record<string, unknown>;
 }
@@ -17,7 +19,7 @@ export interface SummaryModelResult {
   usage: IntakeUsage;
 }
 
-/** Whatever summarizes a history: Claude in the API, a fake in tests. */
+/** Whatever summarizes a history or answers about it: Claude in the API, a fake in tests. */
 export interface SummaryModel {
   summarize(request: SummaryModelRequest): Promise<SummaryModelResult>;
 }

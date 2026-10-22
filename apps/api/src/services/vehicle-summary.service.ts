@@ -2,6 +2,13 @@ import type { SummaryModel } from '../assistant/index.js';
 import type { AuthContext } from '../domain/auth.js';
 import { summaryAudioKey } from '../domain/speech.js';
 import {
+  citedOrders,
+  QUESTION_ANSWER_JSON_SCHEMA,
+  QUESTION_PROMPT,
+  QuestionAnswerSchema,
+  type VehicleAnswer,
+} from '../domain/vehicle-question.js';
+import {
   cleanSummaryAnswer,
   historyFingerprint,
   renderHistoryForSummary,
@@ -10,7 +17,14 @@ import {
   SummaryAnswerSchema,
   type VehicleSummary,
 } from '../domain/vehicle-summary.js';
-import { AiSummaryFailedError, NothingToSummarizeError, NotFoundError } from '../errors.js';
+import {
+  AiAnswerFailedError,
+  AiSummaryFailedError,
+  NothingToSummarizeError,
+  NotFoundError,
+  ValidationError,
+} from '../errors.js';
+import { blankToNull } from '../lib/text.js';
 import type {
   StoredVehicleSummary,
   VehicleSummaryRepository,
@@ -81,6 +95,36 @@ export class VehicleSummaryService {
     return { url: await storage.urlFor(key), contentType };
   }
 
+  /** "Preguntale al historial": an answer from the history, citing its orders; not kept. */
+  async ask(auth: AuthContext, vehicleId: string, question: string): Promise<VehicleAnswer> {
+    const asked = blankToNull(question);
+    if (asked === null) {
+      throw new ValidationError('Write a question about the history');
+    }
+    const { rendered, hasVisits, timeline } = await this.readHistory(auth, vehicleId);
+    if (!hasVisits) {
+      throw new NothingToSummarizeError();
+    }
+    const reception = await this.dependencies.settings.forReception(auth.shopId);
+    const result = await this.dependencies.model.summarize({
+      apiKey: reception.apiKey,
+      system: QUESTION_PROMPT,
+      history: rendered,
+      question: asked,
+      outputSchema: QUESTION_ANSWER_JSON_SCHEMA,
+    });
+    const parsed = QuestionAnswerSchema.safeParse(result.output);
+    if (!parsed.success) {
+      console.error('The assistant answered outside the question schema:', parsed.error.issues);
+      throw new AiAnswerFailedError('the answer did not follow the schema');
+    }
+    return {
+      question: asked,
+      answer: parsed.data.answer.trim(),
+      orders: citedOrders(parsed.data.orderNumbers, timeline),
+    };
+  }
+
   /** The owner's "Probar la voz": a sample read aloud, not kept. */
   async speakSample(auth: AuthContext, text: string): Promise<SpeechAudio> {
     const access = await this.dependencies.settings.forSpeech(auth.shopId);
@@ -140,6 +184,7 @@ export class VehicleSummaryService {
     const rendered = renderHistoryForSummary(vehicle, timeline, now?.() ?? new Date());
     return {
       rendered,
+      timeline,
       fingerprint: historyFingerprint(rendered),
       hasVisits: timeline.orders.length > 0,
     };
