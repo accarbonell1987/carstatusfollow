@@ -126,6 +126,18 @@ export const shopSetupTopic: HelpTopic = {
             'En **Probar el dictado** tocá **Grabar una frase**, decí algo con las palabras del taller, tocá **Detener** y después **Pasar a texto** para ver cómo lo escribe.',
           ],
         },
+        {
+          kind: 'paragraph',
+          text: 'En **Voz para escuchar resúmenes** elegís quién lee el resumen del historial. **El celular (gratis)** usa la voz del teléfono. **OpenAI** usa una voz natural, igual en todos los teléfonos: elegí la **Voz** y pegá la clave; si las notas de voz ya usan OpenAI, podés dejarla vacía y usa esa. Guardá y tocá **Probar la voz** para escucharla.',
+        },
+        {
+          kind: 'paragraph',
+          text: 'El asistente aprende de las recepciones del taller. Cuando se abre una orden desde un borrador, 15 minutos después CarStatus la compara con lo que propuso el asistente: qué se dejó igual y qué se corrigió. Las últimas 5 recepciones confirmadas le sirven de ejemplo en las próximas, así va tomando cómo escribe el taller lo que pide el cliente y qué servicios y repuestos elige para cada trabajo.',
+        },
+        {
+          kind: 'paragraph',
+          text: 'Con la clave cargada aparece la tarjeta **Uso del asistente**. Elegís **7**, **30** o **90 días** y ves cuántas recepciones se hicieron con IA, cuántas terminaron en orden, cuántas se abrieron **Sin cambios**, cuánto se tardó **Hasta abrir la orden**, **Lo que más se corrige** y los tokens de Claude que se cobran en la cuenta del taller.',
+        },
       ],
       links: [
         { href: routes.shopSettings, label: 'Ir a Taller' },

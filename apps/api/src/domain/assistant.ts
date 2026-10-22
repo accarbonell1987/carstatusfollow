@@ -1,3 +1,4 @@
+import type { SpeechProvider } from './speech.js';
 import type { TranscriptionProvider } from './transcription.js';
 
 /**
@@ -19,7 +20,19 @@ export interface AssistantSettings {
   instructions: string | null;
   vocabulary: string | null;
   transcription: TranscriptionSettings;
+  speech: SpeechSettings;
   updatedAt: Date | null;
+}
+
+/** Who reads summaries aloud; the key, like the others, never comes back. */
+export interface SpeechSettings {
+  provider: SpeechProvider;
+  isConfigured: boolean;
+  keyHint: string | null;
+  /** Null uses the provider's default. */
+  voice: string | null;
+  /** OpenAI for both: the voice note key also speaks, so the owner pastes it once. */
+  usesTranscriptionKey: boolean;
 }
 
 /** Who turns voice notes into text; the key, like Claude's, never comes back. */
@@ -41,6 +54,10 @@ export interface StoredAssistantSettings {
   encryptedTranscriptionKey: string | null;
   transcriptionKeyHint: string | null;
   transcriptionModel: string | null;
+  speechProvider: SpeechProvider;
+  encryptedSpeechKey: string | null;
+  speechKeyHint: string | null;
+  speechVoice: string | null;
   updatedAt: Date;
 }
 
@@ -53,6 +70,10 @@ export interface AssistantSettingsChanges {
   /** Left out stays; null removes it. Changing the provider drops the old provider's key. */
   transcriptionKey?: string | null | undefined;
   transcriptionModel?: string | null | undefined;
+  speechProvider?: SpeechProvider | undefined;
+  /** Left out stays; null removes it. Changing the provider drops the old provider's key. */
+  speechKey?: string | null | undefined;
+  speechVoice?: string | null | undefined;
 }
 
 /** "sk-ant-api03-…AbCd": enough to recognize a key, nothing to use it with. */

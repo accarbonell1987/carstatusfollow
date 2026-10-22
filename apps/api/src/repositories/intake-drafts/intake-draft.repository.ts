@@ -1,4 +1,10 @@
 import type { IntakeDraft, IntakeProposal, IntakeUsage } from '../../domain/intake-draft.js';
+import type {
+  ConfirmedReception,
+  CorrectableField,
+  DraftUsageRow,
+  LearnedReception,
+} from '../../domain/intake-learning.js';
 
 export interface NewIntakeDraft extends IntakeUsage {
   createdById: string;
@@ -14,6 +20,20 @@ export interface IntakeAudio {
   contentType: string;
 }
 
+/** An opened draft not yet compared with its order. */
+export interface UnsettledDraft {
+  id: string;
+  serviceOrderId: string;
+  usedAt: Date;
+  proposal: IntakeProposal;
+}
+
+/** The comparison, kept: null confirmed when the order was gone before it was made. */
+export interface SettledDraft {
+  confirmed: ConfirmedReception | null;
+  corrections: CorrectableField[];
+}
+
 /** Every method takes the shop first: no query exists without it, but the expiry sweep. */
 export interface IntakeDraftRepository {
   create(shopId: string, input: NewIntakeDraft): Promise<IntakeDraft>;
@@ -27,4 +47,11 @@ export interface IntakeDraftRepository {
   findAudioBefore(date: Date, limit: number): Promise<{ id: string; key: string }[]>;
   /** Forgets the voice notes of these drafts once their files are gone; the transcript stays. */
   clearAudio(ids: readonly string[]): Promise<void>;
+  /** Opened drafts whose order was opened before this date and are not compared yet. */
+  listUnsettled(shopId: string, usedBefore: Date, limit: number): Promise<UnsettledDraft[]>;
+  settle(shopId: string, id: string, result: SettledDraft): Promise<void>;
+  /** The latest compared drafts whose order still existed, newest first. */
+  listLearned(shopId: string, limit: number): Promise<LearnedReception[]>;
+  /** Every draft asked for since this date, as the usage panel counts it. */
+  listUsage(shopId: string, since: Date): Promise<DraftUsageRow[]>;
 }

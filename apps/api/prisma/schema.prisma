@@ -75,6 +75,7 @@ model Shop {
   feedback                 Feedback[]
   aiSettings               ShopAiSettings?
   intakeDrafts             IntakeDraft[]
+  vehicleSummaries         VehicleSummary[]
 
   @@map("shops")
 }
@@ -211,6 +212,7 @@ model Vehicle {
   maintenanceDues MaintenanceDue[]
   appointments    Appointment[]
   photos          VehiclePhoto[]
+  summary         VehicleSummary?
   repairJobs      RepairJob[]
 
   // Postgres treats NULLs as distinct, so vehicles without plate or VIN never collide.
@@ -416,6 +418,12 @@ model ShopAiSettings {
   transcriptionKeyHint      String?  @map("transcription_key_hint")
   // Null uses the provider's default model.
   transcriptionModel        String?  @map("transcription_model")
+  // Who reads history summaries aloud (domain/speech.ts); "browser" needs no key.
+  speechProvider            String   @default("browser") @map("speech_provider")
+  encryptedSpeechKey        String?  @map("encrypted_speech_key")
+  speechKeyHint             String?  @map("speech_key_hint")
+  // Null uses the provider's default voice.
+  speechVoice               String?  @map("speech_voice")
   createdAt                 DateTime @default(now()) @map("created_at")
   updatedAt                 DateTime @updatedAt @map("updated_at")
   shop                      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
@@ -446,12 +454,19 @@ model IntakeDraft {
   // Set when the person opens an order from it; a draft is used once.
   serviceOrderId   String?       @unique @map("service_order_id")
   usedAt           DateTime?     @map("used_at")
+  // The order as the person opened it (domain/intake-learning.ts), compared once the
+  // reception is over; null while it is not, or when the order was deleted first.
+  confirmed        Json?
+  // The fields the person changed before opening the order.
+  corrections      String[]      @default([])
+  settledAt        DateTime?     @map("settled_at")
   createdAt        DateTime      @default(now()) @map("created_at")
   shop             Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
   createdBy        User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
   serviceOrder     ServiceOrder? @relation(fields: [serviceOrderId], references: [id], onDelete: SetNull)
 
   @@index([shopId, createdAt])
+  @@index([shopId, usedAt])
   @@index([createdAt])
   @@map("intake_drafts")
 }
@@ -827,4 +842,28 @@ model Feedback {
   @@index([status, createdAt])
   @@index([shopId, createdAt])
   @@map("feedback")
+}
+
+/// What the assistant says about a vehicle's history, kept until the history changes.
+model VehicleSummary {
+  id               String   @id @default(cuid())
+  shopId           String   @map("shop_id")
+  vehicleId        String   @unique @map("vehicle_id")
+  // A hash of the history the summary read; a different one means it is out of date.
+  fingerprint      String
+  text             String
+  alerts           String[] @default([])
+  model            String
+  inputTokens      Int      @default(0) @map("input_tokens")
+  outputTokens     Int      @default(0) @map("output_tokens")
+  // The summary read aloud, in the bucket; cleared when the text changes.
+  audioKey         String?  @map("audio_key")
+  audioContentType String?  @map("audio_content_type")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  shop             Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  vehicle          Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([shopId])
+  @@map("vehicle_summaries")
 }

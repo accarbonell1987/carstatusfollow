@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 
 import { createApp } from './app.js';
-import { ClaudeIntakeModel } from './assistant/index.js';
+import { ClaudeIntakeModel, ClaudeSummaryModel } from './assistant/index.js';
 import { config } from './config.js';
 import { ASSISTANT_MODEL } from './domain/assistant.js';
 import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
@@ -42,6 +42,7 @@ import { StarterCatalogPrismaRepository } from './repositories/starter-catalog/i
 import { UsagePrismaRepository } from './repositories/usage/index.js';
 import { VehicleCatalogPrismaRepository } from './repositories/vehicle-catalog/index.js';
 import { VehiclePhotoPrismaRepository } from './repositories/vehicle-photos/index.js';
+import { VehicleSummaryPrismaRepository } from './repositories/vehicle-summaries/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AppointmentService } from './services/appointment.service.js';
 import { AssistantSettingsService } from './services/assistant-settings.service.js';
@@ -51,6 +52,7 @@ import { CustomerService } from './services/customer.service.js';
 import { DashboardService } from './services/dashboard.service.js';
 import { FeedbackService } from './services/feedback.service.js';
 import { IntakeDraftService } from './services/intake-draft.service.js';
+import { IntakeLearningService } from './services/intake-learning.service.js';
 import { MaintenanceDueService } from './services/maintenance-due.service.js';
 import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { PartService } from './services/part.service.js';
@@ -72,7 +74,9 @@ import { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
 import { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import { VehicleStickerService } from './services/vehicle-sticker.service.js';
+import { VehicleSummaryService } from './services/vehicle-summary.service.js';
 import { VehicleService } from './services/vehicle.service.js';
+import { createSpeechSynthesizers } from './speech/index.js';
 import { S3PhotoStorage, UnconfiguredPhotoStorage, type PhotoStorage } from './storage/index.js';
 import { createTranscribers } from './transcription/index.js';
 
@@ -250,6 +254,10 @@ const assistantSettingsService = new AssistantSettingsService(
   new AssistantSettingsPrismaRepository(prisma),
   config.AI_KEYS_SECRET ? createSecretBox(config.AI_KEYS_SECRET) : null
 );
+const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
+  orders: serviceOrderRepository,
+  intakes: serviceOrderIntakeRepository,
+});
 const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   settings: assistantSettingsService,
   model: new ClaudeIntakeModel({ model: ASSISTANT_MODEL }),
@@ -261,7 +269,20 @@ const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   parts: partRepository,
   templates: repairTemplateRepository,
   history: vehicleHistoryService,
+  learning: intakeLearningService,
 });
+
+const vehicleSummaryService = new VehicleSummaryService(
+  new VehicleSummaryPrismaRepository(prisma),
+  {
+    settings: assistantSettingsService,
+    model: new ClaudeSummaryModel({ model: ASSISTANT_MODEL }),
+    speech: createSpeechSynthesizers(),
+    storage: photoStorage,
+    vehicles: vehicleRepository,
+    history: vehicleHistoryService,
+  }
+);
 
 const app = createApp({
   authService,
@@ -301,6 +322,7 @@ const app = createApp({
   }),
   maintenanceDueService,
   vehicleHistoryService,
+  vehicleSummaryService,
   vehicleStickerService: new VehicleStickerService({
     vehicles: vehicleRepository,
     shops: shopRepository,
@@ -331,6 +353,7 @@ const app = createApp({
   ),
   assistantSettingsService,
   intakeDraftService,
+  intakeLearningService,
   shopResetService: config.SHOP_RESET_ENABLED
     ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)
     : undefined,

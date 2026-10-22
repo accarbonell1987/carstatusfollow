@@ -1,4 +1,5 @@
 import type { StoredAssistantSettings } from '../../domain/assistant.js';
+import { isSpeechProvider } from '../../domain/speech.js';
 import { isTranscriptionProvider } from '../../domain/transcription.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 
@@ -13,6 +14,10 @@ const select = {
   encryptedTranscriptionKey: true,
   transcriptionKeyHint: true,
   transcriptionModel: true,
+  speechProvider: true,
+  encryptedSpeechKey: true,
+  speechKeyHint: true,
+  speechVoice: true,
   updatedAt: true,
 } as const;
 
@@ -47,5 +52,6 @@ function toSettings(row: SettingsRow): StoredAssistantSettings {
     transcriptionProvider: isTranscriptionProvider(row.transcriptionProvider)
       ? row.transcriptionProvider
       : 'browser',
+    speechProvider: isSpeechProvider(row.speechProvider) ? row.speechProvider : 'browser',
   };
 }

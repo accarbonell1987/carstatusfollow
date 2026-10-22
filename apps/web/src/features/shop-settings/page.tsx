@@ -3,8 +3,19 @@
 import { StoreIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { AssistantCard, CustomerNoticesCard, ShopLogoCard, ShopProfileForm } from './components';
-import { useAssistantSettings, useCustomerNoticeSettings, useShopSettings } from './hooks';
+import {
+  AssistantCard,
+  AssistantUsageCard,
+  CustomerNoticesCard,
+  ShopLogoCard,
+  ShopProfileForm,
+} from './components';
+import {
+  useAssistantSettings,
+  useAssistantUsage,
+  useCustomerNoticeSettings,
+  useShopSettings,
+} from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
 import { usePlan } from '@/hooks/use-plan';
@@ -20,6 +31,7 @@ export function ShopSettingsPage() {
   const { hasPortal } = usePlan();
   const notices = useCustomerNoticeSettings(hasPortal);
   const assistant = useAssistantSettings();
+  const usage = useAssistantUsage(canConfigureShop && assistant.saved?.isConfigured === true);
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
 
   const handleRemoveLogo = async () => {
@@ -113,6 +125,19 @@ export function ShopSettingsPage() {
             onTryTranscription={() => {
               void assistant.tryTranscription();
             }}
+            canTrySpeech={assistant.canTrySpeech}
+            isLoadingVoice={assistant.isLoadingVoice}
+            onTrySpeech={() => {
+              void assistant.trySpeech();
+            }}
+          />
+        ) : null}
+        {canConfigureShop && assistant.saved?.isConfigured ? (
+          <AssistantUsageCard
+            usage={usage.usage}
+            days={usage.days}
+            isLoading={usage.isLoading}
+            onDaysChange={usage.setDays}
           />
         ) : null}
       </div>

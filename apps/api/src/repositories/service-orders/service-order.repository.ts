@@ -1,3 +1,4 @@
+import type { ConfirmedReception } from '../../domain/intake-learning.js';
 import type { Page, PageQuery } from '../../domain/pagination.js';
 import type {
   NewServiceOrder,
@@ -36,6 +37,12 @@ export interface ServiceOrderRepository {
     item: ServiceOrderItemInput & { lineTotal: number }
   ): Promise<boolean>;
   deleteItem(shopId: string, orderId: string, itemId: string): Promise<boolean>;
+  /** The order as it was opened: its items added up to this date, without prices. */
+  findReception(
+    shopId: string,
+    id: string,
+    itemsUntil: Date
+  ): Promise<Omit<ConfirmedReception, 'intake'> | null>;
   /** Whether any order points at this vehicle or customer, so history is never deleted. */
   hasOrdersFor(
     shopId: string,

@@ -1,3 +1,4 @@
+import type { ConfirmedReception } from '../../domain/intake-learning.js';
 import type { Page, PageQuery } from '../../domain/pagination.js';
 import type {
   NewServiceOrder,
@@ -156,6 +157,37 @@ export class ServiceOrderPrismaRepository implements ServiceOrderRepository {
       where: { id: itemId, serviceOrderId: orderId, shopId },
     });
     return count > 0;
+  }
+
+  async findReception(
+    shopId: string,
+    id: string,
+    itemsUntil: Date
+  ): Promise<Omit<ConfirmedReception, 'intake'> | null> {
+    const row = await this.database.serviceOrder.findFirst({
+      where: { shopId, id },
+      select: {
+        vehicleId: true,
+        odometerIn: true,
+        complaint: true,
+        items: { where: { createdAt: { lte: itemsUntil } }, orderBy: { createdAt: 'asc' } },
+      },
+    });
+    if (!row) {
+      return null;
+    }
+    return {
+      vehicleId: row.vehicleId,
+      odometer: row.odometerIn,
+      complaint: row.complaint,
+      items: row.items.map((item) => ({
+        kind: item.kind,
+        serviceTypeId: item.serviceTypeId,
+        partId: item.partId,
+        description: item.description,
+        quantity: item.quantity.toNumber(),
+      })),
+    };
   }
 
   async hasOrdersFor(

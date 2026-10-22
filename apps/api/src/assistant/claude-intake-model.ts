@@ -1,12 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-import {
-  AiDraftFailedError,
-  AiKeyRejectedError,
-  AiUnavailableError,
-  type AppError,
-} from '../errors.js';
+import { AiDraftFailedError } from '../errors.js';
 
+import { parseJsonAnswer, toClaudeError } from './claude-errors.js';
 import type { IntakeModel, IntakeModelRequest, IntakeModelResult } from './intake-model.js';
 
 /** Plate, history and a few parts, with room to spare; more means the model is lost. */
@@ -71,7 +67,13 @@ export class ClaudeIntakeModel implements IntakeModel {
       if (response.stop_reason === 'max_tokens') {
         throw new AiDraftFailedError('the answer was cut short');
       }
-      return { output: parseAnswer(response.content), usage };
+      return {
+        output: parseJsonAnswer(
+          response.content,
+          () => new AiDraftFailedError('the answer was not a draft')
+        ),
+        usage,
+      };
     }
     throw new AiDraftFailedError('too many lookups');
   }
@@ -95,12 +97,21 @@ export class ClaudeIntakeModel implements IntakeModel {
         system: [
           { type: 'text', text: request.system.base, cache_control: { type: 'ephemeral' } },
           { type: 'text', text: request.system.shop, cache_control: { type: 'ephemeral' } },
+          ...(request.system.examples
+            ? [
+                {
+                  type: 'text' as const,
+                  text: request.system.examples,
+                  cache_control: { type: 'ephemeral' as const },
+                },
+              ]
+            : []),
         ],
         tools: request.tools.map((tool) => ({ ...tool, strict: true })),
         messages,
       });
     } catch (error) {
-      throw toAppError(error);
+      throw toClaudeError(error, (reason) => new AiDraftFailedError(reason));
     }
   }
 }
@@ -152,29 +163,4 @@ async function runTools(
       }
     })
   );
-}
-
-function parseAnswer(content: Anthropic.Beta.BetaContentBlock[]): unknown {
-  const text = content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('');
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new AiDraftFailedError('the answer was not a draft');
-  }
-}
-
-/** The shop learns whether its key is the problem or Claude is; details go to the log. */
-function toAppError(error: unknown): AppError {
-  if (
-    error instanceof Anthropic.AuthenticationError ||
-    error instanceof Anthropic.PermissionDeniedError
-  ) {
-    return new AiKeyRejectedError();
-  }
-  console.error('Claude request failed:', error);
-  if (error instanceof Anthropic.BadRequestError) {
-    // A key without credit, or a request Claude cannot take: nothing a retry fixes.
-    return new AiDraftFailedError('Claude rejected the request');
-  }
-  return new AiUnavailableError();
 }

@@ -41,6 +41,14 @@ const messagesByCode: Record<string, string> = {
   TRANSCRIPTION_FAILED:
     'No pudimos pasar la nota de voz a texto. Probá de nuevo o escribilo y dictalo con el teclado.',
   AUDIO_TYPE_NOT_ALLOWED: 'Ese archivo no es una grabación que podamos leer.',
+  SPEECH_NOT_CONFIGURED:
+    'La voz del asistente no está configurada: el dueño la elige en Taller → Asistente.',
+  SPEECH_KEY_REJECTED:
+    'El proveedor de voz rechazó la clave del taller. Revisá que esté bien y tenga saldo.',
+  SPEECH_FAILED: 'No pudimos leer el resumen en voz alta. Probá de nuevo en un rato.',
+  AI_ANSWER_FAILED: 'El asistente no pudo responder. Probá de nuevo en un rato.',
+  AI_SUMMARY_FAILED: 'El asistente no pudo resumir el historial. Probá de nuevo en un rato.',
+  NOTHING_TO_SUMMARIZE: 'Este vehículo todavía no tiene visitas para resumir.',
   ORDER_LOCKED: 'La orden ya está terminada. Reabrila para cambiar ítems o precios.',
   ORDER_NOT_DELETABLE: 'Solo se pueden borrar órdenes recién abiertas o canceladas.',
   VEHICLE_HAS_ORDERS: 'El vehículo tiene órdenes de servicio y su historial no se puede borrar.',

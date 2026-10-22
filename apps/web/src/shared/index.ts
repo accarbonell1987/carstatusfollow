@@ -83,6 +83,9 @@ export {
   MAX_INTAKE_PHOTOS,
   MAX_INTAKE_TEXT_LENGTH,
   MAX_VOICE_NOTE_SECONDS,
+  OPENAI_VOICES,
+  SPEECH_SAMPLE,
+  speechProviderOptions,
   transcriptionProviderOptions,
 } from './assistant';
 export type { DictationControls, RecorderState, VoiceRecorderControls } from './assistant';

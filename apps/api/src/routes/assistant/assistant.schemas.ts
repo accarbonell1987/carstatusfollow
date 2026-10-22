@@ -6,6 +6,8 @@ import {
   type AssistantSettings,
 } from '../../domain/assistant.js';
 import { MAX_INTAKE_TEXT_LENGTH } from '../../domain/intake-draft.js';
+import { CORRECTABLE_FIELDS, type AssistantUsage } from '../../domain/intake-learning.js';
+import { MAX_SPEECH_TEXT_LENGTH, SPEECH_PROVIDERS } from '../../domain/speech.js';
 import { TRANSCRIPTION_PROVIDERS } from '../../domain/transcription.js';
 import { optionalText } from '../../lib/shared-schemas.js';
 import { AudioFileSchema, IntakeProposalSchema } from '../intake-drafts/intake-drafts.schemas.js';
@@ -24,6 +26,17 @@ export const AssistantSettingsSchema = z
       }),
       keyHint: z.string().nullable(),
       model: z.string().nullable().openapi({ description: "Null runs the provider's default" }),
+    }),
+    speech: z.object({
+      provider: z.enum(SPEECH_PROVIDERS),
+      isConfigured: z.boolean().openapi({
+        description: 'Whether summaries can be read aloud by the API: a provider with a key',
+      }),
+      keyHint: z.string().nullable(),
+      voice: z.string().nullable().openapi({ description: "Null uses the provider's default" }),
+      usesTranscriptionKey: z.boolean().openapi({
+        description: 'Same provider as voice notes and no key of its own: it uses that one',
+      }),
     }),
     updatedAt: z.string().datetime().nullable(),
   })
@@ -48,6 +61,14 @@ export const UpdateAssistantSettingsSchema = z
       description: "The provider's key. Left out keeps the current one; null removes it",
     }),
     transcriptionModel: optionalText(100),
+    speechProvider: z.enum(SPEECH_PROVIDERS).optional().openapi({
+      description: "Who reads summaries aloud; changing it drops the old provider's key",
+    }),
+    speechKey: z.string().trim().max(500).nullable().optional().openapi({
+      description:
+        "The provider's key. Left out keeps the current one; null removes it. Not needed when voice notes use the same provider",
+    }),
+    speechVoice: optionalText(50),
   })
   .openapi('UpdateAssistantSettings');
 
@@ -71,4 +92,51 @@ export function toAssistantSettingsDto(
   settings: AssistantSettings
 ): z.infer<typeof AssistantSettingsSchema> {
   return { ...settings, updatedAt: settings.updatedAt?.toISOString() ?? null };
+}
+
+export const TrySpeechSchema = z
+  .object({ text: z.string().trim().min(1).max(MAX_SPEECH_TEXT_LENGTH) })
+  .openapi('TrySpeech');
+
+export const TrySpeechResponseSchema = z.object({
+  success: z.literal(true),
+  data: z.object({
+    audio: z.string().openapi({ description: 'The reading as a data: URL, ready to play' }),
+  }),
+});
+
+export const AssistantUsageQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(365).default(30).openapi({
+    description: 'How many days back to count; 30 by default',
+  }),
+});
+
+const AssistantUsageSchema = z
+  .object({
+    since: z.string(),
+    drafts: z.number().int(),
+    opened: z.number().int(),
+    withVoice: z.number().int(),
+    withPhotos: z.number().int(),
+    reviewed: z.number().int().openapi({
+      description: 'Opened drafts already compared with their order (15 minutes after opening)',
+    }),
+    unchanged: z.number().int(),
+    corrections: z.array(z.object({ field: z.enum(CORRECTABLE_FIELDS), count: z.number().int() })),
+    medianSecondsToOrder: z.number().int().nullable(),
+    tokens: z.object({
+      input: z.number().int(),
+      output: z.number().int(),
+      cacheRead: z.number().int(),
+    }),
+  })
+  .openapi('AssistantUsage');
+
+export const AssistantUsageResponseSchema = z.object({
+  success: z.literal(true),
+  data: AssistantUsageSchema,
+});
+
+export function toAssistantUsageDto(usage: AssistantUsage): z.infer<typeof AssistantUsageSchema> {
+  return { ...usage, since: usage.since.toISOString() };
 }

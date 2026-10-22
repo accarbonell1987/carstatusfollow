@@ -8,14 +8,21 @@ import { requireAuth, requireRole, type AuthEnv } from '../../middleware/require
 import type { AssistantSettingsService } from '../../services/assistant-settings.service.js';
 import type { AuthService } from '../../services/auth.service.js';
 import type { IntakeDraftService } from '../../services/intake-draft.service.js';
+import type { IntakeLearningService } from '../../services/intake-learning.service.js';
+import type { VehicleSummaryService } from '../../services/vehicle-summary.service.js';
 import { toIntakeProposalDto } from '../intake-drafts/intake-drafts.schemas.js';
 import { toVoiceNote } from '../intake-drafts/voice-note.js';
 
 import {
   AssistantSettingsResponseSchema,
+  AssistantUsageQuerySchema,
+  AssistantUsageResponseSchema,
   toAssistantSettingsDto,
+  toAssistantUsageDto,
   TryAssistantResponseSchema,
   TryAssistantSchema,
+  TrySpeechResponseSchema,
+  TrySpeechSchema,
   TryTranscriptionResponseSchema,
   TryTranscriptionSchema,
   UpdateAssistantSettingsSchema,
@@ -113,18 +120,56 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     },
   });
 
-  return { getSettings, updateSettings, tryAssistant, tryTranscription };
+  const trySpeech = createRoute({
+    method: 'post',
+    path: '/try-speech',
+    tags,
+    security,
+    middleware: [authenticated, canConfigure] as const,
+    summary: "Read a sample aloud with the shop's voice provider; nothing is kept",
+    request: { body: jsonBody(TrySpeechSchema) },
+    responses: {
+      200: {
+        content: { 'application/json': { schema: TrySpeechResponseSchema } },
+        description: 'The reading',
+      },
+      403: errorResponse('Only the owner'),
+      409: errorResponse('No provider or key (SPEECH_NOT_CONFIGURED)'),
+      422: errorResponse('The provider rejected the shop key'),
+      502: errorResponse('The provider could not read it'),
+    },
+  });
+
+  const getUsage = createRoute({
+    method: 'get',
+    path: '/usage',
+    tags,
+    security,
+    middleware: [authenticated, canConfigure] as const,
+    summary: 'What the assistant did for the shop: receptions, what people corrected, tokens',
+    request: { query: AssistantUsageQuerySchema },
+    responses: {
+      200: {
+        content: { 'application/json': { schema: AssistantUsageResponseSchema } },
+        description: 'The usage',
+      },
+      403: errorResponse('Only the owner'),
+    },
+  });
+
+  return { getSettings, updateSettings, tryAssistant, tryTranscription, trySpeech, getUsage };
 }
 
 export function createAssistantRoutes(
   settings: AssistantSettingsService,
   drafts: IntakeDraftService,
+  summaries: VehicleSummaryService,
+  learning: Pick<IntakeLearningService, 'usage'>,
   authService: AuthService
 ): OpenAPIHono<AuthEnv> {
   const routes = createApiRouter<AuthEnv>();
-  const { getSettings, updateSettings, tryAssistant, tryTranscription } = defineRoutes(
-    requireAuth(authService)
-  );
+  const { getSettings, updateSettings, tryAssistant, tryTranscription, trySpeech, getUsage } =
+    defineRoutes(requireAuth(authService));
 
   routes.openapi(getSettings, async (c) => {
     const current = await settings.get(c.get('auth').shopId);
@@ -145,6 +190,20 @@ export function createAssistantRoutes(
     const audio = await toVoiceNote(c.req.valid('form').audio);
     const text = await drafts.transcribeSample(c.get('auth'), audio);
     return c.json({ success: true as const, data: { text } }, 200);
+  });
+
+  routes.openapi(trySpeech, async (c) => {
+    const { audio, contentType } = await summaries.speakSample(
+      c.get('auth'),
+      c.req.valid('json').text
+    );
+    const dataUrl = `data:${contentType};base64,${Buffer.from(audio).toString('base64')}`;
+    return c.json({ success: true as const, data: { audio: dataUrl } }, 200);
+  });
+
+  routes.openapi(getUsage, async (c) => {
+    const usage = await learning.usage(c.get('auth').shopId, c.req.valid('query').days);
+    return c.json({ success: true as const, data: toAssistantUsageDto(usage) }, 200);
   });
 
   return routes;

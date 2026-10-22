@@ -107,6 +107,8 @@ export const customersAndVehiclesTopic: HelpTopic = {
         {
           kind: 'list',
           items: [
+            '**Resumen del asistente**: tocá **Resumir** y el asistente escribe en pocas líneas lo que hay que saber del vehículo (cómo está, la última visita, lo que viene y lo que se repite) y marca lo que conviene mirar, como un repuesto que se cambia muy seguido. **Escuchar** lo lee en voz alta y **Detener** lo corta. Queda guardado: si después hay visitas nuevas, avisa y aparece **Actualizar**. Usa la clave de Claude del taller y nunca habla de precios.',
+            '**Preguntale al historial**: escribí o dictá (botón **Dictar**) una pregunta como "¿qué aceite usa?" o "¿cuándo se cambió la correa?" y tocá **Preguntar**. El asistente responde con lo que dicen las órdenes y abajo muestra en cuáles se basó (**Orden #**), para abrirlas. Las respuestas no se guardan: quedan en pantalla mientras estás ahí. Aparece cuando el vehículo tiene visitas y el taller cargó la clave de Claude.',
             '**Resumen**: visitas terminadas, total gastado, cuánto fue mano de obra y cuánto repuestos, y la primera y la última visita.',
             '**Próximos services**, si el plan incluye mantenimiento.',
             '**Repuestos e insumos**: lo que se le puso en las órdenes terminadas, sumado (por ejemplo "Aceite 5W30: 16 en 4 órdenes"). Los repuestos del catálogo se juntan aunque se hayan escrito distinto.',

@@ -1,3 +1,4 @@
+import type { ConfirmedReception } from '../../domain/intake-learning.js';
 import type { Page, PageQuery } from '../../domain/pagination.js';
 import type {
   NewServiceOrder,
@@ -158,6 +159,31 @@ export class ServiceOrderInMemoryRepository implements ServiceOrderRepository {
       order.items = order.items.filter((item) => item.id !== itemId);
     }
     return Promise.resolve((order?.items.length ?? 0) < before);
+  }
+
+  /** Items carry no date here: every item counts as the reception. */
+  findReception(
+    shopId: string,
+    id: string,
+    _itemsUntil: Date
+  ): Promise<Omit<ConfirmedReception, 'intake'> | null> {
+    const order = this.find(shopId, id);
+    return Promise.resolve(
+      order
+        ? {
+            vehicleId: order.vehicle.id,
+            odometer: order.odometerIn,
+            complaint: order.complaint,
+            items: order.items.map(({ kind, serviceTypeId, partId, description, quantity }) => ({
+              kind,
+              serviceTypeId,
+              partId,
+              description,
+              quantity,
+            })),
+          }
+        : null
+    );
   }
 
   hasOrdersFor(

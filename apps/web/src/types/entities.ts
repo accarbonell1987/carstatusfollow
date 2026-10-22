@@ -827,7 +827,22 @@ export interface AssistantSettings {
   instructions: string | null;
   vocabulary: string | null;
   transcription: TranscriptionSettings;
+  speech: SpeechSettings;
   updatedAt: string | null;
+}
+
+/** Who reads summaries aloud: the phone's own voice, or a provider with the shop's key. */
+export type SpeechProvider = 'browser' | 'openai';
+
+export interface SpeechSettings {
+  provider: SpeechProvider;
+  /** A provider other than the phone, with a key: the API reads summaries aloud. */
+  isConfigured: boolean;
+  keyHint: string | null;
+  /** Null uses the provider's default. */
+  voice: string | null;
+  /** Same provider as voice notes and no key of its own: it uses that one. */
+  usesTranscriptionKey: boolean;
 }
 
 /** Who turns voice notes into text: the phone itself, or a provider with the shop's key. */
@@ -842,6 +857,36 @@ export interface TranscriptionSettings {
   model: string | null;
 }
 
+/** The fields the person can change in a draft before opening the order. */
+export type CorrectableField =
+  | 'vehicle'
+  | 'odometer'
+  | 'complaint'
+  | 'items'
+  | 'fuelLevel'
+  | 'warningLights'
+  | 'priorDamage'
+  | 'belongings'
+  | 'observations';
+
+/** Mirrors `/assistant/usage`: what the assistant did for the shop over a period. */
+export interface AssistantUsage {
+  since: string;
+  drafts: number;
+  /** Drafts an order was opened from. */
+  opened: number;
+  withVoice: number;
+  withPhotos: number;
+  /** Opened drafts already compared with their order (15 minutes after opening). */
+  reviewed: number;
+  /** Reviewed drafts opened without changing anything. */
+  unchanged: number;
+  /** Most changed first. */
+  corrections: { field: CorrectableField; count: number }[];
+  medianSecondsToOrder: number | null;
+  tokens: { input: number; output: number; cacheRead: number };
+}
+
 /** A key left out stays as it was; null removes it. */
 export interface AssistantSettingsUpdate {
   apiKey?: string | null | undefined;
@@ -851,6 +896,9 @@ export interface AssistantSettingsUpdate {
   transcriptionProvider?: TranscriptionProvider | undefined;
   transcriptionKey?: string | null | undefined;
   transcriptionModel?: string | null | undefined;
+  speechProvider?: SpeechProvider | undefined;
+  speechKey?: string | null | undefined;
+  speechVoice?: string | null | undefined;
 }
 
 /** The fields the assistant may have guessed rather than been told. */
@@ -911,4 +959,24 @@ export interface IntakeDraft {
 export interface VoiceNote {
   url: string;
   contentType: string;
+}
+
+/** Mirrors `/vehicles/{id}/questions`: an answer from the history, with the orders it cites. */
+export interface VehicleAnswer {
+  question: string;
+  answer: string;
+  orders: { id: string; number: number; openedAt: string }[];
+}
+
+/** Mirrors `/vehicles/{id}/summary`: what the assistant says about the vehicle's history. */
+export interface VehicleSummary {
+  id: string;
+  vehicleId: string;
+  text: string;
+  /** Things worth a look, at most four. */
+  alerts: string[];
+  /** False once the history changed after it was written. */
+  isCurrent: boolean;
+  hasAudio: boolean;
+  createdAt: string;
 }

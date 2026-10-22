@@ -1,4 +1,9 @@
-import type { InferableField, IntakeProposal, TranscriptionProvider } from '@/types/entities';
+import type {
+  InferableField,
+  IntakeProposal,
+  SpeechProvider,
+  TranscriptionProvider,
+} from '@/types/entities';
 
 /** As the API takes them: more photos or text than this is refused. */
 export const MAX_INTAKE_PHOTOS = 10;
@@ -15,6 +20,31 @@ export function appendDictation(text: string, phrase: string): string {
   const written = text.trimEnd();
   return `${written}${written === '' ? '' : ' '}${said}`.slice(0, MAX_INTAKE_TEXT_LENGTH);
 }
+
+/** The voice providers, in the order the owner picks from. */
+export const speechProviderOptions: readonly { value: SpeechProvider; label: string }[] = [
+  { value: 'browser', label: 'El celular (gratis)' },
+  { value: 'openai', label: 'OpenAI' },
+];
+
+/** OpenAI's voices; the first is the one the API uses when the owner picks none. */
+export const OPENAI_VOICES = [
+  'coral',
+  'alloy',
+  'ash',
+  'ballad',
+  'echo',
+  'fable',
+  'nova',
+  'onyx',
+  'sage',
+  'shimmer',
+  'verse',
+] as const;
+
+/** What "Probar la voz" reads. */
+export const SPEECH_SAMPLE =
+  'Hola, soy el asistente del taller. Así suena el resumen del historial de un vehículo.';
 
 /** Where a voice note is: not yet, being recorded, or ready to listen to and send. */
 export type RecorderState = 'idle' | 'recording' | 'recorded';

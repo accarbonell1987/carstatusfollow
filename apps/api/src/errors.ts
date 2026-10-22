@@ -410,3 +410,45 @@ export class AudioTypeNotAllowedError extends AppError {
     );
   }
 }
+
+// The shop reads summaries with the phone's voice, or its provider has no key.
+export class SpeechNotConfiguredError extends AppError {
+  constructor() {
+    super(409, 'SPEECH_NOT_CONFIGURED', 'The shop has no voice provider set up');
+  }
+}
+
+// The voice provider turned the shop's key down: wrong, revoked, or without credit.
+export class SpeechKeyRejectedError extends AppError {
+  constructor() {
+    super(422, 'SPEECH_KEY_REJECTED', 'The voice provider rejected the shop key');
+  }
+}
+
+// The voice provider is down or busy; the phone's own voice still reads the summary.
+export class SpeechFailedError extends AppError {
+  constructor(reason: string) {
+    super(502, 'SPEECH_FAILED', `The summary could not be read aloud: ${reason}`);
+  }
+}
+
+// Claude answered, but not with a summary.
+export class AiSummaryFailedError extends AppError {
+  constructor(reason: string) {
+    super(502, 'AI_SUMMARY_FAILED', `The assistant could not summarize the history: ${reason}`);
+  }
+}
+
+// Claude could not answer a question about the history.
+export class AiAnswerFailedError extends AppError {
+  constructor(reason: string) {
+    super(502, 'AI_ANSWER_FAILED', `The assistant could not answer about the history: ${reason}`);
+  }
+}
+
+// The vehicle has no visits yet: there is nothing to summarize.
+export class NothingToSummarizeError extends AppError {
+  constructor() {
+    super(409, 'NOTHING_TO_SUMMARIZE', 'The vehicle has no history to summarize yet');
+  }
+}

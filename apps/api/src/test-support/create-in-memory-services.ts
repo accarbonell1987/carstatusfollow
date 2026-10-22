@@ -1,4 +1,4 @@
-import { FakeIntakeModel } from '../assistant/index.js';
+import { FakeIntakeModel, FakeSummaryModel } from '../assistant/index.js';
 import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
 import { roundMoney } from '../domain/service-order.js';
 import { createShopLogoLinker } from '../domain/shop.js';
@@ -28,6 +28,7 @@ import { StarterCatalogInMemoryRepository } from '../repositories/starter-catalo
 import { UsageInMemoryRepository } from '../repositories/usage/index.js';
 import { VehicleCatalogInMemoryRepository } from '../repositories/vehicle-catalog/index.js';
 import { VehiclePhotoInMemoryRepository } from '../repositories/vehicle-photos/index.js';
+import { VehicleSummaryInMemoryRepository } from '../repositories/vehicle-summaries/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
 import { AppointmentService } from '../services/appointment.service.js';
 import { AssistantSettingsService } from '../services/assistant-settings.service.js';
@@ -36,6 +37,7 @@ import { CustomerService } from '../services/customer.service.js';
 import { DashboardService } from '../services/dashboard.service.js';
 import { FeedbackService } from '../services/feedback.service.js';
 import { IntakeDraftService } from '../services/intake-draft.service.js';
+import { IntakeLearningService } from '../services/intake-learning.service.js';
 import { MaintenanceDueService } from '../services/maintenance-due.service.js';
 import { MaintenanceRuleService } from '../services/maintenance-rule.service.js';
 import { PartService } from '../services/part.service.js';
@@ -56,7 +58,9 @@ import { VehicleCatalogService } from '../services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from '../services/vehicle-history.service.js';
 import { VehiclePhotoService } from '../services/vehicle-photo.service.js';
 import { VehicleStickerService } from '../services/vehicle-sticker.service.js';
+import { VehicleSummaryService } from '../services/vehicle-summary.service.js';
 import { VehicleService } from '../services/vehicle.service.js';
+import { FakeSpeechSynthesizer } from '../speech/index.js';
 import { InMemoryPhotoStorage } from '../storage/index.js';
 import { FakeTranscriber } from '../transcription/index.js';
 
@@ -313,6 +317,11 @@ export function createInMemoryServices({
   );
   const intakeModel = new FakeIntakeModel();
   const transcriber = new FakeTranscriber();
+  const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
+    orders: serviceOrderRepository,
+    intakes: serviceOrderIntakeRepository,
+    now,
+  });
   const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
     settings: assistantSettingsService,
     model: intakeModel,
@@ -324,6 +333,20 @@ export function createInMemoryServices({
     parts: partRepository,
     templates: repairTemplateRepository,
     history: vehicleHistoryService,
+    learning: intakeLearningService,
+  });
+
+  const vehicleSummaryRepository = new VehicleSummaryInMemoryRepository();
+  const summaryModel = new FakeSummaryModel();
+  const speechSynthesizer = new FakeSpeechSynthesizer();
+  const vehicleSummaryService = new VehicleSummaryService(vehicleSummaryRepository, {
+    settings: assistantSettingsService,
+    model: summaryModel,
+    speech: { openai: speechSynthesizer },
+    storage: photoStorage,
+    vehicles: vehicleRepository,
+    history: vehicleHistoryService,
+    now,
   });
 
   return {
@@ -373,6 +396,7 @@ export function createInMemoryServices({
     }),
     maintenanceDueService,
     vehicleHistoryService,
+    vehicleSummaryService,
     vehicleStickerService: new VehicleStickerService({
       vehicles: vehicleRepository,
       shops: shopRepository,
@@ -404,12 +428,16 @@ export function createInMemoryServices({
     ),
     assistantSettingsService,
     intakeDraftService,
+    intakeLearningService,
     usageService,
     repositories: {
       assistantSettingsRepository,
       intakeDraftRepository,
       intakeModel,
       transcriber,
+      vehicleSummaryRepository,
+      summaryModel,
+      speechSynthesizer,
       customerRepository,
       vehicleRepository,
       photoRepository,

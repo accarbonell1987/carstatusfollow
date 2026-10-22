@@ -19,6 +19,7 @@ import {
 
 import type { AssistantFormData } from '../shop-settings.types';
 
+import { SpeechFields } from './speech-fields';
 import { TranscriptionFields } from './transcription-fields';
 
 import { MAX_INTAKE_TEXT_LENGTH, type VoiceRecorderControls } from '@/shared';
@@ -44,6 +45,9 @@ interface AssistantCardProps {
   heard: string | null;
   isTranscribing: boolean;
   onTryTranscription: () => void;
+  canTrySpeech: boolean;
+  isLoadingVoice: boolean;
+  onTrySpeech: () => void;
 }
 
 /**
@@ -68,6 +72,9 @@ export function AssistantCard({
   heard,
   isTranscribing,
   onTryTranscription,
+  canTrySpeech,
+  isLoadingVoice,
+  onTrySpeech,
 }: AssistantCardProps) {
   const isOwner = Boolean(onFormChange);
 
@@ -159,6 +166,21 @@ export function AssistantCard({
                 heard={heard}
                 isTranscribing={isTranscribing}
                 onTryTranscription={onTryTranscription}
+              />
+              <SpeechFields
+                settings={settings.speech}
+                hasOpenAiTranscriptionKey={
+                  settings.transcription.provider === 'openai' &&
+                  settings.transcription.isConfigured
+                }
+                formData={formData}
+                isSaving={isSaving}
+                onFormChange={(next) => {
+                  onFormChange?.(next);
+                }}
+                canTry={canTrySpeech}
+                isLoadingVoice={isLoadingVoice}
+                onTry={onTrySpeech}
               />
               <FormActions>
                 <Button onClick={onSave} disabled={!isDirty || isSaving}>

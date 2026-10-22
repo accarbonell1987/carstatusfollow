@@ -4,6 +4,7 @@ import type {
   Shop,
   ShopLocation,
   ShopSettings,
+  SpeechProvider,
   TranscriptionProvider,
 } from '@/types/entities';
 
@@ -97,6 +98,9 @@ export interface AssistantFormData {
   transcriptionProvider: TranscriptionProvider;
   transcriptionKey: string;
   transcriptionModel: string;
+  speechProvider: SpeechProvider;
+  speechKey: string;
+  speechVoice: string;
 }
 
 export function toAssistantFormData(settings: AssistantSettings): AssistantFormData {
@@ -107,6 +111,9 @@ export function toAssistantFormData(settings: AssistantSettings): AssistantFormD
     transcriptionProvider: settings.transcription.provider,
     transcriptionKey: '',
     transcriptionModel: settings.transcription.model ?? '',
+    speechProvider: settings.speech.provider,
+    speechKey: '',
+    speechVoice: settings.speech.voice ?? '',
   };
 }
 
@@ -115,6 +122,8 @@ export function toAssistantUpdate(form: AssistantFormData): AssistantSettingsUpd
   const apiKey = form.apiKey.trim();
   const transcriptionKey = form.transcriptionKey.trim();
   const isBrowser = form.transcriptionProvider === 'browser';
+  const speechKey = form.speechKey.trim();
+  const isBrowserVoice = form.speechProvider === 'browser';
   return {
     ...(apiKey === '' ? {} : { apiKey }),
     instructions: form.instructions.trim() || null,
@@ -122,6 +131,9 @@ export function toAssistantUpdate(form: AssistantFormData): AssistantSettingsUpd
     transcriptionProvider: form.transcriptionProvider,
     ...(transcriptionKey === '' || isBrowser ? {} : { transcriptionKey }),
     transcriptionModel: isBrowser ? null : form.transcriptionModel.trim() || null,
+    speechProvider: form.speechProvider,
+    ...(speechKey === '' || isBrowserVoice ? {} : { speechKey }),
+    speechVoice: isBrowserVoice ? null : form.speechVoice.trim() || null,
   };
 }
 
@@ -132,6 +144,9 @@ export function isAssistantFormDirty(form: AssistantFormData, saved: AssistantSe
     form.vocabulary.trim() !== (saved.vocabulary ?? '') ||
     form.transcriptionProvider !== saved.transcription.provider ||
     form.transcriptionKey.trim() !== '' ||
-    form.transcriptionModel.trim() !== (saved.transcription.model ?? '')
+    form.transcriptionModel.trim() !== (saved.transcription.model ?? '') ||
+    form.speechProvider !== saved.speech.provider ||
+    form.speechKey.trim() !== '' ||
+    form.speechVoice.trim() !== (saved.speech.voice ?? '')
   );
 }
