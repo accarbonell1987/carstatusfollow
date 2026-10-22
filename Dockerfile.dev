@@ -1,0 +1,10 @@
+# Development image for the API and web: Node, pnpm and the dependencies of
+# @app/api and @app/web. The source is bind-mounted at runtime (hot reload);
+# the image only provides node_modules built for Linux, which a Mac checkout's
+# own node_modules can't. Production images are apps/*/Dockerfile.
+FROM node:22-alpine
+RUN corepack enable && corepack prepare pnpm@9.15.4 --activate
+WORKDIR /app
+COPY . .
+# Only what the two apps need, not internal/* or the template's examples.
+RUN pnpm install --frozen-lockfile --filter "@app/api..." --filter "@app/web..."
