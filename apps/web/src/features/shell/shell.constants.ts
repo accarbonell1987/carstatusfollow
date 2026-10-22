@@ -8,6 +8,7 @@ import {
   CarIcon,
   ClipboardListIcon,
   HammerIcon,
+  HistoryIcon,
   HomeIcon,
   PackageIcon,
   StoreIcon,
@@ -46,6 +47,7 @@ export const navigationGroups: NavigationGroup[] = [
     items: [
       { href: routes.customers, label: 'Clientes', icon: UsersIcon },
       { href: routes.vehicles, label: 'Vehículos', icon: CarIcon },
+      { href: routes.history, label: 'Historial', icon: HistoryIcon },
     ],
   },
   {

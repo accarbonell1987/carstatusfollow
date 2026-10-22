@@ -1,8 +1,14 @@
 import PDFDocument from 'pdfkit';
 
 import type { MaintenanceDue } from '../domain/maintenance.js';
+import type {
+  FuelLevel,
+  ServiceOrderIntake,
+  WarningLight,
+} from '../domain/service-order-intake.js';
 import type { ServiceOrder } from '../domain/service-order.js';
 import type { ShopProfile } from '../domain/shop.js';
+import type { SupplyUse } from '../domain/vehicle-timeline.js';
 import type { UsageUnit, Vehicle } from '../domain/vehicle.js';
 import { formatMoney } from '../lib/money.js';
 
@@ -10,8 +16,10 @@ import { formatMoney } from '../lib/money.js';
 export interface VehicleHistory {
   shop: ShopProfile;
   vehicle: Vehicle;
-  /** Finished and delivered orders, newest first. */
-  orders: ServiceOrder[];
+  /** Finished and delivered orders, newest first, with how the vehicle came in. */
+  orders: (ServiceOrder & { intake: ServiceOrderIntake | null })[];
+  /** Parts those orders used, added up. */
+  supplies: SupplyUse[];
   /** The vehicle's reminders, most urgent first. */
   upcoming: MaintenanceDue[];
   generatedAt: Date;
@@ -23,6 +31,24 @@ const dueStatusLabels: Record<MaintenanceDue['status'], string> = {
   overdue: 'Vencido',
   due: 'Por vencer',
   upcoming: 'Al día',
+};
+
+const fuelLabels: Record<FuelLevel, string> = {
+  empty: 'reserva',
+  quarter: '1/4',
+  half: '1/2',
+  three_quarters: '3/4',
+  full: 'lleno',
+};
+const warningLightLabels: Record<WarningLight, string> = {
+  check_engine: 'motor',
+  oil: 'aceite',
+  battery: 'batería',
+  brakes: 'frenos',
+  abs: 'ABS',
+  airbag: 'airbag',
+  temperature: 'temperatura',
+  tire_pressure: 'presión de cubiertas',
 };
 
 const MARGIN = 50;
@@ -50,6 +76,7 @@ export function renderVehicleHistoryPdf(history: VehicleHistory): Promise<Buffer
   const format = createFormatters(history.shop);
   writeHeader(doc, history, format);
   writeUpcoming(doc, history, format);
+  writeSupplies(doc, history, format);
   writeOrders(doc, history, format);
   doc.end();
   return finished;
@@ -145,6 +172,10 @@ function writeOrders(doc: PDFKit.PDFDocument, history: VehicleHistory, format: F
     if (order.diagnosis) {
       doc.fillColor(MUTED).text(`Diagnóstico: ${order.diagnosis}`);
     }
+    const reception = order.intake ? describeIntake(order.intake) : null;
+    if (reception) {
+      doc.fillColor(MUTED).text(`Al ingresar: ${reception}`);
+    }
     doc.fillColor('black').moveDown(0.3);
     for (const item of order.items) {
       const quantity = item.quantity === 1 ? '' : `${format.number(item.quantity)} × `;
@@ -157,6 +188,34 @@ function writeOrders(doc: PDFKit.PDFDocument, history: VehicleHistory, format: F
     writeAmountRow(doc, 'Total', format.money(order.total));
     doc.font('Helvetica').moveDown(0.8);
   }
+}
+
+function writeSupplies(doc: PDFKit.PDFDocument, history: VehicleHistory, format: Formatters) {
+  if (history.supplies.length === 0) {
+    return;
+  }
+  writeSectionTitle(doc, 'Repuestos e insumos usados');
+  for (const supply of history.supplies) {
+    const times = supply.orderCount === 1 ? '1 orden' : `${String(supply.orderCount)} órdenes`;
+    writeAmountRow(
+      doc,
+      `${supply.description}: ${format.number(supply.quantity)} en ${times}`,
+      format.money(supply.spent)
+    );
+  }
+  doc.moveDown(1);
+}
+
+/** The reception record in one line, for the customer: what they can recognize. */
+function describeIntake(intake: ServiceOrderIntake): string | null {
+  const parts = [
+    intake.fuelLevel ? `combustible ${fuelLabels[intake.fuelLevel]}` : null,
+    intake.warningLights.length > 0
+      ? `testigos ${intake.warningLights.map((light) => warningLightLabels[light]).join(', ')}`
+      : null,
+    intake.priorDamage ? `daños previos: ${intake.priorDamage}` : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length > 0 ? parts.join(' · ') : null;
 }
 
 function writeSectionTitle(doc: PDFKit.PDFDocument, title: string) {

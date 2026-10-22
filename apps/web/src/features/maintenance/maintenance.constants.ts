@@ -1,4 +1,4 @@
-import type { MaintenanceDueStatus, MaintenanceDueView, RuleFormData } from './maintenance.types';
+import type { MaintenanceDueView, RuleFormData } from './maintenance.types';
 
 export const DUE_PAGE_SIZE = 20;
 
@@ -19,11 +19,7 @@ export const dueViews: { view: MaintenanceDueView; label: string; emptyMessage: 
   { view: 'snoozed', label: 'Pospuestos', emptyMessage: 'No hay recordatorios pospuestos.' },
 ];
 
-export const dueStatusLabels: Record<MaintenanceDueStatus, string> = {
-  overdue: 'Vencido',
-  due: 'Por vencer',
-  upcoming: 'Al día',
-};
+export { dueStatusLabels } from '@/shared';
 
 /** Quick picks for postponing; "Elegir fecha" opens a date field for anything else. */
 export const snoozeOptions = [

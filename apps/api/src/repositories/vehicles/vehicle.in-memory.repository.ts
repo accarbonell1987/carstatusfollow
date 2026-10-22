@@ -23,18 +23,42 @@ export class VehicleInMemoryRepository implements VehicleRepository {
   private nextId = 1;
 
   constructor(
-    private readonly findOwner: (shopId: string, customerId: string) => VehicleOwner | undefined
+    private readonly findOwner: (shopId: string, customerId: string) => VehicleOwner | undefined,
+    /** When each vehicle had an order opened, as the orders table would answer. */
+    private readonly visitDatesOf: (shopId: string, vehicleId: string) => Date[] = () => []
   ) {}
 
   list(
     shopId: string,
-    { page, pageSize, search, customerId }: PageQuery & VehicleQuery
+    {
+      page,
+      pageSize,
+      search,
+      customerId,
+      type,
+      yearMin,
+      yearMax,
+      odometerMin,
+      odometerMax,
+      visitedSince,
+    }: PageQuery & VehicleQuery
   ): Promise<Page<Vehicle>> {
+    const isWithin = (value: number | null, min?: number, max?: number) =>
+      (min === undefined && max === undefined) ||
+      (value !== null && value >= (min ?? value) && value <= (max ?? value));
     const needle = search?.toLowerCase();
     const plateNeedle = search ? normalizePlate(search) : undefined;
     const matches = this.vehicles
       .filter((vehicle) => vehicle.shopId === shopId)
       .filter((vehicle) => !customerId || vehicle.customerId === customerId)
+      .filter((vehicle) => !type || vehicle.type === type)
+      .filter((vehicle) => isWithin(vehicle.year, yearMin, yearMax))
+      .filter((vehicle) => isWithin(vehicle.currentOdometer, odometerMin, odometerMax))
+      .filter(
+        (vehicle) =>
+          !visitedSince ||
+          this.visitDatesOf(shopId, vehicle.id).some((date) => date >= visitedSince)
+      )
       .map((vehicle) => this.withOwner(vehicle))
       .filter(
         (vehicle) =>

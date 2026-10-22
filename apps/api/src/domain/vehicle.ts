@@ -43,6 +43,14 @@ export interface VehicleInput {
 
 export interface VehicleQuery {
   customerId?: string | undefined;
+  type?: VehicleType | undefined;
+  /** Bounds are inclusive. */
+  yearMin?: number | undefined;
+  yearMax?: number | undefined;
+  odometerMin?: number | undefined;
+  odometerMax?: number | undefined;
+  /** Only vehicles with an order opened on or after this moment. */
+  visitedSince?: Date | undefined;
 }
 
 /** "ab 123-cd" → "AB123CD": the form people type differs, the plate does not. */

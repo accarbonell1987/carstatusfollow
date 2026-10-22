@@ -27,8 +27,10 @@ export const routes = {
   helpTopic: (slug: string) => `/help/${encodeURIComponent(slug)}`,
   /** The shop's own profile: name, contact details and map location. */
   shopSettings: '/settings',
-  /** A vehicle's maintenance history: every order it had. */
-  vehicleHistory: (vehicleId: string) => `/orders?vehicleId=${encodeURIComponent(vehicleId)}`,
+  /** Finds a vehicle by plate, owner, year or odometer to open its history. */
+  history: '/history',
+  /** A vehicle's timeline: every visit, its reception record, repairs, totals and parts used. */
+  vehicleHistory: (vehicleId: string) => `/history/${encodeURIComponent(vehicleId)}`,
   customerHistory: (customerId: string) => `/orders?customerId=${encodeURIComponent(customerId)}`,
   /** The customer portal: what the shop's customers see, signed in with a link. */
   portal: '/portal',

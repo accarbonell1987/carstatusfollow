@@ -70,29 +70,34 @@ export function createInMemoryServices({
   staff?: Pick<AuthRepository, 'getProfile' | 'listOwners'> | undefined;
 } = {}) {
   const customerRepository = new CustomerInMemoryRepository();
-  const vehicleRepository = new VehicleInMemoryRepository((shopId, customerId) => {
-    const owner = customerRepository.customers.find(
-      (customer) => customer.shopId === shopId && customer.id === customerId
-    );
-    return owner ? { id: owner.id, name: owner.name, phone: owner.phone } : undefined;
-  });
+  const vehicleRepository = new VehicleInMemoryRepository(
+    (shopId, customerId) => {
+      const owner = customerRepository.customers.find(
+        (customer) => customer.shopId === shopId && customer.id === customerId
+      );
+      return owner ? { id: owner.id, name: owner.name, phone: owner.phone } : undefined;
+    },
+    (shopId, vehicleId) => serviceOrderRepository.openedDatesFor(shopId, vehicleId)
+  );
   const serviceTypeRepository = new ServiceTypeInMemoryRepository();
   const partRepository = new PartInMemoryRepository();
-  const serviceOrderRepository = new ServiceOrderInMemoryRepository((shopId, input) => {
-    const vehicle = vehicleRepository.vehicles.find(
-      (stored) => stored.shopId === shopId && stored.id === input.vehicleId
-    );
-    const customer = customerRepository.customers.find(
-      (stored) => stored.shopId === shopId && stored.id === input.customerId
-    );
-    if (!vehicle || !customer) {
-      throw new Error('Test data: the order needs a vehicle and customer of the same shop');
+  const serviceOrderRepository: ServiceOrderInMemoryRepository = new ServiceOrderInMemoryRepository(
+    (shopId, input) => {
+      const vehicle = vehicleRepository.vehicles.find(
+        (stored) => stored.shopId === shopId && stored.id === input.vehicleId
+      );
+      const customer = customerRepository.customers.find(
+        (stored) => stored.shopId === shopId && stored.id === input.customerId
+      );
+      if (!vehicle || !customer) {
+        throw new Error('Test data: the order needs a vehicle and customer of the same shop');
+      }
+      return {
+        vehicle: { id: vehicle.id, make: vehicle.make, model: vehicle.model, plate: vehicle.plate },
+        customer: { id: customer.id, name: customer.name, phone: customer.phone },
+      };
     }
-    return {
-      vehicle: { id: vehicle.id, make: vehicle.make, model: vehicle.model, plate: vehicle.plate },
-      customer: { id: customer.id, name: customer.name, phone: customer.phone },
-    };
-  });
+  );
 
   const photoRepository = new ServiceOrderPhotoInMemoryRepository();
   const photoStorage = new InMemoryPhotoStorage();
@@ -276,6 +281,11 @@ export function createInMemoryServices({
     intakes: serviceOrderIntakeService,
   });
 
+  const repairJobService = new RepairJobService(repairJobRepository, {
+    vehicles: vehicleRepository,
+    orders: serviceOrderService,
+  });
+
   return {
     dashboardService: new DashboardService(
       new DashboardListRepository(
@@ -316,10 +326,7 @@ export function createInMemoryServices({
     serviceOrderPhotoService,
     serviceOrderIntakeService,
     customerNotificationService,
-    repairJobService: new RepairJobService(repairJobRepository, {
-      vehicles: vehicleRepository,
-      orders: serviceOrderService,
-    }),
+    repairJobService,
     repairTemplateService: new RepairTemplateService(repairTemplateRepository),
     maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
       serviceTypes: serviceTypeRepository,
@@ -330,6 +337,8 @@ export function createInMemoryServices({
       orders: serviceOrderRepository,
       shops: shopRepository,
       maintenance: maintenanceDueService,
+      intakes: serviceOrderIntakeRepository,
+      repairs: repairJobService,
       now,
     }),
     vehicleStickerService: new VehicleStickerService({

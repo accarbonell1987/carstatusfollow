@@ -20,6 +20,17 @@ export class ServiceOrderIntakePrismaRepository implements ServiceOrderIntakeRep
     return row ? toIntake(row) : null;
   }
 
+  async findForOrders(
+    shopId: string,
+    serviceOrderIds: readonly string[]
+  ): Promise<Map<string, ServiceOrderIntake>> {
+    const rows = await this.database.serviceOrderIntake.findMany({
+      where: { shopId, serviceOrderId: { in: [...serviceOrderIds] } },
+      include: intakeInclude,
+    });
+    return new Map(rows.map((row) => [row.serviceOrderId, toIntake(row)]));
+  }
+
   async save(
     shopId: string,
     serviceOrderId: string,

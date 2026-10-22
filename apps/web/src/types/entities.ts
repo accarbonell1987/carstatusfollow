@@ -764,3 +764,48 @@ export interface AppointmentRequest {
   preferredDate: string;
   preferredSlot: AppointmentSlot;
 }
+
+/** An order in a vehicle's timeline, with how the vehicle came in. */
+export interface TimelineOrder extends ServiceOrder {
+  intake: ServiceOrderIntake | null;
+}
+
+/** A part the vehicle used over its finished visits, added up. */
+export interface SupplyUse {
+  partId: string | null;
+  description: string;
+  quantity: number;
+  orderCount: number;
+  spent: number;
+  lastUsedAt: string;
+}
+
+/** Mirrors `/vehicles/:id/timeline`. */
+export interface VehicleTimeline {
+  /** Newest first, cancelled ones left out. */
+  orders: TimelineOrder[];
+  /** Null when the plan has no repairs. */
+  repairs: RepairJob[] | null;
+  /** Null when the plan has no maintenance reminders. */
+  upcoming: MaintenanceDue[] | null;
+  totals: {
+    visitCount: number;
+    spent: number;
+    labor: number;
+    parts: number;
+    firstVisitAt: string | null;
+    lastVisitAt: string | null;
+  };
+  supplies: SupplyUse[];
+}
+
+/** The vehicle list filters on top of page and search; bounds are inclusive. */
+export interface VehicleFilters {
+  type?: VehicleType | undefined;
+  yearMin?: number | undefined;
+  yearMax?: number | undefined;
+  odometerMin?: number | undefined;
+  odometerMax?: number | undefined;
+  /** ISO instant: only vehicles with an order opened since then. */
+  visitedSince?: string | undefined;
+}

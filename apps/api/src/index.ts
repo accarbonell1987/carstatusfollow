@@ -99,8 +99,9 @@ const vehicleRepository = new VehiclePrismaRepository(prisma);
 const serviceTypeRepository = new ServiceTypePrismaRepository(prisma);
 const partRepository = new PartPrismaRepository(prisma);
 const serviceOrderRepository = new ServiceOrderPrismaRepository(prisma);
+const serviceOrderIntakeRepository = new ServiceOrderIntakePrismaRepository(prisma);
 const serviceOrderIntakeService = new ServiceOrderIntakeService(
-  new ServiceOrderIntakePrismaRepository(prisma),
+  serviceOrderIntakeRepository,
   serviceOrderRepository
 );
 const shopRepository = new ShopPrismaRepository(prisma, logoUrl);
@@ -216,6 +217,11 @@ const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
   intakes: serviceOrderIntakeService,
 });
 
+const repairJobService = new RepairJobService(repairJobRepository, {
+  vehicles: vehicleRepository,
+  orders: serviceOrderService,
+});
+
 const app = createApp({
   authService,
   dashboardService: new DashboardService(
@@ -247,10 +253,7 @@ const app = createApp({
   serviceOrderPhotoService,
   serviceOrderIntakeService,
   customerNotificationService,
-  repairJobService: new RepairJobService(repairJobRepository, {
-    vehicles: vehicleRepository,
-    orders: serviceOrderService,
-  }),
+  repairJobService,
   repairTemplateService: new RepairTemplateService(new RepairTemplatePrismaRepository(prisma)),
   maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
     serviceTypes: serviceTypeRepository,
@@ -261,6 +264,8 @@ const app = createApp({
     orders: serviceOrderRepository,
     shops: shopRepository,
     maintenance: maintenanceDueService,
+    intakes: serviceOrderIntakeRepository,
+    repairs: repairJobService,
   }),
   vehicleStickerService: new VehicleStickerService({
     vehicles: vehicleRepository,

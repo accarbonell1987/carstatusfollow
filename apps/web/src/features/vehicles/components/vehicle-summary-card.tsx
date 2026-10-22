@@ -10,7 +10,7 @@ const numberFormat = new Intl.NumberFormat('es-AR');
 
 interface VehicleSummaryCardProps {
   vehicle: Vehicle;
-  /** Where its service orders are listed. */
+  /** Its timeline: visits, reception records, repairs and parts used. */
   historyHref: string;
 }
 
@@ -45,7 +45,7 @@ export function VehicleSummaryCard({ vehicle, historyHref }: VehicleSummaryCardP
         <Button variant="outline" size="sm" asChild>
           <Link href={historyHref}>
             <HistoryIcon />
-            Ver órdenes
+            Ver historial
           </Link>
         </Button>
       </CardHeader>

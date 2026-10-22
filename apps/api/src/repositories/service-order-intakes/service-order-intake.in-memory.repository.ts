@@ -13,6 +13,20 @@ export class ServiceOrderIntakeInMemoryRepository implements ServiceOrderIntakeR
     return Promise.resolve(stored?.shopId === shopId ? stored.intake : null);
   }
 
+  findForOrders(
+    shopId: string,
+    serviceOrderIds: readonly string[]
+  ): Promise<Map<string, ServiceOrderIntake>> {
+    const found = new Map<string, ServiceOrderIntake>();
+    for (const id of serviceOrderIds) {
+      const stored = this.intakes.get(id);
+      if (stored?.shopId === shopId) {
+        found.set(id, stored.intake);
+      }
+    }
+    return Promise.resolve(found);
+  }
+
   save(
     shopId: string,
     serviceOrderId: string,

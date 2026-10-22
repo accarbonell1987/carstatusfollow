@@ -22,7 +22,7 @@ export const IntakeInputSchema = z
   })
   .openapi('ServiceOrderIntakeInput');
 
-const ServiceOrderIntakeSchema = z
+export const ServiceOrderIntakeSchema = z
   .object({
     fuelLevel: FuelLevelSchema.nullable(),
     priorDamage: z.string().nullable(),

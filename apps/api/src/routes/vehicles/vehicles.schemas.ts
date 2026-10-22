@@ -19,8 +19,19 @@ export const UsageUnitSchema = z.enum(['km', 'mi', 'hours']);
 
 const currentYear = new Date().getFullYear();
 
+const QueryCountSchema = z.coerce.number().int().min(0).optional();
+
 export const VehicleQuerySchema = PageQuerySchema.extend({
   customerId: z.string().optional(),
+  type: VehicleTypeSchema.optional(),
+  yearMin: QueryCountSchema,
+  yearMax: QueryCountSchema,
+  odometerMin: QueryCountSchema,
+  odometerMax: QueryCountSchema,
+  visitedSince: z.coerce
+    .date()
+    .optional()
+    .openapi({ description: 'Only vehicles with an order opened on or after this moment' }),
 });
 
 export const VehicleSchema = z
