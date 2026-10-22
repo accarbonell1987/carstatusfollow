@@ -11,7 +11,8 @@ import { routes } from '@/shared';
 export const serviceOrdersTopic: HelpTopic = {
   slug: 'service-orders',
   title: 'Órdenes de servicio',
-  summary: 'Abrir una orden, los estados, trabajos y precios, fotos, terminar y avisar al cliente.',
+  summary:
+    'Abrir una orden, la recepción, los estados, trabajos y precios, fotos, terminar y avisar al cliente.',
   icon: ClipboardListIcon,
   sections: [
     {
@@ -30,11 +31,37 @@ export const serviceOrdersTopic: HelpTopic = {
             'En **Vehículo** buscalo por patente, marca o dueño y elegilo. El cliente de la orden es el dueño actual del vehículo.',
             'Anotá el **Kilometraje al ingresar**: con ese dato se calculan los próximos services.',
             'En **Qué pide el cliente** escribí el motivo con sus palabras (por ejemplo "ruido al frenar").',
+            'Si querés, abrí **Recepción (opcional)** y anotá cómo llegó el vehículo (ver abajo). También se puede completar después, en la orden.',
             'Tocá **Abrir orden**. Se abre la pantalla de la orden, con su número.',
           ],
         },
       ],
       links: [{ href: routes.serviceOrders, label: 'Ir a Órdenes' }],
+    },
+    {
+      id: 'intake',
+      title: 'Recepción: cómo llegó el vehículo',
+      audience: 'Dueño y asesor',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'La tarjeta **Recepción** de la orden guarda lo que se revisa al recibir el vehículo. Sirve ante cualquier reclamo ("el raspón ya estaba") y queda en el historial del vehículo.',
+        },
+        {
+          kind: 'list',
+          items: [
+            '**Combustible**: tocá el nivel que marca el tablero, de **Reserva** a **Lleno**. Tocalo de nuevo para sacarlo.',
+            '**Testigos encendidos**: marcá las luces que están prendidas (Motor, Aceite, Batería, Frenos, ABS, Airbag, Temperatura, Presión de cubiertas).',
+            '**Daños que ya tenía**: golpes, raspones o roturas con los que llegó. Conviene sacarle una foto también.',
+            '**Lo que deja el cliente**: objetos que quedan adentro del vehículo.',
+            '**Otras observaciones**: cualquier otra cosa que quieras dejar anotada.',
+          ],
+        },
+        {
+          kind: 'paragraph',
+          text: 'Tocá **Guardar recepción**. Abajo del título queda quién la cargó y cuándo. Todos los campos son opcionales y se pueden corregir cuando quieras.',
+        },
+      ],
     },
     {
       id: 'statuses',

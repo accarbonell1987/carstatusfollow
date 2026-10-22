@@ -30,6 +30,13 @@ export class ServiceOrderInMemoryRepository implements ServiceOrderRepository {
 
   constructor(private readonly findParties: (shopId: string, input: NewServiceOrder) => Parties) {}
 
+  /** When the vehicle's orders were opened; the vehicle repository filters by it in tests. */
+  openedDatesFor(shopId: string, vehicleId: string): Date[] {
+    return this.orders
+      .filter((order) => order.shopId === shopId && order.vehicle.id === vehicleId)
+      .map((order) => order.openedAt);
+  }
+
   list(
     shopId: string,
     { page, pageSize, search, status, vehicleId, customerId }: PageQuery & ServiceOrderQuery

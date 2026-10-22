@@ -3,7 +3,7 @@ import type { HttpHelpers } from '@core/core/services';
 import { createPhotoMethods, type FormPoster, type PhotoMethods } from './photo.extensions';
 
 import type { PreparedPhoto } from '@/shared';
-import type { Vehicle, VehicleCreate } from '@/types/entities';
+import type { Vehicle, VehicleCreate, VehicleTimeline } from '@/types/entities';
 
 // `type`, not `interface`: ServiceExtender requires it (.atl/webapp-architecture.md §4).
 export type VehicleExtensions = PhotoMethods & {
@@ -16,6 +16,8 @@ export type VehicleExtensions = PhotoMethods & {
   setCover: (id: string, photoId: string) => Promise<void>;
   /** The cover link of each vehicle asked for that has photos, by vehicle id. */
   covers: (ids: string[]) => Promise<Record<string, string>>;
+  /** Every visit, repair and reminder, with totals and the parts used. */
+  getTimeline: (id: string) => Promise<VehicleTimeline>;
   /** The service history as a PDF to hand to the customer. */
   downloadHistory: (id: string) => Promise<Blob>;
   /** The QR sticker that takes the owner to the customer portal. */
@@ -50,6 +52,7 @@ export function createVehicleExtensions(getFile: FileGetter, postForm: FormPoste
         : http.get<Record<string, string>>(
             `/vehicle-covers?ids=${ids.map(encodeURIComponent).join(',')}`
           ),
+    getTimeline: (id) => http.get<VehicleTimeline>(`${basePath}/${id}/timeline`),
     downloadHistory: (id) => getFile(`${basePath}/${id}/history.pdf`),
     downloadSticker: (id) => getFile(`${basePath}/${id}/portal-sticker.pdf`),
     ...createPhotoMethods(http, postForm, basePath),

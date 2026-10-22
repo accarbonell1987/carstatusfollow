@@ -15,6 +15,7 @@ import { PartInMemoryRepository } from '../repositories/parts/index.js';
 import { PortalInMemoryRepository } from '../repositories/portal/index.js';
 import { RepairJobInMemoryRepository } from '../repositories/repair-jobs/index.js';
 import { RepairTemplateInMemoryRepository } from '../repositories/repair-templates/index.js';
+import { ServiceOrderIntakeInMemoryRepository } from '../repositories/service-order-intakes/index.js';
 import { ServiceOrderPhotoInMemoryRepository } from '../repositories/service-order-photos/index.js';
 import { ServiceOrderInMemoryRepository } from '../repositories/service-orders/index.js';
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
@@ -36,6 +37,7 @@ import { PortalAccessService } from '../services/portal-access.service.js';
 import { PortalService } from '../services/portal.service.js';
 import { RepairJobService } from '../services/repair-job.service.js';
 import { RepairTemplateService } from '../services/repair-template.service.js';
+import { ServiceOrderIntakeService } from '../services/service-order-intake.service.js';
 import { ServiceOrderPhotoService } from '../services/service-order-photo.service.js';
 import { ServiceOrderService } from '../services/service-order.service.js';
 import { ServiceTypeService } from '../services/service-type.service.js';
@@ -68,29 +70,34 @@ export function createInMemoryServices({
   staff?: Pick<AuthRepository, 'getProfile' | 'listOwners'> | undefined;
 } = {}) {
   const customerRepository = new CustomerInMemoryRepository();
-  const vehicleRepository = new VehicleInMemoryRepository((shopId, customerId) => {
-    const owner = customerRepository.customers.find(
-      (customer) => customer.shopId === shopId && customer.id === customerId
-    );
-    return owner ? { id: owner.id, name: owner.name, phone: owner.phone } : undefined;
-  });
+  const vehicleRepository = new VehicleInMemoryRepository(
+    (shopId, customerId) => {
+      const owner = customerRepository.customers.find(
+        (customer) => customer.shopId === shopId && customer.id === customerId
+      );
+      return owner ? { id: owner.id, name: owner.name, phone: owner.phone } : undefined;
+    },
+    (shopId, vehicleId) => serviceOrderRepository.openedDatesFor(shopId, vehicleId)
+  );
   const serviceTypeRepository = new ServiceTypeInMemoryRepository();
   const partRepository = new PartInMemoryRepository();
-  const serviceOrderRepository = new ServiceOrderInMemoryRepository((shopId, input) => {
-    const vehicle = vehicleRepository.vehicles.find(
-      (stored) => stored.shopId === shopId && stored.id === input.vehicleId
-    );
-    const customer = customerRepository.customers.find(
-      (stored) => stored.shopId === shopId && stored.id === input.customerId
-    );
-    if (!vehicle || !customer) {
-      throw new Error('Test data: the order needs a vehicle and customer of the same shop');
+  const serviceOrderRepository: ServiceOrderInMemoryRepository = new ServiceOrderInMemoryRepository(
+    (shopId, input) => {
+      const vehicle = vehicleRepository.vehicles.find(
+        (stored) => stored.shopId === shopId && stored.id === input.vehicleId
+      );
+      const customer = customerRepository.customers.find(
+        (stored) => stored.shopId === shopId && stored.id === input.customerId
+      );
+      if (!vehicle || !customer) {
+        throw new Error('Test data: the order needs a vehicle and customer of the same shop');
+      }
+      return {
+        vehicle: { id: vehicle.id, make: vehicle.make, model: vehicle.model, plate: vehicle.plate },
+        customer: { id: customer.id, name: customer.name, phone: customer.phone },
+      };
     }
-    return {
-      vehicle: { id: vehicle.id, make: vehicle.make, model: vehicle.model, plate: vehicle.plate },
-      customer: { id: customer.id, name: customer.name, phone: customer.phone },
-    };
-  });
+  );
 
   const photoRepository = new ServiceOrderPhotoInMemoryRepository();
   const photoStorage = new InMemoryPhotoStorage();
@@ -258,6 +265,12 @@ export function createInMemoryServices({
 
   const vehicleCatalogRepository = new VehicleCatalogInMemoryRepository();
 
+  const serviceOrderIntakeRepository = new ServiceOrderIntakeInMemoryRepository();
+  const serviceOrderIntakeService = new ServiceOrderIntakeService(
+    serviceOrderIntakeRepository,
+    serviceOrderRepository
+  );
+
   const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
     vehicles: vehicleRepository,
     serviceTypes: serviceTypeRepository,
@@ -265,6 +278,12 @@ export function createInMemoryServices({
     photos: serviceOrderPhotoService,
     maintenance: maintenanceDueService,
     notifications: customerNotificationService,
+    intakes: serviceOrderIntakeService,
+  });
+
+  const repairJobService = new RepairJobService(repairJobRepository, {
+    vehicles: vehicleRepository,
+    orders: serviceOrderService,
   });
 
   return {
@@ -305,11 +324,9 @@ export function createInMemoryServices({
     ),
     serviceOrderService,
     serviceOrderPhotoService,
+    serviceOrderIntakeService,
     customerNotificationService,
-    repairJobService: new RepairJobService(repairJobRepository, {
-      vehicles: vehicleRepository,
-      orders: serviceOrderService,
-    }),
+    repairJobService,
     repairTemplateService: new RepairTemplateService(repairTemplateRepository),
     maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
       serviceTypes: serviceTypeRepository,
@@ -320,6 +337,8 @@ export function createInMemoryServices({
       orders: serviceOrderRepository,
       shops: shopRepository,
       maintenance: maintenanceDueService,
+      intakes: serviceOrderIntakeRepository,
+      repairs: repairJobService,
       now,
     }),
     vehicleStickerService: new VehicleStickerService({
@@ -364,6 +383,7 @@ export function createInMemoryServices({
       appointmentRepository,
       serviceOrderRepository,
       customerNoticeRepository,
+      serviceOrderIntakeRepository,
       usageRepository,
       feedbackRepository,
       mailer,

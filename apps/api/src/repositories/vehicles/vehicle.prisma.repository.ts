@@ -19,11 +19,34 @@ export class VehiclePrismaRepository implements VehicleRepository {
 
   async list(
     shopId: string,
-    { page, pageSize, search, customerId }: PageQuery & VehicleQuery
+    {
+      page,
+      pageSize,
+      search,
+      customerId,
+      type,
+      yearMin,
+      yearMax,
+      odometerMin,
+      odometerMax,
+      visitedSince,
+    }: PageQuery & VehicleQuery
   ): Promise<Page<Vehicle>> {
     const where: Prisma.VehicleWhereInput = { shopId };
     if (customerId) {
       where.customerId = customerId;
+    }
+    if (type) {
+      where.type = type;
+    }
+    if (yearMin !== undefined || yearMax !== undefined) {
+      where.year = rangeOf(yearMin, yearMax);
+    }
+    if (odometerMin !== undefined || odometerMax !== undefined) {
+      where.currentOdometer = rangeOf(odometerMin, odometerMax);
+    }
+    if (visitedSince) {
+      where.serviceOrders = { some: { openedAt: { gte: visitedSince } } };
     }
     if (search) {
       const contains = { contains: search, mode: 'insensitive' as const };
@@ -142,4 +165,9 @@ export class VehiclePrismaRepository implements VehicleRepository {
 
 function toVehicle({ shopId: _shopId, ...row }: VehicleRow): Vehicle {
   return row;
+}
+
+/** An inclusive range; a missing bound leaves that side open. */
+function rangeOf(min: number | undefined, max: number | undefined): { gte?: number; lte?: number } {
+  return { ...(min === undefined ? {} : { gte: min }), ...(max === undefined ? {} : { lte: max }) };
 }

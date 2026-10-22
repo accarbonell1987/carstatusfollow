@@ -203,12 +203,15 @@ export function createServiceOrderRoutes(
 
   routes.openapi(openOrder, async (c) => {
     const body = c.req.valid('json');
-    const order = await orderService.open(c.get('auth').shopId, {
+    const { shopId, userId } = c.get('auth');
+    const order = await orderService.open(shopId, {
       vehicleId: body.vehicleId,
       notifyCustomer: body.notifyCustomer,
       odometerIn: body.odometerIn ?? null,
       complaint: body.complaint ?? null,
       notes: body.notes ?? null,
+      intake: body.intake,
+      openedById: userId,
     });
     return c.json({ success: true as const, data: toServiceOrderDto(order) }, 201);
   });

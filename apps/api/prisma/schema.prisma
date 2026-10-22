@@ -61,6 +61,7 @@ model Shop {
   serviceOrders            ServiceOrder[]
   photos                   ServiceOrderPhoto[]
   orderNotices             ServiceOrderNotice[]
+  orderIntakes             ServiceOrderIntake[]
   vehiclePhotos            VehiclePhoto[]
   maintenanceRules         MaintenanceRule[]
   maintenanceDues          MaintenanceDue[]
@@ -93,6 +94,7 @@ model User {
   photos        ServiceOrderPhoto[]
   vehiclePhotos VehiclePhoto[]
   orderNotices  ServiceOrderNotice[]
+  orderIntakes  ServiceOrderIntake[]
 
   @@index([email])
   @@map("users")
@@ -297,6 +299,7 @@ model ServiceOrder {
   items          ServiceOrderItem[]
   photos         ServiceOrderPhoto[]
   notices        ServiceOrderNotice[]
+  intake         ServiceOrderIntake?
   repairStage    RepairStage?
 
   @@unique([shopId, number])
@@ -348,6 +351,47 @@ model ServiceOrderNotice {
 
   @@index([serviceOrderId, createdAt])
   @@map("service_order_notices")
+}
+
+enum FuelLevel {
+  empty
+  quarter
+  half
+  three_quarters
+  full
+}
+
+enum IntakeSource {
+  manual
+  ai
+}
+
+/// What the shop wrote down when the vehicle came in: one per order. The odometer and what the
+/// customer asked for stay on the order.
+model ServiceOrderIntake {
+  id             String       @id @default(cuid())
+  shopId         String       @map("shop_id")
+  serviceOrderId String       @unique @map("service_order_id")
+  fuelLevel      FuelLevel?   @map("fuel_level")
+  // Dents and scratches the vehicle already had.
+  priorDamage    String?      @map("prior_damage")
+  // What the customer left inside.
+  belongings     String?
+  // Dashboard lights that were on, by key (domain/service-order-intake.ts).
+  warningLights  String[]     @default([]) @map("warning_lights")
+  observations   String?
+  // What the person dictated, word for word, when the agent filled it in.
+  transcript     String?
+  source         IntakeSource @default(manual)
+  updatedById    String?      @map("updated_by_id")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  shop           Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  serviceOrder   ServiceOrder @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  updatedBy      User?        @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([shopId])
+  @@map("service_order_intakes")
 }
 
 /// A picture attached to an order: how the vehicle came in, a broken part, the finished job.

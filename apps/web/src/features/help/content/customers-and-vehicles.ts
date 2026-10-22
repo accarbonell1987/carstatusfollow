@@ -90,15 +90,36 @@ export const customersAndVehiclesTopic: HelpTopic = {
     {
       id: 'history',
       title: 'Historial de un vehículo',
+      audience: 'Dueño y asesor',
       blocks: [
+        {
+          kind: 'paragraph',
+          text: 'En **Historial** (menú **Clientes**) buscás un vehículo y ves todo lo que se le hizo en el taller.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Escribí la patente, el VIN, la marca, el modelo o el nombre del dueño.',
+            'Si hace falta, achicá la lista con **Tipo**, **Año** (desde y hasta), **Kilometraje** (desde y hasta) y **Última visita** (último mes, últimos 3 meses o último año). **Limpiar filtros** los saca todos.',
+            'Tocá el vehículo para abrir su historial.',
+          ],
+        },
         {
           kind: 'list',
           items: [
-            'En **Vehículos**, el ícono de documento de cada fila (en el celular, **Descargar historial** en el menú **…** de la tarjeta) descarga el **historial en PDF**, con los datos del taller, para mandárselo al cliente o imprimirlo.',
-            'Si buscás el vehículo con **Ctrl+K** y lo elegís, ves todas sus órdenes en pantalla, con un botón para bajar el mismo PDF.',
+            '**Resumen**: visitas terminadas, total gastado, cuánto fue mano de obra y cuánto repuestos, y la primera y la última visita.',
+            '**Próximos services**, si el plan incluye mantenimiento.',
+            '**Repuestos e insumos**: lo que se le puso en las órdenes terminadas, sumado (por ejemplo "Aceite 5W30: 16 en 4 órdenes"). Los repuestos del catálogo se juntan aunque se hayan escrito distinto.',
+            '**Línea de tiempo**: cada orden con lo que pidió el cliente, el diagnóstico, la recepción (combustible, testigos, daños previos) y los ítems con su total; y cada reparación con su avance. Arriba elegís **Todo**, **Órdenes** o **Reparaciones**, y desde cuándo: **Siempre**, **Último año** o **Últimos 2 años**.',
+            'Las órdenes canceladas no aparecen. Las que están en curso aparecen, pero no suman en el resumen ni en los repuestos.',
           ],
         },
+        {
+          kind: 'tip',
+          text: '**Descargar PDF** baja el historial para mandárselo al cliente o imprimirlo, con los datos del taller, la recepción de cada orden y los repuestos usados. También lo bajás desde **Vehículos** con el ícono de documento de cada fila (en el celular, **Descargar historial** en el menú **…**). El botón **Ver historial** de la ficha del vehículo y la búsqueda con **Ctrl+K** abren esta misma pantalla.',
+        },
       ],
+      links: [{ href: routes.history, label: 'Ir a Historial' }],
     },
     {
       id: 'qr-sticker',

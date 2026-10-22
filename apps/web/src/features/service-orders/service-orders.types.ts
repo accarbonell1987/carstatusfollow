@@ -1,4 +1,11 @@
-import { formatMoney, parseMoneyInput, parseOdometer } from '@/shared';
+import {
+  formatMoney,
+  isIntakeFormEmpty,
+  parseMoneyInput,
+  parseOdometer,
+  toIntakeInput,
+  type IntakeFormData,
+} from '@/shared';
 import type { SearchOption } from '@/shared/components';
 import type {
   ServiceOrder,
@@ -26,6 +33,7 @@ export interface OpenOrderFormData {
   vehicle: SearchOption | null;
   odometerIn: string;
   complaint: string;
+  intake: IntakeFormData;
 }
 
 export function isOpenOrderFormComplete(form: OpenOrderFormData): boolean {
@@ -38,6 +46,7 @@ export function toServiceOrderCreate(form: OpenOrderFormData): ServiceOrderCreat
     odometerIn: parseOdometer(form.odometerIn) ?? null,
     complaint: form.complaint || null,
     notes: null,
+    ...(isIntakeFormEmpty(form.intake) ? {} : { intake: toIntakeInput(form.intake) }),
   };
 }
 

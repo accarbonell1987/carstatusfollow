@@ -61,3 +61,4 @@ export { VehicleThumbnail } from './vehicle-thumbnail';
 export { Scene } from './scene';
 
 export { FeedbackDialog } from './feedback-dialog';
+export { IntakeFields } from './intake-fields';

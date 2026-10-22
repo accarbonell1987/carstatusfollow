@@ -8,6 +8,7 @@ import { useState } from 'react';
 
 import {
   ItemFormDialog,
+  OrderIntakeCard,
   OrderItemsCard,
   OrderNotesCard,
   OrderNoticesCard,
@@ -18,6 +19,7 @@ import {
   useItemDialog,
   useNewCatalogEntry,
   useOrderDetailsForm,
+  useOrderIntake,
   useOrderNotices,
   useOrderPhotos,
   useServiceOrder,
@@ -66,6 +68,7 @@ export function ServiceOrderPage() {
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
   const stageLink = useOrderRepairStage(id);
   const notices = useOrderNotices(id);
+  const intake = useOrderIntake(id);
 
   const backLink = (
     <Button variant="ghost" size="sm" asChild className="self-start">
@@ -163,6 +166,18 @@ export function ServiceOrderPage() {
         }}
         onOpen={setViewedPhoto}
       />
+      {intake.form ? (
+        <OrderIntakeCard
+          intake={intake.intake}
+          form={intake.form}
+          isDirty={intake.isDirty}
+          isSaving={intake.isSaving}
+          onChange={canWriteRecords ? intake.setForm : undefined}
+          onSave={() => {
+            void intake.save();
+          }}
+        />
+      ) : null}
       {hasPortal ? (
         <OrderNoticesCard
           notices={notices.notices}

@@ -27,6 +27,7 @@ import { PartPrismaRepository } from './repositories/parts/index.js';
 import { PortalPrismaRepository } from './repositories/portal/index.js';
 import { RepairJobPrismaRepository } from './repositories/repair-jobs/index.js';
 import { RepairTemplatePrismaRepository } from './repositories/repair-templates/index.js';
+import { ServiceOrderIntakePrismaRepository } from './repositories/service-order-intakes/index.js';
 import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-photos/index.js';
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
@@ -50,6 +51,7 @@ import { PortalAccessService } from './services/portal-access.service.js';
 import { PortalService } from './services/portal.service.js';
 import { RepairJobService } from './services/repair-job.service.js';
 import { RepairTemplateService } from './services/repair-template.service.js';
+import { ServiceOrderIntakeService } from './services/service-order-intake.service.js';
 import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
@@ -97,6 +99,11 @@ const vehicleRepository = new VehiclePrismaRepository(prisma);
 const serviceTypeRepository = new ServiceTypePrismaRepository(prisma);
 const partRepository = new PartPrismaRepository(prisma);
 const serviceOrderRepository = new ServiceOrderPrismaRepository(prisma);
+const serviceOrderIntakeRepository = new ServiceOrderIntakePrismaRepository(prisma);
+const serviceOrderIntakeService = new ServiceOrderIntakeService(
+  serviceOrderIntakeRepository,
+  serviceOrderRepository
+);
 const shopRepository = new ShopPrismaRepository(prisma, logoUrl);
 
 function createPhotoStorage(): PhotoStorage {
@@ -207,6 +214,12 @@ const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
   photos: serviceOrderPhotoService,
   maintenance: maintenanceDueService,
   notifications: customerNotificationService,
+  intakes: serviceOrderIntakeService,
+});
+
+const repairJobService = new RepairJobService(repairJobRepository, {
+  vehicles: vehicleRepository,
+  orders: serviceOrderService,
 });
 
 const app = createApp({
@@ -238,11 +251,9 @@ const app = createApp({
   usageService,
   serviceOrderService,
   serviceOrderPhotoService,
+  serviceOrderIntakeService,
   customerNotificationService,
-  repairJobService: new RepairJobService(repairJobRepository, {
-    vehicles: vehicleRepository,
-    orders: serviceOrderService,
-  }),
+  repairJobService,
   repairTemplateService: new RepairTemplateService(new RepairTemplatePrismaRepository(prisma)),
   maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
     serviceTypes: serviceTypeRepository,
@@ -253,6 +264,8 @@ const app = createApp({
     orders: serviceOrderRepository,
     shops: shopRepository,
     maintenance: maintenanceDueService,
+    intakes: serviceOrderIntakeRepository,
+    repairs: repairJobService,
   }),
   vehicleStickerService: new VehicleStickerService({
     vehicles: vehicleRepository,

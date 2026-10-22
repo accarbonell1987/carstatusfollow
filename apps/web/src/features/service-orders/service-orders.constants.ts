@@ -1,15 +1,10 @@
 import type { ServiceOrderItemKind, ServiceOrderStatus } from './service-orders.types';
 
+import { orderStatusLabels } from '@/shared';
+
 export const PAGE_SIZE = 20;
 
-export const statusLabels: Record<ServiceOrderStatus, string> = {
-  received: 'Recibida',
-  in_progress: 'En trabajo',
-  waiting_parts: 'Esperando repuestos',
-  finished: 'Terminada',
-  delivered: 'Entregada',
-  cancelled: 'Cancelada',
-};
+export const statusLabels = orderStatusLabels;
 
 /** Statuses in the order work goes through them, for filters and the board. */
 export const statusOrder: ServiceOrderStatus[] = [
