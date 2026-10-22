@@ -66,6 +66,10 @@ const ConfigSchema = z.object({
   // Who reads the comments staff and customers send about CarStatus. Unset: they are only
   // stored, and read in Corehub's backoffice.
   FEEDBACK_EMAIL: optional(z.string().email()),
+  // Seals the Claude key each shop loads for its reception assistant (lib/secret-box.ts).
+  // Unset: the API runs and the assistant cannot be configured. Changing it means every
+  // shop loads its key again, so it is set once per environment and kept.
+  AI_KEYS_SECRET: optional(z.string().min(32)),
   // Lets Corehub's SuperAdmin empty a pilot shop of what it recorded. Off unless a deploy
   // says so: it is meant for the development VPS, not for shops that pay.
   SHOP_RESET_ENABLED: z

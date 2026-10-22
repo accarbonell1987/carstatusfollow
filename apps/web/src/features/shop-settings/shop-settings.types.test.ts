@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { withCurrent } from './shop-settings.constants';
-import { isValidEmail, parseLocation, toShopFormData, toShopSettings } from './shop-settings.types';
+import {
+  isAssistantFormDirty,
+  isValidEmail,
+  parseLocation,
+  toAssistantFormData,
+  toAssistantUpdate,
+  toShopFormData,
+  toShopSettings,
+} from './shop-settings.types';
 
 const formData = {
   name: 'CBEN Service',
@@ -69,5 +77,33 @@ describe('shop settings form', () => {
 
     expect(withCurrent(options, 'ARS')).toEqual(options);
     expect(withCurrent(options, 'GBP')).toEqual([...options, { value: 'GBP', label: 'GBP' }]);
+  });
+});
+
+describe('assistant form', () => {
+  const saved = {
+    isConfigured: true,
+    keyHint: 'AbCd',
+    instructions: 'Revisar frenos en cada service.',
+    vocabulary: null,
+    updatedAt: '2026-10-22T12:00:00.000Z',
+  };
+
+  it('never shows the saved key and keeps it when the field stays blank', () => {
+    const form = toAssistantFormData(saved);
+
+    expect(form.apiKey).toBe('');
+    expect(isAssistantFormDirty(form, saved)).toBe(false);
+    expect(toAssistantUpdate({ ...form, vocabulary: '  ' })).toEqual({
+      instructions: 'Revisar frenos en cada service.',
+      vocabulary: null,
+    });
+  });
+
+  it('sends a new key typed in', () => {
+    const form = { ...toAssistantFormData(saved), apiKey: ' sk-ant-new ' };
+
+    expect(isAssistantFormDirty(form, saved)).toBe(true);
+    expect(toAssistantUpdate(form)).toMatchObject({ apiKey: 'sk-ant-new' });
   });
 });

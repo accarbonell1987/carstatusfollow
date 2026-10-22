@@ -84,7 +84,8 @@ const openOrder = createRoute({
     201: orderResponse('Opened'),
     400: errorResponse('Validation error'),
     403: errorResponse('Role not allowed'),
-    404: errorResponse('Vehicle not found'),
+    404: errorResponse('Vehicle or draft not found'),
+    409: errorResponse('The draft already opened an order'),
   },
 });
 
@@ -211,6 +212,7 @@ export function createServiceOrderRoutes(
       complaint: body.complaint ?? null,
       notes: body.notes ?? null,
       intake: body.intake,
+      intakeDraftId: body.intakeDraftId,
       openedById: userId,
     });
     return c.json({ success: true as const, data: toServiceOrderDto(order) }, 201);

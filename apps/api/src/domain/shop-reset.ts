@@ -2,6 +2,7 @@
  * Emptying a shop of what it recorded, for pilot shops that tried CarStatus with made-up data
  * and start for real afterwards. What it configured stays: services, parts, maintenance
  * plans, repair templates, its profile and logo, and its people (they come from the IAM).
+ * The reception assistant's drafts go with the orders; its settings stay.
  * Comments about CarStatus stay too: they are about the product, not the shop's work.
  */
 

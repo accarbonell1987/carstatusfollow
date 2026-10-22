@@ -33,6 +33,36 @@ export const faqTopic: HelpTopic = {
       ],
     },
     {
+      id: 'assistant-not-working',
+      title: 'El asistente de recepción no arma la orden',
+      blocks: [
+        {
+          kind: 'terms',
+          items: [
+            {
+              term: 'El asistente todavía no tiene la clave de Claude',
+              description:
+                'El dueño tiene que cargarla en **Taller** → **Asistente de recepción**.',
+            },
+            {
+              term: 'Claude no aceptó la clave del taller',
+              description:
+                'La clave está mal copiada, se borró en console.anthropic.com o la cuenta se quedó sin saldo. El dueño la revisa y la vuelve a cargar.',
+            },
+            {
+              term: 'Claude no respondió',
+              description: 'Fue un problema momentáneo. Probá de nuevo en un rato.',
+            },
+            {
+              term: 'El asistente no pudo armar la recepción',
+              description:
+                'Contalo con otras palabras o sumá una foto del tablero o la patente. Mientras tanto, abrí la orden con **Nueva orden**.',
+            },
+          ],
+        },
+      ],
+    },
+    {
       id: 'missing-sections',
       title: 'No veo Turnos, Mantenimiento o Reparaciones',
       blocks: [

@@ -73,6 +73,8 @@ model Shop {
   activityDays             ActivityDay[]
   usageEvents              UsageEvent[]
   feedback                 Feedback[]
+  aiSettings               ShopAiSettings?
+  intakeDrafts             IntakeDraft[]
 
   @@map("shops")
 }
@@ -95,6 +97,7 @@ model User {
   vehiclePhotos VehiclePhoto[]
   orderNotices  ServiceOrderNotice[]
   orderIntakes  ServiceOrderIntake[]
+  intakeDrafts  IntakeDraft[]
 
   @@index([email])
   @@map("users")
@@ -300,6 +303,7 @@ model ServiceOrder {
   photos         ServiceOrderPhoto[]
   notices        ServiceOrderNotice[]
   intake         ServiceOrderIntake?
+  intakeDraft    IntakeDraft?
   repairStage    RepairStage?
 
   @@unique([shopId, number])
@@ -392,6 +396,51 @@ model ServiceOrderIntake {
 
   @@index([shopId])
   @@map("service_order_intakes")
+}
+
+// The shop's reception assistant: its own Claude key (each shop pays for its use) and what
+// the owner tells it about how the shop works. One row per shop, created on first save.
+model ShopAiSettings {
+  id              String   @id @default(cuid())
+  shopId          String   @unique @map("shop_id")
+  // AES-256-GCM with AI_KEYS_SECRET (lib/secret-box.ts); never stored or returned in clear.
+  encryptedApiKey String?  @map("encrypted_api_key")
+  // The key's last characters, so the owner can tell which one is loaded.
+  apiKeyHint      String?  @map("api_key_hint")
+  instructions    String?
+  vocabulary      String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  shop            Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@map("shop_ai_settings")
+}
+
+// What the assistant proposed for one reception, kept with the order the person opened from
+// it: comparing both says how well it works and feeds the shop's examples later.
+model IntakeDraft {
+  id              String        @id @default(cuid())
+  shopId          String        @map("shop_id")
+  createdById     String?       @map("created_by_id")
+  // What the person wrote or dictated, word for word.
+  text            String
+  photoCount      Int           @default(0) @map("photo_count")
+  // The proposal as the web got it (domain/intake-draft.ts).
+  proposal        Json
+  model           String
+  inputTokens     Int           @default(0) @map("input_tokens")
+  outputTokens    Int           @default(0) @map("output_tokens")
+  cacheReadTokens Int           @default(0) @map("cache_read_tokens")
+  // Set when the person opens an order from it; a draft is used once.
+  serviceOrderId  String?       @unique @map("service_order_id")
+  usedAt          DateTime?     @map("used_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  shop            Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  createdBy       User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  serviceOrder    ServiceOrder? @relation(fields: [serviceOrderId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, createdAt])
+  @@map("intake_drafts")
 }
 
 /// A picture attached to an order: how the vehicle came in, a broken part, the finished job.

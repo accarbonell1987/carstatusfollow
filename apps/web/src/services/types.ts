@@ -7,6 +7,7 @@ import type { CrudService } from '@core/core/services';
 
 import type {
   AppointmentExtensions,
+  AssistantExtensions,
   CatalogExtensions,
   CustomerExtensions,
   CustomerNoticeExtensions,
@@ -24,6 +25,7 @@ import type {
 
 import type {
   Appointment,
+  AssistantResource,
   CatalogResource,
   Customer,
   CustomerCreate,
@@ -94,4 +96,6 @@ export interface DomainServices {
   appointments: CrudService<Appointment, never, never> & AppointmentExtensions;
   /** How the shop emails customers about their orders; the owner changes it. */
   customerNotices: CrudService<CustomerNoticeResource, never, never> & CustomerNoticeExtensions;
+  /** The shop's reception assistant, with the shop's own Claude key. */
+  assistant: CrudService<AssistantResource, never, never> & AssistantExtensions;
 }

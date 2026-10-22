@@ -17,10 +17,12 @@ import {
   InvalidStatusChangeError,
   NotFoundError,
   OrderLockedError,
+  IntakeDraftUsedError,
   OrderNotDeletableError,
   ValidationError,
 } from '../errors.js';
 import { blankToNull } from '../lib/text.js';
+import type { IntakeDraftRepository } from '../repositories/intake-drafts/index.js';
 import type { PartRepository } from '../repositories/parts/index.js';
 import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
 import type { ServiceTypeRepository } from '../repositories/service-types/index.js';
@@ -42,6 +44,8 @@ export interface OpenServiceOrder {
   intake?: IntakeInput | undefined;
   /** Who opened it; the reception record is signed with it. */
   openedById?: string | null | undefined;
+  /** The assistant's draft it opens from: the order is linked to it and keeps its text. */
+  intakeDraftId?: string | undefined;
 }
 
 /** An item as people add it: catalog references fill in what they leave out. */
@@ -69,6 +73,7 @@ interface ServiceOrderDependencies {
   /** Status changes are emailed to the customer, as the shop and the order say. */
   notifications: Pick<CustomerNotificationService, 'orderStatusChanged' | 'settings'>;
   intakes: Pick<ServiceOrderIntakeService, 'saveForOrder'>;
+  drafts: Pick<IntakeDraftRepository, 'findById' | 'markUsed'>;
 }
 
 export class ServiceOrderService {
@@ -95,6 +100,7 @@ export class ServiceOrderService {
     if (!vehicle) {
       throw new NotFoundError('Vehicle', input.vehicleId);
     }
+    const draft = input.intakeDraftId ? await this.unusedDraft(shopId, input.intakeDraftId) : null;
     const notifyCustomer =
       input.notifyCustomer ??
       (await this.dependencies.notifications.settings(shopId)).isOnByDefault;
@@ -106,17 +112,33 @@ export class ServiceOrderService {
       complaint: blankToNull(input.complaint),
       notes: blankToNull(input.notes),
     });
-    if (input.intake) {
+    if (draft && !(await this.dependencies.drafts.markUsed(shopId, draft.id, order.id))) {
+      // Someone opened another order from it in the meantime; this one stays, unlinked.
+      console.warn(`Intake draft ${draft.id} was already used; order ${order.id} is not linked`);
+    }
+    if (input.intake || draft) {
       await this.dependencies.intakes.saveForOrder(
         shopId,
         order.id,
-        input.intake,
-        input.openedById ?? null
+        input.intake ?? {},
+        input.openedById ?? null,
+        draft?.text
       );
     }
     await this.recordOdometer(shopId, vehicle.id, input.odometerIn);
     await this.notifyCustomer(shopId, order);
     return order;
+  }
+
+  private async unusedDraft(shopId: string, id: string) {
+    const draft = await this.dependencies.drafts.findById(shopId, id);
+    if (!draft) {
+      throw new NotFoundError('IntakeDraft', id);
+    }
+    if (draft.serviceOrderId !== null) {
+      throw new IntakeDraftUsedError();
+    }
+    return draft;
   }
 
   /** Notes and diagnosis can be written at any time; tax changes the total, so it locks. */

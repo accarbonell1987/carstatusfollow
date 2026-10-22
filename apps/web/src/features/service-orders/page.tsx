@@ -1,16 +1,18 @@
 'use client';
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
-import { ClipboardListIcon } from 'lucide-react';
+import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
+import { ClipboardListIcon, SparklesIcon } from 'lucide-react';
 import { Suspense, useState } from 'react';
 
 import {
+  IntakeAssistantDialog,
   OpenOrderDialog,
+  OrderDraftReview,
   OrderHistoryBanner,
   OrdersViewSwitch,
   ServiceOrdersTable,
 } from './components';
-import { useServiceOrders } from './hooks';
+import { useIntakeAssistant, useServiceOrders } from './hooks';
 import { ALL_STATUSES, statusLabels, statusOrder } from './service-orders.constants';
 import type { ServiceOrderStatus } from './service-orders.types';
 
@@ -41,13 +43,18 @@ export function ServiceOrdersPage() {
 function ServiceOrdersList() {
   const { state, loadError, actions, save, isSaving, status, changeStatusFilter, party } =
     useServiceOrders();
-  const { canWriteRecords } = usePermissions();
+  const { canWriteRecords, canConfigureShop } = usePermissions();
   const history = useHistoryDownload();
   const { profile } = useStaffSession();
   const { vehicles } = useDomainServices();
   const [isVehiclePickerOpen, setIsVehiclePickerOpen] = useState(false);
   const vehicleOptions = useSearchOptions(vehicles, toVehicleOption, isVehiclePickerOpen);
   const covers = useVehicleCovers(state.items.map((order) => order.vehicle.id));
+  const intakeAssistant = useIntakeAssistant((form) => {
+    actions.openCreate();
+    actions.setFormData(form);
+  });
+  const { draft } = state.formData;
 
   return (
     <>
@@ -58,7 +65,17 @@ function ServiceOrdersList() {
         total={state.total}
         countLabel={state.total === 1 ? 'orden' : 'órdenes'}
         createLabel="Nueva orden"
-        headerActions={<OrdersViewSwitch active="list" />}
+        headerActions={
+          <>
+            {canWriteRecords ? (
+              <Button variant="outline" onClick={intakeAssistant.open}>
+                <SparklesIcon />
+                Recepción con IA
+              </Button>
+            ) : null}
+            <OrdersViewSwitch active="list" />
+          </>
+        }
         onCreateClick={canWriteRecords ? actions.openCreate : undefined}
         error={loadError}
         onClearError={actions.clearError}
@@ -139,6 +156,18 @@ function ServiceOrdersList() {
           void save();
         }}
         onClose={actions.closeDialogs}
+        draftReview={
+          draft ? (
+            <OrderDraftReview
+              draft={draft}
+              currency={profile.shop.currency}
+              isDisabled={isSaving}
+              onChange={(next) => {
+                actions.setFormData({ ...state.formData, draft: next });
+              }}
+            />
+          ) : null
+        }
         vehiclePicker={
           <SearchPicker
             id="order-vehicle"
@@ -158,6 +187,22 @@ function ServiceOrdersList() {
             }}
           />
         }
+      />
+
+      <IntakeAssistantDialog
+        open={intakeAssistant.isOpen}
+        isConfigured={intakeAssistant.isConfigured}
+        canConfigure={canConfigureShop}
+        text={intakeAssistant.text}
+        photos={intakeAssistant.photos}
+        isPreparing={intakeAssistant.isPreparing}
+        onTextChange={intakeAssistant.setText}
+        onAddPhotos={intakeAssistant.addPhotos}
+        onRemovePhoto={intakeAssistant.removePhoto}
+        onSubmit={() => {
+          void intakeAssistant.prepare();
+        }}
+        onClose={intakeAssistant.close}
       />
     </>
   );

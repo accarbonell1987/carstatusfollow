@@ -1,7 +1,9 @@
 import { serve } from '@hono/node-server';
 
 import { createApp } from './app.js';
+import { ClaudeIntakeModel } from './assistant/index.js';
 import { config } from './config.js';
+import { ASSISTANT_MODEL } from './domain/assistant.js';
 import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
 import { CARSTATUS_MANIFEST } from './domain/product-manifest.js';
 import { createShopLogoLinker } from './domain/shop.js';
@@ -13,13 +15,16 @@ import {
 } from './lib/iam-client.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { registerProduct } from './lib/product-registration.js';
+import { createSecretBox } from './lib/secret-box.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
+import { AssistantSettingsPrismaRepository } from './repositories/assistant-settings/index.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerNoticePrismaRepository } from './repositories/customer-notices/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
 import { DashboardPrismaRepository } from './repositories/dashboard/index.js';
 import { FeedbackPrismaRepository } from './repositories/feedback/index.js';
+import { IntakeDraftPrismaRepository } from './repositories/intake-drafts/index.js';
 import { MaintenanceDuePrismaRepository } from './repositories/maintenance-dues/index.js';
 import { MaintenanceRulePrismaRepository } from './repositories/maintenance-rules/index.js';
 import { MaintenanceSettingsPrismaRepository } from './repositories/maintenance-settings/index.js';
@@ -39,11 +44,13 @@ import { VehicleCatalogPrismaRepository } from './repositories/vehicle-catalog/i
 import { VehiclePhotoPrismaRepository } from './repositories/vehicle-photos/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AppointmentService } from './services/appointment.service.js';
+import { AssistantSettingsService } from './services/assistant-settings.service.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerNotificationService } from './services/customer-notification.service.js';
 import { CustomerService } from './services/customer.service.js';
 import { DashboardService } from './services/dashboard.service.js';
 import { FeedbackService } from './services/feedback.service.js';
+import { IntakeDraftService } from './services/intake-draft.service.js';
 import { MaintenanceDueService } from './services/maintenance-due.service.js';
 import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { PartService } from './services/part.service.js';
@@ -207,6 +214,7 @@ async function importCuratedVehicleCatalog(): Promise<void> {
 }
 void importCuratedVehicleCatalog();
 
+const intakeDraftRepository = new IntakeDraftPrismaRepository(prisma);
 const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
   vehicles: vehicleRepository,
   serviceTypes: serviceTypeRepository,
@@ -215,11 +223,40 @@ const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
   maintenance: maintenanceDueService,
   notifications: customerNotificationService,
   intakes: serviceOrderIntakeService,
+  drafts: intakeDraftRepository,
 });
 
+const repairTemplateRepository = new RepairTemplatePrismaRepository(prisma);
 const repairJobService = new RepairJobService(repairJobRepository, {
   vehicles: vehicleRepository,
   orders: serviceOrderService,
+});
+
+const vehicleHistoryService = new VehicleHistoryService({
+  vehicles: vehicleRepository,
+  orders: serviceOrderRepository,
+  shops: shopRepository,
+  maintenance: maintenanceDueService,
+  intakes: serviceOrderIntakeRepository,
+  repairs: repairJobService,
+});
+
+if (!config.AI_KEYS_SECRET) {
+  console.warn('The reception assistant is off: set AI_KEYS_SECRET so shops can load their key');
+}
+const assistantSettingsService = new AssistantSettingsService(
+  new AssistantSettingsPrismaRepository(prisma),
+  config.AI_KEYS_SECRET ? createSecretBox(config.AI_KEYS_SECRET) : null
+);
+const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
+  settings: assistantSettingsService,
+  model: new ClaudeIntakeModel({ model: ASSISTANT_MODEL }),
+  shops: shopRepository,
+  vehicles: vehicleRepository,
+  serviceTypes: serviceTypeRepository,
+  parts: partRepository,
+  templates: repairTemplateRepository,
+  history: vehicleHistoryService,
 });
 
 const app = createApp({
@@ -254,19 +291,12 @@ const app = createApp({
   serviceOrderIntakeService,
   customerNotificationService,
   repairJobService,
-  repairTemplateService: new RepairTemplateService(new RepairTemplatePrismaRepository(prisma)),
+  repairTemplateService: new RepairTemplateService(repairTemplateRepository),
   maintenanceRuleService: new MaintenanceRuleService(maintenanceRuleRepository, {
     serviceTypes: serviceTypeRepository,
   }),
   maintenanceDueService,
-  vehicleHistoryService: new VehicleHistoryService({
-    vehicles: vehicleRepository,
-    orders: serviceOrderRepository,
-    shops: shopRepository,
-    maintenance: maintenanceDueService,
-    intakes: serviceOrderIntakeRepository,
-    repairs: repairJobService,
-  }),
+  vehicleHistoryService,
   vehicleStickerService: new VehicleStickerService({
     vehicles: vehicleRepository,
     shops: shopRepository,
@@ -295,6 +325,8 @@ const app = createApp({
     { staff: authRepository, customers: customerRepository, storage: photoStorage, mailer },
     { recipient: config.FEEDBACK_EMAIL ?? null, appVersion: config.APP_VERSION }
   ),
+  assistantSettingsService,
+  intakeDraftService,
   shopResetService: config.SHOP_RESET_ENABLED
     ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)
     : undefined,

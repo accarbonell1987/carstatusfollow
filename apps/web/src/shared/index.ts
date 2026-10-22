@@ -75,3 +75,10 @@ export {
   type IntakeFormData,
 } from './intake';
 export { dueStatusLabels, orderStatusLabels } from './status-labels';
+export {
+  describeInferredFields,
+  describeVehicleHint,
+  inferredFieldLabels,
+  MAX_INTAKE_PHOTOS,
+  MAX_INTAKE_TEXT_LENGTH,
+} from './assistant';

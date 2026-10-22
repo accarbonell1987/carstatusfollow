@@ -25,6 +25,15 @@ const messagesByCode: Record<string, string> = {
   CUSTOMER_NOTICES_DECLINED:
     'El cliente no acepta avisos de servicio. Si te pidió que le avises, prendelo en su ficha.',
   NOTICE_NOT_AVAILABLE: 'Una orden entregada o cancelada ya no manda avisos.',
+  AI_NOT_CONFIGURED:
+    'El asistente todavía no tiene la clave de Claude. El dueño la carga en Taller → Asistente.',
+  AI_KEYS_UNAVAILABLE:
+    'Este servidor todavía no puede guardar claves del asistente. Avisanos por Comentarios.',
+  AI_KEY_REJECTED:
+    'Claude no aceptó la clave del taller. Revisá que esté bien copiada y que la cuenta tenga saldo.',
+  AI_UNAVAILABLE: 'Claude no respondió. Probá de nuevo en un momento.',
+  AI_DRAFT_FAILED: 'El asistente no pudo armar la recepción. Probá contándolo de otra forma.',
+  INTAKE_DRAFT_USED: 'Esa recepción ya abrió una orden. Para otra, armá una recepción nueva.',
   ORDER_LOCKED: 'La orden ya está terminada. Reabrila para cambiar ítems o precios.',
   ORDER_NOT_DELETABLE: 'Solo se pueden borrar órdenes recién abiertas o canceladas.',
   VEHICLE_HAS_ORDERS: 'El vehículo tiene órdenes de servicio y su historial no se puede borrar.',

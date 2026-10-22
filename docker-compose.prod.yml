@@ -94,6 +94,8 @@ services:
       MAIL_FROM: ${MAIL_FROM:-CarStatus <no-reply@carstatus.local>}
       # Who reads the comments staff and customers send about CarStatus (empty: stored only).
       FEEDBACK_EMAIL: ${FEEDBACK_EMAIL:-}
+      # Seals the Claude key each shop loads for its reception assistant (empty: it stays off).
+      AI_KEYS_SECRET: ${AI_KEYS_SECRET:-}
       # Lets Corehub's SuperAdmin empty a pilot shop. Only the development VPS sets it to true.
       SHOP_RESET_ENABLED: ${SHOP_RESET_ENABLED:-false}
       # Sign-in is the core-platform IAM's: where this API reaches it (JWKS, /auth/me,

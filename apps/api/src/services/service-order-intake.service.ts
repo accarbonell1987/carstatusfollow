@@ -38,15 +38,17 @@ export class ServiceOrderIntakeService {
 
   /**
    * Replaces the record with what the person wrote, for an order already checked. A dictation the
-   * agent kept stays, so the record still shows where it came from.
+   * agent kept stays, so the record still shows where it came from; `dictation` is the text the
+   * assistant worked from, when the order opens from its draft.
    */
   async saveForOrder(
     shopId: string,
     serviceOrderId: string,
     input: IntakeInput,
-    userId: string | null
+    userId: string | null,
+    dictation?: string
   ): Promise<ServiceOrderIntake> {
-    const current = await this.repository.find(shopId, serviceOrderId);
+    const current = dictation ? null : await this.repository.find(shopId, serviceOrderId);
     return this.repository.save(
       shopId,
       serviceOrderId,
@@ -56,8 +58,8 @@ export class ServiceOrderIntakeService {
         belongings: blankToNull(input.belongings),
         warningLights: normalizeWarningLights(input.warningLights ?? []),
         observations: blankToNull(input.observations),
-        transcript: current?.transcript ?? null,
-        source: 'manual',
+        transcript: dictation ?? current?.transcript ?? null,
+        source: dictation ? 'ai' : 'manual',
       },
       userId
     );

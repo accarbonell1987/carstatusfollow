@@ -89,6 +89,37 @@ export const shopSetupTopic: HelpTopic = {
       links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],
     },
     {
+      id: 'assistant',
+      title: 'Asistente de recepción',
+      audience: 'Solo el dueño',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo. Funciona con Claude, la inteligencia artificial de Anthropic, usando una clave del taller: el uso lo paga el taller en su propia cuenta de Anthropic. Viene en todos los planes.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Creá una cuenta en console.anthropic.com, cargale saldo y generá una clave en **API Keys**.',
+            'Entrá a **Taller** y bajá hasta **Asistente de recepción**.',
+            'Pegá la clave en **Clave de Claude**. Se guarda cifrada: después solo vas a ver cómo termina.',
+            'En **Instrucciones del taller** contale cómo trabajan, por ejemplo "si piden service, sumá revisión de frenos".',
+            'En **Palabras del taller** anotá las palabras propias y qué significan, por ejemplo "chapería = carrocería". Los servicios, repuestos y plantillas del taller los conoce solo.',
+            'Tocá **Guardar asistente**.',
+            'Escribí una recepción de ejemplo en **Probar con una recepción de ejemplo** y tocá **Probar** para ver qué propondría, sin abrir nada.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Para apagarlo, tocá **Quitar clave**. Para cambiar de clave, pegá la nueva y guardá: dejar el campo vacío mantiene la actual.',
+        },
+      ],
+      links: [
+        { href: routes.shopSettings, label: 'Ir a Taller' },
+        { href: routes.helpTopic('service-orders'), label: 'Cómo se usa en la recepción' },
+      ],
+    },
+    {
       id: 'staff',
       title: 'Sumar empleados y cambiar su rol',
       audience: 'El administrador de la organización',

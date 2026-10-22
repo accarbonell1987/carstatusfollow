@@ -69,6 +69,7 @@ export {
   type VehicleCatalogExtensions,
 } from './vehicle-catalog.extensions';
 export { createCustomerExtensions, type CustomerExtensions } from './customer.extensions';
+export { createAssistantExtensions, type AssistantExtensions } from './assistant.extensions';
 export {
   createCustomerNoticeExtensions,
   type CustomerNoticeExtensions,

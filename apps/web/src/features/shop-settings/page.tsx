@@ -3,19 +3,23 @@
 import { StoreIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { CustomerNoticesCard, ShopLogoCard, ShopProfileForm } from './components';
-import { useCustomerNoticeSettings, useShopSettings } from './hooks';
+import { AssistantCard, CustomerNoticesCard, ShopLogoCard, ShopProfileForm } from './components';
+import { useAssistantSettings, useCustomerNoticeSettings, useShopSettings } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
 import { usePlan } from '@/hooks/use-plan';
 import { DeleteConfirmationDialog } from '@/shared/components';
 
-/** The shop's own profile: its logo, name, contact details, money, clock and customer notices. */
+/**
+ * The shop's own profile: its logo, name, contact details, money, clock, customer notices and
+ * reception assistant.
+ */
 export function ShopSettingsPage() {
   const settings = useShopSettings();
   const { canConfigureShop } = usePermissions();
   const { hasPortal } = usePlan();
   const notices = useCustomerNoticeSettings(hasPortal);
+  const assistant = useAssistantSettings();
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
 
   const handleRemoveLogo = async () => {
@@ -79,6 +83,29 @@ export function ShopSettingsPage() {
             onFormChange={canConfigureShop ? notices.setFormData : undefined}
             onSubmit={() => {
               void notices.save();
+            }}
+          />
+        ) : null}
+        {assistant.saved && assistant.formData ? (
+          <AssistantCard
+            settings={assistant.saved}
+            formData={assistant.formData}
+            isDirty={assistant.isDirty}
+            isSaving={assistant.isSaving}
+            currency={settings.formData.currency}
+            onFormChange={canConfigureShop ? assistant.setFormData : undefined}
+            onSave={() => {
+              void assistant.save();
+            }}
+            onRemoveKey={() => {
+              void assistant.removeKey();
+            }}
+            sample={assistant.sample}
+            onSampleChange={assistant.setSample}
+            trial={assistant.trial}
+            isTrying={assistant.isTrying}
+            onTry={() => {
+              void assistant.tryOut();
             }}
           />
         ) : null}

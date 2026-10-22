@@ -12,7 +12,7 @@ export const serviceOrdersTopic: HelpTopic = {
   slug: 'service-orders',
   title: 'Órdenes de servicio',
   summary:
-    'Abrir una orden, la recepción, los estados, trabajos y precios, fotos, terminar y avisar al cliente.',
+    'Abrir una orden, la recepción con IA, los estados, trabajos y precios, fotos, terminar y avisar al cliente.',
   icon: ClipboardListIcon,
   sections: [
     {
@@ -37,6 +37,38 @@ export const serviceOrdersTopic: HelpTopic = {
         },
       ],
       links: [{ href: routes.serviceOrders, label: 'Ir a Órdenes' }],
+    },
+    {
+      id: 'assistant',
+      title: 'Recepción con IA: el asistente arma la orden',
+      audience: 'Dueño y asesor',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'En vez de llenar la orden a mano, contale al asistente qué trae el vehículo y sacale fotos. Arma la orden con el vehículo, el kilometraje, el pedido del cliente, la recepción y los trabajos y repuestos del catálogo. Nada se guarda hasta que vos la abrís.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Entrá a **Órdenes** y tocá **Recepción con IA**.',
+            'En **Qué trae el vehículo** escribí o dictá con el micrófono del teclado lo que pide el cliente y lo que ves: patente, marca, golpes, lo que deja adentro.',
+            'Con **Agregar fotos** sumá hasta 10: el tablero (kilometraje, combustible y testigos), la patente y los golpes.',
+            'Tocá **Armar la orden**. En unos segundos se abre **Nueva orden** ya llena.',
+            'Revisá lo que dice el cuadro **Lo armó el asistente**: qué sacó de las fotos o del historial y qué conviene preguntar. Corregí lo que haga falta.',
+            'En **Trabajos y repuestos a sumar** destildá lo que no va. Los precios salen del catálogo; lo que el catálogo no tiene aparece como **Nuevo, sin precio** y entra en 0 para que le pongas precio en la orden.',
+            'Tocá **Abrir orden**. Los trabajos, los repuestos y las fotos se suman solos, y la recepción queda marcada como **Dictada** con el texto que escribiste.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Si el vehículo no está cargado, el asistente avisa la patente y el modelo que leyó: cargalo en **Vehículos** y después elegilo en la orden. El asistente nunca inventa precios ni vehículos.',
+        },
+        {
+          kind: 'paragraph',
+          text: 'Para usarlo, el dueño tiene que cargar la clave de Claude del taller en **Taller** → **Asistente de recepción**. Sin clave, el botón explica cómo prenderlo.',
+        },
+      ],
+      links: [{ href: routes.helpTopic('shop-setup'), label: 'Cómo prender el asistente' }],
     },
     {
       id: 'intake',

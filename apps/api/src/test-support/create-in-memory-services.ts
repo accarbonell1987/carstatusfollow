@@ -1,13 +1,17 @@
+import { FakeIntakeModel } from '../assistant/index.js';
 import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
 import { roundMoney } from '../domain/service-order.js';
 import { createShopLogoLinker } from '../domain/shop.js';
+import { createSecretBox } from '../lib/secret-box.js';
 import { InMemoryMailer } from '../mail/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
+import { AssistantSettingsInMemoryRepository } from '../repositories/assistant-settings/index.js';
 import type { AuthRepository } from '../repositories/auth/index.js';
 import { CustomerNoticeInMemoryRepository } from '../repositories/customer-notices/index.js';
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
 import { DashboardListRepository } from '../repositories/dashboard/index.js';
 import { FeedbackInMemoryRepository } from '../repositories/feedback/index.js';
+import { IntakeDraftInMemoryRepository } from '../repositories/intake-drafts/index.js';
 import { MaintenanceDueInMemoryRepository } from '../repositories/maintenance-dues/index.js';
 import { MaintenanceRuleInMemoryRepository } from '../repositories/maintenance-rules/index.js';
 import { MaintenanceSettingsInMemoryRepository } from '../repositories/maintenance-settings/index.js';
@@ -26,10 +30,12 @@ import { VehicleCatalogInMemoryRepository } from '../repositories/vehicle-catalo
 import { VehiclePhotoInMemoryRepository } from '../repositories/vehicle-photos/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
 import { AppointmentService } from '../services/appointment.service.js';
+import { AssistantSettingsService } from '../services/assistant-settings.service.js';
 import { CustomerNotificationService } from '../services/customer-notification.service.js';
 import { CustomerService } from '../services/customer.service.js';
 import { DashboardService } from '../services/dashboard.service.js';
 import { FeedbackService } from '../services/feedback.service.js';
+import { IntakeDraftService } from '../services/intake-draft.service.js';
 import { MaintenanceDueService } from '../services/maintenance-due.service.js';
 import { MaintenanceRuleService } from '../services/maintenance-rule.service.js';
 import { PartService } from '../services/part.service.js';
@@ -271,6 +277,7 @@ export function createInMemoryServices({
     serviceOrderRepository
   );
 
+  const intakeDraftRepository = new IntakeDraftInMemoryRepository();
   const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
     vehicles: vehicleRepository,
     serviceTypes: serviceTypeRepository,
@@ -279,11 +286,39 @@ export function createInMemoryServices({
     maintenance: maintenanceDueService,
     notifications: customerNotificationService,
     intakes: serviceOrderIntakeService,
+    drafts: intakeDraftRepository,
   });
 
   const repairJobService = new RepairJobService(repairJobRepository, {
     vehicles: vehicleRepository,
     orders: serviceOrderService,
+  });
+
+  const vehicleHistoryService = new VehicleHistoryService({
+    vehicles: vehicleRepository,
+    orders: serviceOrderRepository,
+    shops: shopRepository,
+    maintenance: maintenanceDueService,
+    intakes: serviceOrderIntakeRepository,
+    repairs: repairJobService,
+    now,
+  });
+
+  const assistantSettingsRepository = new AssistantSettingsInMemoryRepository();
+  const assistantSettingsService = new AssistantSettingsService(
+    assistantSettingsRepository,
+    createSecretBox('a test secret that is long enough to use')
+  );
+  const intakeModel = new FakeIntakeModel();
+  const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
+    settings: assistantSettingsService,
+    model: intakeModel,
+    shops: shopRepository,
+    vehicles: vehicleRepository,
+    serviceTypes: serviceTypeRepository,
+    parts: partRepository,
+    templates: repairTemplateRepository,
+    history: vehicleHistoryService,
   });
 
   return {
@@ -332,15 +367,7 @@ export function createInMemoryServices({
       serviceTypes: serviceTypeRepository,
     }),
     maintenanceDueService,
-    vehicleHistoryService: new VehicleHistoryService({
-      vehicles: vehicleRepository,
-      orders: serviceOrderRepository,
-      shops: shopRepository,
-      maintenance: maintenanceDueService,
-      intakes: serviceOrderIntakeRepository,
-      repairs: repairJobService,
-      now,
-    }),
+    vehicleHistoryService,
     vehicleStickerService: new VehicleStickerService({
       vehicles: vehicleRepository,
       shops: shopRepository,
@@ -370,8 +397,13 @@ export function createInMemoryServices({
       { staff, customers: customerRepository, storage: photoStorage, mailer },
       { recipient: 'feedback@carstatus.test', appVersion: 'test' }
     ),
+    assistantSettingsService,
+    intakeDraftService,
     usageService,
     repositories: {
+      assistantSettingsRepository,
+      intakeDraftRepository,
+      intakeModel,
       customerRepository,
       vehicleRepository,
       photoRepository,

@@ -29,6 +29,8 @@ interface OpenOrderDialogProps {
   isSaving: boolean;
   /** The vehicle picker, built by the page so this dialog stays presentational. */
   vehiclePicker: ReactNode;
+  /** What the assistant prepared, when it did; shown above the fields. */
+  draftReview?: ReactNode;
   onFormChange: (formData: OpenOrderFormData) => void;
   onSubmit: () => void;
   onClose: () => void;
@@ -39,6 +41,7 @@ export function OpenOrderDialog({
   formData,
   isSaving,
   vehiclePicker,
+  draftReview,
   onFormChange,
   onSubmit,
   onClose,
@@ -66,6 +69,7 @@ export function OpenOrderDialog({
             </DialogDescription>
           </DialogHeader>
           <FieldGroup className="py-4">
+            {draftReview}
             <Field>
               <FieldLabel htmlFor="order-vehicle">Vehículo</FieldLabel>
               {vehiclePicker}
@@ -92,7 +96,11 @@ export function OpenOrderDialog({
                 placeholder="Ruido al frenar, service de los 50.000…"
               />
             </Field>
-            <Collapsible className="group/intake flex flex-col gap-4">
+            <Collapsible
+              className="group/intake flex flex-col gap-4"
+              // A drafted reception is worth a look: it opens unfolded.
+              defaultOpen={formData.draft !== null}
+            >
               <CollapsibleTrigger asChild>
                 <Button type="button" variant="ghost" className="justify-between px-0">
                   Recepción (opcional)

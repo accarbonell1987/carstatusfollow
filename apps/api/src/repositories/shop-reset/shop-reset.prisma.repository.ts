@@ -25,6 +25,8 @@ export class ShopResetPrismaRepository implements ShopResetRepository {
       ]);
 
       const repairJobs = await tx.repairJob.deleteMany({ where });
+      // The assistant's drafts quote plates and customers' words; they go with the orders.
+      await tx.intakeDraft.deleteMany({ where });
       const orderPhotos = await tx.serviceOrderPhoto.deleteMany({ where });
       const serviceOrders = await tx.serviceOrder.deleteMany({ where });
       const appointments = await tx.appointment.deleteMany({ where });

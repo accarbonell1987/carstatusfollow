@@ -1,4 +1,10 @@
-import type { Shop, ShopLocation, ShopSettings } from '@/types/entities';
+import type {
+  AssistantSettings,
+  AssistantSettingsUpdate,
+  Shop,
+  ShopLocation,
+  ShopSettings,
+} from '@/types/entities';
 
 /**
  * The form keeps every field as typed; the location is one "lat, lng" box. `name` is shown,
@@ -80,4 +86,37 @@ export function toShopSettings(formData: ShopFormData): ShopSettings | null {
     currency: formData.currency,
     timezone: formData.timezone,
   };
+}
+
+/** The assistant card. The key field starts empty: the saved key is never shown. */
+export interface AssistantFormData {
+  apiKey: string;
+  instructions: string;
+  vocabulary: string;
+}
+
+export function toAssistantFormData(settings: AssistantSettings): AssistantFormData {
+  return {
+    apiKey: '',
+    instructions: settings.instructions ?? '',
+    vocabulary: settings.vocabulary ?? '',
+  };
+}
+
+/** A blank key field keeps the saved key; removing it is its own button. */
+export function toAssistantUpdate(form: AssistantFormData): AssistantSettingsUpdate {
+  const apiKey = form.apiKey.trim();
+  return {
+    ...(apiKey === '' ? {} : { apiKey }),
+    instructions: form.instructions.trim() || null,
+    vocabulary: form.vocabulary.trim() || null,
+  };
+}
+
+export function isAssistantFormDirty(form: AssistantFormData, saved: AssistantSettings): boolean {
+  return (
+    form.apiKey.trim() !== '' ||
+    form.instructions.trim() !== (saved.instructions ?? '') ||
+    form.vocabulary.trim() !== (saved.vocabulary ?? '')
+  );
 }

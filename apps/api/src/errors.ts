@@ -335,3 +335,47 @@ export class NoticeNotAvailableError extends AppError {
     });
   }
 }
+
+// ─── Reception assistant ───────────────────────────────
+
+// Each shop pays for its own Claude key; until the owner loads one, there is no assistant.
+export class AiNotConfiguredError extends AppError {
+  constructor() {
+    super(409, 'AI_NOT_CONFIGURED', 'The shop has not loaded its Claude key yet');
+  }
+}
+
+// The server has no AI_KEYS_SECRET, so it cannot keep a shop's key safely.
+export class AiKeysUnavailableError extends AppError {
+  constructor() {
+    super(503, 'AI_KEYS_UNAVAILABLE', 'This server cannot store assistant keys');
+  }
+}
+
+// Anthropic turned the shop's key down: wrong, revoked, or without credit.
+export class AiKeyRejectedError extends AppError {
+  constructor() {
+    super(422, 'AI_KEY_REJECTED', 'Claude rejected the shop key');
+  }
+}
+
+// Claude is busy, rate limited the key, or could not be reached; trying again later works.
+export class AiUnavailableError extends AppError {
+  constructor() {
+    super(502, 'AI_UNAVAILABLE', 'Claude could not answer right now');
+  }
+}
+
+// Claude answered, but not with a draft the shop can use.
+export class AiDraftFailedError extends AppError {
+  constructor(reason: string) {
+    super(502, 'AI_DRAFT_FAILED', `The assistant could not prepare a draft: ${reason}`);
+  }
+}
+
+// A draft opens one order; a second order starts from a new reception.
+export class IntakeDraftUsedError extends AppError {
+  constructor() {
+    super(409, 'INTAKE_DRAFT_USED', 'This draft already opened an order');
+  }
+}
