@@ -38,7 +38,8 @@
       "Bash(fd *)",
       "Bash(bat *)",
       "Bash(eza *)",
-      "Bash(jq *)"
+      "Bash(jq *)",
+      "Bash(sh docker/deploy-local.sh:*)"
     ],
     "deny": [
       "Bash(git push --force*)",
