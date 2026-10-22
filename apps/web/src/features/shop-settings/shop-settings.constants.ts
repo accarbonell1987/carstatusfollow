@@ -1,3 +1,5 @@
+import type { CorrectableField } from '@/types/entities';
+
 export interface SelectOption {
   value: string;
   label: string;
@@ -38,3 +40,16 @@ export function withCurrent(options: readonly SelectOption[], current: string): 
     ? [...options]
     : [...options, { value: current, label: current }];
 }
+
+/** The draft fields the usage panel counts, as the person sees them in Nueva orden. */
+export const correctableFieldLabels: Record<CorrectableField, string> = {
+  vehicle: 'Vehículo',
+  odometer: 'Kilometraje',
+  complaint: 'Qué pide el cliente',
+  items: 'Ítems',
+  fuelLevel: 'Combustible',
+  warningLights: 'Testigos',
+  priorDamage: 'Daños previos',
+  belongings: 'Lo que deja el cliente',
+  observations: 'Observaciones',
+};

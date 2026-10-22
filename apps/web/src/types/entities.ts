@@ -857,6 +857,36 @@ export interface TranscriptionSettings {
   model: string | null;
 }
 
+/** The fields the person can change in a draft before opening the order. */
+export type CorrectableField =
+  | 'vehicle'
+  | 'odometer'
+  | 'complaint'
+  | 'items'
+  | 'fuelLevel'
+  | 'warningLights'
+  | 'priorDamage'
+  | 'belongings'
+  | 'observations';
+
+/** Mirrors `/assistant/usage`: what the assistant did for the shop over a period. */
+export interface AssistantUsage {
+  since: string;
+  drafts: number;
+  /** Drafts an order was opened from. */
+  opened: number;
+  withVoice: number;
+  withPhotos: number;
+  /** Opened drafts already compared with their order (15 minutes after opening). */
+  reviewed: number;
+  /** Reviewed drafts opened without changing anything. */
+  unchanged: number;
+  /** Most changed first. */
+  corrections: { field: CorrectableField; count: number }[];
+  medianSecondsToOrder: number | null;
+  tokens: { input: number; output: number; cacheRead: number };
+}
+
 /** A key left out stays as it was; null removes it. */
 export interface AssistantSettingsUpdate {
   apiKey?: string | null | undefined;

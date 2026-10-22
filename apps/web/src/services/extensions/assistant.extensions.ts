@@ -6,6 +6,7 @@ import type { PreparedPhoto } from '@/shared';
 import type {
   AssistantSettings,
   AssistantSettingsUpdate,
+  AssistantUsage,
   IntakeDraft,
   IntakeProposal,
 } from '@/types/entities';
@@ -28,6 +29,8 @@ export type AssistantExtensions = {
   trySpeech: (text: string) => Promise<string>;
   /** The owner's try of the transcription provider: what it heard. */
   tryTranscription: (audio: Blob) => Promise<string>;
+  /** The owner's panel: receptions, what people corrected and tokens, over the last days. */
+  getUsage: (days: number) => Promise<AssistantUsage>;
   /** A reception from text, a voice note and photos; nothing is created until the order opens. */
   createDraft: (request: IntakeDraftRequest) => Promise<IntakeDraft>;
 };
@@ -43,6 +46,7 @@ export function createAssistantExtensions(postForm: FormPoster) {
   return (http: HttpHelpers, basePath: string): AssistantExtensions => ({
     getSettings: () => http.get<AssistantSettings>(`${basePath}/settings`),
     updateSettings: (settings) => http.put<AssistantSettings>(`${basePath}/settings`, settings),
+    getUsage: (days) => http.get<AssistantUsage>(`${basePath}/usage`, { days }),
     tryOut: (text) => http.post<IntakeProposal>(`${basePath}/try`, { text }),
     trySpeech: async (text) => {
       const { audio } = await http.post<{ audio: string }>(`${basePath}/try-speech`, { text });
