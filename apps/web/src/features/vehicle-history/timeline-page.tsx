@@ -12,11 +12,13 @@ import {
   TimelineFilters,
   TimelineTotalsCard,
   UpcomingCard,
+  VehicleSummaryCard,
 } from './components';
-import { useVehicleTimeline } from './hooks';
+import { useVehicleSummary, useVehicleTimeline } from './hooks';
 import { toTimelineEvents, type TimelineKind, type TimelinePeriod } from './vehicle-history.types';
 
 import { useHistoryDownload } from '@/hooks/use-history-download';
+import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { routes, usageUnitShortLabels } from '@/shared';
 
@@ -29,6 +31,8 @@ export function VehicleTimelinePage() {
   const { profile } = useStaffSession();
   const currency = profile.shop.currency;
   const pdf = useHistoryDownload();
+  const assistantSummary = useVehicleSummary(id);
+  const { canConfigureShop } = usePermissions();
   const [kind, setKind] = useState<TimelineKind>('all');
   const [period, setPeriod] = useState<TimelinePeriod>('all');
 
@@ -94,6 +98,22 @@ export function VehicleTimelinePage() {
         </div>
       </div>
 
+      {assistantSummary.isLoaded ? (
+        <VehicleSummaryCard
+          isConfigured={assistantSummary.isConfigured}
+          canConfigure={canConfigureShop}
+          summary={assistantSummary.summary}
+          isSummarizing={assistantSummary.isSummarizing}
+          isLoadingAudio={assistantSummary.isLoadingAudio}
+          isListening={assistantSummary.isListening}
+          canListen={assistantSummary.canListen}
+          onSummarize={() => {
+            void assistantSummary.summarize();
+          }}
+          onListen={assistantSummary.listen}
+          onStop={assistantSummary.stop}
+        />
+      ) : null}
       <TimelineTotalsCard totals={timeline.totals} currency={currency} />
       {timeline.upcoming ? <UpcomingCard dues={timeline.upcoming} /> : null}
       <SuppliesCard supplies={timeline.supplies} currency={currency} />

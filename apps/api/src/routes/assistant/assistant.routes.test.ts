@@ -42,6 +42,13 @@ describe('assistant routes', () => {
       instructions: null,
       vocabulary: null,
       transcription: { provider: 'browser', isConfigured: false, keyHint: null, model: null },
+      speech: {
+        provider: 'browser',
+        isConfigured: false,
+        keyHint: null,
+        voice: null,
+        usesTranscriptionKey: false,
+      },
       updatedAt: null,
     });
   });
@@ -221,6 +228,34 @@ describe('assistant routes', () => {
 
     expect(notAudio.status).toBe(415);
     expect(notAudio.body.error?.code).toBe('AUDIO_TYPE_NOT_ALLOWED');
+    expect(byDesk.status).toBe(403);
+  });
+
+  it('reads a sample aloud with its own key or the voice note one', async () => {
+    const before = await owner('POST', '/api/assistant/try-speech', { text: 'Hola' });
+    await owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'openai',
+      transcriptionKey: 'sk-openai-1234',
+      speechProvider: 'openai',
+    });
+    const settings = await owner('GET', '/api/assistant/settings');
+
+    const { status, body } = await owner('POST', '/api/assistant/try-speech', {
+      text: 'El Corolla está al día.',
+    });
+    const byDesk = await desk('POST', '/api/assistant/try-speech', { text: 'Hola' });
+
+    expect(before.body.error?.code).toBe('SPEECH_NOT_CONFIGURED');
+    expect(settings.body.data).toMatchObject({
+      speech: { provider: 'openai', isConfigured: true, usesTranscriptionKey: true },
+    });
+    expect(status).toBe(200);
+    expect((body.data as { audio: string }).audio).toBe('data:audio/mpeg;base64,SUQz');
+    expect(testApp.speechSynthesizer.requests[0]).toMatchObject({
+      apiKey: 'sk-openai-1234',
+      voice: 'coral',
+      text: 'El Corolla está al día.',
+    });
     expect(byDesk.status).toBe(403);
   });
 });

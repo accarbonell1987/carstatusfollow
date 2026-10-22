@@ -5,12 +5,18 @@ import {
   type StoredAssistantSettings,
 } from '../domain/assistant.js';
 import {
+  DEFAULT_SPEECH_VOICES,
+  SPEECH_MODELS,
+  type ServerSpeechProvider,
+} from '../domain/speech.js';
+import {
   DEFAULT_TRANSCRIPTION_MODELS,
   type ServerTranscriptionProvider,
 } from '../domain/transcription.js';
 import {
   AiKeysUnavailableError,
   AiNotConfiguredError,
+  SpeechNotConfiguredError,
   TranscriptionNotConfiguredError,
 } from '../errors.js';
 import type { SecretBox } from '../lib/secret-box.js';
@@ -32,6 +38,14 @@ export interface TranscriptionAccess {
   vocabulary: string | null;
 }
 
+/** What reading a summary aloud needs: the provider, its key, model and voice. */
+export interface SpeechAccess {
+  provider: ServerSpeechProvider;
+  apiKey: string;
+  model: string;
+  voice: string;
+}
+
 const EMPTY: Omit<StoredAssistantSettings, 'updatedAt'> = {
   encryptedApiKey: null,
   apiKeyHint: null,
@@ -41,12 +55,16 @@ const EMPTY: Omit<StoredAssistantSettings, 'updatedAt'> = {
   encryptedTranscriptionKey: null,
   transcriptionKeyHint: null,
   transcriptionModel: null,
+  speechProvider: 'browser',
+  encryptedSpeechKey: null,
+  speechKeyHint: null,
+  speechVoice: null,
 };
 
 /**
- * The shop's assistant settings: its Claude key and its transcription provider's key, sealed
- * with the server's secret, and what the owner tells the assistant. Without the secret the
- * server stores no keys at all.
+ * The shop's assistant settings: its Claude key and its voice providers' keys, sealed with the
+ * server's secret, and what the owner tells the assistant. Without the secret the server
+ * stores no keys at all.
  */
 export class AssistantSettingsService {
   constructor(
@@ -72,6 +90,8 @@ export class AssistantSettingsService {
         changes.transcriptionModel === undefined
           ? current.transcriptionModel
           : blankToNull(changes.transcriptionModel),
+      speechVoice:
+        changes.speechVoice === undefined ? current.speechVoice : blankToNull(changes.speechVoice),
     };
     if (changes.apiKey !== undefined) {
       const apiKey = blankToNull(changes.apiKey);
@@ -95,6 +115,19 @@ export class AssistantSettingsService {
         next.transcriptionProvider === 'browser' ? null : blankToNull(changes.transcriptionKey);
       next.encryptedTranscriptionKey = key === null ? null : this.box().seal(key);
       next.transcriptionKeyHint = key === null ? null : keyHintOf(key);
+    }
+    if (changes.speechProvider !== undefined && changes.speechProvider !== current.speechProvider) {
+      next.speechProvider = changes.speechProvider;
+      next.encryptedSpeechKey = null;
+      next.speechKeyHint = null;
+      if (changes.speechVoice === undefined) {
+        next.speechVoice = null;
+      }
+    }
+    if (changes.speechKey !== undefined) {
+      const key = next.speechProvider === 'browser' ? null : blankToNull(changes.speechKey);
+      next.encryptedSpeechKey = key === null ? null : this.box().seal(key);
+      next.speechKeyHint = key === null ? null : keyHintOf(key);
     }
     return toSettings(await this.repository.save(shopId, next));
   }
@@ -129,6 +162,22 @@ export class AssistantSettingsService {
     };
   }
 
+  /** Throws SPEECH_NOT_CONFIGURED while the shop reads with the phone's voice. */
+  async forSpeech(shopId: string): Promise<SpeechAccess> {
+    const stored = await this.repository.find(shopId);
+    const provider = stored?.speechProvider ?? 'browser';
+    const sealed = stored ? speechKeyOf(stored) : null;
+    if (!stored || !sealed || provider === 'browser') {
+      throw new SpeechNotConfiguredError();
+    }
+    return {
+      provider,
+      apiKey: this.openKey(shopId, sealed, () => new SpeechNotConfiguredError()),
+      model: SPEECH_MODELS[provider],
+      voice: stored.speechVoice ?? DEFAULT_SPEECH_VOICES[provider],
+    };
+  }
+
   private openKey(shopId: string, sealed: string, notConfigured: () => Error): string {
     try {
       return this.box().open(sealed);
@@ -157,8 +206,22 @@ function pickStored(
   return rest;
 }
 
+/** Its own key, or the voice note key when both are OpenAI: one account, pasted once. */
+function speechKeyOf(stored: Omit<StoredAssistantSettings, 'updatedAt'>): string | null {
+  if (stored.speechProvider === 'browser') {
+    return null;
+  }
+  if (stored.encryptedSpeechKey) {
+    return stored.encryptedSpeechKey;
+  }
+  return stored.transcriptionProvider === stored.speechProvider
+    ? stored.encryptedTranscriptionKey
+    : null;
+}
+
 function toSettings(stored: StoredAssistantSettings | null): AssistantSettings {
   const provider = stored?.transcriptionProvider ?? 'browser';
+  const speechProvider = stored?.speechProvider ?? 'browser';
   return {
     isConfigured: Boolean(stored?.encryptedApiKey),
     keyHint: stored?.apiKeyHint ?? null,
@@ -169,6 +232,17 @@ function toSettings(stored: StoredAssistantSettings | null): AssistantSettings {
       isConfigured: provider !== 'browser' && Boolean(stored?.encryptedTranscriptionKey),
       keyHint: stored?.transcriptionKeyHint ?? null,
       model: stored?.transcriptionModel ?? null,
+    },
+    speech: {
+      provider: speechProvider,
+      isConfigured: stored ? speechKeyOf(stored) !== null : false,
+      keyHint: stored?.speechKeyHint ?? null,
+      voice: stored?.speechVoice ?? null,
+      usesTranscriptionKey:
+        speechProvider !== 'browser' &&
+        !stored?.encryptedSpeechKey &&
+        stored?.transcriptionProvider === speechProvider &&
+        Boolean(stored.encryptedTranscriptionKey),
     },
     updatedAt: stored?.updatedAt ?? null,
   };

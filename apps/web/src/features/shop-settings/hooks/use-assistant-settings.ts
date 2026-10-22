@@ -10,9 +10,10 @@ import {
   type AssistantFormData,
 } from '../shop-settings.types';
 
+import { useBrowserSpeech } from '@/hooks/use-browser-speech';
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
-import { getErrorMessage } from '@/shared';
+import { getErrorMessage, SPEECH_SAMPLE } from '@/shared';
 import type { AssistantSettings, IntakeProposal } from '@/types/entities';
 
 /** A sample is a sentence or two: long enough to hear the shop's words. */
@@ -33,6 +34,8 @@ export function useAssistantSettings() {
   const voiceSample = useVoiceRecorder(VOICE_SAMPLE_SECONDS);
   const [heard, setHeard] = useState<string | null>(null);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const phoneVoice = useBrowserSpeech();
+  const [isLoadingVoice, setIsLoadingVoice] = useState(false);
 
   useEffect(() => {
     assistant
@@ -105,6 +108,22 @@ export function useAssistantSettings() {
     }
   };
 
+  /** The saved voice reads a sample: the provider's, or the phone's own. */
+  const trySpeech = async () => {
+    if (saved?.speech.isConfigured !== true) {
+      phoneVoice.speak(SPEECH_SAMPLE);
+      return;
+    }
+    setIsLoadingVoice(true);
+    try {
+      await new Audio(await assistant.trySpeech(SPEECH_SAMPLE)).play();
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setIsLoadingVoice(false);
+    }
+  };
+
   return {
     saved,
     formData,
@@ -122,5 +141,8 @@ export function useAssistantSettings() {
     heard,
     isTranscribing,
     tryTranscription,
+    trySpeech,
+    isLoadingVoice,
+    canTrySpeech: saved?.speech.isConfigured === true || phoneVoice.isSupported,
   };
 }

@@ -827,7 +827,22 @@ export interface AssistantSettings {
   instructions: string | null;
   vocabulary: string | null;
   transcription: TranscriptionSettings;
+  speech: SpeechSettings;
   updatedAt: string | null;
+}
+
+/** Who reads summaries aloud: the phone's own voice, or a provider with the shop's key. */
+export type SpeechProvider = 'browser' | 'openai';
+
+export interface SpeechSettings {
+  provider: SpeechProvider;
+  /** A provider other than the phone, with a key: the API reads summaries aloud. */
+  isConfigured: boolean;
+  keyHint: string | null;
+  /** Null uses the provider's default. */
+  voice: string | null;
+  /** Same provider as voice notes and no key of its own: it uses that one. */
+  usesTranscriptionKey: boolean;
 }
 
 /** Who turns voice notes into text: the phone itself, or a provider with the shop's key. */
@@ -851,6 +866,9 @@ export interface AssistantSettingsUpdate {
   transcriptionProvider?: TranscriptionProvider | undefined;
   transcriptionKey?: string | null | undefined;
   transcriptionModel?: string | null | undefined;
+  speechProvider?: SpeechProvider | undefined;
+  speechKey?: string | null | undefined;
+  speechVoice?: string | null | undefined;
 }
 
 /** The fields the assistant may have guessed rather than been told. */
@@ -911,4 +929,17 @@ export interface IntakeDraft {
 export interface VoiceNote {
   url: string;
   contentType: string;
+}
+
+/** Mirrors `/vehicles/{id}/summary`: what the assistant says about the vehicle's history. */
+export interface VehicleSummary {
+  id: string;
+  vehicleId: string;
+  text: string;
+  /** Things worth a look, at most four. */
+  alerts: string[];
+  /** False once the history changed after it was written. */
+  isCurrent: boolean;
+  hasAudio: boolean;
+  createdAt: string;
 }

@@ -92,6 +92,13 @@ describe('assistant form', () => {
       keyHint: '9876',
       model: null,
     },
+    speech: {
+      provider: 'browser' as const,
+      isConfigured: false,
+      keyHint: null,
+      voice: null,
+      usesTranscriptionKey: false,
+    },
     updatedAt: '2026-10-22T12:00:00.000Z',
   };
 
@@ -105,6 +112,8 @@ describe('assistant form', () => {
       vocabulary: null,
       transcriptionProvider: 'deepgram',
       transcriptionModel: null,
+      speechProvider: 'browser',
+      speechVoice: null,
     });
   });
 
@@ -144,6 +153,31 @@ describe('assistant form', () => {
       vocabulary: null,
       transcriptionProvider: 'browser',
       transcriptionModel: null,
+      speechProvider: 'browser',
+      speechVoice: null,
     });
+  });
+
+  it("sends the voice provider's key and voice, and none for the phone's voice", () => {
+    const openAi = {
+      ...toAssistantFormData(saved),
+      speechProvider: 'openai' as const,
+      speechKey: ' sk-openai ',
+      speechVoice: 'sage',
+    };
+
+    expect(isAssistantFormDirty(openAi, saved)).toBe(true);
+    expect(toAssistantUpdate(openAi)).toMatchObject({
+      speechProvider: 'openai',
+      speechKey: 'sk-openai',
+      speechVoice: 'sage',
+    });
+    expect(toAssistantUpdate({ ...openAi, speechProvider: 'browser' })).toMatchObject({
+      speechProvider: 'browser',
+      speechVoice: null,
+    });
+    expect(toAssistantUpdate({ ...openAi, speechProvider: 'browser' })).not.toHaveProperty(
+      'speechKey'
+    );
   });
 });

@@ -38,6 +38,7 @@ import {
   createVehicleCoverRoutes,
   createVehiclePhotoRoutes,
 } from './routes/vehicle-photos/vehicle-photos.routes.js';
+import { createVehicleSummaryRoutes } from './routes/vehicle-summaries/vehicle-summaries.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
 import type { AppointmentService } from './services/appointment.service.js';
 import type { AssistantSettingsService } from './services/assistant-settings.service.js';
@@ -66,6 +67,7 @@ import type { VehicleCatalogService } from './services/vehicle-catalog.service.j
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
 import type { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import type { VehicleStickerService } from './services/vehicle-sticker.service.js';
+import type { VehicleSummaryService } from './services/vehicle-summary.service.js';
 import type { VehicleService } from './services/vehicle.service.js';
 
 export interface AppDependencies {
@@ -87,6 +89,7 @@ export interface AppDependencies {
   maintenanceRuleService: MaintenanceRuleService;
   maintenanceDueService: MaintenanceDueService;
   vehicleHistoryService: VehicleHistoryService;
+  vehicleSummaryService: VehicleSummaryService;
   vehicleStickerService: VehicleStickerService;
   portalAccessService: PortalAccessService;
   portalService: PortalService;
@@ -131,6 +134,7 @@ export function createApp({
   maintenanceRuleService,
   maintenanceDueService,
   vehicleHistoryService,
+  vehicleSummaryService,
   vehicleStickerService,
   portalAccessService,
   portalService,
@@ -166,6 +170,7 @@ export function createApp({
   app.route('/api/customers', createCustomerRoutes(customerService, authService));
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));
   app.route('/api/vehicles', createVehicleHistoryRoutes(vehicleHistoryService, authService));
+  app.route('/api/vehicles', createVehicleSummaryRoutes(vehicleSummaryService, authService));
   app.route('/api/vehicles', createVehiclePhotoRoutes(vehiclePhotoService, authService));
   app.route('/api/vehicle-covers', createVehicleCoverRoutes(vehiclePhotoService, authService));
   app.route('/api/vehicle-catalog', createVehicleCatalogRoutes(vehicleCatalogService, authService));
@@ -187,7 +192,12 @@ export function createApp({
   );
   app.route(
     '/api/assistant',
-    createAssistantRoutes(assistantSettingsService, intakeDraftService, authService)
+    createAssistantRoutes(
+      assistantSettingsService,
+      intakeDraftService,
+      vehicleSummaryService,
+      authService
+    )
   );
   app.route('/api/intake-drafts', createIntakeDraftRoutes(intakeDraftService, authService));
   app.route('/api/repair-jobs', createRepairJobRoutes(repairJobService, authService));

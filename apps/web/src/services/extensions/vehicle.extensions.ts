@@ -3,7 +3,13 @@ import type { HttpHelpers } from '@core/core/services';
 import { createPhotoMethods, type FormPoster, type PhotoMethods } from './photo.extensions';
 
 import type { PreparedPhoto } from '@/shared';
-import type { Vehicle, VehicleCreate, VehicleTimeline } from '@/types/entities';
+import type {
+  Vehicle,
+  VehicleCreate,
+  VehicleSummary,
+  VehicleTimeline,
+  VoiceNote,
+} from '@/types/entities';
 
 // `type`, not `interface`: ServiceExtender requires it (.atl/webapp-architecture.md §4).
 export type VehicleExtensions = PhotoMethods & {
@@ -18,6 +24,12 @@ export type VehicleExtensions = PhotoMethods & {
   covers: (ids: string[]) => Promise<Record<string, string>>;
   /** Every visit, repair and reminder, with totals and the parts used. */
   getTimeline: (id: string) => Promise<VehicleTimeline>;
+  /** The assistant's last summary of the history; null if nobody asked yet. */
+  getSummary: (id: string) => Promise<VehicleSummary | null>;
+  /** Summarizes the history as it is now; Claude is only asked when it changed. */
+  summarize: (id: string) => Promise<VehicleSummary>;
+  /** The current summary read aloud by the shop's voice provider. */
+  getSummaryAudio: (id: string) => Promise<VoiceNote>;
   /** The service history as a PDF to hand to the customer. */
   downloadHistory: (id: string) => Promise<Blob>;
   /** The QR sticker that takes the owner to the customer portal. */
@@ -53,6 +65,9 @@ export function createVehicleExtensions(getFile: FileGetter, postForm: FormPoste
             `/vehicle-covers?ids=${ids.map(encodeURIComponent).join(',')}`
           ),
     getTimeline: (id) => http.get<VehicleTimeline>(`${basePath}/${id}/timeline`),
+    getSummary: (id) => http.get<VehicleSummary | null>(`${basePath}/${id}/summary`),
+    summarize: (id) => http.post<VehicleSummary>(`${basePath}/${id}/summary`),
+    getSummaryAudio: (id) => http.post<VoiceNote>(`${basePath}/${id}/summary/audio`),
     downloadHistory: (id) => getFile(`${basePath}/${id}/history.pdf`),
     downloadSticker: (id) => getFile(`${basePath}/${id}/portal-sticker.pdf`),
     ...createPhotoMethods(http, postForm, basePath),

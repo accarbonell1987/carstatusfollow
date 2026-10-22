@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 
 import { createApp } from './app.js';
-import { ClaudeIntakeModel } from './assistant/index.js';
+import { ClaudeIntakeModel, ClaudeSummaryModel } from './assistant/index.js';
 import { config } from './config.js';
 import { ASSISTANT_MODEL } from './domain/assistant.js';
 import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
@@ -42,6 +42,7 @@ import { StarterCatalogPrismaRepository } from './repositories/starter-catalog/i
 import { UsagePrismaRepository } from './repositories/usage/index.js';
 import { VehicleCatalogPrismaRepository } from './repositories/vehicle-catalog/index.js';
 import { VehiclePhotoPrismaRepository } from './repositories/vehicle-photos/index.js';
+import { VehicleSummaryPrismaRepository } from './repositories/vehicle-summaries/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AppointmentService } from './services/appointment.service.js';
 import { AssistantSettingsService } from './services/assistant-settings.service.js';
@@ -72,7 +73,9 @@ import { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
 import { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import { VehicleStickerService } from './services/vehicle-sticker.service.js';
+import { VehicleSummaryService } from './services/vehicle-summary.service.js';
 import { VehicleService } from './services/vehicle.service.js';
+import { createSpeechSynthesizers } from './speech/index.js';
 import { S3PhotoStorage, UnconfiguredPhotoStorage, type PhotoStorage } from './storage/index.js';
 import { createTranscribers } from './transcription/index.js';
 
@@ -263,6 +266,18 @@ const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   history: vehicleHistoryService,
 });
 
+const vehicleSummaryService = new VehicleSummaryService(
+  new VehicleSummaryPrismaRepository(prisma),
+  {
+    settings: assistantSettingsService,
+    model: new ClaudeSummaryModel({ model: ASSISTANT_MODEL }),
+    speech: createSpeechSynthesizers(),
+    storage: photoStorage,
+    vehicles: vehicleRepository,
+    history: vehicleHistoryService,
+  }
+);
+
 const app = createApp({
   authService,
   dashboardService: new DashboardService(
@@ -301,6 +316,7 @@ const app = createApp({
   }),
   maintenanceDueService,
   vehicleHistoryService,
+  vehicleSummaryService,
   vehicleStickerService: new VehicleStickerService({
     vehicles: vehicleRepository,
     shops: shopRepository,

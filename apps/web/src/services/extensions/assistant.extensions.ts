@@ -24,6 +24,8 @@ export type AssistantExtensions = {
   updateSettings: (settings: AssistantSettingsUpdate) => Promise<AssistantSettings>;
   /** The owner's "Probar": what it would propose for a sample, not kept. */
   tryOut: (text: string) => Promise<IntakeProposal>;
+  /** The owner's try of the voice provider: a sample read aloud, as a playable data: URL. */
+  trySpeech: (text: string) => Promise<string>;
   /** The owner's try of the transcription provider: what it heard. */
   tryTranscription: (audio: Blob) => Promise<string>;
   /** A reception from text, a voice note and photos; nothing is created until the order opens. */
@@ -42,6 +44,10 @@ export function createAssistantExtensions(postForm: FormPoster) {
     getSettings: () => http.get<AssistantSettings>(`${basePath}/settings`),
     updateSettings: (settings) => http.put<AssistantSettings>(`${basePath}/settings`, settings),
     tryOut: (text) => http.post<IntakeProposal>(`${basePath}/try`, { text }),
+    trySpeech: async (text) => {
+      const { audio } = await http.post<{ audio: string }>(`${basePath}/try-speech`, { text });
+      return audio;
+    },
     tryTranscription: async (audio) => {
       const form = new FormData();
       form.append('audio', audio, voiceNoteName(audio));

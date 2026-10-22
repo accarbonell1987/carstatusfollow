@@ -113,6 +113,11 @@ export function ShopSettingsPage() {
             onTryTranscription={() => {
               void assistant.tryTranscription();
             }}
+            canTrySpeech={assistant.canTrySpeech}
+            isLoadingVoice={assistant.isLoadingVoice}
+            onTrySpeech={() => {
+              void assistant.trySpeech();
+            }}
           />
         ) : null}
       </div>
