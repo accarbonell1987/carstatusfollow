@@ -18,11 +18,20 @@ export function RepairCostsCard({ job, currency }: RepairCostsCardProps) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-baseline justify-between gap-4">
-        <CardTitle className="text-sm font-bold tracking-widest uppercase">Costos</CardTitle>
-        <span className="text-2xl font-bold tabular-nums">
-          {formatMoney(costs.spent, currency)}
-        </span>
+      <CardHeader className="flex flex-col gap-2 pb-3">
+        <CardTitle className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+          Costos
+        </CardTitle>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="text-2xl font-bold tabular-nums">
+            {formatMoney(costs.spent, currency)}
+          </span>
+          {costs.estimated > 0 ? (
+            <span className="text-muted-foreground text-xs">
+              de {formatMoney(costs.estimated, currency)} presupuestado
+            </span>
+          ) : null}
+        </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <RepairCostsBar amounts={costsByStage(job).map(({ spent }) => spent)} />
@@ -48,20 +57,14 @@ export function RepairCostsCard({ job, currency }: RepairCostsCardProps) {
             )}
           </ul>
         )}
-        <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-2">
           {[
             { label: 'Mano de obra', value: formatMoney(costs.labor, currency) },
             { label: 'Repuestos', value: formatMoney(costs.parts, currency) },
-            {
-              label: 'Presupuesto',
-              value: costs.estimated > 0 ? formatMoney(costs.estimated, currency) : 'Sin estimar',
-            },
           ].map((fact) => (
-            <div key={fact.label} className="bg-muted/50 min-w-0 rounded-lg border p-3">
-              <dt className="text-muted-foreground truncate text-[0.65rem] font-semibold tracking-widest uppercase">
-                {fact.label}
-              </dt>
-              <dd className="mt-1 truncate text-sm font-semibold tabular-nums">{fact.value}</dd>
+            <div key={fact.label} className="bg-muted/60 min-w-0 rounded-lg p-3">
+              <dt className="text-muted-foreground truncate text-xs">{fact.label}</dt>
+              <dd className="truncate text-sm font-semibold tabular-nums">{fact.value}</dd>
             </div>
           ))}
         </dl>

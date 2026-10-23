@@ -83,9 +83,10 @@ export function useRepairDialogs() {
       setOdometerIn,
       picked: pickedOrder,
       setPicked: setPickedOrder,
-      open: (stage: RepairStage) => {
+      /** Opens on a new order, or on picking one the vehicle already has. */
+      open: (stage: RepairStage, mode: StageOrderMode = 'new') => {
         setOrderStage(stage);
-        setOrderMode('new');
+        setOrderMode(mode);
         setOdometerIn('');
         setPickedOrder(null);
       },

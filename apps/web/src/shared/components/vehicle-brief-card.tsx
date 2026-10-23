@@ -2,29 +2,37 @@ import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
 import { HistoryIcon } from 'lucide-react';
 import Link from 'next/link';
 
-import type { ServiceOrder } from '../service-orders.types';
+import { routes } from '../routes';
+import { usageUnitShortLabels, vehicleTypeLabels } from '../vehicles';
 
-import { routes, vehicleTypeLabels } from '@/shared';
-import { PlateTag, VehicleThumbnail } from '@/shared/components';
+import { PlateTag } from './plate-tag';
+import { VehicleThumbnail } from './vehicle-thumbnail';
+
 import type { Vehicle } from '@/types/entities';
 
-interface OrderVehicleCardProps {
-  vehicle: ServiceOrder['vehicle'];
+interface VehicleBriefCardProps {
+  vehicle: { id: string; make: string; model: string; plate: string | null };
   /** The vehicle in full, for its type, year and color; null while it loads. */
   record: Vehicle | null;
   coverUrl?: string | undefined;
-  odometerIn: number | null;
+  /** The km to show; the vehicle's current km when left out. */
+  km?: number | null | undefined;
+  /** What the km are, as in "al entrar". */
+  kmNote?: string | undefined;
 }
 
 const numberFormat = new Intl.NumberFormat('es-AR');
 
-/** The vehicle the order is for: its photo, plate and how far it had gone when it came in. */
-export function OrderVehicleCard({ vehicle, record, coverUrl, odometerIn }: OrderVehicleCardProps) {
+/** The vehicle an order or a repair is for: its photo, plate and how far it has gone. */
+export function VehicleBriefCard({ vehicle, record, coverUrl, km, kmNote }: VehicleBriefCardProps) {
+  const shownKm = km === undefined ? (record?.currentOdometer ?? null) : km;
   const name = `${vehicle.make} ${vehicle.model}${record?.year ? ` ${String(record.year)}` : ''}`;
   const meta = [
     record ? vehicleTypeLabels[record.type] : null,
     record?.color ?? null,
-    odometerIn === null ? null : `${numberFormat.format(odometerIn)} km al entrar`,
+    shownKm === null
+      ? null
+      : `${numberFormat.format(shownKm)} ${record ? usageUnitShortLabels[record.usageUnit] : 'km'}${kmNote ? ` ${kmNote}` : ''}`,
   ]
     .filter(Boolean)
     .join(' · ');
