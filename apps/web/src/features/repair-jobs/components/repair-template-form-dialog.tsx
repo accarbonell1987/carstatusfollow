@@ -14,6 +14,7 @@ import {
   Input,
   Textarea,
 } from '@core/ui';
+import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { isTemplateFormComplete, type RepairTemplateFormData } from '../repair-jobs.types';
@@ -101,9 +102,11 @@ export function RepairTemplateFormDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || !isTemplateFormComplete(formData)}>
+              <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar plantilla'}
             </Button>
           </DialogFooter>

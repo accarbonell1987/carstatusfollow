@@ -12,6 +12,7 @@ import {
   FieldLabel,
   Input,
 } from '@core/ui';
+import { AlarmClockIcon, XIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 
 import { addDays, describeDueVehicle, type MaintenanceDue } from '../maintenance.types';
@@ -69,9 +70,11 @@ export function SnoozeDateDialog({ due, today, onConfirm, onClose }: SnoozeDateD
           </Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={until < tomorrow}>
+              <AlarmClockIcon />
               Posponer
             </Button>
           </DialogFooter>

@@ -15,6 +15,7 @@ import {
   Spinner,
   Textarea,
 } from '@core/ui';
+import { XIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 
 import { describeAppointmentVehicle, type Appointment } from '../appointments.types';
@@ -85,10 +86,11 @@ export function DeclineAppointmentDialog({
           </Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
+              <XIcon />
               Volver
             </Button>
             <Button type="submit" variant="destructive" disabled={isSubmitting}>
-              {isSubmitting ? <Spinner /> : null}
+              {isSubmitting ? <Spinner /> : <XIcon />}
               {isConfirmed ? 'Cancelar turno' : 'Rechazar'}
             </Button>
           </DialogFooter>

@@ -18,7 +18,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@core/ui';
-import { XIcon } from 'lucide-react';
+import { SendIcon, XIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 
 import {
@@ -179,10 +179,11 @@ export function FeedbackDialog({
             </FieldGroup>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={handleClose}>
+                <XIcon />
                 Cancelar
               </Button>
               <Button type="submit" disabled={isSending || form.message.trim() === ''}>
-                {isSending ? <Spinner /> : null}
+                {isSending ? <Spinner /> : <SendIcon />}
                 Enviar
               </Button>
             </DialogFooter>

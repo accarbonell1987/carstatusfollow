@@ -16,6 +16,7 @@ import {
   Spinner,
   Textarea,
 } from '@core/ui';
+import { PlayIcon, SaveIcon } from 'lucide-react';
 
 import type { AssistantFormData } from '../shop-settings.types';
 
@@ -184,6 +185,7 @@ export function AssistantCard({
               />
               <FormActions>
                 <Button onClick={onSave} disabled={!isDirty || isSaving}>
+                  <SaveIcon />
                   {isSaving ? 'Guardando…' : 'Guardar asistente'}
                 </Button>
               </FormActions>
@@ -217,7 +219,7 @@ export function AssistantCard({
                   onClick={onTry}
                   disabled={isTrying || sample.trim() === ''}
                 >
-                  {isTrying ? <Spinner /> : null}
+                  {isTrying ? <Spinner /> : <PlayIcon />}
                   {isTrying ? 'Probando…' : 'Probar'}
                 </Button>
               </FormActions>

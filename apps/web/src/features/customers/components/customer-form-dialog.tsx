@@ -20,6 +20,7 @@ import {
   Switch,
   Textarea,
 } from '@core/ui';
+import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { customerKindLabels } from '../customers.constants';
@@ -180,9 +181,11 @@ export function CustomerFormDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || formData.name.trim() === ''}>
+              <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>
           </DialogFooter>

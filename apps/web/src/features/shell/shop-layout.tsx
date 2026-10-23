@@ -3,7 +3,12 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { GlobalSearchDialog, PlanUpgradeNotice, ShopHeader } from './components';
+import {
+  ConfigurationFrame,
+  GlobalSearchDialog,
+  PlanUpgradeNotice,
+  ShopHeader,
+} from './components';
 import { navigationGroups } from './shell.constants';
 import { getActiveHref, getMissingModule, getVisibleGroups } from './shell.types';
 
@@ -79,6 +84,9 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
 
   // Screens outside the navigation, like the account, highlight no section.
   const activeHref = getActiveHref(navigationGroups, pathname);
+  const configurationGroup = groups.find(
+    (group) => group.id === 'settings' && group.items.some((item) => item.href === activeHref)
+  );
 
   return (
     <div className="bg-muted/30 flex min-h-screen flex-col">
@@ -125,6 +133,10 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
             module={missingModule}
             changePlanHref={profile.role === 'owner' ? `${HUB_ORIGIN}/settings/billing` : undefined}
           />
+        ) : configurationGroup ? (
+          <ConfigurationFrame group={configurationGroup} activeHref={activeHref}>
+            {children}
+          </ConfigurationFrame>
         ) : (
           children
         )}

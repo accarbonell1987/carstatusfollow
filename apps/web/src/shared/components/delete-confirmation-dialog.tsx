@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@core/ui';
+import { Trash2Icon, XIcon } from 'lucide-react';
 
 export interface DeleteConfirmationDialogProps {
   /** Whether the dialog is open */
@@ -46,10 +47,12 @@ export function DeleteConfirmationDialog({
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" disabled={loading}>
+              <XIcon />
               Cancelar
             </Button>
           </DialogClose>
           <Button variant="destructive" onClick={onConfirm} disabled={loading}>
+            <Trash2Icon />
             {loading ? 'Borrando…' : 'Borrar'}
           </Button>
         </DialogFooter>

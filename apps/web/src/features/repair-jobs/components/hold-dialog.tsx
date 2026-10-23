@@ -12,6 +12,7 @@ import {
   FieldLabel,
   Textarea,
 } from '@core/ui';
+import { PauseIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 interface HoldDialogProps {
@@ -69,9 +70,11 @@ export function HoldDialog({
           </Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || reason.trim() === ''}>
+              <PauseIcon />
               {isSaving ? 'Pausando…' : 'Pausar'}
             </Button>
           </DialogFooter>

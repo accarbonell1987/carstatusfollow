@@ -19,6 +19,7 @@ import {
   SelectValue,
   Textarea,
 } from '@core/ui';
+import { SaveIcon, XIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
 
 import { MAX_VEHICLE_PHOTOS, usageUnitLabels, vehicleTypeLabels } from '../vehicles.constants';
@@ -240,12 +241,14 @@ export function VehicleFormDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button
               type="submit"
               disabled={isSaving || !isVehicleFormComplete(formData, isEditing)}
             >
+              <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>
           </DialogFooter>

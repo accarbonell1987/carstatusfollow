@@ -19,7 +19,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@core/ui';
-import { PlusIcon } from 'lucide-react';
+import { PlusIcon, SaveIcon, XIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
 
 import { itemKindLabels, newEntryLabels } from '../service-orders.constants';
@@ -162,9 +162,11 @@ export function ItemFormDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || !isItemFormComplete(formData)}>
+              <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>
           </DialogFooter>

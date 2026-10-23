@@ -58,7 +58,7 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   un solo lugar: `apps/web/src/shared/error-messages.ts`, por código estable.
 - **Botones.** En formularios y filas de acciones, la acción negativa (cancelar, rechazar)
   va a la izquierda y la positiva (guardar, confirmar) a la derecha: `DialogFooter` en los
-  diálogos y `FormActions` (`apps/web/src/shared/components`) en los formularios de página.
+  diálogos y `FormActions` (`apps/web/src/shared/components`) en los formularios de página, las dos con ícono.
   El tamaño sale solo de la prop `size`: `default` para la acción principal y los pies de
   formulario, `sm` en encabezados de tarjeta, `icon-sm` para los de ícono (filas, menús `⋯`).
   Nada de `h-*`/`w-*` en `className`: lo rechaza el lint de `apps/web`. Tabla en
@@ -66,7 +66,7 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
 - **Menú y acciones globales.** La barra del taller agrupa las secciones por lo que la persona está
   haciendo (`features/shell/shell.constants.ts`): **Taller** (Órdenes, Tablero, Reparaciones,
   Turnos) · **Vehículos** (Vehículos, Historial, Mantenimiento) · **Clientes** ·
-  **Configuración** (Taller, Servicios, Repuestos, Plantillas, Equipo). La sección activa es la
+  **Configuración** (Taller, Servicios, Repuestos, Plantillas, Planes de mantenimiento, Equipo); en pantalla ancha las de Configuración comparten una navegación lateral (`ConfigurationFrame`). La sección activa es la
   más larga que coincide con la ruta (`getActiveHref`). A la derecha, **Nueva recepción**
   (`routes.newReception` = `/orders/new`, solo con `canWriteRecords`), Buscar, Ayuda y Comentarios como ícono. Todo cuadro de texto largo
   es `DictatedTextarea` (`shared/components`, micrófono con `useSpeechDictation`), y las personas

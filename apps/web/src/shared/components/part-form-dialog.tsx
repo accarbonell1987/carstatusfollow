@@ -13,6 +13,7 @@ import {
   FieldLabel,
   Input,
 } from '@core/ui';
+import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { isPartFormComplete, type PartFormData } from '../catalog-forms';
@@ -118,9 +119,11 @@ export function PartFormDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || !isPartFormComplete(formData)}>
+              <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>
           </DialogFooter>

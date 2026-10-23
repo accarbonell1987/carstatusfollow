@@ -20,6 +20,7 @@ import {
   SelectValue,
   Switch,
 } from '@core/ui';
+import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { isRuleFormComplete, type RuleFormData, type ServiceType } from '../maintenance.types';
@@ -166,9 +167,11 @@ export function RuleFormDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || !isRuleFormComplete(formData)}>
+              <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>
           </DialogFooter>

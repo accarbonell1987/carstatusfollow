@@ -16,6 +16,7 @@ import {
   Label,
   Textarea,
 } from '@core/ui';
+import { PlusIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { isStageFormComplete, type StageFormData } from '../repair-jobs.types';
@@ -130,9 +131,11 @@ export function StageFormDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || !isStageFormComplete(formData)}>
+              <PlusIcon />
               {isSaving ? 'Guardando…' : isEditing ? 'Guardar etapa' : 'Agregar etapa'}
             </Button>
           </DialogFooter>
