@@ -414,6 +414,17 @@ export interface CustomerNoticeSettings {
   statuses: NoticeStatus[];
 }
 
+/** A note someone left in the order's log; mirrors `/service-orders/:id/log-notes`. */
+export interface OrderLogNote {
+  id: string;
+  /** Null once the person is no longer in the shop's records. */
+  author: { id: string; name: string } | null;
+  text: string;
+  createdAt: string;
+  /** Set when the text changed after it was written. */
+  editedAt: string | null;
+}
+
 /** An email the customer got about an order; mirrors `/service-orders/:id/notices`. */
 export interface CustomerNotice {
   id: string;

@@ -34,6 +34,7 @@ import { PortalPrismaRepository } from './repositories/portal/index.js';
 import { RepairJobPrismaRepository } from './repositories/repair-jobs/index.js';
 import { RepairTemplatePrismaRepository } from './repositories/repair-templates/index.js';
 import { ServiceOrderIntakePrismaRepository } from './repositories/service-order-intakes/index.js';
+import { ServiceOrderLogNotePrismaRepository } from './repositories/service-order-log-notes/index.js';
 import { ServiceOrderPhotoPrismaRepository } from './repositories/service-order-photos/index.js';
 import { ServiceOrderPrismaRepository } from './repositories/service-orders/index.js';
 import { ServiceTypePrismaRepository } from './repositories/service-types/index.js';
@@ -62,6 +63,7 @@ import { PortalService } from './services/portal.service.js';
 import { RepairJobService } from './services/repair-job.service.js';
 import { RepairTemplateService } from './services/repair-template.service.js';
 import { ServiceOrderIntakeService } from './services/service-order-intake.service.js';
+import { ServiceOrderLogNoteService } from './services/service-order-log-note.service.js';
 import { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import { ServiceOrderService } from './services/service-order.service.js';
 import { ServiceTypeService } from './services/service-type.service.js';
@@ -317,6 +319,10 @@ const app = createApp({
   serviceOrderService,
   serviceOrderPhotoService,
   serviceOrderIntakeService,
+  serviceOrderLogNoteService: new ServiceOrderLogNoteService(
+    new ServiceOrderLogNotePrismaRepository(prisma),
+    serviceOrderRepository
+  ),
   customerNotificationService,
   repairJobService,
   repairTemplateService: new RepairTemplateService(repairTemplateRepository),

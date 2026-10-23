@@ -33,17 +33,17 @@ export function OrderStatusActions({ status, isSaving, onChange }: OrderStatusAc
           key={action.status}
           variant={
             action.isDestructive
-              ? 'outline'
+              ? 'ghost-destructive'
               : action.status === mainStatus
                 ? 'default'
-                : 'secondary'
+                : 'outline'
           }
-          className={action.isDestructive ? 'text-destructive' : undefined}
           disabled={isSaving}
           onClick={() => {
             onChange(action.status);
           }}
         >
+          <action.icon />
           {action.label}
         </Button>
       ))}

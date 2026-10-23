@@ -243,10 +243,13 @@ export const serviceOrdersTopic: HelpTopic = {
         {
           kind: 'list',
           items: [
-            'Cada orden tiene **Avisar al cliente en esta orden**, arriba a la derecha de la tarjeta **Actividad**. Arranca prendido o apagado según **Avisar automáticamente en órdenes nuevas** de Taller, y lo podés cambiar mientras la orden está abierta. Si no se puede cambiar, debajo dice por qué: **Falta su mail**, **La orden ya está terminada** o **Sin permiso**.',
-            'Si el cliente pide que le avises, tocá **Enviar aviso ahora**: le manda el mail del estado actual aunque los avisos automáticos estén apagados. Sirve hasta que la orden se entrega o se cancela.',
+            'Cada orden tiene el interruptor **Avisos al cliente**, arriba a la derecha de la tarjeta **Bitácora**. Arranca prendido o apagado según **Avisar automáticamente en órdenes nuevas** de Taller, y lo podés cambiar mientras la orden está abierta. Si no se puede cambiar, debajo dice por qué: **Falta su mail**, **La orden ya está terminada** o **Sin permiso**.',
+            'Si el cliente pide que le avises, tocá **Avisar ahora**: le manda el mail del estado actual aunque los avisos automáticos estén apagados. Sirve hasta que la orden se entrega o se cancela.',
             'Siempre hace falta que el cliente tenga **Email** y tenga prendido **Acepta avisos de servicio** en su ficha.',
-            'La tarjeta **Actividad** lista, de lo más nuevo a lo más viejo, los cambios de estado (con quién los hizo), las fotos, los avisos que salieron (a qué email, cuándo y si fue automático o quién lo mandó) y la última vez que se cargó la recepción.',
+            'La tarjeta **Bitácora** lista, de lo más nuevo a lo más viejo, los cambios de estado (con quién los hizo), las fotos, los avisos que salieron (a qué email, cuándo y si fue automático o quién lo mandó), la última vez que se cargó la recepción y las notas del equipo.',
+            'Para dejar una nota, escribila o tocá el micrófono para dictarla al pie de la **Bitácora** y tocá **Agregar nota**. Queda firmada con tu nombre y la hora.',
+            'Una nota la edita o la borra (menú **⋯**) solo quien la escribió o el dueño; si se cambió, dice **editado** con la fecha. Los eventos del sistema no se tocan.',
+            'Cuando la orden se entrega o se cancela la bitácora queda cerrada: se puede leer, pero no se agregan ni se cambian notas.',
             'Al entregar o cancelar una orden no se manda mail.',
             'Si el mail no sale, el cambio de estado se guarda igual.',
             'Cada vez que la orden vuelve a En trabajo (**Retomar trabajo** o **Reabrir**) se manda otro mail.',

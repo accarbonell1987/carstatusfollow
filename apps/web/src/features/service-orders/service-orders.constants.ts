@@ -1,3 +1,13 @@
+import {
+  BanIcon,
+  CheckIcon,
+  KeyRoundIcon,
+  PackageIcon,
+  PlayIcon,
+  RotateCcwIcon,
+  type LucideIcon,
+} from 'lucide-react';
+
 import type { ServiceOrderItemKind, ServiceOrderStatus } from './service-orders.types';
 
 import { orderStatusLabels } from '@/shared';
@@ -19,25 +29,25 @@ export const statusOrder: ServiceOrderStatus[] = [
 /** Mirrors the API's allowed flow; each step with the words on its button. */
 export const statusActions: Record<
   ServiceOrderStatus,
-  { status: ServiceOrderStatus; label: string; isDestructive?: boolean }[]
+  { status: ServiceOrderStatus; label: string; icon: LucideIcon; isDestructive?: boolean }[]
 > = {
   received: [
-    { status: 'in_progress', label: 'Empezar trabajo' },
-    { status: 'waiting_parts', label: 'Esperando repuestos' },
-    { status: 'cancelled', label: 'Cancelar orden', isDestructive: true },
+    { status: 'in_progress', label: 'Empezar trabajo', icon: PlayIcon },
+    { status: 'waiting_parts', label: 'Esperando repuestos', icon: PackageIcon },
+    { status: 'cancelled', label: 'Cancelar orden', icon: BanIcon, isDestructive: true },
   ],
   in_progress: [
-    { status: 'finished', label: 'Marcar terminada' },
-    { status: 'waiting_parts', label: 'Esperando repuestos' },
-    { status: 'cancelled', label: 'Cancelar orden', isDestructive: true },
+    { status: 'finished', label: 'Marcar terminada', icon: CheckIcon },
+    { status: 'waiting_parts', label: 'Esperando repuestos', icon: PackageIcon },
+    { status: 'cancelled', label: 'Cancelar orden', icon: BanIcon, isDestructive: true },
   ],
   waiting_parts: [
-    { status: 'in_progress', label: 'Retomar trabajo' },
-    { status: 'cancelled', label: 'Cancelar orden', isDestructive: true },
+    { status: 'in_progress', label: 'Retomar trabajo', icon: PlayIcon },
+    { status: 'cancelled', label: 'Cancelar orden', icon: BanIcon, isDestructive: true },
   ],
   finished: [
-    { status: 'delivered', label: 'Entregar al cliente' },
-    { status: 'in_progress', label: 'Reabrir' },
+    { status: 'delivered', label: 'Entregar al cliente', icon: KeyRoundIcon },
+    { status: 'in_progress', label: 'Reabrir', icon: RotateCcwIcon },
   ],
   delivered: [],
   cancelled: [],

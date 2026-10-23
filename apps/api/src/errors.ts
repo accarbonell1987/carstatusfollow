@@ -487,3 +487,17 @@ export class NothingToSummarizeError extends AppError {
     super(409, 'NOTHING_TO_SUMMARIZE', 'The vehicle has no history to summarize yet');
   }
 }
+
+// A delivered or cancelled order keeps its log as it was.
+export class OrderLogClosedError extends AppError {
+  constructor() {
+    super(409, 'ORDER_LOG_CLOSED', 'The order is delivered or cancelled; its log is closed');
+  }
+}
+
+// Someone else's note: only its author or an owner changes it.
+export class LogNoteNotYoursError extends AppError {
+  constructor() {
+    super(403, 'LOG_NOTE_NOT_YOURS', 'Only the author or an owner can change this note');
+  }
+}

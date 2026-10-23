@@ -4,6 +4,7 @@ import { createPhotoMethods, type FormPoster, type PhotoMethods } from './photo.
 
 import type {
   CustomerNotice,
+  OrderLogNote,
   ServiceOrderIntake,
   ServiceOrderIntakeInput,
   ServiceOrder,
@@ -34,6 +35,12 @@ export type ServiceOrderExtensions = PhotoMethods & {
   listNotices: (id: string) => Promise<CustomerNotice[]>;
   /** Emails the customer where the order stands now, because they asked. */
   sendNotice: (id: string) => Promise<CustomerNotice>;
+  /** The notes people left in the order's log, oldest first. */
+  listLogNotes: (id: string) => Promise<OrderLogNote[]>;
+  addLogNote: (id: string, text: string) => Promise<OrderLogNote>;
+  /** Only its author or an owner may. */
+  editLogNote: (id: string, noteId: string, text: string) => Promise<OrderLogNote>;
+  removeLogNote: (id: string, noteId: string) => Promise<void>;
   /** What the shop wrote down when the vehicle came in; null while nobody did. */
   getIntake: (id: string) => Promise<ServiceOrderIntake | null>;
   saveIntake: (id: string, intake: ServiceOrderIntakeInput) => Promise<ServiceOrderIntake>;
@@ -58,6 +65,13 @@ export function createServiceOrderExtensions(postForm: FormPoster) {
       http.get<ServiceOrderStatusChange[]>(`${basePath}/${id}/status-history`),
     listNotices: (id) => http.get<CustomerNotice[]>(`${basePath}/${id}/notices`),
     sendNotice: (id) => http.post<CustomerNotice>(`${basePath}/${id}/notices`),
+    listLogNotes: (id) => http.get<OrderLogNote[]>(`${basePath}/${id}/log-notes`),
+    addLogNote: (id, text) => http.post<OrderLogNote>(`${basePath}/${id}/log-notes`, { text }),
+    editLogNote: (id, noteId, text) =>
+      http.put<OrderLogNote>(`${basePath}/${id}/log-notes/${noteId}`, { text }),
+    removeLogNote: async (id, noteId) => {
+      await http.delete(`${basePath}/${id}/log-notes/${noteId}`);
+    },
     getIntake: (id) => http.get<ServiceOrderIntake | null>(`${basePath}/${id}/intake`),
     saveIntake: (id, intake) => http.put<ServiceOrderIntake>(`${basePath}/${id}/intake`, intake),
     getVoiceNote: (id) => http.get<VoiceNote | null>(`${basePath}/${id}/intake/voice-note`),
