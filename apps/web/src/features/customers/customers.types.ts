@@ -1,6 +1,6 @@
 import type { Customer, CustomerCreate, CustomerKind, CustomerUpdate } from '@/types/entities';
 
-export type { Customer, CustomerCreate, CustomerUpdate } from '@/types/entities';
+export type { Customer, CustomerCreate, CustomerKind, CustomerUpdate } from '@/types/entities';
 
 /** What the form edits: plain strings, so every input stays controlled. */
 export interface CustomerFormData {

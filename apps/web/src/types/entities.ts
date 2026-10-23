@@ -110,8 +110,19 @@ export interface Customer {
   notifyOptIn: boolean;
   marketingOptIn: boolean;
   vehicleCount: number;
+  /** Where they stand with the shop, read from their orders and portal sessions. */
+  activity: CustomerActivity;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CustomerActivity {
+  /** When their last order opened; cancelled orders are not visits. */
+  lastVisitAt: string | null;
+  /** How many of their orders are at the shop now. */
+  ordersInShop: number;
+  /** Whether they ever opened the customer portal. */
+  hasUsedPortal: boolean;
 }
 
 export interface CustomerCreate {

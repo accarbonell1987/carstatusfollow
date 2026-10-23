@@ -1,9 +1,29 @@
 import { z } from '@hono/zod-openapi';
 
 import type { Customer, CustomerInput } from '../../domain/customer.js';
-import { optionalText, pageSchema, toChanges } from '../../lib/shared-schemas.js';
+import { optionalText, PageQuerySchema, pageSchema, toChanges } from '../../lib/shared-schemas.js';
 
 const CustomerKindSchema = z.enum(['person', 'company']);
+
+/** A switch in the query: `true` turns the filter on; anything else leaves it off. */
+const OnlyWhenTrueSchema = z
+  .enum(['true', 'false'])
+  .optional()
+  .transform((value) => (value === 'true' ? (true as const) : undefined));
+
+export const CustomerQuerySchema = PageQuerySchema.extend({
+  kind: CustomerKindSchema.optional(),
+  inShop: OnlyWhenTrueSchema.openapi({ description: 'Only customers with a vehicle at the shop' }),
+  noEmailNotices: OnlyWhenTrueSchema.openapi({
+    description: 'Only customers a status email cannot reach: no email, or no consent',
+  }),
+  noPortal: OnlyWhenTrueSchema.openapi({
+    description: 'Only customers who never opened the portal',
+  }),
+  unreachable: OnlyWhenTrueSchema.openapi({
+    description: 'Only customers with no phone and no email',
+  }),
+});
 
 export const CustomerSchema = z
   .object({
@@ -18,6 +38,13 @@ export const CustomerSchema = z
     notifyOptIn: z.boolean(),
     marketingOptIn: z.boolean(),
     vehicleCount: z.number().int(),
+    activity: z
+      .object({
+        lastVisitAt: z.string().datetime().nullable(),
+        ordersInShop: z.number().int(),
+        hasUsedPortal: z.boolean(),
+      })
+      .openapi({ description: 'Their last visit, orders at the shop now and portal use' }),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime(),
   })
@@ -50,6 +77,10 @@ export const CustomerPageResponseSchema = z
 export function toCustomerDto(customer: Customer): z.infer<typeof CustomerSchema> {
   return {
     ...customer,
+    activity: {
+      ...customer.activity,
+      lastVisitAt: customer.activity.lastVisitAt?.toISOString() ?? null,
+    },
     createdAt: customer.createdAt.toISOString(),
     updatedAt: customer.updatedAt.toISOString(),
   };

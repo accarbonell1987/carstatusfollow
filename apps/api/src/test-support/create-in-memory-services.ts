@@ -187,6 +187,12 @@ export function createInMemoryServices({
       ? { customerId: vehicle.customerId, make: vehicle.make, model: vehicle.model }
       : undefined;
   }, now);
+  customerRepository.visitsOf = (shopId, customerId) =>
+    serviceOrderRepository.customerVisitsFor(shopId, customerId);
+  customerRepository.hasUsedPortal = (shopId, customerId) =>
+    portalRepository.sessions.some(
+      (session) => session.shopId === shopId && session.customerId === customerId
+    );
   const usageRepository = new UsageInMemoryRepository();
   const usageService = new UsageService(usageRepository, { now });
   const portalAccessService = new PortalAccessService(

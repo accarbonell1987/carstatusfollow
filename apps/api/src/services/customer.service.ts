@@ -1,4 +1,4 @@
-import type { Customer, CustomerInput } from '../domain/customer.js';
+import type { Customer, CustomerInput, CustomerQuery } from '../domain/customer.js';
 import type { Page, PageQuery } from '../domain/pagination.js';
 import { CustomerHasOrdersError, CustomerHasVehiclesError, NotFoundError } from '../errors.js';
 import { blankToNull } from '../lib/text.js';
@@ -11,7 +11,7 @@ export class CustomerService {
     private readonly orders: Pick<ServiceOrderRepository, 'hasOrdersFor'>
   ) {}
 
-  list(shopId: string, query: PageQuery): Promise<Page<Customer>> {
+  list(shopId: string, query: PageQuery & CustomerQuery): Promise<Page<Customer>> {
     return this.repository.list(shopId, query);
   }
 
