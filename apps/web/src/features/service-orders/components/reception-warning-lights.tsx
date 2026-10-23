@@ -38,7 +38,7 @@ export function ReceptionWarningLights({ lights, onChange }: ReceptionWarningLig
   };
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2">
       {warningLights.map((light) => {
         const isOn = lights.includes(light);
         const Icon = lightIcons[light];
@@ -52,14 +52,14 @@ export function ReceptionWarningLights({ lights, onChange }: ReceptionWarningLig
               handleToggle(light);
             }}
             className={cn(
-              'focus-visible:ring-ring flex items-center gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-default',
+              'focus-visible:ring-ring flex min-h-18 flex-col items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-center text-xs leading-tight font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-default',
               isOn
                 ? 'border-primary/30 bg-primary/10 text-primary'
                 : 'text-muted-foreground hover:bg-muted/50'
             )}
           >
-            <Icon className="size-4 shrink-0" />
-            <span className="truncate">{warningLightLabels[light]}</span>
+            <Icon className="size-5 shrink-0" />
+            <span className="text-balance">{warningLightLabels[light]}</span>
           </button>
         );
       })}
