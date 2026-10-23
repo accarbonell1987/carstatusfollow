@@ -1,5 +1,5 @@
 import { Button, cn, Kbd } from '@core/ui';
-import { CircleHelpIcon, MessageSquareIcon, SearchIcon } from 'lucide-react';
+import { CircleHelpIcon, MessageSquareIcon, SearchIcon, SparklesIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import type { NavigationGroup } from '../shell.types';
@@ -21,6 +21,8 @@ interface ShopHeaderProps {
   isHelpActive: boolean;
   /** null when the screen is not one of the sections. */
   activeHref: string | null;
+  /** Where "Nueva recepción" goes; null for a role that cannot open orders. */
+  newIntakeHref: string | null;
   onSearchClick: () => void;
   /** Opens the comment form for the people who build CarStatus. */
   onFeedbackClick: () => void;
@@ -35,14 +37,16 @@ export function ShopHeader({
   helpHref,
   isHelpActive,
   activeHref,
+  newIntakeHref,
   onSearchClick,
   onFeedbackClick,
 }: ShopHeaderProps) {
   return (
     // The second bar under the core-platform hub's own: the hub already shows the
     // organization and the signed-in person, so this one carries only the shop and its
-    // sections. Sticky so the menu and the search stay at hand while scrolling a long order;
-    // on a phone it is a single row (menu, shop, search) and help moves into the menu.
+    // sections. Sticky so the menu, the search and the reception stay at hand while scrolling
+    // a long order; on a phone it is a single row (menu, shop, reception, search) and help
+    // moves into the menu.
     <header className="bg-background sticky top-0 z-40 border-b">
       <div className="container mx-auto flex items-center gap-2 px-4 py-2 lg:gap-6">
         <div className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none">
@@ -61,6 +65,21 @@ export function ShopHeader({
         </div>
         <DesktopNavigation groups={groups} activeHref={activeHref} />
         <div className="flex shrink-0 items-center gap-2 text-sm">
+          {newIntakeHref ? (
+            <>
+              <Button size="icon-sm" className="sm:hidden" aria-label="Nueva recepción" asChild>
+                <Link href={newIntakeHref}>
+                  <SparklesIcon />
+                </Link>
+              </Button>
+              <Button size="sm" className="hidden sm:inline-flex" asChild>
+                <Link href={newIntakeHref}>
+                  <SparklesIcon />
+                  Nueva recepción
+                </Link>
+              </Button>
+            </>
+          ) : null}
           <Button
             variant="outline"
             size="icon-sm"
@@ -91,14 +110,16 @@ export function ShopHeader({
             <CircleHelpIcon className="h-4 w-4" />
             Ayuda
           </Link>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground hover:text-foreground hidden lg:inline-flex"
+            aria-label="Comentarios"
+            title="Comentarios"
             onClick={onFeedbackClick}
-            className="text-muted-foreground hover:text-foreground hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 lg:flex"
           >
-            <MessageSquareIcon className="h-4 w-4" />
-            Comentarios
-          </button>
+            <MessageSquareIcon />
+          </Button>
         </div>
       </div>
     </header>

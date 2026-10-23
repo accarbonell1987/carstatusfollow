@@ -7,6 +7,8 @@ export const routes = {
   serviceTypes: '/service-types',
   parts: '/parts',
   serviceOrders: '/orders',
+  /** The orders list with the AI reception open: the header's main action from any screen. */
+  newIntake: '/orders?intake=1',
   serviceOrderBoard: '/orders/board',
   serviceOrder: (id: string) => `/orders/${id}`,
   /** Long repairs split into stages, each with its own order. */

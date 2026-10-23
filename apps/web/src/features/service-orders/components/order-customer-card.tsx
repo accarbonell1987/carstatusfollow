@@ -3,7 +3,7 @@ import { InfoIcon, LinkIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { routes } from '@/shared';
-import { WhatsAppButton } from '@/shared/components';
+import { InitialsAvatar, WhatsAppButton } from '@/shared/components';
 
 interface OrderCustomerCardProps {
   customer: { name: string; phone: string | null };
@@ -30,12 +30,17 @@ export function OrderCustomerCard({
         <CardTitle className="text-base">Cliente</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <div className="flex flex-col">
-          <span className="font-medium">{customer.name}</span>
-          {customer.phone ? (
-            <span className="text-muted-foreground text-sm">{customer.phone}</span>
-          ) : null}
-          {email ? <span className="text-muted-foreground text-sm break-all">{email}</span> : null}
+        <div className="flex items-center gap-3">
+          <InitialsAvatar name={customer.name} />
+          <div className="flex min-w-0 flex-col">
+            <span className="font-medium">{customer.name}</span>
+            {customer.phone ? (
+              <span className="text-muted-foreground text-sm">{customer.phone}</span>
+            ) : null}
+            {email ? (
+              <span className="text-muted-foreground text-sm break-all">{email}</span>
+            ) : null}
+          </div>
         </div>
         {isUnreachable ? (
           <div className="bg-muted flex flex-col gap-2 rounded-lg p-3 text-sm">

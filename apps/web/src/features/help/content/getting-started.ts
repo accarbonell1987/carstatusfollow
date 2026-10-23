@@ -18,12 +18,16 @@ export const gettingStartedTopic: HelpTopic = {
           kind: 'steps',
           items: [
             'Entrá a **Corehub** con tu cuenta de la organización: anda en la compu, en una tablet o en el celular.',
-            'Abrí **CarStatus** desde tus aplicaciones. Arriba queda la barra de Corehub con tu organización y tu usuario, y debajo la de CarStatus con el nombre del taller y las secciones. En el celular las secciones están en el menú **☰**, arriba a la izquierda, junto con **Ayuda**.',
+            'Abrí **CarStatus** desde tus aplicaciones. Arriba queda la barra de Corehub con tu organización y tu usuario, y debajo la de CarStatus con el nombre del taller y las secciones, agrupadas en **Taller** (Órdenes, Tablero, Reparaciones, Turnos), **Vehículos** (Vehículos, Historial, Mantenimiento), **Clientes** y **Configuración** (Taller, Servicios, Repuestos, Plantillas, Equipo). A la derecha están **Nueva recepción**, **Buscar**, **Ayuda** y el ícono de **Comentarios**. En el celular las secciones están en el menú **☰**, arriba a la izquierda, junto con **Ayuda**.',
           ],
         },
         {
           kind: 'paragraph',
           text: 'La sesión es la de Corehub: para salir, cerrá la sesión desde Corehub. Hacelo siempre en una compu que usan varias personas.',
+        },
+        {
+          kind: 'tip',
+          text: 'En los cuadros de texto largos (la recepción de la orden, las notas, el diagnóstico) hay un micrófono en la esquina: tocalo y dictá; lo que decís se suma a lo escrito. Aparece solo en los navegadores que dictan (Chrome, Edge, Safari).',
         },
         {
           kind: 'tip',

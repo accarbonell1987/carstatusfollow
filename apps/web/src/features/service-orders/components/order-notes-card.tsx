@@ -12,13 +12,12 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  Textarea,
 } from '@core/ui';
 
 import type { OrderDetailsFormData } from '../order-details';
 
 import { describeAutosaveStatus, type AutosaveStatus } from '@/shared';
-import { NumberInput } from '@/shared/components';
+import { DictatedTextarea, NumberInput } from '@/shared/components';
 
 interface OrderNotesCardProps {
   form: OrderDetailsFormData;
@@ -96,14 +95,14 @@ export function OrderNotesCard({
           </TabsList>
           {fields.map((field) => (
             <TabsContent key={field.key} value={field.key}>
-              <Textarea
+              <DictatedTextarea
                 id={`order-detail-${field.key}`}
                 aria-label={field.label}
                 rows={5}
                 value={form[field.key]}
                 readOnly={!onChange}
-                onChange={(event) => {
-                  onChange?.({ ...form, [field.key]: event.target.value });
+                onChange={(value) => {
+                  onChange?.({ ...form, [field.key]: value });
                 }}
                 onBlur={onFlush}
               />

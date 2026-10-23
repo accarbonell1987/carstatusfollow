@@ -12,7 +12,7 @@ import {
   OrdersViewSwitch,
   ServiceOrdersTable,
 } from './components';
-import { useIntakeAssistant, useServiceOrders } from './hooks';
+import { useIntakeAssistant, useIntakeRequest, useServiceOrders } from './hooks';
 import { ALL_STATUSES, statusLabels, statusOrder } from './service-orders.constants';
 import type { ServiceOrderStatus } from './service-orders.types';
 
@@ -31,7 +31,7 @@ const toVehicleOption = (vehicle: Vehicle) => ({
   detail: vehicle.customer.name,
 });
 
-/** Suspense: the list reads its history filter from the URL. */
+/** Suspense: the list reads its history filter and the reception request from the URL. */
 export function ServiceOrdersPage() {
   return (
     <Suspense>
@@ -54,6 +54,7 @@ function ServiceOrdersList() {
     actions.openCreate();
     actions.setFormData(form);
   });
+  useIntakeRequest(intakeAssistant.open);
   const { draft } = state.formData;
 
   return (
