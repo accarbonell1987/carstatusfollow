@@ -30,6 +30,7 @@ export {
 } from './service-orders';
 export { ServiceTypesPage, useServiceTypes } from './service-types';
 export { ShopLayout } from './shell';
+export { TeamPage, useTeam } from './team';
 export { VehiclePage, VehiclesPage, useVehicles } from './vehicles';
 
 export type { Appointment } from './appointments';

@@ -9,7 +9,7 @@ export const shopSetupTopic: HelpTopic = {
   slug: 'shop-setup',
   title: 'Configurar el taller',
   summary:
-    'Los datos que ve el cliente, sumar empleados y cargar servicios y repuestos (o el catálogo sugerido).',
+    'Los datos que ve el cliente, el rol de cada empleado y cargar servicios y repuestos (o el catálogo sugerido).',
   icon: StoreIcon,
   sections: [
     {
@@ -151,13 +151,22 @@ export const shopSetupTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'El equipo se maneja en **Corehub**, no en CarStatus. El administrador invita a cada persona desde la configuración de la organización y, en sus accesos, le elige el rol de CarStatus: **Dueño** o **Asesor**.',
+          text: 'A la gente se la invita en **Corehub**: el administrador la suma desde **Equipo** en la configuración de la organización, le llega un mail y, cuando acepta, ya es parte del taller. El rol de cada uno en CarStatus se elige después desde CarStatus.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Invitá a la persona en Corehub con **Invitar en Corehub** (arriba a la derecha de **Equipo**). Hasta que acepta aparece como **Invitación pendiente**.',
+            'En CarStatus entrá a **Equipo** (en **Administración**).',
+            'En **Rol en CarStatus** elegí **Dueño** o **Asesor**. Se guarda al elegir.',
+          ],
         },
         {
           kind: 'tip',
-          text: 'El administrador de la organización entra a CarStatus como dueño. Quien no tiene rol de CarStatus asignado entra como **Asesor**. Un cambio de rol vale desde la próxima vez que la persona abre CarStatus.',
+          text: 'El administrador de la organización entra siempre como dueño y su rol no se cambia desde acá. Quien queda **Sin rol** entra como **Asesor**. Un cambio de rol vale desde la próxima vez que la persona abre CarStatus.',
         },
       ],
+      links: [{ href: routes.team, label: 'Ir a Equipo' }],
     },
     {
       id: 'catalog',

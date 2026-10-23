@@ -73,6 +73,26 @@ export interface ShopResource {
   id: string;
 }
 
+/** The resource behind `/team`. Like Session, it has no CRUD; every call is an extension. */
+export interface TeamResource {
+  id: string;
+}
+
+/**
+ * One person of the organization, as `GET /team` lists them. People are invited in Corehub;
+ * CarStatus only picks their role here.
+ */
+export interface TeamMember {
+  id: string;
+  email: string;
+  name: string | null;
+  /** The organization's admin: always owner in CarStatus, so their role is not editable. */
+  isAdmin: boolean;
+  status: 'active' | 'pending' | 'suspended';
+  /** Null when no CarStatus role was given, which signs in as front desk. */
+  role: StaffRole | null;
+}
+
 // ─── Customers ─────────────────────────────────────────
 
 export type CustomerKind = 'person' | 'company';

@@ -16,6 +16,8 @@ export interface NavigationItem {
   badge?: number | undefined;
   /** The plan module the section needs; without one, every plan has it. */
   module?: PlanModule | undefined;
+  /** Shown to owners only, like the team: the rest of the staff could not use it. */
+  isOwnerOnly?: boolean | undefined;
 }
 
 export interface NavigationGroup {
@@ -29,18 +31,24 @@ interface VisibleGroupsOptions {
   badges: Record<string, number>;
   /** What the plan includes: sections that need anything else are left out. */
   modules: readonly PlanModule[];
+  /** Without it, the owner-only sections are left out too. */
+  isOwner?: boolean | undefined;
 }
 
-/** Attaches the badges, drops the sections outside the plan and any group left empty. */
+/**
+ * Attaches the badges, drops the sections outside the plan or the person's role and any
+ * group left empty.
+ */
 export function getVisibleGroups(
   groups: NavigationGroup[],
-  { badges, modules }: VisibleGroupsOptions
+  { badges, modules, isOwner = false }: VisibleGroupsOptions
 ): NavigationGroup[] {
   return groups
     .map((group) => ({
       ...group,
       items: group.items
         .filter((item) => item.module === undefined || modules.includes(item.module))
+        .filter((item) => isOwner || item.isOwnerOnly !== true)
         .map((item) => (item.href in badges ? { ...item, badge: badges[item.href] } : item)),
     }))
     .filter((group) => group.items.length > 0);

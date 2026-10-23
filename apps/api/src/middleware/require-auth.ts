@@ -12,14 +12,16 @@ export interface AuthEnv {
 
 const BEARER_PREFIX = 'Bearer ';
 
+/** The token of an `Authorization: Bearer` header; empty when there is none. */
+export function readBearerToken(header: string | undefined): string {
+  return header?.startsWith(BEARER_PREFIX) ? header.slice(BEARER_PREFIX.length).trim() : '';
+}
+
 export function requireAuth(
   authService: Pick<AuthService, 'authenticate'>
 ): MiddlewareHandler<AuthEnv> {
   return async (c, next) => {
-    const header = c.req.header('Authorization');
-    const token = header?.startsWith(BEARER_PREFIX)
-      ? header.slice(BEARER_PREFIX.length).trim()
-      : '';
+    const token = readBearerToken(c.req.header('Authorization'));
     const context = token ? await authService.authenticate(token) : null;
     if (!context) {
       throw new UnauthorizedError();
