@@ -11,7 +11,8 @@ import {
   OrderIntakeCard,
   OrderItemsCard,
   OrderNotesCard,
-  OrderNoticesCard,
+  OrderActivityCard,
+  OrderPhotosCard,
   OrderCustomerCard,
   OrderHeaderCard,
   OrderMobileBar,
@@ -32,6 +33,7 @@ import {
   useOrderStatusHistory,
   useServiceOrder,
 } from './hooks';
+import { buildActivity, getNotifyBlockReason } from './order-activity';
 import { summarizeReception } from './order-reception';
 import { deriveOrderStages, describeOrderSubtitle } from './order-stages';
 import {
@@ -52,7 +54,6 @@ import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 import { isNoticeStatus, routes } from '@/shared';
 import {
   PartFormDialog,
-  PhotosCard,
   PhotoViewerDialog,
   PortalLinkDialog,
   RepairStageLink,
@@ -203,14 +204,24 @@ export function ServiceOrderPage() {
               void removeItem(item.id);
             }}
           />
-          <PhotosCard
+          <OrderPhotosCard
             photos={photos.photos}
             loadError={photos.loadError}
             pendingUploads={photos.pendingUploads}
-            emptyMessage="Sin fotos todavía. Sacale una al auto cuando entra: después sirve para cualquier reclamo."
-            onAdd={(files) => {
-              void photos.upload(files);
-            }}
+            onAddToSlot={
+              canWriteRecords
+                ? (slot, files) => {
+                    void photos.upload(files, slot);
+                  }
+                : undefined
+            }
+            onAddMany={
+              canWriteRecords
+                ? (files) => {
+                    void photos.upload(files);
+                  }
+                : undefined
+            }
             onOpen={setViewedPhoto}
           />
           {intake.form ? (
@@ -227,28 +238,6 @@ export function ServiceOrderPage() {
               />
             </div>
           ) : null}
-          {hasPortal ? (
-            <OrderNoticesCard
-              notices={notices.notices}
-              isNotifyOn={order.notifyCustomer}
-              isSaving={isSaving}
-              isSending={notices.isSending}
-              onNotifyChange={
-                canWriteRecords && isEditable
-                  ? (isOn) => {
-                      void saveDetails({ notifyCustomer: isOn });
-                    }
-                  : undefined
-              }
-              onSend={
-                canWriteRecords && isNoticeStatus(order.status)
-                  ? () => {
-                      void notices.send();
-                    }
-                  : undefined
-              }
-            />
-          ) : null}
           <OrderNotesCard
             form={details.form}
             status={notesAutosave.status}
@@ -256,6 +245,37 @@ export function ServiceOrderPage() {
             onChange={canWriteRecords ? details.setForm : undefined}
             onFlush={notesAutosave.flush}
             onRetry={notesAutosave.retry}
+          />
+          <OrderActivityCard
+            entries={buildActivity({
+              history,
+              photos: photos.photos,
+              notices: notices.notices,
+              intake: intake.intake,
+            })}
+            hasNotices={hasPortal}
+            isNotifyOn={order.notifyCustomer}
+            notifyBlockReason={getNotifyBlockReason({
+              canWrite: canWriteRecords,
+              isEditable,
+              hasEmail: customer ? Boolean(customer.email) : undefined,
+            })}
+            isSaving={isSaving}
+            isSending={notices.isSending}
+            onNotifyChange={
+              canWriteRecords && isEditable && customer?.email
+                ? (isOn) => {
+                    void saveDetails({ notifyCustomer: isOn });
+                  }
+                : undefined
+            }
+            onSend={
+              canWriteRecords && isNoticeStatus(order.status)
+                ? () => {
+                    void notices.send();
+                  }
+                : undefined
+            }
           />
         </div>
         <OrderSideRail>

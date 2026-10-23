@@ -512,6 +512,9 @@ export interface RepairJobUpdate {
   isCancelled?: boolean | undefined;
 }
 
+/** The suggested shots of an order; mirrors the API's PHOTO_SLOTS. */
+export type PhotoSlot = 'front' | 'rear' | 'left' | 'right' | 'dashboard';
+
 /** A photo of an order or of a vehicle: the API sends both with the same shape. */
 export interface Photo {
   id: string;
@@ -520,6 +523,8 @@ export interface Photo {
   caption: string | null;
   /** The vehicle's cover, shown in lists and in the portal; always false for order photos. */
   isCover: boolean;
+  /** The suggested shot it covers; always null for vehicle photos. */
+  slot: PhotoSlot | null;
   /** Signed link that expires; reload the list to get fresh ones. */
   url: string;
   createdAt: string;

@@ -201,7 +201,8 @@ export const serviceOrdersTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'En la orden, en **Fotos**, tocá **Agregar fotos**. En el celular te deja sacar con la cámara o elegir de la galería, varias a la vez.',
+            'En la orden, en **Fotos**, hay cinco tomas guiadas: **Frente**, **Trasera**, **Lateral izq.**, **Lateral der.** y **Tablero**. Tocá la que falta (el recuadro con línea punteada) y sacá o elegí la foto: queda guardada en esa toma. Arriba dice cuántas llevás (por ejemplo **2 de 5 tomas**).',
+            'Para subir varias de una vez, o fotos que no son de ninguna toma, tocá **Subir varias**; esas aparecen abajo, en **Otras fotos**. En el celular te deja sacar con la cámara o elegir de la galería.',
             'Esperá a que desaparezca el "Subiendo…". El sistema las achica solo, no hace falta mandarlas livianas.',
             'Tocá una foto para verla grande.',
           ],
@@ -210,7 +211,7 @@ export const serviceOrdersTopic: HelpTopic = {
           kind: 'list',
           items: [
             'Sacale fotos al vehículo cuando entra: sirven ante cualquier reclamo.',
-            'Cada orden admite hasta 30 fotos.',
+            'Cada orden admite hasta 30 fotos. Si sacás otra foto de una toma que ya tiene, se ve la más nueva y la anterior pasa a **Otras fotos**.',
             'Para borrar una, abrila y tocá **Borrar foto** (lo pueden hacer el dueño y el asesor).',
           ],
         },
@@ -261,10 +262,10 @@ export const serviceOrdersTopic: HelpTopic = {
         {
           kind: 'list',
           items: [
-            'Cada orden tiene **Avisar al cliente en esta orden**, en la tarjeta **Avisos al cliente**. Arranca prendido o apagado según **Avisar automáticamente en órdenes nuevas** de Taller, y lo podés cambiar mientras la orden está abierta.',
+            'Cada orden tiene **Avisar al cliente en esta orden**, arriba a la derecha de la tarjeta **Actividad**. Arranca prendido o apagado según **Avisar automáticamente en órdenes nuevas** de Taller, y lo podés cambiar mientras la orden está abierta. Si no se puede cambiar, debajo dice por qué: **Falta su mail**, **La orden ya está terminada** o **Sin permiso**.',
             'Si el cliente pide que le avises, tocá **Enviar aviso ahora**: le manda el mail del estado actual aunque los avisos automáticos estén apagados. Sirve hasta que la orden se entrega o se cancela.',
             'Siempre hace falta que el cliente tenga **Email** y tenga prendido **Acepta avisos de servicio** en su ficha.',
-            'Abajo de la tarjeta queda la lista de avisos que salieron: estado, a qué email, cuándo y si fue automático o quién lo mandó.',
+            'La tarjeta **Actividad** lista, de lo más nuevo a lo más viejo, los cambios de estado (con quién los hizo), las fotos, los avisos que salieron (a qué email, cuándo y si fue automático o quién lo mandó) y la última vez que se cargó la recepción.',
             'Al entregar o cancelar una orden no se manda mail.',
             'Si el mail no sale, el cambio de estado se guarda igual.',
             'Cada vez que la orden vuelve a En trabajo (**Retomar trabajo** o **Reabrir**) se manda otro mail.',
