@@ -5,7 +5,7 @@ import { CircleAlertIcon, MailCheckIcon, QrCodeIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 
-import { PortalHeader, PortalMessage, RequestLinkForm } from './components';
+import { PortalHeader, PortalMessage, PortalPreviewCard, RequestLinkForm } from './components';
 import { useVehicleCode } from './hooks';
 
 import { routes } from '@/shared';
@@ -40,7 +40,7 @@ export function PortalVehicleCodePage() {
   return (
     <>
       <PortalHeader title={summary.shop.name} logoUrl={summary.shop.logoUrl} />
-      <main className="px-4">
+      <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4">
         {isRequested ? (
           <PortalMessage
             icon={MailCheckIcon}
@@ -54,7 +54,7 @@ export function PortalVehicleCodePage() {
             title={vehicleName}
             description={
               summary.emailOnFile
-                ? `Para ver el historial y los próximos services, te mandamos un link al email que tiene ${summary.shop.name}.`
+                ? `Para ver cómo va, el historial y los próximos services, te mandamos un link al email que tiene ${summary.shop.name}.`
                 : `${summary.shop.name} todavía no tiene tu email. Pedile que te mande el link por WhatsApp.`
             }
           >
@@ -76,6 +76,7 @@ export function PortalVehicleCodePage() {
             </div>
           </PortalMessage>
         )}
+        <PortalPreviewCard />
       </main>
     </>
   );

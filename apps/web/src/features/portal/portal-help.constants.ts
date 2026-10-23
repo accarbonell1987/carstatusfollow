@@ -57,7 +57,7 @@ export const portalHelpSections: HelpSection[] = [
       {
         kind: 'list',
         items: [
-          'Tus vehículos en el taller, con su foto, y cuál está ahí ahora. En la página de cada vehículo tocá una foto para verla grande.',
+          'Tus vehículos en el taller. Los que están ahí ahora van primero, en grande, con su foto y cómo va la visita o la reparación; los demás, en una fila cada uno. En la página de cada vehículo tocá una foto para verla grande.',
           'Cómo va la visita: **Recibido**, **En reparación** (con aviso si está esperando repuestos) y **Listo para retirar**.',
           'El motivo de la visita, el diagnóstico, los trabajos y repuestos con sus precios y el total.',
           'Las fotos que sacó el taller, con el botón **Ver fotos**.',
@@ -101,8 +101,8 @@ export const portalHelpSections: HelpSection[] = [
         kind: 'steps',
         items: [
           'Entrá a tu vehículo y tocá **Pedir turno**, o tocalo al lado de un service en **Próximos services**.',
-          'Elegí el día (desde mañana hasta dentro de 2 meses) y si preferís **A la mañana** o **A la tarde**.',
-          'Contá qué necesitás y tocá **Pedir turno**.',
+          'Tocá el día en la fila de días (los domingos no aparecen); para uno más adelante, tocá **Otra fecha**, hasta dentro de 2 meses. Después elegí **Mañana** o **Tarde**.',
+          'Si querés, contá qué necesitás (podés dictarlo con el micrófono) y tocá **Pedir turno**.',
           'El taller te confirma la hora exacta. Si le diste tu email, te llega la respuesta por mail; también la ves en **Tus turnos**.',
         ],
       },

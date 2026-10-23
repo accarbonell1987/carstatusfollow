@@ -10,22 +10,20 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  cn,
   Field,
   FieldGroup,
   FieldLabel,
   Input,
   Spinner,
-  Textarea,
-  ToggleGroup,
-  ToggleGroupItem,
 } from '@core/ui';
-import { SendIcon, XIcon } from 'lucide-react';
+import { CalendarIcon, CheckIcon, SunIcon, SunsetIcon, XIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 
-import { appointmentSlotLabels } from '../portal.constants';
+import { buildAppointmentDays, formatShortDay } from '../appointment-days';
 import type { AppointmentSlot } from '../portal.types';
 
-import { Scene } from '@/shared/components';
+import { DictatedTextarea, Scene } from '@/shared/components';
 
 export interface AppointmentFormData {
   preferredDate: string;
@@ -48,7 +46,13 @@ interface RequestAppointmentDialogProps {
   onClose: () => void;
 }
 
-const slots: AppointmentSlot[] = ['morning', 'afternoon'];
+const slots: { value: AppointmentSlot; label: string; hint: string; icon: typeof SunIcon }[] = [
+  { value: 'morning', label: 'Mañana', hint: 'Antes del mediodía', icon: SunIcon },
+  { value: 'afternoon', label: 'Tarde', hint: 'Después del mediodía', icon: SunsetIcon },
+];
+
+/** How many days show as chips; later ones go through the date field. */
+const DAY_CHIPS = 12;
 
 /** The customer offers a day and part of it; the shop answers with the exact time. */
 export function RequestAppointmentDialog({
@@ -67,7 +71,10 @@ export function RequestAppointmentDialog({
     preferredSlot: 'morning',
     reason: '',
   });
+  const [isOtherDateOpen, setIsOtherDateOpen] = useState(false);
   const isDateValid = form.preferredDate >= earliestDate && form.preferredDate <= latestDate;
+  const days = buildAppointmentDays(earliestDate, latestDate, DAY_CHIPS);
+  const isChipDate = days.some((day) => day.date === form.preferredDate);
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -83,7 +90,8 @@ export function RequestAppointmentDialog({
         }
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      {/* On a phone it rises from the bottom, within reach of the thumb. */}
+      <DialogContent className="max-h-[90dvh] overflow-y-auto max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:rounded-t-2xl">
         {isDone ? (
           <div className="flex flex-col items-center gap-2 py-2 text-center">
             <Scene illustration="calendar" className="h-36 w-44" />
@@ -101,10 +109,9 @@ export function RequestAppointmentDialog({
               <DialogTitle>Pedir turno</DialogTitle>
               <DialogDescription>
                 {target
-                  ? `Para tu ${target.vehicleName}${target.serviceName ? `: ${target.serviceName}` : ''}. `
+                  ? `${target.vehicleName}${target.serviceName ? ` · ${target.serviceName}` : ''}. `
                   : ''}
-                Elegí el día y si te queda mejor a la mañana o a la tarde. El taller te confirma la
-                hora por email.
+                El taller te confirma la hora por email.
               </DialogDescription>
             </DialogHeader>
             <FieldGroup className="py-4">
@@ -114,52 +121,121 @@ export function RequestAppointmentDialog({
                 </Alert>
               ) : null}
               <Field>
-                <FieldLabel htmlFor="appointment-date">Día</FieldLabel>
-                <Input
-                  id="appointment-date"
-                  type="date"
-                  min={earliestDate}
-                  max={latestDate}
-                  value={form.preferredDate}
-                  onChange={(event) => {
-                    setForm({ ...form, preferredDate: event.target.value });
-                  }}
-                  required
-                />
+                <FieldLabel id="appointment-day-label">¿Qué día?</FieldLabel>
+                <div
+                  role="radiogroup"
+                  aria-labelledby="appointment-day-label"
+                  className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+                >
+                  {days.map((day) => {
+                    const isPicked = day.date === form.preferredDate;
+                    return (
+                      <button
+                        key={day.date}
+                        type="button"
+                        role="radio"
+                        aria-checked={isPicked}
+                        aria-label={formatShortDay(day.date)}
+                        onClick={() => {
+                          setForm({ ...form, preferredDate: day.date });
+                          setIsOtherDateOpen(false);
+                        }}
+                        className={cn(
+                          'focus-visible:ring-ring flex w-14 shrink-0 flex-col items-center rounded-xl border py-2 outline-none focus-visible:ring-2',
+                          isPicked
+                            ? 'border-primary bg-primary/10 text-primary border-2'
+                            : 'hover:bg-muted/60'
+                        )}
+                      >
+                        <span className="text-xs uppercase">{day.weekday}</span>
+                        <span className="text-lg font-bold">{day.day}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {isOtherDateOpen || (form.preferredDate !== '' && !isChipDate) ? (
+                  <Input
+                    id="appointment-date"
+                    type="date"
+                    aria-label="Otra fecha"
+                    min={earliestDate}
+                    max={latestDate}
+                    value={form.preferredDate}
+                    onChange={(event) => {
+                      setForm({ ...form, preferredDate: event.target.value });
+                    }}
+                  />
+                ) : (
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    className="self-start px-0"
+                    onClick={() => {
+                      setIsOtherDateOpen(true);
+                    }}
+                  >
+                    <CalendarIcon />
+                    Otra fecha (hasta el {formatShortDay(latestDate)})
+                  </Button>
+                )}
               </Field>
               <Field>
-                <FieldLabel id="appointment-slot-label">Horario</FieldLabel>
-                <ToggleGroup
-                  type="single"
-                  variant="outline"
+                <FieldLabel id="appointment-slot-label">¿Mañana o tarde?</FieldLabel>
+                <div
+                  role="radiogroup"
                   aria-labelledby="appointment-slot-label"
-                  value={form.preferredSlot}
-                  onValueChange={(value) => {
-                    if (value) {
-                      setForm({ ...form, preferredSlot: value as AppointmentSlot });
-                    }
-                  }}
-                  className="w-full"
+                  className="grid grid-cols-2 gap-2"
                 >
-                  {slots.map((slot) => (
-                    <ToggleGroupItem key={slot} value={slot} className="flex-1">
-                      {appointmentSlotLabels[slot]}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
+                  {slots.map((slot) => {
+                    const isPicked = slot.value === form.preferredSlot;
+                    const Icon = slot.icon;
+                    return (
+                      <button
+                        key={slot.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={isPicked}
+                        onClick={() => {
+                          setForm({ ...form, preferredSlot: slot.value });
+                        }}
+                        className={cn(
+                          'focus-visible:ring-ring flex items-center gap-3 rounded-xl border p-3 text-left outline-none focus-visible:ring-2',
+                          isPicked
+                            ? 'border-primary bg-primary/10 text-primary border-2'
+                            : 'hover:bg-muted/60'
+                        )}
+                      >
+                        <Icon className="size-5 shrink-0" aria-hidden />
+                        <span className="flex flex-col">
+                          <span className="font-semibold">{slot.label}</span>
+                          <span
+                            className={cn(
+                              'text-xs',
+                              isPicked ? 'text-primary/80' : 'text-muted-foreground'
+                            )}
+                          >
+                            {slot.hint}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </Field>
               <Field>
                 <FieldLabel htmlFor="appointment-reason">
-                  {target?.serviceName ? '¿Algo más que quieras contarnos?' : '¿Qué necesitás?'}
+                  {target?.serviceName ? '¿Algo más que quieras contarnos?' : '¿Qué necesitás?'}{' '}
+                  <span className="text-muted-foreground font-normal">(opcional)</span>
                 </FieldLabel>
-                <Textarea
+                <DictatedTextarea
                   id="appointment-reason"
                   rows={3}
                   maxLength={500}
-                  placeholder={target?.serviceName ? 'Opcional' : 'Ej.: service de los 60.000 km'}
+                  placeholder="Ej.: service de los 60.000 km y revisar el aire"
                   value={form.reason}
-                  onChange={(event) => {
-                    setForm({ ...form, reason: event.target.value });
+                  onChange={(reason) => {
+                    setForm({ ...form, reason });
                   }}
                 />
               </Field>
@@ -170,7 +246,7 @@ export function RequestAppointmentDialog({
                 Cancelar
               </Button>
               <Button type="submit" disabled={isSubmitting || !isDateValid}>
-                {isSubmitting ? <Spinner /> : <SendIcon />}
+                {isSubmitting ? <Spinner /> : <CheckIcon />}
                 Pedir turno
               </Button>
             </DialogFooter>

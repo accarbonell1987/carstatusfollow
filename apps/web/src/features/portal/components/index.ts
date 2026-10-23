@@ -18,3 +18,4 @@ export { UpcomingServicesCard } from './upcoming-services-card';
 export { VehicleCard } from './vehicle-card';
 export { VehicleHeroCard } from './vehicle-hero-card';
 export { VisitDialog } from './visit-dialog';
+export { PortalPreviewCard } from './portal-preview-card';
