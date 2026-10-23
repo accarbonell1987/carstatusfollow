@@ -25,6 +25,10 @@ export const serviceOrdersTopic: HelpTopic = {
           text: 'Cada vez que un vehículo entra al taller se hace una recepción. Tocá **Nueva recepción**, arriba a la derecha en la barra de CarStatus: está en todas las pantallas. En el medio están las cajas de lo que se revisa en el mostrador; a la derecha, el vehículo, el cliente, el resumen y lo que se va a abrir. En el celular el vehículo y el cliente van primero y la vista previa al final.',
         },
         {
+          kind: 'paragraph',
+          text: '¿Un trabajo rápido, sin revisar nada en el mostrador? En **Órdenes**, **Nueva orden** la abre directo: elegís el vehículo (se completa su último kilometraje), anotás o dictás qué pide el cliente y tocás **Abrir orden**. La recepción se puede completar después en la orden.',
+        },
+        {
           kind: 'steps',
           items: [
             'En **Vehículo** buscalo por patente, marca o dueño y elegilo. Aparecen su foto, la patente y el kilometraje, y abajo el cliente con sus iniciales, su teléfono y **WhatsApp**. Si no está cargado, cargalo primero en **Vehículos**. Desde las órdenes de un vehículo, **Recibir este vehículo** abre la recepción con él ya elegido.',
@@ -72,7 +76,7 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'No hay botón de guardar: la recepción se guarda sola cuando dejás de tocar o escribir, y arriba a la derecha dice **Guardando…** o **Guardado** (si falla, **Reintentar**). Abajo del título queda quién la cargó y cuándo. Todos los campos son opcionales y se pueden corregir cuando quieras. Cuando la orden ya pasó de **Recibida**, la tarjeta se muestra como un resumen para leer; tocá **Editar recepción** para cambiarla. A la derecha de la orden, el cuadro **Recepción** resume combustible, testigos y daños, y **Ver / editar** te lleva a la tarjeta.',
+          text: 'No hay botón de guardar: la recepción se guarda sola cuando dejás de tocar o escribir, y arriba a la derecha dice **Guardando…** o **Guardado** (si falla, **Reintentar**). Abajo del título queda quién la cargó y cuándo. Todos los campos son opcionales y se pueden corregir cuando quieras. Si la recepción ya se cargó, la tarjeta **Recepción** se muestra al lado de **Fotos** como un resumen para leer (combustible, testigos, daños y lo que dejó); tocá **Editar** para cambiarla y **Listo** para volver al resumen.',
         },
       ],
     },
@@ -257,7 +261,7 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Además, en la tarjeta **Cliente** (a la derecha de la orden, y debajo del trabajo en el celular) están **Avisar por WhatsApp**, que abre WhatsApp con un mensaje según el estado (lo podés cambiar antes de mandarlo), y **Link del portal**, para mandarle el acceso. Si el cliente no tiene teléfono ni mail, la tarjeta avisa que no se le puede avisar que el auto está listo.',
+          text: 'Además, en la tarjeta **Cliente** (a la derecha de la orden, y debajo del trabajo en el celular) están **WhatsApp**, que abre WhatsApp con un mensaje según el estado (lo podés cambiar antes de mandarlo), y **Link del portal**, para mandarle el acceso. Si el cliente no tiene teléfono ni mail, la tarjeta avisa que no se le puede avisar que el auto está listo.',
         },
       ],
     },

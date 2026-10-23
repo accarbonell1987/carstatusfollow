@@ -16,7 +16,12 @@ export const orderStatusLabels: Record<ServiceOrderStatus, string> = {
   cancelled: 'Cancelado',
 };
 
-export const progressSteps = ['Recibido', 'En reparación', 'Listo para retirar'] as const;
+export const progressSteps = [
+  'Recibido',
+  'En reparación',
+  'Listo para retirar',
+  'Entregado',
+] as const;
 
 /** What the visit in progress shows: a drawing of where the vehicle is and one line about it. */
 export interface OrderStatusScene {

@@ -1,13 +1,4 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Toggle,
-  ToggleGroup,
-  ToggleGroupItem,
-} from '@core/ui';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
 import { ImageIcon, ListIcon } from 'lucide-react';
 
 import {
@@ -20,6 +11,29 @@ import {
 import { vehicleTypeLabels } from '../vehicles.constants';
 import type { VehicleType } from '../vehicles.types';
 
+import { FilterChip, SegmentedControl } from '@/shared/components';
+
+const viewOptions = [
+  {
+    value: 'list' as const,
+    label: (
+      <>
+        <ListIcon />
+        Lista
+      </>
+    ),
+  },
+  {
+    value: 'photos' as const,
+    label: (
+      <>
+        <ImageIcon />
+        Fotos
+      </>
+    ),
+  },
+];
+
 interface VehicleListFiltersProps {
   filters: VehicleListFilters;
   onChange: (filters: VehicleListFilters) => void;
@@ -29,7 +43,7 @@ interface VehicleListFiltersProps {
   canFilterServiceDue: boolean;
 }
 
-/** Type, the quick filters as chips, and Lista / Fotos. */
+/** Type, the quick filters as chips, and Lista / Fotos at the end of the same row. */
 export function VehicleListFiltersBar({
   filters,
   onChange,
@@ -42,14 +56,14 @@ export function VehicleListFiltersBar({
     : ['inShop', 'idle'];
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-2">
+    <>
       <Select
         value={filters.type}
         onValueChange={(value) => {
           onChange({ ...filters, type: value as VehicleTypeFilter });
         }}
       >
-        <SelectTrigger className="sm:w-44" aria-label="Filtrar por tipo">
+        <SelectTrigger className="w-auto gap-2" aria-label="Filtrar por tipo">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -62,41 +76,23 @@ export function VehicleListFiltersBar({
         </SelectContent>
       </Select>
       {quickFilters.map((key) => (
-        <Toggle
+        <FilterChip
           key={key}
-          variant="outline"
-          size="sm"
-          className="data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary rounded-full px-3"
-          pressed={filters[key]}
-          onPressedChange={(pressed) => {
-            onChange({ ...filters, [key]: pressed });
+          isOn={filters[key]}
+          onChange={(isOn) => {
+            onChange({ ...filters, [key]: isOn });
           }}
         >
           {quickFilterLabels[key]}
-        </Toggle>
+        </FilterChip>
       ))}
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
+      <SegmentedControl
+        label="Vista"
         className="ml-auto"
         value={view}
-        onValueChange={(value) => {
-          if (value === 'list' || value === 'photos') {
-            onViewChange(value);
-          }
-        }}
-        aria-label="Vista"
-      >
-        <ToggleGroupItem value="list" aria-label="Lista">
-          <ListIcon />
-          Lista
-        </ToggleGroupItem>
-        <ToggleGroupItem value="photos" aria-label="Fotos">
-          <ImageIcon />
-          Fotos
-        </ToggleGroupItem>
-      </ToggleGroup>
-    </div>
+        options={viewOptions}
+        onChange={onViewChange}
+      />
+    </>
   );
 }

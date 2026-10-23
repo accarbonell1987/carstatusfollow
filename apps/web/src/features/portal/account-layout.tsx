@@ -4,6 +4,7 @@ import { Button } from '@core/ui';
 import { CircleAlertIcon, KeyRoundIcon, MessageSquareIcon } from 'lucide-react';
 
 import { PortalHeader, PortalMessage } from './components';
+import { shopWhatsAppLink } from './portal.types';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { useFeedbackDialog } from '@/hooks/use-feedback-dialog';
@@ -52,12 +53,15 @@ function AccountFrame({ children }: { children: React.ReactNode }) {
       <PortalHeader
         title={overview.shop.name}
         logoUrl={overview.shop.logoUrl}
+        subtitle={overview.shop.slogan}
+        customerName={overview.customer.name}
+        whatsAppHref={shopWhatsAppLink(overview.shop.phone, overview.customer.name)}
         onSignOut={() => {
           void signOut();
         }}
         isSigningOut={isSigningOut}
       />
-      <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-6">
+      <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-6">
         {children}
         {/* Under everything else: it is about CarStatus, not about their car. */}
         <div className="flex justify-center">

@@ -12,6 +12,7 @@ import {
   FieldLabel,
   Textarea,
 } from '@core/ui';
+import { CheckIcon, PencilIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import { isReceptionCompact } from '../order-reception';
@@ -77,7 +78,7 @@ export function OrderIntakeCard({
   };
 
   return (
-    <Card>
+    <Card data-editing={isShowingForm}>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="flex flex-col gap-1.5">
           <CardTitle className="flex items-center gap-2">
@@ -93,7 +94,8 @@ export function OrderIntakeCard({
         <div className="flex shrink-0 flex-col items-end gap-1">
           {onChange ? (
             <Button variant="outline" size="sm" onClick={handleToggleEditing}>
-              {isEditing ? 'Ver resumen' : 'Editar recepción'}
+              {isEditing ? <CheckIcon /> : <PencilIcon />}
+              {isEditing ? 'Listo' : 'Editar'}
             </Button>
           ) : null}
           {isShowingForm && statusText ? (

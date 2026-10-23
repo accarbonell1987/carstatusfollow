@@ -62,6 +62,8 @@ export function RepairTemplatesPage() {
           <Pagination
             page={state.page}
             totalPages={state.totalPages}
+            shown={state.items.length}
+            total={state.total}
             onPrevious={actions.previousPage}
             onNext={actions.nextPage}
           />

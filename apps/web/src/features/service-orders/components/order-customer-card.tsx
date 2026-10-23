@@ -27,7 +27,9 @@ export function OrderCustomerCard({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Cliente</CardTitle>
+        <CardTitle className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+          Cliente
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
@@ -53,14 +55,14 @@ export function OrderCustomerCard({
             </Button>
           </div>
         ) : null}
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
+          <WhatsAppButton phone={customer.phone} message={customerMessage} />
           {onSharePortal ? (
             <Button variant="outline" size="sm" onClick={onSharePortal}>
               <LinkIcon />
               Link del portal
             </Button>
           ) : null}
-          <WhatsAppButton phone={customer.phone} message={customerMessage} />
         </div>
       </CardContent>
     </Card>

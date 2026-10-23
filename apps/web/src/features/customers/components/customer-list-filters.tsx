@@ -1,5 +1,3 @@
-import { Toggle, ToggleGroup, ToggleGroupItem } from '@core/ui';
-
 import {
   customerKindFilterLabels,
   customerQuickFilterLabels,
@@ -7,6 +5,8 @@ import {
   type CustomerListFilters,
   type CustomerQuickFilter,
 } from '../customer-list';
+
+import { FilterChip, SegmentedControl } from '@/shared/components';
 
 interface CustomerListFiltersBarProps {
   filters: CustomerListFilters;
@@ -28,39 +28,26 @@ export function CustomerListFiltersBar({
     : ['inShop', 'noEmailNotices'];
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-2">
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
+    <>
+      <SegmentedControl
+        label="Tipo de cliente"
         value={filters.kind}
-        onValueChange={(value) => {
-          if (value === 'all' || value === 'person' || value === 'company') {
-            onChange({ ...filters, kind: value });
-          }
+        options={kinds.map((kind) => ({ value: kind, label: customerKindFilterLabels[kind] }))}
+        onChange={(kind) => {
+          onChange({ ...filters, kind });
         }}
-        aria-label="Tipo de cliente"
-      >
-        {kinds.map((kind) => (
-          <ToggleGroupItem key={kind} value={kind} className="px-3">
-            {customerKindFilterLabels[kind]}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      />
       {quickFilters.map((key) => (
-        <Toggle
+        <FilterChip
           key={key}
-          variant="outline"
-          size="sm"
-          className="data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary rounded-full px-3"
-          pressed={filters[key]}
-          onPressedChange={(pressed) => {
-            onChange({ ...filters, [key]: pressed });
+          isOn={filters[key]}
+          onChange={(isOn) => {
+            onChange({ ...filters, [key]: isOn });
           }}
         >
           {customerQuickFilterLabels[key]}
-        </Toggle>
+        </FilterChip>
       ))}
-    </div>
+    </>
   );
 }

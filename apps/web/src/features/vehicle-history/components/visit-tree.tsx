@@ -50,10 +50,10 @@ export function VisitTree({ groups, selectedKey, currency, onSelect }: VisitTree
     <div className="flex flex-col gap-6">
       {groups.map((group) => (
         <section key={group.key} className="flex flex-col gap-2">
-          <h3 className="text-muted-foreground flex items-baseline gap-2 text-sm font-semibold">
+          <h3 className="flex items-baseline justify-between gap-2 border-b pb-1 text-sm font-semibold">
             {group.label}
-            <span className="font-normal">
-              · {group.visits.length === 1 ? '1 visita' : `${String(group.visits.length)} visitas`}
+            <span className="text-muted-foreground text-xs font-normal">
+              {group.visits.length === 1 ? '1 visita' : `${String(group.visits.length)} visitas`}
             </span>
           </h3>
           <ul className="flex flex-col gap-2">
@@ -100,7 +100,7 @@ function VisitRow({ visit, currency, isSelected, isOpen, onToggle, onSelect }: V
         isSelected && 'border-primary ring-ring/20 ring-2'
       )}
     >
-      <div className="flex items-start gap-2 p-3">
+      <div className="flex items-center gap-2 p-3">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -115,7 +115,7 @@ function VisitRow({ visit, currency, isSelected, isOpen, onToggle, onSelect }: V
           type="button"
           onClick={onSelect}
           aria-pressed={isSelected}
-          className="flex min-w-0 flex-1 items-start gap-3 rounded-sm text-left focus-visible:outline-2"
+          className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-sm text-left focus-visible:outline-2 md:grid-cols-[auto_minmax(0,1fr)_7rem_6rem_7.5rem]"
         >
           <span
             className={cn(
@@ -132,8 +132,14 @@ function VisitRow({ visit, currency, isSelected, isOpen, onToggle, onSelect }: V
               <span className="text-muted-foreground truncate text-xs">{detail}</span>
             ) : null}
           </span>
+          <span className="text-muted-foreground hidden text-xs md:block">
+            {dateFormat.format(new Date(visit.at))}
+          </span>
+          <span className="hidden text-right text-sm font-semibold tabular-nums md:block">
+            {visit.km === null ? '—' : `${numberFormat.format(visit.km)} km`}
+          </span>
           <span className="flex shrink-0 flex-col items-end gap-1 text-xs">
-            <span className="text-muted-foreground">
+            <span className="text-muted-foreground md:hidden">
               {dateFormat.format(new Date(visit.at))}
               {visit.km === null ? '' : ` · ${numberFormat.format(visit.km)} km`}
             </span>

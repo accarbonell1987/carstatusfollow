@@ -1,5 +1,13 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn } from '@core/ui';
-import { AlertTriangleIcon, Clock3Icon, PauseCircleIcon, PackageIcon } from 'lucide-react';
+import {
+  AlertTriangleIcon,
+  ArrowRightIcon,
+  Clock3Icon,
+  KanbanSquareIcon,
+  PackageIcon,
+  PauseCircleIcon,
+  ReplyIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
@@ -67,21 +75,24 @@ export function DashboardAttention({ attention, timezone }: DashboardAttentionPr
           <CardTitle>Necesita atención</CardTitle>
           <CardDescription>Prioridades del taller, no una lista completa</CardDescription>
         </div>
-        <Button variant="ghost" size="sm" asChild>
-          <Link href={routes.serviceOrderBoard}>Ver tablero</Link>
+        <Button variant="outline" size="sm" asChild>
+          <Link href={routes.serviceOrderBoard}>
+            <KanbanSquareIcon />
+            Ver tablero
+          </Link>
         </Button>
       </CardHeader>
       <CardContent>
         {attention.length === 0 ? (
           <p className="text-muted-foreground text-sm">No hay pendientes destacados por ahora.</p>
         ) : (
-          <ul className="divide-y">
+          <ul className="flex flex-col gap-2">
             {attention.map((item) => {
               const ReasonIcon = reasonIcons[item.reason];
               return (
                 <li
                   key={`${item.kind}-${item.id}`}
-                  className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
+                  className="flex items-start gap-3 rounded-lg border p-3"
                 >
                   <span
                     className={cn(
@@ -125,6 +136,7 @@ export function DashboardAttention({ attention, timezone }: DashboardAttentionPr
                   </div>
                   <Button variant="outline" size="sm" asChild>
                     <Link href={attentionPath(item)}>
+                      {item.kind === 'appointment' ? <ReplyIcon /> : <ArrowRightIcon />}
                       {item.kind === 'appointment' ? 'Responder' : 'Abrir'}
                     </Link>
                   </Button>

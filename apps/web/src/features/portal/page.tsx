@@ -20,7 +20,7 @@ export function PortalHomePage() {
 
   if (overview.vehicles.length === 0) {
     return (
-      <>
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         <PortalMessage
           icon={CarIcon}
           illustration="vehicles"
@@ -28,12 +28,12 @@ export function PortalHomePage() {
           description={`${overview.shop.name} todavía no tiene vehículos tuyos registrados.`}
         />
         <ShopContactCard shop={overview.shop} />
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-2xl font-semibold">Hola, {firstName}</h1>
         <p className="text-muted-foreground text-sm">
@@ -57,6 +57,6 @@ export function PortalHomePage() {
       ))}
       <p className="text-muted-foreground text-sm">Para pedir un turno, entrá a tu vehículo.</p>
       <ShopContactCard shop={overview.shop} />
-    </>
+    </div>
   );
 }

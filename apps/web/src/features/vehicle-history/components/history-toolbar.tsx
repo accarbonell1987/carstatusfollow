@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  ToggleGroup,
-  ToggleGroupItem,
-} from '@core/ui';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
 
 import {
   historySortLabels,
@@ -16,6 +8,18 @@ import {
   timelinePeriodLabels,
 } from '../vehicle-history.constants';
 import type { HistorySort, TimelineKind, TimelinePeriod } from '../vehicle-history.types';
+
+import { SegmentedControl } from '@/shared/components';
+
+const kindOptions = (Object.keys(timelineKindLabels) as TimelineKind[]).map((value) => ({
+  value,
+  label: timelineKindLabels[value],
+}));
+
+const sortOptions = (Object.keys(historySortLabels) as HistorySort[]).map((value) => ({
+  value,
+  label: historySortLabels[value],
+}));
 
 interface HistoryToolbarProps {
   kind: TimelineKind;
@@ -41,24 +45,12 @@ export function HistoryToolbar({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {hasRepairs ? (
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          aria-label="Qué mostrar"
+        <SegmentedControl
+          label="Qué mostrar"
           value={kind}
-          onValueChange={(value) => {
-            if (value) {
-              onKindChange(value as TimelineKind);
-            }
-          }}
-        >
-          {Object.entries(timelineKindLabels).map(([value, label]) => (
-            <ToggleGroupItem key={value} value={value}>
-              {label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          options={kindOptions}
+          onChange={onKindChange}
+        />
       ) : null}
       <Select
         value={period}
@@ -66,7 +58,7 @@ export function HistoryToolbar({
           onPeriodChange(value as TimelinePeriod);
         }}
       >
-        <SelectTrigger className="h-8 w-auto gap-2" aria-label="Desde cuándo">
+        <SelectTrigger className="w-auto gap-2" aria-label="Desde cuándo">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -79,24 +71,12 @@ export function HistoryToolbar({
       </Select>
       <div className="flex items-center gap-2 sm:ml-auto">
         <span className="text-muted-foreground text-sm">Ordenar por</span>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          aria-label="Ordenar por"
+        <SegmentedControl
+          label="Ordenar por"
           value={sort}
-          onValueChange={(value) => {
-            if (value) {
-              onSortChange(value as HistorySort);
-            }
-          }}
-        >
-          {Object.entries(historySortLabels).map(([value, label]) => (
-            <ToggleGroupItem key={value} value={value}>
-              {label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          options={sortOptions}
+          onChange={onSortChange}
+        />
       </div>
     </div>
   );

@@ -123,11 +123,10 @@ export function CustomerSheetCard({
         <ul className="flex flex-col gap-2 text-sm">
           <li className="flex flex-wrap items-center gap-2">
             <PhoneIcon className="text-muted-foreground size-4" />
-            <span className="flex-1">{customer.phone ?? 'Sin teléfono'}</span>
+            <span className="min-w-0 flex-1 truncate">{customer.phone ?? 'Sin teléfono'}</span>
             <WhatsAppButton
               phone={customer.phone}
               message={describeCustomerGreeting(customer.name, shopName)}
-              label="WhatsApp"
             />
           </li>
           <li className="flex items-center gap-2">
@@ -249,12 +248,12 @@ export function CustomerSheetCard({
 
         <div className="flex flex-wrap items-center gap-2 border-t pt-4">
           {hasPortal && canWrite ? (
-            <Button variant="outline" onClick={onSharePortal}>
+            <Button variant="outline" size="sm" onClick={onSharePortal}>
               <LinkIcon />
               Link del portal
             </Button>
           ) : null}
-          <Button variant="outline" asChild>
+          <Button variant="outline" size="sm" asChild>
             <Link href={routes.customerHistory(customer.id)}>
               <ClipboardListIcon />
               Todas las órdenes
@@ -263,7 +262,7 @@ export function CustomerSheetCard({
           {canWrite ? (
             <Button
               variant="outline"
-              size="icon"
+              size="icon-sm"
               aria-label="Editar"
               title="Editar"
               onClick={onEdit}

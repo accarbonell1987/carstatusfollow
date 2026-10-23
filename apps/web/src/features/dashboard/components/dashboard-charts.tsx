@@ -181,15 +181,14 @@ export function DashboardCharts({ stats, counts, currency }: DashboardChartsProp
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Cómo viene el taller</CardTitle>
-          <CardDescription>
-            Las últimas ocho semanas y los turnos de los próximos siete días, cada uno en su
-            pestaña.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="weeks" className="flex flex-col gap-4">
+        <Tabs defaultValue="weeks">
+          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
+            <div className="flex flex-col gap-1.5">
+              <CardTitle>Cómo viene el taller</CardTitle>
+              <CardDescription>
+                Las últimas ocho semanas y los turnos de los próximos siete días.
+              </CardDescription>
+            </div>
             <TabsList className="h-auto flex-wrap justify-start">
               <TabsTrigger value="weeks">Órdenes por semana</TabsTrigger>
               {hasRevenue ? (
@@ -198,6 +197,8 @@ export function DashboardCharts({ stats, counts, currency }: DashboardChartsProp
               {stats.mix ? <TabsTrigger value="mix">Mano de obra y repuestos</TabsTrigger> : null}
               {stats.agenda ? <TabsTrigger value="agenda">Turnos de la semana</TabsTrigger> : null}
             </TabsList>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
             <TabsContent value="weeks">
               <ChartContainer config={weeksConfig} className="aspect-auto h-56 w-full">
                 <BarChart data={weeks}>
@@ -259,8 +260,8 @@ export function DashboardCharts({ stats, counts, currency }: DashboardChartsProp
                 </ChartContainer>
               </TabsContent>
             ) : null}
-          </Tabs>
-        </CardContent>
+          </CardContent>
+        </Tabs>
       </Card>
 
       {stats.maintenance ? (

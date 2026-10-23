@@ -1,5 +1,5 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, cn } from '@core/ui';
-import { AlertTriangleIcon, ActivityIcon, PauseCircleIcon } from 'lucide-react';
+import { ActivityIcon, AlertTriangleIcon, HammerIcon, PauseCircleIcon } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
@@ -53,8 +53,11 @@ export function DashboardRepairs({ repairs, today }: DashboardRepairsProps) {
           <CardTitle>Reparaciones abiertas</CardTitle>
           <CardDescription>Avance por etapas · la fecha estimada avisa si se pasó</CardDescription>
         </div>
-        <Button variant="ghost" size="sm" asChild>
-          <Link href={routes.repairJobs}>Todas las reparaciones</Link>
+        <Button variant="outline" size="sm" asChild>
+          <Link href={routes.repairJobs}>
+            <HammerIcon />
+            Todas las reparaciones
+          </Link>
         </Button>
       </CardHeader>
       <CardContent className="grid gap-3 md:grid-cols-2">

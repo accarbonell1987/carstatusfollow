@@ -251,11 +251,19 @@ export function describeVisitTitle(visit: HistoryVisit): string {
     : `Orden #${String(visit.order.number)}`;
 }
 
-/** The line under the title: what was found, or how far along the repair is. */
+/**
+ * The line under the title: what was found, or what was done when nothing was written; or
+ * how far along the repair is.
+ */
 export function describeVisitDetail(visit: HistoryVisit): string | null {
   if (visit.kind === 'repair') {
     const { done, total } = visit.repair.progress;
     return `${String(done)} de ${String(total)} etapas`;
   }
-  return visit.order.diagnosis?.split('\n')[0]?.trim() ?? null;
+  const diagnosis = visit.order.diagnosis?.split('\n')[0]?.trim();
+  if (diagnosis) {
+    return diagnosis;
+  }
+  const items = visit.order.items.map((item) => item.description);
+  return items.length === 0 ? null : items.join(', ');
 }

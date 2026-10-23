@@ -21,9 +21,11 @@ interface StatusBadgeProps {
   children: ReactNode;
 }
 
+/** The tone's tint with a dot of its colour in front, as every list and card shows a state. */
 export function StatusBadge({ tone, children }: StatusBadgeProps) {
   return (
-    <Badge variant="outline" className={cn('shadow-none', toneClasses[tone])}>
+    <Badge variant="outline" className={cn('gap-1.5 shadow-none', toneClasses[tone])}>
+      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
       {children}
     </Badge>
   );

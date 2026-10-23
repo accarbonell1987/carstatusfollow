@@ -1,27 +1,24 @@
 'use client';
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Alert,
-  AlertDescription,
-  Button,
-} from '@core/ui';
+import { Alert, AlertDescription, Button } from '@core/ui';
 import { ArrowLeftIcon, CalendarPlusIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   AppointmentsCard,
   OrderCard,
+  OtherVehiclesCard,
+  PortalActionBar,
+  PortalHistoryCard,
   RepairCard,
   RequestAppointmentDialog,
   ShopContactCard,
+  ShopWhatsAppButton,
   UpcomingServicesCard,
   VehicleHeroCard,
+  VisitDialog,
   type AppointmentFormData,
 } from './components';
 import {
@@ -30,24 +27,31 @@ import {
   usePortalVehicle,
   usePortalVehiclePhotos,
 } from './hooks';
+import {
+  buildPortalKmRuler,
+  describePortalVisit,
+  toPortalVisits,
+  type PortalVisit,
+} from './portal-history';
 import { APPOINTMENTS_SHOWN } from './portal.constants';
 import {
+  shopWhatsAppLink,
   splitOrders,
   splitRepairs,
   stageLabelsOf,
   type PortalOrder,
-  type PortalRepair,
   type PortalUpcomingService,
   type Photo,
 } from './portal.types';
 
 import { usePortalSession } from '@/hooks/use-portal-session';
 import { routes, todayCalendarDate } from '@/shared';
-import { EmptyState, PhotoViewerDialog } from '@/shared/components';
+import { PhotoViewerDialog } from '@/shared/components';
 
 /**
- * One vehicle: the repair or visit in progress, the services coming up and what was done
- * before.
+ * One vehicle, in order of what matters: what is going on now (the visit and any long repair),
+ * then what was done before along the odometer. Beside it on a wide screen, below it on a
+ * phone: the next services, the appointments, the shop and the customer's other vehicles.
  */
 export function PortalVehiclePage() {
   const { id } = useParams<{ id: string }>();
@@ -57,6 +61,7 @@ export function PortalVehiclePage() {
   const vehiclePhotos = usePortalVehiclePhotos(id);
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
   const [isShowingAllPhotos, setIsShowingAllPhotos] = useState(false);
+  const [openVisit, setOpenVisit] = useState<PortalVisit | null>(null);
   const appointments = usePortalAppointments();
   // One "now" per visit, so every row agrees on what can still be cancelled.
   const [now] = useState(() => new Date());
@@ -65,6 +70,15 @@ export function PortalVehiclePage() {
   // A fresh form each time the dialog opens.
   const [requestCount, setRequestCount] = useState(0);
   const [isRequestDone, setIsRequestDone] = useState(false);
+  const currentOrderId = detail?.vehicle.currentOrder?.id ?? null;
+  const loadOrderPhotos = orderPhotos.load;
+
+  // The visit in progress shows its photos straight away: they are how the shop shows the work.
+  useEffect(() => {
+    if (currentOrderId) {
+      void loadOrderPhotos(currentOrderId);
+    }
+  }, [currentOrderId, loadOrderPhotos]);
 
   const backLink = (
     <Button variant="ghost" size="sm" asChild className="self-start">
@@ -91,16 +105,15 @@ export function PortalVehiclePage() {
   }
 
   const { vehicle } = detail;
-  const { current, past } = splitOrders(detail.orders, vehicle.currentOrder?.id ?? null);
+  const currency = overview.shop.currency;
+  const { current, past } = splitOrders(detail.orders, currentOrderId);
   const repairs = splitRepairs(detail.repairs);
   const stageLabels = stageLabelsOf(detail.repairs);
-  const repairCount = repairs.open.length + repairs.finished.length;
-  const orderCount = past.length + (current ? 1 : 0);
-  const openSections = [
-    ...(repairs.open.length > 0 ? ['repairs'] : []),
-    ...(current ? ['orders'] : []),
-  ];
+  const visits = toPortalVisits(past, repairs.finished);
+  const ruler = buildPortalKmRuler(visits, vehicle.currentOdometer, detail.upcoming);
   const today = todayCalendarDate(now);
+  const whatsAppHref = shopWhatsAppLink(overview.shop.phone, overview.customer.name, vehicle);
+  const canRequest = appointments.earliestDate !== null && appointments.latestDate !== null;
   const vehicleAppointments = appointments.appointments
     .filter((appointment) => appointment.vehicle.id === vehicle.id)
     .slice(0, APPOINTMENTS_SHOWN);
@@ -132,7 +145,7 @@ export function PortalVehiclePage() {
     <OrderCard
       key={order.id}
       order={order}
-      currency={overview.shop.currency}
+      currency={currency}
       usageUnit={vehicle.usageUnit}
       isCurrent={isCurrent}
       stageLabel={stageLabels.get(order.id)}
@@ -144,98 +157,92 @@ export function PortalVehiclePage() {
     />
   );
 
-  const renderRepair = (repair: PortalRepair) => (
-    <RepairCard key={repair.id} repair={repair} currency={overview.shop.currency} today={today} />
-  );
-
   return (
-    <>
+    <div className="flex flex-col gap-4 pb-20 lg:pb-0">
       {backLink}
-      <VehicleHeroCard
-        vehicle={vehicle}
-        photos={vehiclePhotos.photos}
-        isShowingAll={isShowingAllPhotos}
-        onShowAll={() => {
-          setIsShowingAllPhotos(true);
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-4">
+          <VehicleHeroCard
+            vehicle={vehicle}
+            photos={vehiclePhotos.photos}
+            isShowingAll={isShowingAllPhotos}
+            onShowAll={() => {
+              setIsShowingAllPhotos(true);
+            }}
+            onOpen={setViewedPhoto}
+            actions={
+              <>
+                <ShopWhatsAppButton href={whatsAppHref} label="WhatsApp" />
+                {canRequest ? (
+                  <Button
+                    onClick={() => {
+                      openRequest(null);
+                    }}
+                  >
+                    <CalendarPlusIcon />
+                    Pedir turno
+                  </Button>
+                ) : null}
+              </>
+            }
+          />
+          {current ? renderOrder(current, true) : null}
+          {repairs.open.map((repair) => (
+            <RepairCard key={repair.id} repair={repair} currency={currency} today={today} />
+          ))}
+          <PortalHistoryCard
+            visits={visits}
+            ruler={ruler}
+            currency={currency}
+            usageUnit={vehicle.usageUnit}
+            onOpen={setOpenVisit}
+          />
+        </div>
+        <aside className="flex flex-col gap-4">
+          <UpcomingServicesCard
+            services={detail.upcoming}
+            usageUnit={vehicle.usageUnit}
+            onRequest={openRequest}
+          />
+          {vehicleAppointments.length > 0 ? (
+            <AppointmentsCard
+              title="Tus turnos"
+              appointments={vehicleAppointments}
+              now={now}
+              showVehicle={false}
+              cancellingId={appointments.cancellingId}
+              onCancel={(appointment) => {
+                void appointments.cancel(appointment.id);
+              }}
+            />
+          ) : null}
+          <ShopContactCard shop={overview.shop} whatsAppHref={whatsAppHref} />
+          <OtherVehiclesCard
+            vehicles={overview.vehicles.filter((other) => other.id !== vehicle.id)}
+          />
+        </aside>
+      </div>
+      <PortalActionBar
+        whatsAppHref={whatsAppHref}
+        onRequestAppointment={
+          canRequest
+            ? () => {
+                openRequest(null);
+              }
+            : undefined
+        }
+      />
+      <VisitDialog
+        title={openVisit ? describePortalVisit(openVisit) : null}
+        onClose={() => {
+          setOpenVisit(null);
         }}
-        onOpen={setViewedPhoto}
-      />
-      {appointments.earliestDate ? (
-        <Button
-          className="self-start"
-          onClick={() => {
-            openRequest(null);
-          }}
-        >
-          <CalendarPlusIcon />
-          Pedir turno
-        </Button>
-      ) : null}
-      {vehicleAppointments.length > 0 ? (
-        <AppointmentsCard
-          title="Tus turnos"
-          appointments={vehicleAppointments}
-          now={now}
-          showVehicle={false}
-          cancellingId={appointments.cancellingId}
-          onCancel={(appointment) => {
-            void appointments.cancel(appointment.id);
-          }}
-        />
-      ) : null}
-      {/* Repairs and visits fold away; what is going on now starts open. */}
-      <Accordion type="multiple" defaultValue={openSections} className="flex flex-col gap-2">
-        {repairCount > 0 ? (
-          <AccordionItem value="repairs" className="bg-card rounded-xl border px-4">
-            <AccordionTrigger className="text-base font-semibold hover:no-underline">
-              Reparaciones ({repairCount})
-            </AccordionTrigger>
-            <AccordionContent className="flex flex-col gap-3">
-              {repairs.open.length > 0 ? (
-                <section className="flex flex-col gap-2">
-                  <h2 className="text-sm font-semibold">
-                    {repairs.open.length === 1 ? 'Tu reparación' : 'Tus reparaciones'}
-                  </h2>
-                  {repairs.open.map(renderRepair)}
-                </section>
-              ) : null}
-              {repairs.finished.length > 0 ? (
-                <section className="flex flex-col gap-2">
-                  <h2 className="text-sm font-semibold">Terminadas</h2>
-                  {repairs.finished.map(renderRepair)}
-                </section>
-              ) : null}
-            </AccordionContent>
-          </AccordionItem>
+      >
+        {openVisit?.kind === 'order' ? renderOrder(openVisit.order, false) : null}
+        {openVisit?.kind === 'repair' ? (
+          <RepairCard repair={openVisit.repair} currency={currency} today={today} />
         ) : null}
-        <AccordionItem value="orders" className="bg-card rounded-xl border px-4">
-          <AccordionTrigger className="text-base font-semibold hover:no-underline">
-            Órdenes ({orderCount})
-          </AccordionTrigger>
-          <AccordionContent className="flex flex-col gap-3">
-            {current ? (
-              <section className="flex flex-col gap-2">
-                <h2 className="text-sm font-semibold">En el taller ahora</h2>
-                {renderOrder(current, true)}
-              </section>
-            ) : null}
-            <section className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold">Historial</h2>
-              {past.length === 0 ? (
-                <EmptyState illustration="car-ready" title="Todavía no hay visitas terminadas" />
-              ) : (
-                past.map((order) => renderOrder(order, false))
-              )}
-            </section>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-      <UpcomingServicesCard
-        services={detail.upcoming}
-        usageUnit={vehicle.usageUnit}
-        onRequest={openRequest}
-      />
-      <ShopContactCard shop={overview.shop} />
+      </VisitDialog>
       {appointments.earliestDate && appointments.latestDate ? (
         <RequestAppointmentDialog
           key={requestCount}
@@ -269,6 +276,6 @@ export function PortalVehiclePage() {
           setViewedPhoto(null);
         }}
       />
-    </>
+    </div>
   );
 }

@@ -16,7 +16,6 @@ import {
   OrderCustomerCard,
   OrderHeaderCard,
   OrderMobileBar,
-  OrderReceptionSummaryCard,
   OrderSideRail,
   OrderStatusActions,
   OrderTotalCard,
@@ -36,7 +35,6 @@ import {
   useServiceOrder,
 } from './hooks';
 import { buildActivity, getNotifyBlockReason, isOrderLogOpen } from './order-activity';
-import { summarizeReception } from './order-reception';
 import { deriveOrderStages, describeOrderSubtitle } from './order-stages';
 import {
   describeOrderForCustomer,
@@ -61,11 +59,9 @@ import {
   RepairStageLink,
   SearchPicker,
   ServiceTypeFormDialog,
+  WhatsAppButton,
 } from '@/shared/components';
 import type { Photo } from '@/types/entities';
-
-/** The reception card's anchor: the side rail's "Ver / editar" scrolls to it. */
-const RECEPTION_ANCHOR = 'order-reception';
 
 export function ServiceOrderPage() {
   const { id } = useParams<{ id: string }>();
@@ -147,10 +143,6 @@ export function ServiceOrderPage() {
     void changeStatus(status).then(notices.reload);
   };
 
-  const handleOpenReception = () => {
-    document.getElementById(RECEPTION_ANCHOR)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   const handleNewCatalogEntry = () => {
     itemDialog.picker.setIsOpen(false);
     newEntry.open(itemDialog.form.kind, itemDialog.picker.search.trim());
@@ -181,8 +173,27 @@ export function ServiceOrderPage() {
           <OrderStatusActions
             status={order.status}
             isSaving={isSaving}
+            part="main"
             onChange={handleStatusChange}
           />
+        }
+        links={
+          <>
+            <WhatsAppButton
+              phone={order.customer.phone}
+              message={customerMessage}
+              variant="ghost"
+            />
+            {/* On a phone the bottom bar's menu already offers it. */}
+            <span className="hidden lg:contents">
+              <OrderStatusActions
+                status={order.status}
+                isSaving={isSaving}
+                part="destructive"
+                onChange={handleStatusChange}
+              />
+            </span>
+          </>
         }
       />
       <div className="flex flex-wrap items-start gap-6">
@@ -209,41 +220,44 @@ export function ServiceOrderPage() {
               void removeItem(item.id);
             }}
           />
-          <OrderPhotosCard
-            photos={photos.photos}
-            loadError={photos.loadError}
-            pendingUploads={photos.pendingUploads}
-            onAddToSlot={
-              canWriteRecords
-                ? (slot, files) => {
-                    void photos.upload(files, slot);
-                  }
-                : undefined
-            }
-            onAddMany={
-              canWriteRecords
-                ? (files) => {
-                    void photos.upload(files);
-                  }
-                : undefined
-            }
-            onOpen={setViewedPhoto}
-          />
-          {intake.form ? (
-            <div id={RECEPTION_ANCHOR} className="scroll-mt-4">
-              <OrderIntakeCard
-                orderStatus={order.status}
-                vehicleType={vehicleRecord?.type}
-                intake={intake.intake}
-                voiceNote={intake.voiceNote}
-                form={intake.form}
-                status={intakeAutosave.status}
-                onChange={canWriteRecords ? intake.setForm : undefined}
-                onFlush={intakeAutosave.flush}
-                onRetry={intakeAutosave.retry}
-              />
-            </div>
-          ) : null}
+          {/* Photos and the reception summary side by side; editing the reception takes the row. */}
+          <div className="grid items-start gap-6 xl:grid-cols-2">
+            <OrderPhotosCard
+              photos={photos.photos}
+              loadError={photos.loadError}
+              pendingUploads={photos.pendingUploads}
+              onAddToSlot={
+                canWriteRecords
+                  ? (slot, files) => {
+                      void photos.upload(files, slot);
+                    }
+                  : undefined
+              }
+              onAddMany={
+                canWriteRecords
+                  ? (files) => {
+                      void photos.upload(files);
+                    }
+                  : undefined
+              }
+              onOpen={setViewedPhoto}
+            />
+            {intake.form ? (
+              <div className="xl:has-[[data-editing=true]]:col-span-2">
+                <OrderIntakeCard
+                  orderStatus={order.status}
+                  vehicleType={vehicleRecord?.type}
+                  intake={intake.intake}
+                  voiceNote={intake.voiceNote}
+                  form={intake.form}
+                  status={intakeAutosave.status}
+                  onChange={canWriteRecords ? intake.setForm : undefined}
+                  onFlush={intakeAutosave.flush}
+                  onRetry={intakeAutosave.retry}
+                />
+              </div>
+            ) : null}
+          </div>
           <OrderNotesCard
             form={details.form}
             status={notesAutosave.status}
@@ -306,7 +320,12 @@ export function ServiceOrderPage() {
               onChange={handleStatusChange}
             />
           </div>
-          <OrderVehicleCard vehicle={order.vehicle} odometerIn={order.odometerIn} />
+          <OrderVehicleCard
+            vehicle={order.vehicle}
+            record={vehicleRecord}
+            coverUrl={covers[order.vehicle.id]}
+            odometerIn={order.odometerIn}
+          />
           <OrderCustomerCard
             customer={order.customer}
             email={customer ? customer.email : undefined}
@@ -318,10 +337,6 @@ export function ServiceOrderPage() {
                   }
                 : undefined
             }
-          />
-          <OrderReceptionSummaryCard
-            summary={summarizeReception(intake.intake)}
-            onOpen={handleOpenReception}
           />
         </OrderSideRail>
       </div>

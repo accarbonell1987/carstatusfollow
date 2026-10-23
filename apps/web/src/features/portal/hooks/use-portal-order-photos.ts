@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import type { Photo } from '../portal.types';
 
@@ -15,23 +15,26 @@ export interface OrderPhotosState {
 
 const notLoaded: OrderPhotosState = { photos: null, isLoading: false, loadError: null };
 
-/** Photos of a vehicle's orders, each loaded only when the customer asks to see it. */
+/** Photos of a vehicle's orders: the visit in progress loads its own, the rest on request. */
 export function usePortalOrderPhotos() {
   const { portal } = useDomainServices();
   const [byOrder, setByOrder] = useState<Record<string, OrderPhotosState>>({});
 
-  const update = (orderId: string, state: OrderPhotosState) => {
-    setByOrder((current) => ({ ...current, [orderId]: state }));
-  };
-
-  const load = async (orderId: string) => {
-    update(orderId, { photos: null, isLoading: true, loadError: null });
-    try {
-      update(orderId, { ...notLoaded, photos: await portal.listOrderPhotos(orderId) });
-    } catch (error) {
-      update(orderId, { ...notLoaded, loadError: getErrorMessage(error) });
-    }
-  };
+  // Stable, so the page can load the current visit's photos from an effect.
+  const load = useCallback(
+    async (orderId: string) => {
+      const update = (state: OrderPhotosState) => {
+        setByOrder((current) => ({ ...current, [orderId]: state }));
+      };
+      update({ photos: null, isLoading: true, loadError: null });
+      try {
+        update({ ...notLoaded, photos: await portal.listOrderPhotos(orderId) });
+      } catch (error) {
+        update({ ...notLoaded, loadError: getErrorMessage(error) });
+      }
+    },
+    [portal]
+  );
 
   const photosOf = (orderId: string): OrderPhotosState => byOrder[orderId] ?? notLoaded;
 
