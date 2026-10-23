@@ -21,7 +21,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
           items: [
             'Entrá a **Clientes** y tocá **Nuevo cliente**.',
             'Solo el **Nombre** es obligatorio. En **Tipo** elegí **Persona** o **Empresa**.',
-            'Cargá el **Teléfono** como lo diga el cliente (por ejemplo 11 5555-0123): con eso andan los botones de WhatsApp.',
+            'Cargá el **Teléfono** como lo diga el cliente (por ejemplo 0981 123 456): con un celular, los botones de WhatsApp abren su chat directo; sin celular, WhatsApp te pide elegir el contacto.',
             'Cargá el **Email**: sin email no le llegan los avisos de la orden ni el link del portal por QR.',
             'Si hace falta, completá **DNI / CUIT**, **Dirección** y **Notas**.',
             'Revisá los dos interruptores: **Acepta avisos de servicio** (viene prendido: le llegan mails cuando cambia el estado de su orden) y **Acepta promociones**.',

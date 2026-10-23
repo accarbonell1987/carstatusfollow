@@ -11,7 +11,7 @@ export const CustomerSchema = z
     kind: CustomerKindSchema,
     name: z.string().openapi({ example: 'María González' }),
     documentId: z.string().nullable(),
-    phone: z.string().nullable().openapi({ example: '+54 9 11 5555-1234' }),
+    phone: z.string().nullable().openapi({ example: '+595 981 123 456' }),
     email: z.string().nullable(),
     address: z.string().nullable(),
     notes: z.string().nullable(),
