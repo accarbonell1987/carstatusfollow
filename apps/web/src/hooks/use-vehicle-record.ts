@@ -6,10 +6,10 @@ import { useDomainServices } from '@/hooks/use-domain-services';
 import type { Vehicle } from '@/types/entities';
 
 /**
- * The order's vehicle in full: the order only carries make, model and plate, and the damage
- * map needs its type to draw the right silhouette. Null until it loads, or when it cannot.
+ * A vehicle in full, for pages that only carry its make, model and plate (an order, a repair):
+ * its type, year, color and km. Null until it loads, or when it cannot.
  */
-export function useOrderVehicle(vehicleId: string | undefined): Vehicle | null {
+export function useVehicleRecord(vehicleId: string | undefined): Vehicle | null {
   const { vehicles } = useDomainServices();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
 

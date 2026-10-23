@@ -1,7 +1,8 @@
 export { HoldDialog } from './hold-dialog';
 export { RepairCostsCard } from './repair-costs-card';
 export { RepairDetailsDialog } from './repair-details-dialog';
-export { RepairJobCard } from './repair-job-card';
+export { RepairJobPanel } from './repair-job-panel';
+export { RepairJobRows } from './repair-job-rows';
 export { RepairJobFormDialog } from './repair-job-form-dialog';
 export { RepairJobHeader } from './repair-job-header';
 export { RepairTemplateCard } from './repair-template-card';
@@ -11,3 +12,6 @@ export { StageActions } from './stage-actions';
 export { StageFormDialog } from './stage-form-dialog';
 export { StageListEditor } from './stage-list-editor';
 export { StageOrderDialog, type StageOrderMode } from './stage-order-dialog';
+export { RepairCustomerCard } from './repair-customer-card';
+export { SaveTemplateCard } from './save-template-card';
+export { StageCards } from './stage-cards';

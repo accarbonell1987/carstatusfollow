@@ -61,6 +61,7 @@ export { EmptyState, ListEmptyState } from './empty-state';
 export type { EmptyStateProps, ListEmptyStateProps } from './empty-state';
 
 export { VehicleThumbnail } from './vehicle-thumbnail';
+export { VehicleBriefCard } from './vehicle-brief-card';
 export { PlateTag } from './plate-tag';
 export type { PlateTagProps } from './plate-tag';
 

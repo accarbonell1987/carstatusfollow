@@ -18,9 +18,12 @@ import {
   HoldDialog,
   RepairCostsCard,
   RepairDetailsDialog,
+  RepairCustomerCard,
   RepairJobHeader,
+  SaveTemplateCard,
   SaveTemplateDialog,
   StageActions,
+  StageCards,
   StageFormDialog,
   StageOrderDialog,
 } from './components';
@@ -41,12 +44,13 @@ import { usePortalLink } from '@/hooks/use-portal-link';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
-import { parseOdometer, routes, todayCalendarDate, toShopTimelineStage } from '@/shared';
+import { useVehicleRecord } from '@/hooks/use-vehicle-record';
+import { parseOdometer, routes, todayCalendarDate } from '@/shared';
 import {
   DeleteConfirmationDialog,
   PortalLinkDialog,
   SearchPicker,
-  StageTimeline,
+  VehicleBriefCard,
 } from '@/shared/components';
 import type { ServiceOrderSummary } from '@/types/entities';
 
@@ -65,7 +69,7 @@ const toOrderOption = (order: ServiceOrderSummary) => ({
   detail: order.complaint ?? undefined,
 });
 
-/** One repair: its stages as a timeline, what they cost, and every change to the plan. */
+/** One repair: its stages as cards, what they cost, and every change to the plan. */
 export function RepairJobPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -74,6 +78,7 @@ export function RepairJobPage() {
   const repair = useRepairJob(id);
   const { job, loadError, isSaving } = repair;
   const covers = useVehicleCovers(job ? [job.vehicle.id] : []);
+  const vehicleRecord = useVehicleRecord(job?.vehicle.id);
   const dialogs = useRepairDialogs();
   const { canWriteRecords, canDeleteRecords } = usePermissions();
   const portalLink = usePortalLink();
@@ -157,16 +162,20 @@ export function RepairJobPage() {
     }
   };
 
-  const renderStageActions = (stage: RepairStage) => (
+  const customerMessage = describeRepairForCustomer(job, profile.shop.name);
+  const sharePortal = hasPortal
+    ? () => {
+        void portalLink.open(job.customer);
+      }
+    : undefined;
+
+  const renderStageMenu = (stage: RepairStage) => (
     <StageActions
       stage={stage}
       isFirst={stage.position === 0}
       isLast={stage.position === job.stages.length - 1}
       isSaving={isSaving}
       canUnlink={canDeleteRecords}
-      onOpenOrder={() => {
-        stageOrder.open(stage);
-      }}
       onEdit={() => {
         dialogs.stage.openEdit(stage);
       }}
@@ -196,8 +205,9 @@ export function RepairJobPage() {
         job={job}
         coverUrl={covers[job.vehicle.id]}
         now={now}
-        customerMessage={describeRepairForCustomer(job, profile.shop.name)}
+        customerMessage={customerMessage}
         isSaving={isSaving}
+        onSharePortal={sharePortal}
         {...(canWriteRecords
           ? {
               onEdit: () => {
@@ -213,14 +223,16 @@ export function RepairJobPage() {
               onReopen: () => {
                 void repair.update({ isCancelled: false }, 'Reparación reabierta.');
               },
-              onSharePortal: hasPortal
-                ? () => {
-                    void portalLink.open(job.customer);
-                  }
-                : undefined,
               onSaveAsTemplate: () => {
                 saveTemplate.open(job);
               },
+              ...(canPlan
+                ? {
+                    onOpenStageOrder: (stage: RepairStage) => {
+                      stageOrder.open(stage);
+                    },
+                  }
+                : {}),
             }
           : {})}
         onDelete={
@@ -232,10 +244,10 @@ export function RepairJobPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-4">
-            <CardTitle className="text-sm font-bold tracking-widest uppercase">Etapas</CardTitle>
+            <CardTitle>Etapas</CardTitle>
             {canPlan ? (
               <Button variant="outline" size="sm" onClick={dialogs.stage.openAdd}>
                 <PlusIcon />
@@ -244,18 +256,46 @@ export function RepairJobPage() {
             ) : null}
           </CardHeader>
           <CardContent>
-            <StageTimeline
-              stages={job.stages.map(toShopTimelineStage)}
+            <StageCards
+              stages={job.stages}
               currentStageId={job.status === 'cancelled' ? null : job.currentStageId}
               today={todayCalendarDate(now)}
               currency={currency}
-              orderHref={routes.serviceOrder}
-              isLateShown
-              renderActions={canPlan ? renderStageActions : undefined}
+              isSaving={isSaving}
+              {...(canPlan
+                ? {
+                    onOpenOrder: (stage: RepairStage) => {
+                      stageOrder.open(stage);
+                    },
+                    onLinkOrder: (stage: RepairStage) => {
+                      stageOrder.open(stage, 'existing');
+                    },
+                    renderMenu: renderStageMenu,
+                  }
+                : {})}
             />
           </CardContent>
         </Card>
-        <RepairCostsCard job={job} currency={currency} />
+        <div className="flex flex-col gap-4">
+          <RepairCostsCard job={job} currency={currency} />
+          <VehicleBriefCard
+            vehicle={job.vehicle}
+            record={vehicleRecord}
+            coverUrl={covers[job.vehicle.id]}
+          />
+          <RepairCustomerCard
+            job={job}
+            customerMessage={customerMessage}
+            onSharePortal={sharePortal}
+          />
+          {canWriteRecords ? (
+            <SaveTemplateCard
+              onSave={() => {
+                saveTemplate.open(job);
+              }}
+            />
+          ) : null}
+        </div>
       </div>
 
       <RepairDetailsDialog

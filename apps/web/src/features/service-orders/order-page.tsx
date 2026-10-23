@@ -19,13 +19,11 @@ import {
   OrderSideRail,
   OrderStatusActions,
   OrderTotalCard,
-  OrderVehicleCard,
 } from './components';
 import {
   useItemDialog,
   useNewCatalogEntry,
   useOrderCustomer,
-  useOrderVehicle,
   useOrderDetailsForm,
   useOrderIntake,
   useOrderLogNotes,
@@ -51,6 +49,7 @@ import { usePortalLink } from '@/hooks/use-portal-link';
 import { useOrderRepairStage } from '@/hooks/use-repair-links';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
+import { useVehicleRecord } from '@/hooks/use-vehicle-record';
 import { isNoticeStatus, routes } from '@/shared';
 import {
   PartFormDialog,
@@ -60,6 +59,7 @@ import {
   SearchPicker,
   ServiceTypeFormDialog,
   WhatsAppButton,
+  VehicleBriefCard,
 } from '@/shared/components';
 import type { Photo } from '@/types/entities';
 
@@ -95,7 +95,7 @@ export function ServiceOrderPage() {
   const intake = useOrderIntake(id);
   const history = useOrderStatusHistory(id, order?.updatedAt);
   const customer = useOrderCustomer(order?.customer.id);
-  const vehicleRecord = useOrderVehicle(order?.vehicle.id);
+  const vehicleRecord = useVehicleRecord(order?.vehicle.id);
   const intakeAutosave = useAutosave({
     changeKey: JSON.stringify(intake.form),
     isDirty: intake.isDirty,
@@ -320,11 +320,12 @@ export function ServiceOrderPage() {
               onChange={handleStatusChange}
             />
           </div>
-          <OrderVehicleCard
+          <VehicleBriefCard
             vehicle={order.vehicle}
             record={vehicleRecord}
             coverUrl={covers[order.vehicle.id]}
-            odometerIn={order.odometerIn}
+            km={order.odometerIn}
+            kmNote="al entrar"
           />
           <OrderCustomerCard
             customer={order.customer}

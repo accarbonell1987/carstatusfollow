@@ -18,7 +18,6 @@ export { OrderMobileBar } from './order-mobile-bar';
 export { OrderSideRail } from './order-side-rail';
 export { OrderProgressBar, OrderStepper } from './order-stepper';
 export { OrderTotalCard } from './order-total-card';
-export { OrderVehicleCard } from './order-vehicle-card';
 export { ReceptionAssistantNotes } from './reception-assistant-notes';
 export { ReceptionBoxes } from './reception-boxes';
 export { ReceptionCustomerCard } from './reception-customer-card';

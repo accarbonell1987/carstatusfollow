@@ -65,7 +65,7 @@ export const repairsTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'Desde una reparación ya cargada, abrí el menú **…** y tocá **Guardar como plantilla**. Ponele un nombre y tocá **Guardar plantilla**. Las etapas salteadas quedan afuera.',
+            'Desde una reparación ya cargada, tocá **Guardar como plantilla** en la tarjeta **Plantilla** de la derecha (o en el menú **⋯**). Ponele un nombre y tocá **Guardar plantilla**. Las etapas salteadas quedan afuera.',
             'O entrá a **Plantillas** (menú **Configuración**) y tocá **Nueva plantilla** para armarla desde cero.',
             'El dueño también puede tocar **Cargar catálogo sugerido** en **Plantillas** para sumar las de los trabajos más comunes, sin montos para que pongas los tuyos.',
             'En **Plantillas** podés editar o borrar cada una con los botones de su tarjeta.',
@@ -85,7 +85,7 @@ export const repairsTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Cuando arranca una etapa, tocá **Abrir orden** al lado de ella. Podés **Abrir una nueva** (con el kilometraje al ingresar) o **Usar una abierta antes**, por ejemplo la orden del diagnóstico. Solo se pueden usar órdenes del mismo vehículo, y cada orden va en una sola etapa.',
+          text: 'Cada etapa es una tarjeta con su monto (el de su orden, o el estimado con "est."). Cuando arranca una etapa, tocá **Abrir orden de la etapa** en su tarjeta, o el botón **Abrir orden de …** arriba a la derecha, que abre la de la etapa en la que está la reparación. Para usar una orden abierta antes, por ejemplo la del diagnóstico, tocá **Vincular una**. Solo se pueden usar órdenes del mismo vehículo, y cada orden va en una sola etapa. Una etapa con orden tiene **Abrir orden** para ir a ella.',
         },
         {
           kind: 'terms',
@@ -103,7 +103,7 @@ export const repairsTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'El menú de cada etapa tiene **Editar etapa** (título, nota para el cliente, monto y fecha estimados, y si se hace afuera del taller), **Subir** y **Bajar**, **Saltear etapa** y **Borrar etapa**. Saltear y borrar solo aparecen mientras la etapa no tiene orden.',
+          text: 'El menú **⋯** de cada etapa tiene **Editar etapa** (título, nota para el cliente, monto y fecha estimados, y si se hace afuera del taller), **Subir** y **Bajar**, **Saltear etapa** y **Borrar etapa**. Saltear y borrar solo aparecen mientras la etapa no tiene orden.',
         },
         {
           kind: 'tip',
@@ -138,7 +138,7 @@ export const repairsTopic: HelpTopic = {
             {
               term: 'Cancelada',
               description:
-                'Desde el menú **…** con **Cancelar reparación**. Mientras está cancelada no se puede cambiar; **Reabrir** la vuelve atrás.',
+                'Con **Cancelar reparación**, debajo de los botones de arriba. Mientras está cancelada no se puede cambiar; **Reabrir**, en el menú **⋯**, la vuelve atrás.',
             },
           ],
         },
@@ -155,7 +155,8 @@ export const repairsTopic: HelpTopic = {
         {
           kind: 'list',
           items: [
-            'La lista de **Reparaciones** muestra primero las que están en el taller, con las pausadas y las atrasadas adelante. Una etapa está **atrasada** cuando pasó su fecha estimada y no está hecha.',
+            'La lista de **Reparaciones** muestra primero las que están en el taller, con las pausadas y las atrasadas adelante. Una etapa está **atrasada** cuando pasó su fecha estimada y no está hecha. Arriba elegís el estado (**En el taller**, **En curso**, **Pausadas**, **Terminadas**, **Canceladas** o **Todas**) y podés quedarte solo con las **Atrasadas** o las que están **Afuera del taller**.',
+            'Tocá una reparación de la lista para ver a la derecha sus etapas, lo gastado y los botones **WhatsApp** y **Abrir** (en el celular se abre a pantalla completa).',
             'La pantalla de una orden que es parte de una reparación dice arriba en qué etapa está, con un link a la reparación.',
             'En el **Tablero**, esas órdenes llevan una etiqueta con el número de reparación y la etapa.',
             'La pantalla del vehículo muestra sus últimas reparaciones.',
@@ -172,7 +173,7 @@ export const repairsTopic: HelpTopic = {
           kind: 'list',
           items: [
             'En el portal, la página de su vehículo muestra la reparación arriba de todo: el avance, cada etapa con su estado y fecha estimada, la **Explicación para el cliente**, la **Nota para el cliente** de cada etapa y las que se hacen afuera del taller.',
-            'Ve lo gastado por etapa y el presupuesto solo si la reparación tiene marcado **Mostrarle los costos al cliente en el portal**. Lo cambiás con **Editar**.',
+            'Ve lo gastado por etapa y el presupuesto solo si la reparación tiene marcado **Mostrarle los costos al cliente en el portal**. Lo cambiás con **Editar datos**, en el menú **⋯** de arriba.',
             'Si la pausás, ve el motivo. Las reparaciones canceladas no le aparecen.',
             'Cuando la orden de una etapa pasa a **En trabajo**, **Esperando repuestos** o **Terminada**, le llega un mail que dice en qué etapa va, en lugar del mail de la orden. Con la última etapa le avisa que el vehículo está listo. Igual que con las órdenes, solo si tiene email y acepta avisos.',
           ],
