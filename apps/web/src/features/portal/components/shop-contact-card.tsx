@@ -1,15 +1,19 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@core/ui';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@core/ui';
 import { GlobeIcon, MailIcon, MapPinIcon, PhoneIcon } from 'lucide-react';
+
+import { ShopWhatsAppButton } from './shop-whatsapp-button';
 
 import { LocationMap } from '@/components';
 import type { ShopContact } from '@/types/entities';
 
 interface ShopContactCardProps {
   shop: ShopContact;
+  /** From `shopWhatsAppLink`; with it the card leads with a WhatsApp button. */
+  whatsAppHref?: string | null | undefined;
 }
 
 /** Where the shop is and how to call it. Renders nothing until the owner fills it in. */
-export function ShopContactCard({ shop }: ShopContactCardProps) {
+export function ShopContactCard({ shop, whatsAppHref = null }: ShopContactCardProps) {
   const { name, slogan, address, phone, email, website, location } = shop;
   if (!slogan && !address && !phone && !email && !website && !location) {
     return null;
@@ -47,6 +51,17 @@ export function ShopContactCard({ shop }: ShopContactCardProps) {
               {website.replace(/^https?:\/\//, '')}
             </span>
           </a>
+        ) : null}
+        {phone ? (
+          <div className="grid grid-cols-2 gap-2">
+            <ShopWhatsAppButton href={whatsAppHref} label="WhatsApp" variant="default" />
+            <Button variant="outline" asChild className={whatsAppHref ? undefined : 'col-span-2'}>
+              <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>
+                <PhoneIcon />
+                Llamar
+              </a>
+            </Button>
+          </div>
         ) : null}
         {location ? (
           <LocationMap latitude={location.latitude} longitude={location.longitude} label={name} />

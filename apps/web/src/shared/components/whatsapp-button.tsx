@@ -13,13 +13,14 @@ interface WhatsAppButtonProps {
 }
 
 /**
- * Opens WhatsApp with the message written; the person reviews it and presses send.
- * Without a usable phone the label says so: WhatsApp will ask who to send it to.
+ * Opens WhatsApp with the message written; the person reviews it and presses send. The
+ * label is always the same; without a usable phone the tooltip says WhatsApp will ask who to
+ * send it to.
  */
 export function WhatsAppButton({
   phone,
   message,
-  label = 'Avisar por WhatsApp',
+  label = 'WhatsApp',
   size = 'sm',
 }: WhatsAppButtonProps) {
   const direct = hasWhatsAppNumber(phone);
@@ -29,13 +30,17 @@ export function WhatsAppButton({
         href={whatsAppLink(phone, message)}
         target="_blank"
         rel="noopener noreferrer"
-        title={direct ? undefined : 'El cliente no tiene un celular cargado: elegí el contacto en WhatsApp.'}
+        title={
+          direct
+            ? undefined
+            : 'El cliente no tiene un celular cargado: elegí el contacto en WhatsApp.'
+        }
         onClick={() => {
           analytics.track('whatsapp_opened');
         }}
       >
         <MessageCircleIcon />
-        {direct ? label : 'Elegir contacto en WhatsApp'}
+        {label}
       </a>
     </Button>
   );

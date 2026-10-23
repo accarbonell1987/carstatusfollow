@@ -4,7 +4,9 @@ import {
   describeAppointmentTime,
   describeDueTarget,
   isStillAhead,
+  progressDatesOf,
   progressStepOf,
+  shopWhatsAppLink,
   splitOrders,
   splitRepairs,
   stageLabelsOf,
@@ -136,5 +138,35 @@ describe('stageLabelsOf', () => {
       stages: [{ order: null }, { order: { id: 'o7' } }, { order: null }],
     } as unknown as PortalRepair;
     expect(stageLabelsOf([repair]).get('o7')).toBe('Etapa 2 de 3 · Reparación 03');
+  });
+});
+
+describe('progressDatesOf', () => {
+  it('dates drop-off, ready and pick-up, not the work itself', () => {
+    expect(progressDatesOf({ openedAt: 'a', finishedAt: null, deliveredAt: null })).toEqual([
+      'a',
+      null,
+      null,
+      null,
+    ]);
+  });
+});
+
+describe('shopWhatsAppLink', () => {
+  it('writes the greeting and the vehicle', () => {
+    expect(
+      shopWhatsAppLink('0981 123 456', 'María', {
+        make: 'Toyota',
+        model: 'Corolla',
+        plate: 'ABC 123',
+      })
+    ).toBe(
+      `https://wa.me/595981123456?text=${encodeURIComponent('Hola, soy María. Te escribo por el Toyota Corolla (ABC 123).')}`
+    );
+  });
+
+  it('is null for a landline', () => {
+    expect(shopWhatsAppLink('021 123 456', 'María')).toBeNull();
+    expect(shopWhatsAppLink(null, 'María')).toBeNull();
   });
 });

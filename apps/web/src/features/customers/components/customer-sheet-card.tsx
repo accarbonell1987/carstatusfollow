@@ -123,11 +123,10 @@ export function CustomerSheetCard({
         <ul className="flex flex-col gap-2 text-sm">
           <li className="flex flex-wrap items-center gap-2">
             <PhoneIcon className="text-muted-foreground size-4" />
-            <span className="flex-1">{customer.phone ?? 'Sin teléfono'}</span>
+            <span className="min-w-0 flex-1 truncate">{customer.phone ?? 'Sin teléfono'}</span>
             <WhatsAppButton
               phone={customer.phone}
               message={describeCustomerGreeting(customer.name, shopName)}
-              label="WhatsApp"
             />
           </li>
           <li className="flex items-center gap-2">

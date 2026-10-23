@@ -82,9 +82,7 @@ export function PortalLinkDialog({
             <CopyIcon />
             Copiar
           </Button>
-          {link && customer ? (
-            <WhatsAppButton phone={customer.phone} message={message} label="Enviar por WhatsApp" />
-          ) : null}
+          {link && customer ? <WhatsAppButton phone={customer.phone} message={message} /> : null}
         </DialogFooter>
       </DialogContent>
     </Dialog>

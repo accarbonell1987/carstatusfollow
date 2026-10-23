@@ -257,7 +257,7 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Además, en la tarjeta **Cliente** (a la derecha de la orden, y debajo del trabajo en el celular) están **Avisar por WhatsApp**, que abre WhatsApp con un mensaje según el estado (lo podés cambiar antes de mandarlo), y **Link del portal**, para mandarle el acceso. Si el cliente no tiene teléfono ni mail, la tarjeta avisa que no se le puede avisar que el auto está listo.',
+          text: 'Además, en la tarjeta **Cliente** (a la derecha de la orden, y debajo del trabajo en el celular) están **WhatsApp**, que abre WhatsApp con un mensaje según el estado (lo podés cambiar antes de mandarlo), y **Link del portal**, para mandarle el acceso. Si el cliente no tiene teléfono ni mail, la tarjeta avisa que no se le puede avisar que el auto está listo.',
         },
       ],
     },

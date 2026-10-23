@@ -130,25 +130,29 @@ export function VehicleSheetCard({
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 rounded-md border p-3">
-          <InitialsAvatar name={vehicle.customer.name} />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate font-medium">{vehicle.customer.name}</span>
-            <span className="text-muted-foreground text-xs">
-              {vehicle.customer.phone ?? 'Sin teléfono'}
+        <div className="flex flex-col gap-3 rounded-md border p-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <InitialsAvatar name={vehicle.customer.name} />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate font-medium">{vehicle.customer.name}</span>
+              <span className="text-muted-foreground truncate text-xs">
+                {vehicle.customer.phone ?? 'Sin teléfono'}
+              </span>
             </span>
-          </span>
-          <WhatsAppButton
-            phone={vehicle.customer.phone}
-            message={describeOwnerGreeting(vehicle, shopName)}
-            label="WhatsApp"
-          />
-          <Button variant="ghost" size="sm" asChild>
-            <Link href={routes.customerHistory(vehicle.customer.id)}>
-              <UserIcon />
-              Sus órdenes
-            </Link>
-          </Button>
+          </div>
+          {/* Their own row: next to a long name the buttons would cut it or ride over it. */}
+          <div className="flex flex-wrap gap-2">
+            <WhatsAppButton
+              phone={vehicle.customer.phone}
+              message={describeOwnerGreeting(vehicle, shopName)}
+            />
+            <Button variant="outline" size="sm" asChild>
+              <Link href={routes.customerHistory(vehicle.customer.id)}>
+                <UserIcon />
+                Sus órdenes
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {openOrder ? (
@@ -178,7 +182,7 @@ export function VehicleSheetCard({
 
         {nextService ? (
           <section className="flex flex-col gap-2">
-            <h3 className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">
+            <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
               Próximo service
             </h3>
             <div className="flex items-center gap-2 text-sm">
@@ -191,7 +195,7 @@ export function VehicleSheetCard({
         ) : null}
 
         <section className="flex flex-col gap-2">
-          <h3 className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">
+          <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
             Últimas visitas
           </h3>
           {recentOrders.length === 0 ? (

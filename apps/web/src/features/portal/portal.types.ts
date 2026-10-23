@@ -1,9 +1,15 @@
 import { appointmentSlotLabels } from './portal.constants';
 
-import { usageUnitShortLabels, type TimelineStage } from '@/shared';
+import {
+  hasWhatsAppNumber,
+  usageUnitShortLabels,
+  whatsAppLink,
+  type TimelineStage,
+} from '@/shared';
 import type {
   MaintenanceDueStatus,
   PortalAppointment,
+  PortalVehicle,
   PortalOrder,
   PortalRepair,
   PortalRepairStage,
@@ -38,6 +44,13 @@ export function formatOdometer(value: number, unit: UsageUnit): string {
 
 export function formatDate(isoInstant: string): string {
   return dateFormat.format(new Date(isoInstant));
+}
+
+const shortDateFormat = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' });
+
+/** "21 oct": a step of the visit in progress, always this year or close to it. */
+export function formatShortDate(isoInstant: string): string {
+  return shortDateFormat.format(new Date(isoInstant)).replace('.', '');
 }
 
 /** "2027-04-14" → "14/04/2027", without moving it through a timezone. */
@@ -105,7 +118,17 @@ export function splitOrders(orders: PortalOrder[], currentOrderId: string | null
 }
 
 /**
- * Where a visit stands on the three steps a customer cares about. Waiting for parts is still
+ * When the visit reached each step of `progressSteps`: dropped off, ready and picked up. The
+ * work itself has no date of its own.
+ */
+export function progressDatesOf(
+  order: Pick<PortalOrder, 'openedAt' | 'finishedAt' | 'deliveredAt'>
+): (string | null)[] {
+  return [order.openedAt, null, order.finishedAt, order.deliveredAt];
+}
+
+/**
+ * Where a visit stands on the four steps a customer cares about. Waiting for parts is still
  * the repair step; a delivered visit has every step done.
  */
 export function progressStepOf(status: ServiceOrderStatus): number {
@@ -170,4 +193,22 @@ export function isStillAhead(
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * A WhatsApp chat with the shop, the greeting written: who writes and, from a vehicle's page,
+ * about which one. Null when the shop's phone has no WhatsApp (a landline, or none).
+ */
+export function shopWhatsAppLink(
+  phone: string | null,
+  customerName: string,
+  vehicle?: Pick<PortalVehicle, 'make' | 'model' | 'plate'>
+): string | null {
+  if (!hasWhatsAppNumber(phone)) {
+    return null;
+  }
+  const about = vehicle
+    ? ` Te escribo por el ${vehicle.make} ${vehicle.model}${vehicle.plate ? ` (${vehicle.plate})` : ''}.`
+    : '';
+  return whatsAppLink(phone, `Hola, soy ${customerName}.${about}`);
 }

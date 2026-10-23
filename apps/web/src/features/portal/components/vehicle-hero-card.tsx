@@ -1,4 +1,5 @@
 import { Card, CardContent } from '@core/ui';
+import type { ReactNode } from 'react';
 
 import { formatOdometer, type Photo, type PortalVehicle } from '../portal.types';
 
@@ -12,6 +13,8 @@ interface VehicleHeroCardProps {
   isShowingAll: boolean;
   onShowAll: () => void;
   onOpen: (photo: Photo) => void;
+  /** Buttons next to the name on a wide screen; a phone has them in the bar at the bottom. */
+  actions?: ReactNode;
 }
 
 /**
@@ -24,6 +27,7 @@ export function VehicleHeroCard({
   isShowingAll,
   onShowAll,
   onOpen,
+  actions,
 }: VehicleHeroCardProps) {
   const cover = photos.find((photo) => photo.isCover) ?? photos[0];
   const others = photos.filter((photo) => photo !== cover);
@@ -56,13 +60,16 @@ export function VehicleHeroCard({
         </button>
       ) : null}
       <CardContent className="flex flex-col gap-4 p-5">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-2xl font-semibold">
-            {vehicle.make} {vehicle.model}
-          </h1>
-          {facts.length > 0 ? (
-            <p className="text-muted-foreground text-sm">{facts.join(' · ')}</p>
-          ) : null}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="font-display text-2xl font-semibold">
+              {vehicle.make} {vehicle.model}
+            </h1>
+            {facts.length > 0 ? (
+              <p className="text-muted-foreground text-sm">{facts.join(' · ')}</p>
+            ) : null}
+          </div>
+          {actions ? <div className="hidden gap-2 lg:flex">{actions}</div> : null}
         </div>
         {strip.length > 0 ? (
           <ul className="grid grid-cols-4 gap-2">

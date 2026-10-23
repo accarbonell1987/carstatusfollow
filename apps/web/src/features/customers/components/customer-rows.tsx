@@ -73,7 +73,7 @@ export function CustomerRows({
               onClick={() => {
                 onSelect(customer);
               }}
-              className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 text-left sm:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_auto_auto]"
+              className="focus-visible:ring-ring grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-l-lg p-3 text-left outline-none focus-visible:ring-2 sm:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,1fr)_auto_auto]"
             >
               <CustomerAvatar name={customer.name} kind={customer.kind} />
               <span className="flex min-w-0 flex-col gap-0.5">

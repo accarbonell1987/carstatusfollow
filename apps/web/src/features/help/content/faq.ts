@@ -28,7 +28,7 @@ export const faqTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Mientras tanto, usá **Avisar por WhatsApp** en la orden o **Link del portal** para mandarle el acceso. Si ningún cliente recibe mails, puede que el envío de mails no esté configurado en el servidor: avisale a quien instaló el sistema.',
+          text: 'Mientras tanto, usá **WhatsApp** en la orden o **Link del portal** para mandarle el acceso. Si ningún cliente recibe mails, puede que el envío de mails no esté configurado en el servidor: avisale a quien instaló el sistema.',
         },
       ],
     },

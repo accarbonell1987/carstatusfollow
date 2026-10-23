@@ -64,7 +64,7 @@ export function VehicleRows({
           >
             <button
               type="button"
-              className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-2 text-left sm:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_auto]"
+              className="focus-visible:ring-ring grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-l-lg p-2 text-left outline-none focus-visible:ring-2 sm:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1fr)_auto]"
               aria-pressed={isSelected}
               onClick={() => {
                 onSelect(vehicle);
