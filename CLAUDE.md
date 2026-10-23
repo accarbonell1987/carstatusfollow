@@ -69,7 +69,7 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   **Configuración** (Taller, Servicios, Repuestos, Plantillas, Planes de mantenimiento, Equipo); en pantalla ancha las de Configuración comparten una navegación lateral (`ConfigurationFrame`). La sección activa es la
   más larga que coincide con la ruta (`getActiveHref`). A la derecha, **Nueva recepción**
   (`routes.newReception` = `/orders/new`, solo con `canWriteRecords`), Buscar, Ayuda y Comentarios como ícono. Todo cuadro de texto largo
-  es `DictatedTextarea` (`shared/components`, micrófono con `useSpeechDictation`), y las personas
+  es `DictatedTextarea` (`shared/components`, micrófono con `useSpeechDictation`), y una nota de un renglón que se dicta, como la de cada daño de la recepción, `DictatedInput`, y las personas
   se muestran con `InitialsAvatar` (`getInitials`), nunca con fotos.
 - **Colores de estado.** Los estados se pintan con `StatusBadge` y los mapas de
   `apps/web/src/shared/status-tones.ts`, iguales en el taller y en el portal.

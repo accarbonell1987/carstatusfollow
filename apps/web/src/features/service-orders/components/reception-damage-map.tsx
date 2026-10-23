@@ -1,4 +1,4 @@
-import { Button, Input, cn } from '@core/ui';
+import { Button, cn } from '@core/ui';
 import { XIcon } from 'lucide-react';
 
 import { SilhouetteDrawing, silhouettePositions } from './damage-silhouettes';
@@ -12,6 +12,7 @@ import {
   silhouetteZones,
   toggleDamageZone,
 } from '@/shared';
+import { DictatedInput } from '@/shared/components';
 import type { DamageMark, VehicleType } from '@/types/entities';
 
 interface ReceptionDamageMapProps {
@@ -93,14 +94,14 @@ export function ReceptionDamageMap({
                   <label htmlFor={`${idPrefix}-note-${mark.zone}`} className="text-sm font-medium">
                     {damageZoneLabels[mark.zone]}
                   </label>
-                  <Input
+                  <DictatedInput
                     id={`${idPrefix}-note-${mark.zone}`}
                     value={mark.note}
                     maxLength={MAX_DAMAGE_NOTE_LENGTH}
                     placeholder="Qué se ve: raspón, abolladura…"
                     readOnly={!onChange}
-                    onChange={(event) => {
-                      onChange?.(setDamageNote(marks, mark.zone, event.target.value));
+                    onChange={(note) => {
+                      onChange?.(setDamageNote(marks, mark.zone, note));
                     }}
                   />
                 </div>
