@@ -43,6 +43,7 @@ export class ServiceOrderPhotoService {
         contentType: upload.contentType,
         sizeBytes: upload.body.byteLength,
         caption: blankToNull(upload.caption),
+        slot: upload.slot ?? null,
         uploadedById: upload.uploadedById,
       })
     );

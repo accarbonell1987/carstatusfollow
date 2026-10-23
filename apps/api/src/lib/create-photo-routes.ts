@@ -140,10 +140,11 @@ export function createPhotoRoutes(
 
   routes.openapi(uploadPhoto, async (c) => {
     const { shopId, userId } = c.get('auth');
-    const { file, caption, thumbnail } = c.req.valid('form');
+    const { file, caption, slot, thumbnail } = c.req.valid('form');
     const photo = await photos.add(shopId, c.req.valid('param').id, {
       ...(await toPhotoUpload(file, userId, thumbnail)),
       caption: caption ?? null,
+      slot: slot ?? null,
     });
     return c.json({ success: true as const, data: toPhotoDto(photo) }, 201);
   });

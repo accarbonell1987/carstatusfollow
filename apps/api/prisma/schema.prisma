@@ -505,6 +505,8 @@ model ServiceOrderPhoto {
   contentType    String       @map("content_type")
   sizeBytes      Int          @map("size_bytes")
   caption        String?
+  // The suggested shot it covers (domain/photo.ts PHOTO_SLOTS); null when taken for none.
+  slot           String?
   uploadedById   String?      @map("uploaded_by_id")
   createdAt      DateTime     @default(now()) @map("created_at")
   shop           Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
