@@ -1,4 +1,5 @@
 import {
+  normalizeDamageZones,
   normalizeWarningLights,
   type IntakeDetails,
   type ServiceOrderIntake,
@@ -37,7 +38,9 @@ export class ServiceOrderIntakePrismaRepository implements ServiceOrderIntakeRep
     details: IntakeDetails,
     updatedById: string | null
   ): Promise<ServiceOrderIntake> {
-    const data = { ...details, updatedById };
+    // Plain objects, not the interface: Prisma's JSON input has no room for a bare interface.
+    const damageZones = details.damageZones.map(({ zone, note }) => ({ zone, note }));
+    const data = { ...details, damageZones, updatedById };
     const row = await this.database.serviceOrderIntake.upsert({
       where: { serviceOrderId },
       create: { ...data, shopId, serviceOrderId },
@@ -51,6 +54,7 @@ export class ServiceOrderIntakePrismaRepository implements ServiceOrderIntakeRep
 function toIntake(row: {
   fuelLevel: IntakeDetails['fuelLevel'];
   priorDamage: string | null;
+  damageZones: unknown;
   belongings: string | null;
   warningLights: string[];
   observations: string | null;
@@ -62,6 +66,7 @@ function toIntake(row: {
   return {
     fuelLevel: row.fuelLevel,
     priorDamage: row.priorDamage,
+    damageZones: normalizeDamageZones(row.damageZones),
     belongings: row.belongings,
     warningLights: normalizeWarningLights(row.warningLights),
     observations: row.observations,

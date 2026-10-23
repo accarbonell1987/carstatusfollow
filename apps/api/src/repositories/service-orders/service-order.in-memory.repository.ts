@@ -8,11 +8,12 @@ import type {
   ServiceOrderItemInput,
   ServiceOrderQuery,
   ServiceOrderStatus,
+  ServiceOrderStatusChange,
   ServiceOrderSummary,
 } from '../../domain/service-order.js';
 import { normalizePlate } from '../../domain/vehicle.js';
 
-import type { ServiceOrderRepository } from './service-order.repository.js';
+import type { ServiceOrderRepository, StatusChangeRecord } from './service-order.repository.js';
 
 type Parties = Pick<ServiceOrder, 'vehicle' | 'customer'>;
 
@@ -28,6 +29,12 @@ export class ServiceOrderInMemoryRepository implements ServiceOrderRepository {
   private orders: StoredOrder[] = [];
   private readonly counters = new Map<string, number>();
   private nextId = 1;
+  private readonly statusChanges: (ServiceOrderStatusChange & {
+    shopId: string;
+    orderId: string;
+  })[] = [];
+  /** Who made a change, by user id; tests fill it as the auth repository would. */
+  readonly userNames = new Map<string, string>();
 
   constructor(private readonly findParties: (shopId: string, input: NewServiceOrder) => Parties) {}
 
@@ -111,16 +118,53 @@ export class ServiceOrderInMemoryRepository implements ServiceOrderRepository {
       items: [],
     };
     this.orders.push(order);
+    this.recordChange(shopId, order.id, null, 'received', input.openedById ?? null);
     return Promise.resolve(toServiceOrder(order));
   }
 
-  update(shopId: string, id: string, changes: ServiceOrderChanges): Promise<ServiceOrder | null> {
+  update(
+    shopId: string,
+    id: string,
+    changes: ServiceOrderChanges,
+    statusChange?: StatusChangeRecord
+  ): Promise<ServiceOrder | null> {
     const found = this.find(shopId, id);
     if (!found) {
       return Promise.resolve(null);
     }
     Object.assign(found, changes, { updatedAt: new Date() });
+    if (statusChange && changes.status) {
+      this.recordChange(shopId, id, statusChange.from, changes.status, statusChange.changedById);
+    }
     return Promise.resolve(toServiceOrder(found));
+  }
+
+  listStatusChanges(shopId: string, orderId: string): Promise<ServiceOrderStatusChange[]> {
+    return Promise.resolve(
+      this.statusChanges
+        .filter((change) => change.shopId === shopId && change.orderId === orderId)
+        .map(({ id, from, to, changedBy, at }) => ({ id, from, to, changedBy, at }))
+    );
+  }
+
+  private recordChange(
+    shopId: string,
+    orderId: string,
+    from: ServiceOrderStatus | null,
+    to: ServiceOrderStatus,
+    changedById: string | null
+  ): void {
+    this.statusChanges.push({
+      id: `status-change-${String(this.nextId++)}`,
+      shopId,
+      orderId,
+      from,
+      to,
+      changedBy: changedById
+        ? { id: changedById, name: this.userNames.get(changedById) ?? changedById }
+        : null,
+      at: new Date(),
+    });
   }
 
   delete(shopId: string, id: string): Promise<boolean> {

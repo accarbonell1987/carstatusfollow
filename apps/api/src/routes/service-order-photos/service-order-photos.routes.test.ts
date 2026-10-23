@@ -8,15 +8,25 @@ interface PhotoBody {
   contentType: string;
   sizeBytes: number;
   caption: string | null;
+  slot: string | null;
   url: string;
   thumbnailUrl: string | null;
 }
 
-const photoForm = (type = 'image/jpeg', bytes = 1024, caption?: string, thumbnail = false) => {
+const photoForm = (
+  type = 'image/jpeg',
+  bytes = 1024,
+  caption?: string,
+  slot?: string,
+  thumbnail = false
+) => {
   const form = new FormData();
   form.append('file', new File([new Uint8Array(bytes)], 'photo', { type }));
   if (caption !== undefined) {
     form.append('caption', caption);
+  }
+  if (slot !== undefined) {
+    form.append('slot', slot);
   }
   if (thumbnail) {
     form.append('thumbnail', new File([new Uint8Array(128)], 'thumbnail', { type: 'image/jpeg' }));
@@ -67,7 +77,7 @@ describe('service order photo routes', () => {
   });
 
   it('keeps the thumbnail next to the photo, links it and removes both', async () => {
-    const { body } = await upload(photoForm('image/png', 2048, undefined, true));
+    const { body } = await upload(photoForm('image/png', 2048, undefined, undefined, true));
     const photo = body.data as PhotoBody;
     const thumbnailKey = `shops/shop-1/orders/${orderId}/${photo.id}-thumb.jpg`;
 
@@ -76,6 +86,34 @@ describe('service order photo routes', () => {
 
     await owner('DELETE', `/api/service-orders/${orderId}/photos/${photo.id}`);
     expect(orderFiles()).toEqual([]);
+  });
+
+  describe('slots', () => {
+    it('keeps the slot a photo was taken for and lists it', async () => {
+      const { status, body } = await upload(photoForm('image/jpeg', 1024, undefined, 'dashboard'));
+      const list = await owner('GET', `/api/service-orders/${orderId}/photos`);
+
+      expect(status).toBe(201);
+      expect((body.data as PhotoBody).slot).toBe('dashboard');
+      expect((list.body.data as PhotoBody[]).map((photo) => photo.slot)).toEqual(['dashboard']);
+    });
+
+    it('leaves the slot empty when the photo is not for one', async () => {
+      const { body } = await upload();
+
+      expect((body.data as PhotoBody).slot).toBeNull();
+    });
+
+    it('accepts every suggested slot and rejects any other', async () => {
+      for (const slot of ['front', 'rear', 'left', 'right', 'dashboard']) {
+        expect((await upload(photoForm('image/jpeg', 1024, undefined, slot))).status).toBe(201);
+      }
+
+      const refused = await upload(photoForm('image/jpeg', 1024, undefined, 'engine'));
+
+      expect(refused.status).toBe(400);
+      expect(orderFiles()).toHaveLength(5);
+    });
   });
 
   it('lets the front desk add and remove photos', async () => {

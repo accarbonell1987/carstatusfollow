@@ -11,6 +11,7 @@ import {
   type ServiceOrderItemKind,
   type ServiceOrderQuery,
   type ServiceOrderStatus,
+  type ServiceOrderStatusChange,
   type ServiceOrderSummary,
 } from '../domain/service-order.js';
 import { combineDictation } from '../domain/transcription.js';
@@ -25,7 +26,10 @@ import {
 import { blankToNull } from '../lib/text.js';
 import type { IntakeDraftRepository } from '../repositories/intake-drafts/index.js';
 import type { PartRepository } from '../repositories/parts/index.js';
-import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
+import type {
+  ServiceOrderRepository,
+  StatusChangeRecord,
+} from '../repositories/service-orders/index.js';
 import type { ServiceTypeRepository } from '../repositories/service-types/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
@@ -112,6 +116,7 @@ export class ServiceOrderService {
       odometerIn: input.odometerIn,
       complaint: blankToNull(input.complaint),
       notes: blankToNull(input.notes),
+      openedById: input.openedById ?? null,
     });
     if (draft && !(await this.dependencies.drafts.markUsed(shopId, draft.id, order.id))) {
       // Someone opened another order from it in the meantime; this one stays, unlinked.
@@ -175,10 +180,17 @@ export class ServiceOrderService {
     return updated;
   }
 
+  /** How the order moved through its statuses, oldest first. */
+  async statusHistory(shopId: string, id: string): Promise<ServiceOrderStatusChange[]> {
+    const order = await this.get(shopId, id);
+    return this.repository.listStatusChanges(shopId, order.id);
+  }
+
   async changeStatus(
     shopId: string,
     id: string,
-    status: ServiceOrderStatus
+    status: ServiceOrderStatus,
+    changedById: string | null = null
   ): Promise<ServiceOrder> {
     const order = await this.get(shopId, id);
     if (!allowedStatusChanges[order.status].includes(status)) {
@@ -193,7 +205,7 @@ export class ServiceOrderService {
       // Reopened: the work is no longer finished.
       update.finishedAt = null;
     }
-    const updated = await this.save(shopId, id, update);
+    const updated = await this.save(shopId, id, update, { from: order.status, changedById });
     if (status === 'finished' && updated.finishedAt) {
       await this.dependencies.maintenance.recordFinishedOrder(shopId, {
         vehicleId: updated.vehicle.id,
@@ -308,9 +320,10 @@ export class ServiceOrderService {
   private async save(
     shopId: string,
     id: string,
-    changes: ServiceOrderChanges
+    changes: ServiceOrderChanges,
+    statusChange?: StatusChangeRecord
   ): Promise<ServiceOrder> {
-    const updated = await this.repository.update(shopId, id, changes);
+    const updated = await this.repository.update(shopId, id, changes, statusChange);
     if (!updated) {
       throw new NotFoundError('ServiceOrder', id);
     }

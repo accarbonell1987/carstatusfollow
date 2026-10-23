@@ -11,26 +11,40 @@ import {
   OrderIntakeCard,
   OrderItemsCard,
   OrderNotesCard,
-  OrderNoticesCard,
+  OrderActivityCard,
+  OrderPhotosCard,
+  OrderCustomerCard,
+  OrderHeaderCard,
+  OrderMobileBar,
+  OrderReceptionSummaryCard,
+  OrderSideRail,
   OrderStatusActions,
-  OrderSummaryCard,
+  OrderTotalCard,
+  OrderVehicleCard,
 } from './components';
 import {
   useItemDialog,
   useNewCatalogEntry,
+  useOrderCustomer,
   useOrderDetailsForm,
   useOrderIntake,
   useOrderNotices,
   useOrderPhotos,
+  useOrderStatusHistory,
   useServiceOrder,
 } from './hooks';
+import { buildActivity, getNotifyBlockReason } from './order-activity';
+import { summarizeReception } from './order-reception';
+import { deriveOrderStages, describeOrderSubtitle } from './order-stages';
 import {
   describeOrderForCustomer,
   isOrderEditable,
   toItemCreate,
   toItemUpdate,
+  type ServiceOrderStatus,
 } from './service-orders.types';
 
+import { useAutosave } from '@/hooks/use-autosave';
 import { usePermissions } from '@/hooks/use-permissions';
 import { usePlan } from '@/hooks/use-plan';
 import { usePortalLink } from '@/hooks/use-portal-link';
@@ -40,7 +54,6 @@ import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 import { isNoticeStatus, routes } from '@/shared';
 import {
   PartFormDialog,
-  PhotosCard,
   PhotoViewerDialog,
   PortalLinkDialog,
   RepairStageLink,
@@ -49,12 +62,24 @@ import {
 } from '@/shared/components';
 import type { Photo } from '@/types/entities';
 
+/** The reception card's anchor: the side rail's "Ver / editar" scrolls to it. */
+const RECEPTION_ANCHOR = 'order-reception';
+
 export function ServiceOrderPage() {
   const { id } = useParams<{ id: string }>();
   const { profile } = useStaffSession();
   const currency = profile.shop.currency;
-  const { order, loadError, isSaving, changeStatus, saveDetails, addItem, updateItem, removeItem } =
-    useServiceOrder(id);
+  const {
+    order,
+    loadError,
+    isSaving,
+    changeStatus,
+    saveDetails,
+    autosaveDetails,
+    addItem,
+    updateItem,
+    removeItem,
+  } = useServiceOrder(id);
   const details = useOrderDetailsForm(order);
   const itemDialog = useItemDialog(currency);
   const newEntry = useNewCatalogEntry(currency, (created) => {
@@ -69,6 +94,23 @@ export function ServiceOrderPage() {
   const stageLink = useOrderRepairStage(id);
   const notices = useOrderNotices(id);
   const intake = useOrderIntake(id);
+  const history = useOrderStatusHistory(id, order?.updatedAt);
+  const customer = useOrderCustomer(order?.customer.id);
+  const intakeAutosave = useAutosave({
+    changeKey: JSON.stringify(intake.form),
+    isDirty: intake.isDirty,
+    isEnabled: canWriteRecords,
+    save: intake.autosave,
+  });
+  const notesAutosave = useAutosave({
+    changeKey: JSON.stringify(details.form),
+    isDirty: details.isDetailsDirty && details.isOdometerValid,
+    isEnabled: canWriteRecords,
+    save: async () => {
+      const changes = details.toChanges('details');
+      return Object.keys(changes).length === 0 ? true : autosaveDetails(changes);
+    },
+  });
 
   const backLink = (
     <Button variant="ghost" size="sm" asChild className="self-start">
@@ -96,6 +138,14 @@ export function ServiceOrderPage() {
 
   const isEditable = isOrderEditable(order.status);
 
+  const handleStatusChange = (status: ServiceOrderStatus) => {
+    void changeStatus(status).then(notices.reload);
+  };
+
+  const handleOpenReception = () => {
+    document.getElementById(RECEPTION_ANCHOR)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const handleNewCatalogEntry = () => {
     itemDialog.picker.setIsOpen(false);
     newEntry.open(itemDialog.form.kind, itemDialog.picker.search.trim());
@@ -111,105 +161,158 @@ export function ServiceOrderPage() {
     }
   };
 
+  const customerMessage = describeOrderForCustomer(order, profile.shop.name, currency);
+
   return (
-    <div className="container mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+    <div className="container mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 pb-28 lg:pb-8">
       {backLink}
       {stageLink ? <RepairStageLink link={stageLink} variant="banner" /> : null}
-      <OrderSummaryCard
+      <OrderHeaderCard
         order={order}
+        subtitle={describeOrderSubtitle(order, new Date())}
+        stages={deriveOrderStages(order, history)}
         coverUrl={covers[order.vehicle.id]}
-        customerMessage={describeOrderForCustomer(order, profile.shop.name, currency)}
-        onSharePortal={
-          canWriteRecords && hasPortal
-            ? () => {
-                void portalLink.open(order.customer);
-              }
-            : undefined
+        actions={
+          <OrderStatusActions
+            status={order.status}
+            isSaving={isSaving}
+            onChange={handleStatusChange}
+          />
         }
       />
-      <OrderStatusActions
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          <OrderItemsCard
+            order={order}
+            currency={currency}
+            isEditable={isEditable}
+            isSaving={isSaving}
+            tax={details.form.tax}
+            isTaxDirty={details.isTaxDirty}
+            isTaxValid={details.isTaxValid}
+            onTaxChange={(tax) => {
+              if (details.form) {
+                details.setForm({ ...details.form, tax });
+              }
+            }}
+            onTaxSave={() => {
+              void saveDetails(details.toChanges('tax'));
+            }}
+            onAdd={itemDialog.openAdd}
+            onEdit={itemDialog.openEdit}
+            onRemove={(item) => {
+              void removeItem(item.id);
+            }}
+          />
+          <OrderPhotosCard
+            photos={photos.photos}
+            loadError={photos.loadError}
+            pendingUploads={photos.pendingUploads}
+            onAddToSlot={
+              canWriteRecords
+                ? (slot, files) => {
+                    void photos.upload(files, slot);
+                  }
+                : undefined
+            }
+            onAddMany={
+              canWriteRecords
+                ? (files) => {
+                    void photos.upload(files);
+                  }
+                : undefined
+            }
+            onOpen={setViewedPhoto}
+          />
+          {intake.form ? (
+            <div id={RECEPTION_ANCHOR} className="scroll-mt-4">
+              <OrderIntakeCard
+                orderStatus={order.status}
+                intake={intake.intake}
+                voiceNote={intake.voiceNote}
+                form={intake.form}
+                status={intakeAutosave.status}
+                onChange={canWriteRecords ? intake.setForm : undefined}
+                onFlush={intakeAutosave.flush}
+                onRetry={intakeAutosave.retry}
+              />
+            </div>
+          ) : null}
+          <OrderNotesCard
+            form={details.form}
+            status={notesAutosave.status}
+            isOdometerValid={details.isOdometerValid}
+            onChange={canWriteRecords ? details.setForm : undefined}
+            onFlush={notesAutosave.flush}
+            onRetry={notesAutosave.retry}
+          />
+          <OrderActivityCard
+            entries={buildActivity({
+              history,
+              photos: photos.photos,
+              notices: notices.notices,
+              intake: intake.intake,
+            })}
+            hasNotices={hasPortal}
+            isNotifyOn={order.notifyCustomer}
+            notifyBlockReason={getNotifyBlockReason({
+              canWrite: canWriteRecords,
+              isEditable,
+              hasEmail: customer ? Boolean(customer.email) : undefined,
+            })}
+            isSaving={isSaving}
+            isSending={notices.isSending}
+            onNotifyChange={
+              canWriteRecords && isEditable && customer?.email
+                ? (isOn) => {
+                    void saveDetails({ notifyCustomer: isOn });
+                  }
+                : undefined
+            }
+            onSend={
+              canWriteRecords && isNoticeStatus(order.status)
+                ? () => {
+                    void notices.send();
+                  }
+                : undefined
+            }
+          />
+        </div>
+        <OrderSideRail>
+          <div className="hidden lg:block">
+            <OrderTotalCard
+              order={order}
+              currency={currency}
+              isSaving={isSaving}
+              onChange={handleStatusChange}
+            />
+          </div>
+          <OrderVehicleCard vehicle={order.vehicle} odometerIn={order.odometerIn} />
+          <OrderCustomerCard
+            customer={order.customer}
+            email={customer ? customer.email : undefined}
+            customerMessage={customerMessage}
+            onSharePortal={
+              canWriteRecords && hasPortal
+                ? () => {
+                    void portalLink.open(order.customer);
+                  }
+                : undefined
+            }
+          />
+          <OrderReceptionSummaryCard
+            summary={summarizeReception(intake.intake)}
+            onOpen={handleOpenReception}
+          />
+        </OrderSideRail>
+      </div>
+
+      <OrderMobileBar
         status={order.status}
-        isSaving={isSaving}
-        onChange={(status) => {
-          void changeStatus(status).then(notices.reload);
-        }}
-      />
-      <OrderItemsCard
-        order={order}
+        total={order.total}
         currency={currency}
-        isEditable={isEditable}
         isSaving={isSaving}
-        tax={details.form.tax}
-        isTaxDirty={details.isTaxDirty}
-        isTaxValid={details.isTaxValid}
-        onTaxChange={(tax) => {
-          if (details.form) {
-            details.setForm({ ...details.form, tax });
-          }
-        }}
-        onTaxSave={() => {
-          void saveDetails(details.toChanges('tax'));
-        }}
-        onAdd={itemDialog.openAdd}
-        onEdit={itemDialog.openEdit}
-        onRemove={(item) => {
-          void removeItem(item.id);
-        }}
-      />
-      <PhotosCard
-        photos={photos.photos}
-        loadError={photos.loadError}
-        pendingUploads={photos.pendingUploads}
-        emptyMessage="Sin fotos todavía. Sacale una al auto cuando entra: después sirve para cualquier reclamo."
-        onAdd={(files) => {
-          void photos.upload(files);
-        }}
-        onOpen={setViewedPhoto}
-      />
-      {intake.form ? (
-        <OrderIntakeCard
-          intake={intake.intake}
-          voiceNote={intake.voiceNote}
-          form={intake.form}
-          isDirty={intake.isDirty}
-          isSaving={intake.isSaving}
-          onChange={canWriteRecords ? intake.setForm : undefined}
-          onSave={() => {
-            void intake.save();
-          }}
-        />
-      ) : null}
-      {hasPortal ? (
-        <OrderNoticesCard
-          notices={notices.notices}
-          isNotifyOn={order.notifyCustomer}
-          isSaving={isSaving}
-          isSending={notices.isSending}
-          onNotifyChange={
-            canWriteRecords && isEditable
-              ? (isOn) => {
-                  void saveDetails({ notifyCustomer: isOn });
-                }
-              : undefined
-          }
-          onSend={
-            canWriteRecords && isNoticeStatus(order.status)
-              ? () => {
-                  void notices.send();
-                }
-              : undefined
-          }
-        />
-      ) : null}
-      <OrderNotesCard
-        form={details.form}
-        isDirty={details.isDetailsDirty}
-        isValid={details.isOdometerValid}
-        isSaving={isSaving}
-        onChange={details.setForm}
-        onSave={() => {
-          void saveDetails(details.toChanges('details'));
-        }}
+        onChange={handleStatusChange}
       />
 
       <PortalLinkDialog

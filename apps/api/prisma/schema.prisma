@@ -20,14 +20,14 @@ enum MembershipRole {
 }
 
 model Shop {
-  id                       String               @id @default(cuid())
+  id                       String                     @id @default(cuid())
   // The core-platform tenant this shop is: one tenant, one shop. Null only for a shop
   // created before the IAM took over sign-in, until its tenant first signs in.
-  tenantId                 String?              @unique @map("tenant_id")
+  tenantId                 String?                    @unique @map("tenant_id")
   name                     String
-  slug                     String               @unique
-  currency                 String               @default("PYG")
-  timezone                 String               @default("America/Asuncion")
+  slug                     String                     @unique
+  currency                 String                     @default("PYG")
+  timezone                 String                     @default("America/Asuncion")
   // What customers see about the shop in the portal and on printed documents.
   slogan                   String?
   address                  String?
@@ -35,23 +35,23 @@ model Shop {
   email                    String?
   website                  String?
   // The logo file in photo storage (shops/{id}/logo/...); emails and the portal link to it.
-  logoKey                  String?              @map("logo_key")
+  logoKey                  String?                    @map("logo_key")
   latitude                 Float?
   longitude                Float?
-  distanceUnit             String               @default("km") @map("distance_unit")
+  distanceUnit             String                     @default("km") @map("distance_unit")
   // A reminder turns "due" when it is closer than this, in the vehicle's unit or in days.
-  reminderDistanceWindow   Int                  @default(500) @map("reminder_distance_window")
-  reminderDaysWindow       Int                  @default(15) @map("reminder_days_window")
+  reminderDistanceWindow   Int                        @default(500) @map("reminder_distance_window")
+  reminderDaysWindow       Int                        @default(15) @map("reminder_days_window")
   // Last service order number handed out; incremented atomically when an order opens.
-  orderCounter             Int                  @default(0) @map("order_counter")
+  orderCounter             Int                        @default(0) @map("order_counter")
   // Last repair job number handed out, kept apart so orders stay numbered 1, 2, 3...
-  repairJobCounter         Int                  @default(0) @map("repair_job_counter")
+  repairJobCounter         Int                        @default(0) @map("repair_job_counter")
   // Whether a new order starts with "avisar al cliente" on; each order can change it.
-  customerNoticesByDefault Boolean              @default(true) @map("customer_notices_by_default")
+  customerNoticesByDefault Boolean                    @default(true) @map("customer_notices_by_default")
   // The statuses that email the customer on their own, for orders with notices on.
-  customerNoticeStatuses   ServiceOrderStatus[] @default([in_progress, waiting_parts, finished]) @map("customer_notice_statuses")
-  createdAt                DateTime             @default(now()) @map("created_at")
-  updatedAt                DateTime             @updatedAt @map("updated_at")
+  customerNoticeStatuses   ServiceOrderStatus[]       @default([in_progress, waiting_parts, finished]) @map("customer_notice_statuses")
+  createdAt                DateTime                   @default(now()) @map("created_at")
+  updatedAt                DateTime                   @updatedAt @map("updated_at")
   memberships              Membership[]
   sessions                 Session[]
   customers                Customer[]
@@ -61,6 +61,7 @@ model Shop {
   serviceOrders            ServiceOrder[]
   photos                   ServiceOrderPhoto[]
   orderNotices             ServiceOrderNotice[]
+  orderStatusChanges       ServiceOrderStatusChange[]
   orderIntakes             ServiceOrderIntake[]
   vehiclePhotos            VehiclePhoto[]
   maintenanceRules         MaintenanceRule[]
@@ -81,22 +82,23 @@ model Shop {
 }
 
 model User {
-  id            String               @id @default(cuid())
+  id            String                     @id @default(cuid())
   // The core-platform IAM user (JWT `sub`). Sign-in lives there; this row keeps the
   // per-shop links (memberships, who uploaded a photo) the rest of the schema needs.
-  iamUserId     String?              @unique @map("iam_user_id")
+  iamUserId     String?                    @unique @map("iam_user_id")
   // Not unique: the IAM keeps emails unique per tenant, so one address can be two people.
   email         String
   name          String
   // Only accounts created before the IAM took over sign-in have one.
-  passwordHash  String?              @map("password_hash")
-  createdAt     DateTime             @default(now()) @map("created_at")
-  updatedAt     DateTime             @updatedAt @map("updated_at")
+  passwordHash  String?                    @map("password_hash")
+  createdAt     DateTime                   @default(now()) @map("created_at")
+  updatedAt     DateTime                   @updatedAt @map("updated_at")
   memberships   Membership[]
   sessions      Session[]
   photos        ServiceOrderPhoto[]
   vehiclePhotos VehiclePhoto[]
   orderNotices  ServiceOrderNotice[]
+  statusChanges ServiceOrderStatusChange[]
   orderIntakes  ServiceOrderIntake[]
   intakeDrafts  IntakeDraft[]
 
@@ -276,34 +278,35 @@ enum ServiceOrderItemKind {
 
 /// One visit of a vehicle to the shop.
 model ServiceOrder {
-  id             String               @id @default(cuid())
-  shopId         String               @map("shop_id")
+  id             String                     @id @default(cuid())
+  shopId         String                     @map("shop_id")
   // Correlative per shop, what people say out loud: "la orden 128".
   number         Int
-  vehicleId      String               @map("vehicle_id")
+  vehicleId      String                     @map("vehicle_id")
   // Copied from the vehicle when the order opens, so a later change of owner keeps history.
-  customerId     String               @map("customer_id")
-  status         ServiceOrderStatus   @default(received)
+  customerId     String                     @map("customer_id")
+  status         ServiceOrderStatus         @default(received)
   // Whether status changes email the customer; starts from the shop's setting.
-  notifyCustomer Boolean              @default(true) @map("notify_customer")
-  odometerIn     Int?                 @map("odometer_in")
+  notifyCustomer Boolean                    @default(true) @map("notify_customer")
+  odometerIn     Int?                       @map("odometer_in")
   complaint      String?
   diagnosis      String?
   notes          String?
-  subtotal       Decimal              @default(0) @db.Decimal(12, 2)
-  tax            Decimal              @default(0) @db.Decimal(12, 2)
-  total          Decimal              @default(0) @db.Decimal(12, 2)
-  openedAt       DateTime             @default(now()) @map("opened_at")
-  finishedAt     DateTime?            @map("finished_at")
-  deliveredAt    DateTime?            @map("delivered_at")
-  createdAt      DateTime             @default(now()) @map("created_at")
-  updatedAt      DateTime             @updatedAt @map("updated_at")
-  shop           Shop                 @relation(fields: [shopId], references: [id], onDelete: Cascade)
-  vehicle        Vehicle              @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
-  customer       Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  subtotal       Decimal                    @default(0) @db.Decimal(12, 2)
+  tax            Decimal                    @default(0) @db.Decimal(12, 2)
+  total          Decimal                    @default(0) @db.Decimal(12, 2)
+  openedAt       DateTime                   @default(now()) @map("opened_at")
+  finishedAt     DateTime?                  @map("finished_at")
+  deliveredAt    DateTime?                  @map("delivered_at")
+  createdAt      DateTime                   @default(now()) @map("created_at")
+  updatedAt      DateTime                   @updatedAt @map("updated_at")
+  shop           Shop                       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  vehicle        Vehicle                    @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  customer       Customer                   @relation(fields: [customerId], references: [id], onDelete: Restrict)
   items          ServiceOrderItem[]
   photos         ServiceOrderPhoto[]
   notices        ServiceOrderNotice[]
+  statusChanges  ServiceOrderStatusChange[]
   intake         ServiceOrderIntake?
   intakeDraft    IntakeDraft?
   repairStage    RepairStage?
@@ -359,6 +362,25 @@ model ServiceOrderNotice {
   @@map("service_order_notices")
 }
 
+/// One move of an order between statuses, and who made it. Orders opened before this table
+/// existed have no rows: the order's own opened/finished/delivered dates still tell part of it.
+model ServiceOrderStatusChange {
+  id             String              @id @default(cuid())
+  shopId         String              @map("shop_id")
+  serviceOrderId String              @map("service_order_id")
+  // Null on the first row: the order was just opened.
+  fromStatus     ServiceOrderStatus? @map("from_status")
+  toStatus       ServiceOrderStatus  @map("to_status")
+  changedById    String?             @map("changed_by_id")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  shop           Shop                @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  serviceOrder   ServiceOrder        @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  changedBy      User?               @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([serviceOrderId, createdAt])
+  @@map("service_order_status_changes")
+}
+
 enum FuelLevel {
   empty
   quarter
@@ -381,6 +403,8 @@ model ServiceOrderIntake {
   fuelLevel      FuelLevel?   @map("fuel_level")
   // Dents and scratches the vehicle already had.
   priorDamage    String?      @map("prior_damage")
+  // The same damage marked by zone: [{ zone, note }], zones in domain/service-order-intake.ts.
+  damageZones    Json         @default("[]") @map("damage_zones")
   // What the customer left inside.
   belongings     String?
   // Dashboard lights that were on, by key (domain/service-order-intake.ts).
@@ -483,6 +507,8 @@ model ServiceOrderPhoto {
   caption        String?
   /// The small copy the order's photo grid shows; null for photos uploaded before thumbnails.
   thumbnailKey   String?      @map("thumbnail_key")
+  // The suggested shot it covers (domain/photo.ts PHOTO_SLOTS); null when taken for none.
+  slot           String?
   uploadedById   String?      @map("uploaded_by_id")
   createdAt      DateTime     @default(now()) @map("created_at")
   shop           Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)

@@ -10,6 +10,7 @@ import type {
   ServiceOrderItemCreate,
   ServiceOrderItemUpdate,
   ServiceOrderStatus,
+  ServiceOrderStatusChange,
   ServiceOrderUpdate,
   VoiceNote,
 } from '@/types/entities';
@@ -27,6 +28,8 @@ export type ServiceOrderExtensions = PhotoMethods & {
     changes: ServiceOrderItemUpdate
   ) => Promise<ServiceOrder>;
   removeItem: (id: string, itemId: string) => Promise<ServiceOrder>;
+  /** Every status the order went through with who moved it and when, oldest first. */
+  getStatusHistory: (id: string) => Promise<ServiceOrderStatusChange[]>;
   /** The emails the customer got about the order, newest first. */
   listNotices: (id: string) => Promise<CustomerNotice[]>;
   /** Emails the customer where the order stands now, because they asked. */
@@ -51,6 +54,8 @@ export function createServiceOrderExtensions(postForm: FormPoster) {
     updateItem: (id, itemId, changes) =>
       http.put<ServiceOrder>(`${basePath}/${id}/items/${itemId}`, changes),
     removeItem: (id, itemId) => http.delete<ServiceOrder>(`${basePath}/${id}/items/${itemId}`),
+    getStatusHistory: (id) =>
+      http.get<ServiceOrderStatusChange[]>(`${basePath}/${id}/status-history`),
     listNotices: (id) => http.get<CustomerNotice[]>(`${basePath}/${id}/notices`),
     sendNotice: (id) => http.post<CustomerNotice>(`${basePath}/${id}/notices`),
     getIntake: (id) => http.get<ServiceOrderIntake | null>(`${basePath}/${id}/intake`),

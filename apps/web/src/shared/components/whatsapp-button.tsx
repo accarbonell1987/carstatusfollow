@@ -1,7 +1,7 @@
 import { Button } from '@core/ui';
 import { MessageCircleIcon } from 'lucide-react';
 
-import { whatsAppLink } from '../whatsapp';
+import { hasWhatsAppNumber, whatsAppLink } from '../whatsapp';
 
 import { analytics } from '@/lib/analytics';
 
@@ -12,25 +12,30 @@ interface WhatsAppButtonProps {
   size?: 'sm' | 'default';
 }
 
-/** Opens WhatsApp with the message written; the person reviews it and presses send. */
+/**
+ * Opens WhatsApp with the message written; the person reviews it and presses send.
+ * Without a usable phone the label says so: WhatsApp will ask who to send it to.
+ */
 export function WhatsAppButton({
   phone,
   message,
   label = 'Avisar por WhatsApp',
   size = 'sm',
 }: WhatsAppButtonProps) {
+  const direct = hasWhatsAppNumber(phone);
   return (
     <Button variant="outline" size={size} asChild>
       <a
         href={whatsAppLink(phone, message)}
         target="_blank"
         rel="noopener noreferrer"
+        title={direct ? undefined : 'El cliente no tiene un celular cargado: elegí el contacto en WhatsApp.'}
         onClick={() => {
           analytics.track('whatsapp_opened');
         }}
       >
         <MessageCircleIcon />
-        {label}
+        {direct ? label : 'Elegir contacto en WhatsApp'}
       </a>
     </Button>
   );

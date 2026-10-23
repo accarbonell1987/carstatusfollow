@@ -51,7 +51,7 @@ export const serviceOrdersTopic: HelpTopic = {
           kind: 'steps',
           items: [
             'Entrá a **Órdenes** y tocá **Recepción con IA**.',
-            'Contá lo que pide el cliente y lo que ves: patente, marca, golpes, lo que deja adentro. Si el taller tiene notas de voz, tocá **Grabar nota de voz** (hasta 3 minutos), después **Detener**, y escuchala antes de mandar; si querés, sumá algo en **Algo más por escrito**. Si no, escribilo en **Qué trae el vehículo** o tocá **Dictar** y hablá: lo va escribiendo solo.',
+            'Contá lo que pide el cliente y lo que ves: patente, marca, golpes, lo que deja adentro. Si el taller tiene notas de voz, tocá **Grabar nota de voz** (hasta 3 minutos), después **Detener**, y escuchala antes de mandar; si querés, sumá algo en **Algo más por escrito**. Si no, escribilo en **Qué trae el vehículo** o tocá **Dictar** y hablá: lo va escribiendo solo y sigue escuchando en las pausas hasta que tocás **Dejar de dictar**.',
             'Con **Agregar fotos** sumá hasta 10: el tablero (kilometraje, combustible y testigos), la patente y los golpes.',
             'Tocá **Armar la orden**. En unos segundos se abre **Nueva orden** ya llena.',
             'Revisá lo que dice el cuadro **Lo armó el asistente**: qué sacó de las fotos o del historial y qué conviene preguntar. Corregí lo que haga falta.',
@@ -82,16 +82,16 @@ export const serviceOrdersTopic: HelpTopic = {
         {
           kind: 'list',
           items: [
-            '**Combustible**: tocá el nivel que marca el tablero, de **Reserva** a **Lleno**. Tocalo de nuevo para sacarlo.',
-            '**Testigos encendidos**: marcá las luces que están prendidas (Motor, Aceite, Batería, Frenos, ABS, Airbag, Temperatura, Presión de cubiertas).',
-            '**Daños que ya tenía**: golpes, raspones o roturas con los que llegó. Conviene sacarle una foto también.',
+            '**Combustible**: un reloj con aguja. Elegí debajo el nivel que marca el tablero, de **Reserva** a **Lleno**, y la aguja se mueve.',
+            '**Testigos encendidos**: tocá cada luz que está prendida (Motor, Aceite, Batería, Frenos, ABS, Airbag, Temperatura, Presión de cubiertas); la que está prendida se resalta.',
+            '**Daños que ya tenía**: un auto visto desde arriba. Tocá la parte donde hay un golpe, raspón o rotura (paragolpes, capot, puertas, techo…): queda marcada con un número, y abajo escribís qué se ve (hasta 200 letras). Tocá de nuevo la marca para sacarla. Conviene sacarle una foto también. En las órdenes viejas, el texto de antes aparece como **Notas anteriores**.',
             '**Lo que deja el cliente**: objetos que quedan adentro del vehículo.',
             '**Otras observaciones**: cualquier otra cosa que quieras dejar anotada.',
           ],
         },
         {
           kind: 'paragraph',
-          text: 'Tocá **Guardar recepción**. Abajo del título queda quién la cargó y cuándo. Todos los campos son opcionales y se pueden corregir cuando quieras.',
+          text: 'No hay botón de guardar: la recepción se guarda sola cuando dejás de tocar o escribir, y arriba a la derecha dice **Guardando…** o **Guardado** (si falla, **Reintentar**). Abajo del título queda quién la cargó y cuándo. Todos los campos son opcionales y se pueden corregir cuando quieras. Cuando la orden ya pasó de **Recibida**, la tarjeta se muestra como un resumen para leer; tocá **Editar recepción** para cambiarla. A la derecha de la orden, el cuadro **Recepción** resume combustible, testigos y daños, y **Ver / editar** te lleva a la tarjeta.',
         },
       ],
     },
@@ -101,11 +101,11 @@ export const serviceOrdersTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Arriba de la orden están los botones para pasarla al estado siguiente. Solo aparecen los pasos posibles desde el estado actual.',
+          text: 'Arriba de la orden se ve en qué paso está: **Recibida**, **En trabajo**, **Esperando repuestos**, **Lista para entregar** y **Entregada**, cada uno con el día y la hora en que llegó. Un paso que la orden no necesitó (por ejemplo, nunca esperó repuestos) aparece con línea punteada y **No hizo falta**. Una orden cancelada muestra el aviso de cancelada en lugar de los pasos. Al lado están los botones para pasarla al estado siguiente; solo aparecen los pasos posibles desde el estado actual. En el celular los pasos se resumen en una barra y los botones quedan abajo, junto al total, con **Más acciones** (…) para el resto.',
         },
         {
           kind: 'tip',
-          text: 'Cada estado tiene su color, igual en las listas, el tablero y el portal del cliente: **Recibida** sin color, **En trabajo** con el color del sistema, **Esperando repuestos** en ámbar, **Terminada** en verde, **Entregada** en gris y **Cancelada** en rojo.',
+          text: 'Cada estado tiene su tono suave, igual en las listas, el tablero y el portal del cliente: **Recibida** neutro, **En trabajo** con el color del sistema, **Esperando repuestos** en ámbar, **Terminada** en verde, **Entregada** en gris y **Cancelada** en rojo.',
         },
         {
           kind: 'terms',
@@ -201,7 +201,8 @@ export const serviceOrdersTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'En la orden, en **Fotos**, tocá **Agregar fotos**. En el celular te deja sacar con la cámara o elegir de la galería, varias a la vez.',
+            'En la orden, en **Fotos**, hay cinco tomas guiadas: **Frente**, **Trasera**, **Lateral izq.**, **Lateral der.** y **Tablero**. Tocá la que falta (el recuadro con línea punteada) y sacá o elegí la foto: queda guardada en esa toma. Arriba dice cuántas llevás (por ejemplo **2 de 5 tomas**).',
+            'Para subir varias de una vez, o fotos que no son de ninguna toma, tocá **Subir varias**; esas aparecen abajo, en **Otras fotos**. En el celular te deja sacar con la cámara o elegir de la galería.',
             'Esperá a que desaparezca el "Subiendo…". El sistema las achica solo, no hace falta mandarlas livianas.',
             'Tocá una foto para verla grande.',
           ],
@@ -210,7 +211,7 @@ export const serviceOrdersTopic: HelpTopic = {
           kind: 'list',
           items: [
             'Sacale fotos al vehículo cuando entra: sirven ante cualquier reclamo.',
-            'Cada orden admite hasta 30 fotos.',
+            'Cada orden admite hasta 30 fotos. Si sacás otra foto de una toma que ya tiene, se ve la más nueva y la anterior pasa a **Otras fotos**.',
             'Para borrar una, abrila y tocá **Borrar foto** (lo pueden hacer el dueño y el asesor).',
           ],
         },
@@ -222,11 +223,11 @@ export const serviceOrdersTopic: HelpTopic = {
     },
     {
       id: 'details',
-      title: 'Detalle: diagnóstico y notas internas',
+      title: 'Notas: diagnóstico y notas internas',
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Abajo de la orden, en **Detalle**, están **Kilometraje al ingresar**, **Qué pide el cliente**, **Diagnóstico** y **Notas internas**. Se pueden cambiar en cualquier estado; tocá **Guardar detalle**.',
+          text: 'En la tarjeta **Notas** de la orden está **Kilometraje al ingresar** y, en pestañas, **Qué pide el cliente**, **Diagnóstico** y **Notas internas**. Se pueden cambiar en cualquier estado y no hay botón de guardar: se guardan solas cuando dejás de escribir, o al salir del campo o cambiar de pestaña. Arriba a la derecha de la tarjeta dice **Guardando…** o **Guardado**; si falla, aparece **Reintentar**. Quien no puede editar las órdenes solo las lee.',
         },
         {
           kind: 'warning',
@@ -261,10 +262,10 @@ export const serviceOrdersTopic: HelpTopic = {
         {
           kind: 'list',
           items: [
-            'Cada orden tiene **Avisar al cliente en esta orden**, en la tarjeta **Avisos al cliente**. Arranca prendido o apagado según **Avisar automáticamente en órdenes nuevas** de Taller, y lo podés cambiar mientras la orden está abierta.',
+            'Cada orden tiene **Avisar al cliente en esta orden**, arriba a la derecha de la tarjeta **Actividad**. Arranca prendido o apagado según **Avisar automáticamente en órdenes nuevas** de Taller, y lo podés cambiar mientras la orden está abierta. Si no se puede cambiar, debajo dice por qué: **Falta su mail**, **La orden ya está terminada** o **Sin permiso**.',
             'Si el cliente pide que le avises, tocá **Enviar aviso ahora**: le manda el mail del estado actual aunque los avisos automáticos estén apagados. Sirve hasta que la orden se entrega o se cancela.',
             'Siempre hace falta que el cliente tenga **Email** y tenga prendido **Acepta avisos de servicio** en su ficha.',
-            'Abajo de la tarjeta queda la lista de avisos que salieron: estado, a qué email, cuándo y si fue automático o quién lo mandó.',
+            'La tarjeta **Actividad** lista, de lo más nuevo a lo más viejo, los cambios de estado (con quién los hizo), las fotos, los avisos que salieron (a qué email, cuándo y si fue automático o quién lo mandó) y la última vez que se cargó la recepción.',
             'Al entregar o cancelar una orden no se manda mail.',
             'Si el mail no sale, el cambio de estado se guarda igual.',
             'Cada vez que la orden vuelve a En trabajo (**Retomar trabajo** o **Reabrir**) se manda otro mail.',
@@ -272,7 +273,7 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Además, arriba de la orden están **Avisar por WhatsApp**, que abre WhatsApp con un mensaje según el estado (lo podés cambiar antes de mandarlo), y **Link del portal**, para mandarle el acceso.',
+          text: 'Además, en la tarjeta **Cliente** (a la derecha de la orden, y debajo del trabajo en el celular) están **Avisar por WhatsApp**, que abre WhatsApp con un mensaje según el estado (lo podés cambiar antes de mandarlo), y **Link del portal**, para mandarle el acceso. Si el cliente no tiene teléfono ni mail, la tarjeta avisa que no se le puede avisar que el auto está listo.',
         },
       ],
     },

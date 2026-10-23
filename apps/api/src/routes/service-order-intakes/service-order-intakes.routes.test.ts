@@ -93,6 +93,76 @@ describe('service order intake routes', () => {
     expect((await desk('PUT', path, { warningLights: ['disco'] })).status).toBe(400);
   });
 
+  describe('damage zones', () => {
+    let path: string;
+
+    beforeEach(async () => {
+      const order = await desk('POST', '/api/service-orders', { vehicleId });
+      path = `/api/service-orders/${idOf(order.body)}/intake`;
+    });
+
+    it('saves marks by zone with their note and returns them on read', async () => {
+      const saved = await desk('PUT', path, {
+        priorDamage: 'Golpes varios',
+        damageZones: [
+          { zone: 'rear_bumper', note: ' Raspón profundo ' },
+          { zone: 'hood', note: 'Abolladura chica' },
+        ],
+      });
+      const read = await owner('GET', path);
+
+      expect(saved.status).toBe(200);
+      expect(read.body.data).toMatchObject({
+        priorDamage: 'Golpes varios',
+        damageZones: [
+          { zone: 'hood', note: 'Abolladura chica' },
+          { zone: 'rear_bumper', note: 'Raspón profundo' },
+        ],
+      });
+    });
+
+    it('keeps working without the field: no marks', async () => {
+      const saved = await desk('PUT', path, { fuelLevel: 'half' });
+
+      expect(saved.status).toBe(200);
+      expect(saved.body.data).toMatchObject({ damageZones: [] });
+    });
+
+    it('replaces the marks on each save', async () => {
+      await desk('PUT', path, { damageZones: [{ zone: 'roof', note: 'Granizo' }] });
+
+      const { body } = await desk('PUT', path, { fuelLevel: 'full' });
+
+      expect(body.data).toMatchObject({ damageZones: [] });
+    });
+
+    it('accepts marks when the order opens', async () => {
+      const order = await desk('POST', '/api/service-orders', {
+        vehicleId,
+        intake: { damageZones: [{ zone: 'trunk', note: 'Tapa rayada' }] },
+      });
+
+      const { body } = await owner('GET', `/api/service-orders/${idOf(order.body)}/intake`);
+
+      expect(body.data).toMatchObject({ damageZones: [{ zone: 'trunk', note: 'Tapa rayada' }] });
+    });
+
+    it('rejects unknown zones, repeated zones and long notes', async () => {
+      const unknown = await desk('PUT', path, { damageZones: [{ zone: 'wing', note: 'x' }] });
+      const repeated = await desk('PUT', path, {
+        damageZones: [
+          { zone: 'hood', note: 'a' },
+          { zone: 'hood', note: 'b' },
+        ],
+      });
+      const long = await desk('PUT', path, {
+        damageZones: [{ zone: 'hood', note: 'x'.repeat(201) }],
+      });
+
+      expect([unknown.status, repeated.status, long.status]).toEqual([400, 400, 400]);
+    });
+  });
+
   it('keeps shops apart', async () => {
     const order = await desk('POST', '/api/service-orders', { vehicleId });
     const path = `/api/service-orders/${idOf(order.body)}/intake`;

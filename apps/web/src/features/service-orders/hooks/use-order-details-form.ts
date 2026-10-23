@@ -1,19 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import { reconcileDetailsForm, type OrderDetailsFormData } from '../order-details';
 import { formatDecimalInput, parseOdometer, type ServiceOrder } from '../service-orders.types';
 
 import { parseMoneyInput } from '@/shared';
 import type { ServiceOrderUpdate } from '@/types/entities';
 
-export interface OrderDetailsFormData {
-  odometerIn: string;
-  complaint: string;
-  diagnosis: string;
-  notes: string;
-  tax: string;
-}
+export type { OrderDetailsFormData };
 
 function toFormData(order: ServiceOrder): OrderDetailsFormData {
   return {
@@ -26,15 +21,21 @@ function toFormData(order: ServiceOrder): OrderDetailsFormData {
 }
 
 /**
- * The editable header of an order, reset whenever a new version of the order arrives.
+ * The editable header of an order. A new version of the order refreshes every field the
+ * person has not touched, so a save coming back never erases what they typed meanwhile.
  * Only what changed is sent, and notes and tax save apart: notes can change on a finished
  * order, tax cannot.
  */
 export function useOrderDetailsForm(order: ServiceOrder | null) {
   const [form, setForm] = useState<OrderDetailsFormData | null>(null);
 
+  const baseline = useRef<OrderDetailsFormData | null>(null);
+
   useEffect(() => {
-    setForm(order ? toFormData(order) : null);
+    const incoming = order ? toFormData(order) : null;
+    const previous = baseline.current;
+    baseline.current = incoming;
+    setForm((current) => (incoming ? reconcileDetailsForm(current, previous, incoming) : null));
   }, [order]);
 
   const original = order ? toFormData(order) : null;

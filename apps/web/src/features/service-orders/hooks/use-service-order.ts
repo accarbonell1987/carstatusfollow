@@ -56,6 +56,18 @@ export function useServiceOrder(id: string) {
       run(() => serviceOrders.changeStatus(id, status), 'Estado actualizado.'),
     saveDetails: (changes: ServiceOrderUpdate) =>
       run(() => serviceOrders.updateDetails(id, changes), 'Orden guardada.'),
+    /**
+     * Saves notes without the toast or the busy state: the autosave line says how it went, and
+     * a busy state would disable the page every time someone stops typing.
+     */
+    autosaveDetails: async (changes: ServiceOrderUpdate) => {
+      try {
+        setOrder(await serviceOrders.updateDetails(id, changes));
+        return true;
+      } catch {
+        return false;
+      }
+    },
     addItem: (item: ServiceOrderItemCreate) =>
       run(() => serviceOrders.addItem(id, item), 'Ítem agregado.'),
     updateItem: (itemId: string, changes: ServiceOrderItemUpdate) =>

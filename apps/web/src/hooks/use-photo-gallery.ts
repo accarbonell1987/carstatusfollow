@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 
 import type { PhotoMethods } from '@/services';
 import { getErrorMessage, preparePhoto } from '@/shared';
-import type { Photo } from '@/types/entities';
+import type { Photo, PhotoSlot } from '@/types/entities';
 
 /**
  * The photos of one order or one vehicle: loading, uploading several at once and removing
@@ -33,13 +33,15 @@ export function usePhotoGallery(service: PhotoMethods, ownerId: string) {
     void load();
   }, [load]);
 
-  /** One request per photo, so a bad file does not stop the rest. */
-  const upload = async (files: File[]) => {
+  /** One request per photo, so a bad file does not stop the rest. `slot` tags order photos. */
+  const upload = async (files: File[], slot?: PhotoSlot) => {
     setPendingUploads((count) => count + files.length);
     let failures = 0;
     for (const file of files) {
       try {
-        const photo = await service.uploadPhoto(ownerId, await preparePhoto(file));
+        const photo = await service.uploadPhoto(ownerId, await preparePhoto(file), {
+          slot,
+        });
         setPhotos((current) => [...current, photo]);
       } catch (error) {
         failures += 1;
