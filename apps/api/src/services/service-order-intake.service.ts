@@ -1,4 +1,5 @@
 import {
+  normalizeDamageZones,
   normalizeWarningLights,
   type IntakeDetails,
   type ServiceOrderIntake,
@@ -69,6 +70,7 @@ export class ServiceOrderIntakeService {
       {
         fuelLevel: input.fuelLevel ?? null,
         priorDamage: blankToNull(input.priorDamage),
+        damageZones: normalizeDamageZones(input.damageZones),
         belongings: blankToNull(input.belongings),
         warningLights: normalizeWarningLights(input.warningLights ?? []),
         observations: blankToNull(input.observations),

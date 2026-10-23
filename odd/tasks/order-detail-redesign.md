@@ -25,7 +25,7 @@ Design reference: canvas "CarStatus — Detalle de orden" (desktop, visual recep
 |---|---|---|---|---|
 | T1 | S1, S12 | inline (1 mechanical module + its button) | done | 1c2b8a9 (RDD: medium, under_budget → pending in slice) |
 | T2 | S9 (API: status history model, migration, service, endpoint) | delegated (writer) | done | (see git log: `feat(api): record order status history`) |
-| T3 | S7 (API: damage zones on intake) | delegated (writer) | pending | |
+| T3 | S7 (API: damage zones on intake) | delegated (writer) | done | (see git log: `feat(api): mark prior damage by zone on the intake`) |
 | T4 | S8 (API: photo slot) | delegated (writer) | pending | |
 | T5 | S2, S3, S4, S11 (web layout, stepper, rail, split bar, mobile bar) | delegated (writer) | pending | |
 | T6 | S5 (notes tabs + autosave) | delegated (writer) | pending | |
@@ -36,6 +36,7 @@ Design reference: canvas "CarStatus — Detalle de orden" (desktop, visual recep
 
 - T1: RED observed (3 of 6 failing in `src/shared/whatsapp.test.ts`), then GREEN 6/6; `pnpm --filter @app/web type-check` and `lint` clean.
 - T2: RED observed (4 of 4 failing in `src/routes/service-orders/service-order-status-history.routes.test.ts`, route absent), then GREEN 4/4 (22/22 in `src/routes/service-orders`); api suite 387/387; api `type-check`, `lint`, web `type-check`, `pnpm check:architecture` clean; migration `20261023123422_service_order_status_changes` applied with `migrate deploy` (additive); `/health` answers. API: `GET /service-orders/{id}/status-history` -> `[{ from, to, changedBy: {id,name}|null, at }]` oldest first.
+- T3: RED observed (9 failing: 4 in `src/domain/service-order-intake.test.ts`, 5 in the new `damage zones` block of `service-order-intakes.routes.test.ts`), then GREEN 15/15; api suite 396/396; api `type-check`, `lint`, web `type-check`, `pnpm check:architecture` clean; migration `20261023123730_intake_damage_zones` (additive column, default `[]`) applied; `/health` answers. API: intake `damageZones: [{ zone, note }]` on PUT body (optional) and every intake response.
 
 ## Log
 

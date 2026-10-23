@@ -403,6 +403,8 @@ model ServiceOrderIntake {
   fuelLevel      FuelLevel?   @map("fuel_level")
   // Dents and scratches the vehicle already had.
   priorDamage    String?      @map("prior_damage")
+  // The same damage marked by zone: [{ zone, note }], zones in domain/service-order-intake.ts.
+  damageZones    Json         @default("[]") @map("damage_zones")
   // What the customer left inside.
   belongings     String?
   // Dashboard lights that were on, by key (domain/service-order-intake.ts).
