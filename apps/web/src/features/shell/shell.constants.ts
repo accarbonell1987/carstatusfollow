@@ -1,6 +1,8 @@
 /**
- * The staff navigation, grouped so the top bar stays short. Each section appears once;
- * the groups only decide where it is shown.
+ * The staff navigation, grouped by what the person is doing so the top bar stays short:
+ * the work of the day (Taller), the fleet it is done on (Vehículos), who owns it (Clientes)
+ * and what the owner sets up once (Configuración). Each section appears once; the groups
+ * only decide where it is shown.
  */
 import {
   CalendarCheckIcon,
@@ -10,6 +12,8 @@ import {
   HammerIcon,
   HistoryIcon,
   HomeIcon,
+  KanbanIcon,
+  LayoutTemplateIcon,
   PackageIcon,
   StoreIcon,
   UsersIcon,
@@ -28,12 +32,21 @@ export const navigationGroups: NavigationGroup[] = [
     items: [{ href: routes.home, label: 'Inicio', icon: HomeIcon }],
   },
   {
-    id: 'work',
-    label: 'Trabajo',
+    id: 'workshop',
+    label: 'Taller',
     items: [
       { href: routes.serviceOrders, label: 'Órdenes', icon: ClipboardListIcon },
+      { href: routes.serviceOrderBoard, label: 'Tablero', icon: KanbanIcon },
       { href: routes.repairJobs, label: 'Reparaciones', icon: HammerIcon, module: 'repairs' },
       { href: routes.appointments, label: 'Turnos', icon: CalendarCheckIcon, module: 'portal' },
+    ],
+  },
+  {
+    id: 'vehicles',
+    label: 'Vehículos',
+    items: [
+      { href: routes.vehicles, label: 'Vehículos', icon: CarIcon },
+      { href: routes.history, label: 'Historial', icon: HistoryIcon },
       {
         href: routes.maintenance,
         label: 'Mantenimiento',
@@ -45,25 +58,21 @@ export const navigationGroups: NavigationGroup[] = [
   {
     id: 'customers',
     label: 'Clientes',
-    items: [
-      { href: routes.customers, label: 'Clientes', icon: UsersIcon },
-      { href: routes.vehicles, label: 'Vehículos', icon: CarIcon },
-      { href: routes.history, label: 'Historial', icon: HistoryIcon },
-    ],
+    items: [{ href: routes.customers, label: 'Clientes', icon: UsersIcon }],
   },
   {
-    id: 'catalog',
-    label: 'Catálogo',
-    items: [
-      { href: routes.serviceTypes, label: 'Servicios', icon: WrenchIcon },
-      { href: routes.parts, label: 'Repuestos', icon: PackageIcon },
-    ],
-  },
-  {
-    id: 'admin',
-    label: 'Administración',
+    id: 'settings',
+    label: 'Configuración',
     items: [
       { href: routes.shopSettings, label: 'Taller', icon: StoreIcon },
+      { href: routes.serviceTypes, label: 'Servicios', icon: WrenchIcon },
+      { href: routes.parts, label: 'Repuestos', icon: PackageIcon },
+      {
+        href: routes.repairTemplates,
+        label: 'Plantillas',
+        icon: LayoutTemplateIcon,
+        module: 'repairs',
+      },
       { href: routes.team, label: 'Equipo', icon: UsersRoundIcon, isOwnerOnly: true },
     ],
   },

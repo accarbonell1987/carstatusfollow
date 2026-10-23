@@ -28,7 +28,7 @@ import {
   navigationEntryClassName,
 } from './navigation-link';
 
-import { ShopBrand } from '@/shared/components';
+import { InitialsAvatar, ShopBrand } from '@/shared/components';
 
 interface MobileNavigationProps {
   shopName: string;
@@ -73,8 +73,11 @@ export function MobileNavigation({
           <SheetTitle>
             <ShopBrand name={shopName} logoUrl={shopLogoUrl} />
           </SheetTitle>
-          <SheetDescription>
-            {userName} · {roleLabel}
+          <SheetDescription className="flex items-center gap-2">
+            <InitialsAvatar name={userName} size="sm" />
+            <span>
+              {userName} · {roleLabel}
+            </span>
           </SheetDescription>
         </SheetHeader>
         <nav className="flex flex-col gap-4" aria-label="Secciones">
@@ -82,7 +85,7 @@ export function MobileNavigation({
             <section key={group.id} className="flex flex-col gap-1">
               {/* A lone section needs no heading repeating its own name. */}
               {group.items.length > 1 ? (
-                <h2 className="text-muted-foreground px-2.5 text-xs font-medium uppercase tracking-wide">
+                <h2 className="text-muted-foreground px-2.5 text-xs font-medium tracking-wide uppercase">
                   {group.label}
                 </h2>
               ) : null}

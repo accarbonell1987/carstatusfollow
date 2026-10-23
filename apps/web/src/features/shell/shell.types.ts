@@ -56,14 +56,25 @@ export function getVisibleGroups(
 
 /**
  * The section the pathname belongs to. Home matches only itself, since every path starts
- * with it; screens outside the navigation, like the account, match nothing.
+ * with it; screens outside the navigation, like the account, match nothing. The longest
+ * matching section wins, so the board (`/orders/board`) is not mistaken for the orders list.
  */
 export function getActiveHref(groups: NavigationGroup[], pathname: string): string | null {
   if (pathname === routes.home) {
     return routes.home;
   }
   const hrefs = groups.flatMap((group) => group.items.map((item) => item.href));
-  return hrefs.find((href) => href !== routes.home && pathname.startsWith(href)) ?? null;
+  return hrefs
+    .filter((href) => href !== routes.home && isUnderSection(pathname, href))
+    .reduce<string | null>(
+      (best, href) => (best !== null && best.length >= href.length ? best : href),
+      null
+    );
+}
+
+/** `/orders` covers `/orders/abc`, not `/ordersx`. */
+function isUnderSection(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function isGroupActive(group: NavigationGroup, activeHref: string | null): boolean {

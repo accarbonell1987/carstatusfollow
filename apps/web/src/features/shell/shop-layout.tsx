@@ -11,6 +11,7 @@ import { useDomainServices } from '@/hooks/use-domain-services';
 import { useFeedbackDialog } from '@/hooks/use-feedback-dialog';
 import { useGlobalSearch } from '@/hooks/use-global-search';
 import { usePendingAppointments } from '@/hooks/use-pending-appointments';
+import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { analytics } from '@/lib/analytics';
 import { HUB_ORIGIN } from '@/lib/api';
@@ -36,6 +37,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { profile } = useStaffSession();
+  const { canWriteRecords } = usePermissions();
   const { feedback } = useDomainServices();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const feedbackDialog = useFeedbackDialog(feedback.send);
@@ -89,6 +91,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
         helpHref={routes.help}
         isHelpActive={pathname.startsWith(routes.help)}
         activeHref={activeHref}
+        newIntakeHref={canWriteRecords ? routes.newIntake : null}
         onSearchClick={() => {
           setIsSearchOpen(true);
         }}

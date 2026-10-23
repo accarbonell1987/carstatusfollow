@@ -1,6 +1,6 @@
 'use client';
 
-import { Field, FieldLabel, Textarea, ToggleGroup, ToggleGroupItem } from '@core/ui';
+import { Field, FieldLabel, ToggleGroup, ToggleGroupItem } from '@core/ui';
 
 import {
   fuelLevelLabels,
@@ -9,6 +9,8 @@ import {
   warningLights,
   type IntakeFormData,
 } from '../intake';
+
+import { DictatedTextarea } from './dictated-textarea';
 
 import type { FuelLevel, WarningLight } from '@/types/entities';
 
@@ -81,14 +83,14 @@ export function IntakeFields({ idPrefix, formData, isDisabled, onChange }: Intak
       {texts.map((text) => (
         <Field key={text.key}>
           <FieldLabel htmlFor={`${idPrefix}-${text.key}`}>{text.label}</FieldLabel>
-          <Textarea
+          <DictatedTextarea
             id={`${idPrefix}-${text.key}`}
             rows={2}
             value={formData[text.key]}
             placeholder={text.hint}
             disabled={isDisabled === true}
-            onChange={(event) => {
-              onChange({ ...formData, [text.key]: event.target.value });
+            onChange={(value) => {
+              onChange({ ...formData, [text.key]: value });
             }}
           />
         </Field>

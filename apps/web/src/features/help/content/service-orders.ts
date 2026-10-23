@@ -50,7 +50,7 @@ export const serviceOrdersTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'Entrá a **Órdenes** y tocá **Recepción con IA**.',
+            'Tocá **Nueva recepción**, arriba a la derecha en cualquier pantalla, o entrá a **Órdenes** y tocá **Recepción con IA**.',
             'Contá lo que pide el cliente y lo que ves: patente, marca, golpes, lo que deja adentro. Si el taller tiene notas de voz, tocá **Grabar nota de voz** (hasta 3 minutos), después **Detener**, y escuchala antes de mandar; si querés, sumá algo en **Algo más por escrito**. Si no, escribilo en **Qué trae el vehículo** o tocá **Dictar** y hablá: lo va escribiendo solo y sigue escuchando en las pausas hasta que tocás **Dejar de dictar**.',
             'Con **Agregar fotos** sumá hasta 10: el tablero (kilometraje, combustible y testigos), la patente y los golpes.',
             'Tocá **Armar la orden**. En unos segundos se abre **Nueva orden** ya llena.',

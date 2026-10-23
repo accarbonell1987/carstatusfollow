@@ -94,7 +94,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'En **Historial** (menú **Clientes**) buscás un vehículo y ves todo lo que se le hizo en el taller.',
+          text: 'En **Historial** (menú **Vehículos**) buscás un vehículo y ves todo lo que se le hizo en el taller.',
         },
         {
           kind: 'steps',

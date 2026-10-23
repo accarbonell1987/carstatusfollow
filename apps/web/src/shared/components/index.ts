@@ -64,3 +64,9 @@ export { FeedbackDialog } from './feedback-dialog';
 export { IntakeFields } from './intake-fields';
 export { ProposalItems } from './proposal-items';
 export { VoiceNoteRecorder } from './voice-note-recorder';
+
+export { InitialsAvatar } from './initials-avatar';
+export type { InitialsAvatarProps } from './initials-avatar';
+
+export { DictatedTextarea } from './dictated-textarea';
+export type { DictatedTextareaProps } from './dictated-textarea';

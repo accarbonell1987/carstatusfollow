@@ -157,7 +157,7 @@ export const shopSetupTopic: HelpTopic = {
           kind: 'steps',
           items: [
             'Invitá a la persona en Corehub con **Invitar en Corehub** (arriba a la derecha de **Equipo**). Hasta que acepta aparece como **Invitación pendiente**.',
-            'En CarStatus entrá a **Equipo** (en **Administración**).',
+            'En CarStatus entrá a **Equipo** (en **Configuración**).',
             'En **Rol en CarStatus** elegí **Dueño** o **Asesor**. Se guarda al elegir.',
           ],
         },
@@ -214,7 +214,7 @@ export const shopSetupTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'En **Servicios**, **Repuestos**, **Mantenimiento > Planes** o **Reparaciones > Plantillas** tocá **Cargar catálogo sugerido**.',
+            'En **Servicios**, **Repuestos**, **Mantenimiento > Planes** o **Plantillas** (menú **Configuración**) tocá **Cargar catálogo sugerido**.',
             'Leé cuántos servicios, repuestos, planes y plantillas se van a agregar.',
             'Tocá **Cargar**. Si te arrepentiste, tocá **Cancelar** y no se agrega nada.',
           ],
