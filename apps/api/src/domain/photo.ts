@@ -8,6 +8,8 @@ export interface Photo {
   contentType: string;
   sizeBytes: number;
   caption: string | null;
+  /** The small copy grids and lists show; null for photos uploaded before thumbnails. */
+  thumbnailKey: string | null;
   uploadedById: string | null;
   /** Only order photos have one: the suggested shot they cover. */
   slot?: PhotoSlot | null | undefined;
@@ -32,7 +34,7 @@ export interface PhotoUpload {
   uploadedById: string;
   /** Which suggested shot an order photo is; vehicle photos ignore it. */
   slot?: PhotoSlot | null | undefined;
-  /** A small JPEG copy made by the web, kept where the photo's kind uses one (vehicles). */
+  /** A small JPEG copy made by the web, which grids and lists show instead of the photo. */
   thumbnail?: Uint8Array | undefined;
 }
 

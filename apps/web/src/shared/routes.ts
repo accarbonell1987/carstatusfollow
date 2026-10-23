@@ -25,8 +25,10 @@ export const routes = {
   /** How to use the system and the shop's procedures, for staff. */
   help: '/help',
   helpTopic: (slug: string) => `/help/${encodeURIComponent(slug)}`,
-  /** The shop's own profile: name, contact details and map location. */
+  /** The shop's own settings: its data, the customer notices and the reception assistant. */
   shopSettings: '/settings',
+  /** One tab of the settings: `notices` or `assistant` (the shop's data is the default). */
+  shopSettingsSection: (section: string) => `/settings?section=${encodeURIComponent(section)}`,
   /** Finds a vehicle by plate, owner, year or odometer to open its history. */
   history: '/history',
   /** A vehicle's timeline: every visit, its reception record, repairs, totals and parts used. */

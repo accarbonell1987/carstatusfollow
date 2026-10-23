@@ -10,9 +10,16 @@ interface PhotoBody {
   caption: string | null;
   slot: string | null;
   url: string;
+  thumbnailUrl: string | null;
 }
 
-const photoForm = (type = 'image/jpeg', bytes = 1024, caption?: string, slot?: string) => {
+const photoForm = (
+  type = 'image/jpeg',
+  bytes = 1024,
+  caption?: string,
+  slot?: string,
+  thumbnail = false
+) => {
   const form = new FormData();
   form.append('file', new File([new Uint8Array(bytes)], 'photo', { type }));
   if (caption !== undefined) {
@@ -20,6 +27,9 @@ const photoForm = (type = 'image/jpeg', bytes = 1024, caption?: string, slot?: s
   }
   if (slot !== undefined) {
     form.append('slot', slot);
+  }
+  if (thumbnail) {
+    form.append('thumbnail', new File([new Uint8Array(128)], 'thumbnail', { type: 'image/jpeg' }));
   }
   return form;
 };
@@ -62,7 +72,20 @@ describe('service order photo routes', () => {
     expect(photo.caption).toBe('Golpe en la puerta');
     expect(storedKey).toBe(`shops/shop-1/orders/${orderId}/${photo.id}.jpg`);
     expect(photo.url).toBe(`https://photos.test/${storedKey ?? ''}`);
+    expect(photo.thumbnailUrl).toBeNull();
     expect(list.body.data).toEqual([photo]);
+  });
+
+  it('keeps the thumbnail next to the photo, links it and removes both', async () => {
+    const { body } = await upload(photoForm('image/png', 2048, undefined, undefined, true));
+    const photo = body.data as PhotoBody;
+    const thumbnailKey = `shops/shop-1/orders/${orderId}/${photo.id}-thumb.jpg`;
+
+    expect(orderFiles()).toEqual([`shops/shop-1/orders/${orderId}/${photo.id}.png`, thumbnailKey]);
+    expect(photo.thumbnailUrl).toBe(`https://photos.test/${thumbnailKey}`);
+
+    await owner('DELETE', `/api/service-orders/${orderId}/photos/${photo.id}`);
+    expect(orderFiles()).toEqual([]);
   });
 
   describe('slots', () => {

@@ -1,4 +1,4 @@
-import { photoStorageKey, type PhotoUpload } from '../domain/photo.js';
+import { photoStorageKey, thumbnailStorageKey, type PhotoUpload } from '../domain/photo.js';
 import { MAX_PHOTOS_PER_ORDER, type ServiceOrderPhoto } from '../domain/service-order-photo.js';
 import { NotFoundError, PhotoLimitReachedError } from '../errors.js';
 import { blankToNull } from '../lib/text.js';
@@ -35,17 +35,25 @@ export class ServiceOrderPhotoService {
 
     const id = this.files.newId();
     const storageKey = photoStorageKey(shopId, 'orders', orderId, id, upload.contentType);
-    return this.files.store(storageKey, upload, () =>
-      this.repository.create(shopId, {
-        id,
-        serviceOrderId: orderId,
-        storageKey,
-        contentType: upload.contentType,
-        sizeBytes: upload.body.byteLength,
-        caption: blankToNull(upload.caption),
-        slot: upload.slot ?? null,
-        uploadedById: upload.uploadedById,
-      })
+    const thumbnailKey = upload.thumbnail
+      ? thumbnailStorageKey(shopId, 'orders', orderId, id)
+      : null;
+    return this.files.store(
+      storageKey,
+      upload,
+      () =>
+        this.repository.create(shopId, {
+          id,
+          serviceOrderId: orderId,
+          storageKey,
+          thumbnailKey,
+          contentType: upload.contentType,
+          sizeBytes: upload.body.byteLength,
+          caption: blankToNull(upload.caption),
+          slot: upload.slot ?? null,
+          uploadedById: upload.uploadedById,
+        }),
+      thumbnailKey
     );
   }
 

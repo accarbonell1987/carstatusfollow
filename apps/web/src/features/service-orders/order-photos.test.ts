@@ -16,6 +16,7 @@ const photo = (
   isCover: false,
   slot,
   url: `https://files/${id}`,
+  thumbnailUrl: null,
   createdAt,
 });
 

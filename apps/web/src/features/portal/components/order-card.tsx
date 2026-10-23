@@ -158,7 +158,11 @@ function OrderPhotos({
           aria-label={photo.caption ?? 'Ver foto'}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- signed links from object storage, not optimizable by next/image */}
-          <img src={photo.url} alt={photo.caption ?? ''} className="h-full w-full object-cover" />
+          <img
+            src={photo.thumbnailUrl ?? photo.url}
+            alt={photo.caption ?? ''}
+            className="h-full w-full object-cover"
+          />
         </button>
       ))}
     </div>

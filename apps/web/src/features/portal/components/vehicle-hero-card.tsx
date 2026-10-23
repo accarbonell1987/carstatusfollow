@@ -78,7 +78,7 @@ export function VehicleHeroCard({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- signed links from object storage */}
                   <img
-                    src={photo.url}
+                    src={photo.thumbnailUrl ?? photo.url}
                     alt={photo.caption ?? ''}
                     loading="lazy"
                     className="h-full w-full object-cover"

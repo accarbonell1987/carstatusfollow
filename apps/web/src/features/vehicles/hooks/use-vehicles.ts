@@ -20,7 +20,7 @@ export function useVehicles() {
   const register = async (form: VehicleFormData) =>
     vehicles.register(
       toVehicleCreate(form),
-      await Promise.all(form.photos.map((file) => preparePhoto(file, true)))
+      await Promise.all(form.photos.map((file) => preparePhoto(file)))
     );
 
   return useResourcePage({

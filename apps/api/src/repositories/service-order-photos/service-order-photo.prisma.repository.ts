@@ -11,6 +11,7 @@ const photoFields = {
   contentType: true,
   sizeBytes: true,
   caption: true,
+  thumbnailKey: true,
   slot: true,
   uploadedById: true,
   createdAt: true,

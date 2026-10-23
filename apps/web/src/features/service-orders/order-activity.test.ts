@@ -29,6 +29,7 @@ const photo = (id: string, slot: Photo['slot'], createdAt: string): Photo => ({
   isCover: false,
   slot,
   url: 'x',
+  thumbnailUrl: null,
   createdAt,
 });
 

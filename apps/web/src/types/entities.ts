@@ -527,6 +527,8 @@ export interface Photo {
   slot: PhotoSlot | null;
   /** Signed link that expires; reload the list to get fresh ones. */
   url: string;
+  /** Signed link to the small copy grids show; null for photos uploaded before thumbnails. */
+  thumbnailUrl: string | null;
   createdAt: string;
 }
 

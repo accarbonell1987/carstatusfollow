@@ -6,8 +6,6 @@ import type { Photo } from './photo.js';
  */
 export interface VehiclePhoto extends Photo {
   vehicleId: string;
-  /** The small copy for lists and cards; null for photos uploaded before thumbnails existed. */
-  thumbnailKey: string | null;
   /** Marked by the shop as the photo that stands for the vehicle. */
   isCover: boolean;
 }

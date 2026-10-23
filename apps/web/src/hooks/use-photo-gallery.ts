@@ -9,10 +9,10 @@ import type { Photo, PhotoSlot } from '@/types/entities';
 
 /**
  * The photos of one order or one vehicle: loading, uploading several at once and removing
- * one. Takes the domain service itself, since both share the same photo calls. Vehicle
- * photos also send a thumbnail, which lists show.
+ * one. Takes the domain service itself, since both share the same photo calls. Every photo
+ * also sends a thumbnail, which the grids show.
  */
-export function usePhotoGallery(service: PhotoMethods, ownerId: string, hasThumbnails = false) {
+export function usePhotoGallery(service: PhotoMethods, ownerId: string) {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -39,7 +39,7 @@ export function usePhotoGallery(service: PhotoMethods, ownerId: string, hasThumb
     let failures = 0;
     for (const file of files) {
       try {
-        const photo = await service.uploadPhoto(ownerId, await preparePhoto(file, hasThumbnails), {
+        const photo = await service.uploadPhoto(ownerId, await preparePhoto(file), {
           slot,
         });
         setPhotos((current) => [...current, photo]);

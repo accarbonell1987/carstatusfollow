@@ -505,6 +505,8 @@ model ServiceOrderPhoto {
   contentType    String       @map("content_type")
   sizeBytes      Int          @map("size_bytes")
   caption        String?
+  /// The small copy the order's photo grid shows; null for photos uploaded before thumbnails.
+  thumbnailKey   String?      @map("thumbnail_key")
   // The suggested shot it covers (domain/photo.ts PHOTO_SLOTS); null when taken for none.
   slot           String?
   uploadedById   String?      @map("uploaded_by_id")
