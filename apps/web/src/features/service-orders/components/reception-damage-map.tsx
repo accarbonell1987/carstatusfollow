@@ -38,76 +38,71 @@ interface ReceptionDamageMapProps {
 export function ReceptionDamageMap({ idPrefix, marks, onChange }: ReceptionDamageMapProps) {
   return (
     <div className="grid gap-6 md:grid-cols-[16rem_1fr]">
-      <div className="relative mx-auto aspect-[100/160] w-full max-w-64">
-        <svg viewBox="0 0 100 160" className="absolute inset-0 size-full" aria-hidden>
-          <rect x="3" y="30" width="9" height="26" rx="3" className="fill-foreground/15" />
-          <rect x="88" y="30" width="9" height="26" rx="3" className="fill-foreground/15" />
-          <rect x="3" y="104" width="9" height="26" rx="3" className="fill-foreground/15" />
-          <rect x="88" y="104" width="9" height="26" rx="3" className="fill-foreground/15" />
-          <rect
-            x="12"
-            y="6"
-            width="76"
-            height="148"
-            rx="30"
-            className="fill-muted stroke-border"
-            strokeWidth="1.5"
-          />
-          <path d="M 28 52 L 72 52 L 66 36 L 34 36 Z" className="fill-background stroke-border" />
-          <path
-            d="M 30 112 L 70 112 L 66 126 L 34 126 Z"
-            className="fill-background stroke-border"
-          />
-          <rect
-            x="30"
-            y="58"
-            width="40"
-            height="48"
-            rx="8"
-            className="fill-background/60 stroke-border"
-          />
-          <text
-            x="50"
-            y="14"
-            textAnchor="middle"
-            className="fill-muted-foreground text-[5px] font-medium tracking-widest"
-          >
-            FRENTE
-          </text>
-          <text
-            x="50"
-            y="151"
-            textAnchor="middle"
-            className="fill-muted-foreground text-[5px] font-medium tracking-widest"
-          >
-            TRASERA
-          </text>
-        </svg>
-        {damageZones.map((zone) => {
-          const number = getDamageNumber(marks, zone);
-          const { x, y } = zonePositions[zone];
-          return (
-            <button
-              key={zone}
-              type="button"
-              aria-label={`Marcar daño: ${damageZoneLabels[zone]}`}
-              aria-pressed={number !== null}
-              disabled={!onChange}
-              onClick={() => {
-                onChange?.(toggleDamageZone(marks, zone));
-              }}
-              style={{ left: `${String(x)}%`, top: `${String(y)}%` }}
-              className={cn(
-                'focus-visible:ring-ring absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-default',
-                number === null
-                  ? 'bg-background/70 hover:bg-background border-dashed'
-                  : 'bg-primary text-primary-foreground border-primary'
-              )}
-            >
-              {number}
-            </button>
-          );
-        })}
+      <div className="mx-auto flex w-full max-w-64 flex-col items-center gap-1">
+        <span className="text-muted-foreground text-xs font-medium tracking-widest">FRENTE</span>
+        <div className="relative aspect-[100/160] w-full">
+          <svg viewBox="0 0 100 160" className="absolute inset-0 size-full" aria-hidden>
+            <rect x="3" y="30" width="9" height="26" rx="3" className="fill-foreground/15" />
+            <rect x="88" y="30" width="9" height="26" rx="3" className="fill-foreground/15" />
+            <rect x="3" y="104" width="9" height="26" rx="3" className="fill-foreground/15" />
+            <rect x="88" y="104" width="9" height="26" rx="3" className="fill-foreground/15" />
+            <rect
+              x="12"
+              y="6"
+              width="76"
+              height="148"
+              rx="30"
+              className="fill-muted stroke-border"
+              strokeWidth="1.5"
+            />
+            <path d="M 28 52 L 72 52 L 66 36 L 34 36 Z" className="fill-background stroke-border" />
+            <path
+              d="M 30 112 L 70 112 L 66 126 L 34 126 Z"
+              className="fill-background stroke-border"
+            />
+            <rect
+              x="30"
+              y="58"
+              width="40"
+              height="48"
+              rx="8"
+              className="fill-background/60 stroke-border"
+            />
+          </svg>
+          {damageZones.map((zone) => {
+            const number = getDamageNumber(marks, zone);
+            const { x, y } = zonePositions[zone];
+            return (
+              <button
+                key={zone}
+                type="button"
+                aria-label={`Marcar daño: ${damageZoneLabels[zone]}`}
+                aria-pressed={number !== null}
+                disabled={!onChange}
+                onClick={() => {
+                  onChange?.(toggleDamageZone(marks, zone));
+                }}
+                style={{ left: `${String(x)}%`, top: `${String(y)}%` }}
+                className={cn(
+                  'group focus-visible:ring-ring absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none disabled:cursor-default'
+                )}
+              >
+                {/* The tap area stays 44px; only marked zones show a big numbered dot. */}
+                <span
+                  className={cn(
+                    'flex items-center justify-center rounded-full text-sm font-semibold transition-all',
+                    number === null
+                      ? 'bg-muted-foreground/35 group-hover:bg-primary/40 group-disabled:group-hover:bg-muted-foreground/35 size-2.5 group-hover:size-4'
+                      : 'bg-primary text-primary-foreground size-8 shadow-sm'
+                  )}
+                >
+                  {number}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-muted-foreground text-xs font-medium tracking-widest">TRASERA</span>
       </div>
       <div className="flex flex-col gap-2">
         {marks.length === 0 ? (
