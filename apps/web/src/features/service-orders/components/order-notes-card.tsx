@@ -7,75 +7,109 @@ import {
   CardHeader,
   CardTitle,
   Field,
-  FieldGroup,
   FieldLabel,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Textarea,
 } from '@core/ui';
 
-import type { OrderDetailsFormData } from '../hooks';
+import type { OrderDetailsFormData } from '../order-details';
 
-import { FormActions, NumberInput } from '@/shared/components';
+import { describeAutosaveStatus, type AutosaveStatus } from '@/shared';
+import { NumberInput } from '@/shared/components';
 
 interface OrderNotesCardProps {
   form: OrderDetailsFormData;
-  isDirty: boolean;
-  isValid: boolean;
-  isSaving: boolean;
-  onChange: (form: OrderDetailsFormData) => void;
-  onSave: () => void;
+  status: AutosaveStatus;
+  isOdometerValid: boolean;
+  /** Missing when the person can't change the order: they read the notes without editing. */
+  onChange?: ((form: OrderDetailsFormData) => void) | undefined;
+  /** Saves what is waiting now: the person left the field or the tab. */
+  onFlush: () => void;
+  onRetry: () => void;
 }
 
-/** What the customer asked for, what the shop found, and internal notes. */
+const fields: { key: 'complaint' | 'diagnosis' | 'notes'; label: string }[] = [
+  { key: 'complaint', label: 'Qué pide el cliente' },
+  { key: 'diagnosis', label: 'Diagnóstico' },
+  { key: 'notes', label: 'Notas internas' },
+];
+
+/** What the customer asked for, what the shop found and internal notes; they save as you type. */
 export function OrderNotesCard({
   form,
-  isDirty,
-  isValid,
-  isSaving,
+  status,
+  isOdometerValid,
   onChange,
-  onSave,
+  onFlush,
+  onRetry,
 }: OrderNotesCardProps) {
-  const fields: { key: 'complaint' | 'diagnosis' | 'notes'; label: string }[] = [
-    { key: 'complaint', label: 'Qué pide el cliente' },
-    { key: 'diagnosis', label: 'Diagnóstico' },
-    { key: 'notes', label: 'Notas internas' },
-  ];
+  const statusText = isOdometerValid
+    ? describeAutosaveStatus(status)
+    : 'Revisá el kilometraje: no se guarda así';
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Detalle</CardTitle>
+      <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
+        <CardTitle>Notas</CardTitle>
+        {onChange && statusText ? (
+          <p
+            className={
+              status === 'error' || !isOdometerValid
+                ? 'text-destructive flex items-center gap-2 text-sm'
+                : 'text-muted-foreground flex items-center gap-2 text-sm'
+            }
+            role="status"
+          >
+            {statusText}
+            {status === 'error' && isOdometerValid ? (
+              <Button variant="ghost" size="sm" onClick={onRetry}>
+                Reintentar
+              </Button>
+            ) : null}
+          </p>
+        ) : null}
       </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <Field className="sm:max-w-56">
-            <FieldLabel htmlFor="order-detail-odometer">Kilometraje al ingresar</FieldLabel>
-            <NumberInput
-              id="order-detail-odometer"
-              value={form.odometerIn}
-              onChange={(value) => {
-                onChange({ ...form, odometerIn: value });
-              }}
-            />
-          </Field>
+      <CardContent className="flex flex-col gap-4">
+        <Field className="sm:max-w-56">
+          <FieldLabel htmlFor="order-detail-odometer">Kilometraje al ingresar</FieldLabel>
+          <NumberInput
+            id="order-detail-odometer"
+            value={form.odometerIn}
+            suffix="km"
+            readOnly={!onChange}
+            onChange={(value) => {
+              onChange?.({ ...form, odometerIn: value });
+            }}
+            onBlur={onFlush}
+          />
+        </Field>
+        <Tabs defaultValue="complaint" onValueChange={onFlush}>
+          <TabsList>
+            {fields.map((field) => (
+              <TabsTrigger key={field.key} value={field.key}>
+                {field.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
           {fields.map((field) => (
-            <Field key={field.key}>
-              <FieldLabel htmlFor={`order-detail-${field.key}`}>{field.label}</FieldLabel>
+            <TabsContent key={field.key} value={field.key}>
               <Textarea
                 id={`order-detail-${field.key}`}
-                rows={3}
+                aria-label={field.label}
+                rows={5}
                 value={form[field.key]}
+                readOnly={!onChange}
                 onChange={(event) => {
-                  onChange({ ...form, [field.key]: event.target.value });
+                  onChange?.({ ...form, [field.key]: event.target.value });
                 }}
+                onBlur={onFlush}
               />
-            </Field>
+            </TabsContent>
           ))}
-          <FormActions>
-            <Button onClick={onSave} disabled={!isDirty || !isValid || isSaving}>
-              {isSaving ? 'Guardando…' : 'Guardar detalle'}
-            </Button>
-          </FormActions>
-        </FieldGroup>
+        </Tabs>
       </CardContent>
     </Card>
   );

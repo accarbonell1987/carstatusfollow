@@ -89,3 +89,5 @@ export {
   transcriptionProviderOptions,
 } from './assistant';
 export type { DictationControls, RecorderState, VoiceRecorderControls } from './assistant';
+export { createAutosaver, describeAutosaveStatus } from './autosave';
+export type { Autosaver, AutosaveStatus } from './autosave';

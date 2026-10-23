@@ -28,7 +28,7 @@ Design reference: canvas "CarStatus — Detalle de orden" (desktop, visual recep
 | T3 | S7 (API: damage zones on intake) | delegated (writer) | done | (see git log: `feat(api): mark prior damage by zone on the intake`) |
 | T4 | S8 (API: photo slot) | delegated (writer) | done | (see git log: `feat(api): tag order photos with a slot`) |
 | T5 | S2, S3, S4, S11 (web layout, stepper, rail, split bar, mobile bar) | delegated (writer) | done | (see git log: `feat(web): redesign the order header, side rail and mobile bar`) |
-| T6 | S5 (notes tabs + autosave) | delegated (writer) | pending | |
+| T6 | S5 (notes tabs + autosave) | delegated (writer) | done | (see git log: `feat(web): autosave the order notes in tabs`) |
 | T7 | S6, S7 (visual reception web) | delegated (writer) | pending | |
 | T8 | S8, S10, S12 (photo slots web, activity list, help) | delegated (writer) | pending | |
 
@@ -39,6 +39,7 @@ Design reference: canvas "CarStatus — Detalle de orden" (desktop, visual recep
 - T3: RED observed (9 failing: 4 in `src/domain/service-order-intake.test.ts`, 5 in the new `damage zones` block of `service-order-intakes.routes.test.ts`), then GREEN 15/15; api suite 396/396; api `type-check`, `lint`, web `type-check`, `pnpm check:architecture` clean; migration `20261023123730_intake_damage_zones` (additive column, default `[]`) applied; `/health` answers. API: intake `damageZones: [{ zone, note }]` on PUT body (optional) and every intake response.
 - T4: RED observed (3 failing in the new `slots` block of `service-order-photos.routes.test.ts`), then GREEN 8/8; api suite 399/399; api `type-check`, `lint`, web `type-check`, `pnpm check:architecture` clean; migration `20261023123920_order_photo_slot` (additive nullable column) applied; `/health` answers. API: upload form field `slot` (front|rear|left|right|dashboard, optional); photo DTO `slot: ... | null`. No PATCH: photos have no update route, upload-time only.
 - T5: RED observed (4 new test files failed to load, modules absent: `order-stages`, `order-costs`, `order-status-flow`, `order-reception`), then GREEN (stages 12 incl. skipped/reopen/fallback/cancelled, costs 3, status flow 3, reception 2); `pnpm --filter @app/web test` 39 files / 210 tests passed; web `type-check`, `lint`, `pnpm check:architecture` clean; dev server `/` answers 200 and `docker logs carstatus-web-dev` shows only successful compiles. Palette follows L5 (neutrals plus one accent): `StatusBadge` is now a soft tint everywhere, split bar is primary at two strengths, total card is a light surface.
+- T6: RED observed (`shared/autosave.test.ts` and `order-details.test.ts` failed to load, modules absent), then GREEN (autosaver 8: debounce 800 ms with fake timers, flush, retry after error, throw as error, queued change during an in-flight save, cancel, status words; reconcile 4); `pnpm --filter @app/web test` 41 files / 222 tests passed; web `type-check`, `lint`, `pnpm check:architecture` clean. Decisions: odometer stays in the notes card and shares the notes autosave (an invalid value pauses it and the status line says so); tax keeps its explicit "Aplicar"; autosave is off when the role cannot write (fields read-only); the form reconciles against the last server version so a save that returns mid-typing does not erase the next words.
 
 ## Log
 

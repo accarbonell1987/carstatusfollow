@@ -222,11 +222,11 @@ export const serviceOrdersTopic: HelpTopic = {
     },
     {
       id: 'details',
-      title: 'Detalle: diagnóstico y notas internas',
+      title: 'Notas: diagnóstico y notas internas',
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Abajo de la orden, en **Detalle**, están **Kilometraje al ingresar**, **Qué pide el cliente**, **Diagnóstico** y **Notas internas**. Se pueden cambiar en cualquier estado; tocá **Guardar detalle**.',
+          text: 'En la tarjeta **Notas** de la orden está **Kilometraje al ingresar** y, en pestañas, **Qué pide el cliente**, **Diagnóstico** y **Notas internas**. Se pueden cambiar en cualquier estado y no hay botón de guardar: se guardan solas cuando dejás de escribir, o al salir del campo o cambiar de pestaña. Arriba a la derecha de la tarjeta dice **Guardando…** o **Guardado**; si falla, aparece **Reintentar**. Quien no puede editar las órdenes solo las lee.',
         },
         {
           kind: 'warning',

@@ -42,6 +42,7 @@ import {
   type ServiceOrderStatus,
 } from './service-orders.types';
 
+import { useAutosave } from '@/hooks/use-autosave';
 import { usePermissions } from '@/hooks/use-permissions';
 import { usePlan } from '@/hooks/use-plan';
 import { usePortalLink } from '@/hooks/use-portal-link';
@@ -67,8 +68,17 @@ export function ServiceOrderPage() {
   const { id } = useParams<{ id: string }>();
   const { profile } = useStaffSession();
   const currency = profile.shop.currency;
-  const { order, loadError, isSaving, changeStatus, saveDetails, addItem, updateItem, removeItem } =
-    useServiceOrder(id);
+  const {
+    order,
+    loadError,
+    isSaving,
+    changeStatus,
+    saveDetails,
+    autosaveDetails,
+    addItem,
+    updateItem,
+    removeItem,
+  } = useServiceOrder(id);
   const details = useOrderDetailsForm(order);
   const itemDialog = useItemDialog(currency);
   const newEntry = useNewCatalogEntry(currency, (created) => {
@@ -85,6 +95,15 @@ export function ServiceOrderPage() {
   const intake = useOrderIntake(id);
   const history = useOrderStatusHistory(id, order?.updatedAt);
   const customer = useOrderCustomer(order?.customer.id);
+  const notesAutosave = useAutosave({
+    changeKey: JSON.stringify(details.form),
+    isDirty: details.isDetailsDirty && details.isOdometerValid,
+    isEnabled: canWriteRecords,
+    save: async () => {
+      const changes = details.toChanges('details');
+      return Object.keys(changes).length === 0 ? true : autosaveDetails(changes);
+    },
+  });
 
   const backLink = (
     <Button variant="ghost" size="sm" asChild className="self-start">
@@ -227,13 +246,11 @@ export function ServiceOrderPage() {
           ) : null}
           <OrderNotesCard
             form={details.form}
-            isDirty={details.isDetailsDirty}
-            isValid={details.isOdometerValid}
-            isSaving={isSaving}
-            onChange={details.setForm}
-            onSave={() => {
-              void saveDetails(details.toChanges('details'));
-            }}
+            status={notesAutosave.status}
+            isOdometerValid={details.isOdometerValid}
+            onChange={canWriteRecords ? details.setForm : undefined}
+            onFlush={notesAutosave.flush}
+            onRetry={notesAutosave.retry}
           />
         </div>
         <OrderSideRail>
