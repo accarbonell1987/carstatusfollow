@@ -8,3 +8,5 @@ export { useNewCatalogEntry, type CreatedCatalogEntry } from './use-new-catalog-
 export { useOrderNotices } from './use-order-notices';
 export { useOrderIntake } from './use-order-intake';
 export { useIntakeAssistant } from './use-intake-assistant';
+export { useOrderStatusHistory } from './use-order-status-history';
+export { useOrderCustomer } from './use-order-customer';

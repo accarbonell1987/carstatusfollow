@@ -7,12 +7,13 @@ import type {
   ServiceOrderItemInput,
   ServiceOrderQuery,
   ServiceOrderStatus,
+  ServiceOrderStatusChange,
   ServiceOrderSummary,
 } from '../../domain/service-order.js';
 import { normalizePlate } from '../../domain/vehicle.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 
-import type { ServiceOrderRepository } from './service-order.repository.js';
+import type { ServiceOrderRepository, StatusChangeRecord } from './service-order.repository.js';
 
 const withParties = {
   vehicle: { select: { id: true, make: true, model: true, plate: true } },
@@ -95,8 +96,21 @@ export class ServiceOrderPrismaRepository implements ServiceOrderRepository {
         data: { orderCounter: { increment: 1 } },
         select: { orderCounter: true },
       });
+      const { openedById, ...fields } = input;
       return transaction.serviceOrder.create({
-        data: { ...input, shopId, number: orderCounter },
+        data: {
+          ...fields,
+          shopId,
+          number: orderCounter,
+          statusChanges: {
+            create: {
+              shopId,
+              fromStatus: null,
+              toStatus: 'received',
+              changedById: openedById ?? null,
+            },
+          },
+        },
         include: withDetail,
       });
     });
@@ -106,14 +120,44 @@ export class ServiceOrderPrismaRepository implements ServiceOrderRepository {
   async update(
     shopId: string,
     id: string,
-    changes: ServiceOrderChanges
+    changes: ServiceOrderChanges,
+    statusChange?: StatusChangeRecord
   ): Promise<ServiceOrder | null> {
     // updateMany scopes by shop; a plain update by id alone could touch another shop's row.
-    const { count } = await this.database.serviceOrder.updateMany({
-      where: { id, shopId },
-      data: changes,
+    const count = await this.database.$transaction(async (transaction) => {
+      const { count: updated } = await transaction.serviceOrder.updateMany({
+        where: { id, shopId },
+        data: changes,
+      });
+      if (updated > 0 && statusChange && changes.status) {
+        await transaction.serviceOrderStatusChange.create({
+          data: {
+            shopId,
+            serviceOrderId: id,
+            fromStatus: statusChange.from,
+            toStatus: changes.status,
+            changedById: statusChange.changedById,
+          },
+        });
+      }
+      return updated;
     });
     return count === 0 ? null : this.findById(shopId, id);
+  }
+
+  async listStatusChanges(shopId: string, orderId: string): Promise<ServiceOrderStatusChange[]> {
+    const rows = await this.database.serviceOrderStatusChange.findMany({
+      where: { shopId, serviceOrderId: orderId },
+      include: { changedBy: { select: { id: true, name: true } } },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      from: row.fromStatus,
+      to: row.toStatus,
+      changedBy: row.changedBy,
+      at: row.createdAt,
+    }));
   }
 
   async delete(shopId: string, id: string): Promise<boolean> {

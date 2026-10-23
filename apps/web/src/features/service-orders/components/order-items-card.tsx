@@ -1,10 +1,13 @@
 'use client';
 
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
-import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
+import { PackageIcon, PencilIcon, PlusIcon, Trash2Icon, WrenchIcon } from 'lucide-react';
 
+import { splitOrderCosts } from '../order-costs';
 import { itemKindLabels } from '../service-orders.constants';
 import type { ServiceOrder, ServiceOrderItem } from '../service-orders.types';
+
+import { CostSplitBar } from './cost-split-bar';
 
 import { formatMoney } from '@/shared';
 import {
@@ -51,12 +54,23 @@ export function OrderItemsCard({
       key: 'description',
       header: 'Ítem',
       mobile: 'title',
-      render: (item) => (
-        <div className="flex flex-col">
-          <span className="font-medium">{item.description}</span>
-          <span className="text-muted-foreground text-xs">{itemKindLabels[item.kind]}</span>
-        </div>
-      ),
+      render: (item) => {
+        const KindIcon = item.kind === 'labor' ? WrenchIcon : PackageIcon;
+        return (
+          <div className="flex items-center gap-3">
+            <span
+              className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md"
+              aria-hidden
+            >
+              <KindIcon className="size-4" />
+            </span>
+            <div className="flex flex-col">
+              <span className="font-medium">{item.description}</span>
+              <span className="text-muted-foreground text-xs">{itemKindLabels[item.kind]}</span>
+            </div>
+          </div>
+        );
+      },
     },
     {
       key: 'quantity',
@@ -106,13 +120,20 @@ export function OrderItemsCard({
       <CardHeader className="flex flex-row items-center justify-between gap-4">
         <CardTitle>Trabajos y repuestos</CardTitle>
         {isEditable ? (
-          <Button size="sm" onClick={onAdd} disabled={isSaving}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="border-dashed"
+            onClick={onAdd}
+            disabled={isSaving}
+          >
             <PlusIcon />
             Agregar ítem
           </Button>
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
+        <CostSplitBar split={splitOrderCosts(order.items)} currency={currency} />
         <DataTable
           items={order.items}
           columns={columns}

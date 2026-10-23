@@ -47,6 +47,15 @@ export interface ServiceOrderQuery {
   customerId?: string | undefined;
 }
 
+/** One move between statuses. `from` is null on the first entry: the order was just opened. */
+export interface ServiceOrderStatusChange {
+  id: string;
+  from: ServiceOrderStatus | null;
+  to: ServiceOrderStatus;
+  changedBy: { id: string; name: string } | null;
+  at: Date;
+}
+
 /** What opening an order needs. The customer comes from the vehicle. */
 export interface NewServiceOrder {
   vehicleId: string;
@@ -55,6 +64,8 @@ export interface NewServiceOrder {
   odometerIn: number | null;
   complaint: string | null;
   notes: string | null;
+  /** Who opened it; the first history entry is signed with it. */
+  openedById?: string | null | undefined;
 }
 
 /** Header fields people edit while the order is open. */

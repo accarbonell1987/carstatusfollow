@@ -9,7 +9,19 @@ export interface Photo {
   sizeBytes: number;
   caption: string | null;
   uploadedById: string | null;
+  /** Only order photos have one: the suggested shot they cover. */
+  slot?: PhotoSlot | null | undefined;
   createdAt: Date;
+}
+
+/** The shots a front desk takes when the vehicle comes in; the card shows which are missing. */
+export const PHOTO_SLOTS = ['front', 'rear', 'left', 'right', 'dashboard'] as const;
+
+export type PhotoSlot = (typeof PHOTO_SLOTS)[number];
+
+/** Narrows a stored string to a slot; anything else reads as no slot. */
+export function toPhotoSlot(value: string | null): PhotoSlot | null {
+  return PHOTO_SLOTS.find((slot) => slot === value) ?? null;
 }
 
 /** A file on its way in, before it has a key or a row. */
@@ -18,6 +30,8 @@ export interface PhotoUpload {
   contentType: string;
   caption: string | null;
   uploadedById: string;
+  /** Which suggested shot an order photo is; vehicle photos ignore it. */
+  slot?: PhotoSlot | null | undefined;
   /** A small JPEG copy made by the web, kept where the photo's kind uses one (vehicles). */
   thumbnail?: Uint8Array | undefined;
 }

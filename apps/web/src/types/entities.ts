@@ -268,6 +268,14 @@ export interface ServiceOrder extends ServiceOrderSummary {
   items: ServiceOrderItem[];
 }
 
+/** One entry of `/service-orders/:id/status-history`; `from` is null when the order was opened. */
+export interface ServiceOrderStatusChange {
+  from: ServiceOrderStatus | null;
+  to: ServiceOrderStatus;
+  changedBy: { id: string; name: string } | null;
+  at: string;
+}
+
 export interface ServiceOrderCreate {
   vehicleId: string;
   /** Left out, it follows the shop's setting. */
@@ -295,10 +303,33 @@ export type WarningLight =
   | 'temperature'
   | 'tire_pressure';
 
+/** The zones of the car top view where a damage the vehicle already had can be marked. */
+export type DamageZone =
+  | 'front_bumper'
+  | 'hood'
+  | 'windshield'
+  | 'roof'
+  | 'front_left_fender'
+  | 'front_right_fender'
+  | 'front_left_door'
+  | 'front_right_door'
+  | 'rear_left_door'
+  | 'rear_right_door'
+  | 'trunk'
+  | 'rear_bumper';
+
+/** A damage marked on one zone, with what the advisor saw there (up to 200 characters). */
+export interface DamageMark {
+  zone: DamageZone;
+  note: string;
+}
+
 /** What a person writes at the counter; each save replaces the record. */
 export interface ServiceOrderIntakeInput {
   fuelLevel: FuelLevel | null;
   priorDamage: string | null;
+  /** Left out, the record keeps none: the older free-text `priorDamage` still works. */
+  damageZones?: DamageMark[] | undefined;
   belongings: string | null;
   warningLights: WarningLight[];
   observations: string | null;
@@ -306,6 +337,8 @@ export interface ServiceOrderIntakeInput {
 
 /** Mirrors `/service-orders/:id/intake`. */
 export interface ServiceOrderIntake extends ServiceOrderIntakeInput {
+  /** Every record carries them, empty on orders from before the zones existed. */
+  damageZones: DamageMark[];
   /** What the person dictated, when the reception agent filled it in. */
   transcript: string | null;
   source: 'manual' | 'ai';
@@ -479,6 +512,9 @@ export interface RepairJobUpdate {
   isCancelled?: boolean | undefined;
 }
 
+/** The suggested shots of an order; mirrors the API's PHOTO_SLOTS. */
+export type PhotoSlot = 'front' | 'rear' | 'left' | 'right' | 'dashboard';
+
 /** A photo of an order or of a vehicle: the API sends both with the same shape. */
 export interface Photo {
   id: string;
@@ -487,6 +523,8 @@ export interface Photo {
   caption: string | null;
   /** The vehicle's cover, shown in lists and in the portal; always false for order photos. */
   isCover: boolean;
+  /** The suggested shot it covers; always null for vehicle photos. */
+  slot: PhotoSlot | null;
   /** Signed link that expires; reload the list to get fresh ones. */
   url: string;
   createdAt: string;
