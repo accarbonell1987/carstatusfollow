@@ -67,6 +67,8 @@ export { VoiceNoteRecorder } from './voice-note-recorder';
 export { InitialsAvatar } from './initials-avatar';
 export type { InitialsAvatarProps } from './initials-avatar';
 
+export { DictatedInput } from './dictated-input';
+export type { DictatedInputProps } from './dictated-input';
 export { DictatedTextarea } from './dictated-textarea';
 export type { DictatedTextareaProps } from './dictated-textarea';
 
