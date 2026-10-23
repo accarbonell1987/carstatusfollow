@@ -26,6 +26,7 @@ import {
   useItemDialog,
   useNewCatalogEntry,
   useOrderCustomer,
+  useOrderVehicle,
   useOrderDetailsForm,
   useOrderIntake,
   useOrderLogNotes,
@@ -98,6 +99,7 @@ export function ServiceOrderPage() {
   const intake = useOrderIntake(id);
   const history = useOrderStatusHistory(id, order?.updatedAt);
   const customer = useOrderCustomer(order?.customer.id);
+  const vehicleRecord = useOrderVehicle(order?.vehicle.id);
   const intakeAutosave = useAutosave({
     changeKey: JSON.stringify(intake.form),
     isDirty: intake.isDirty,
@@ -231,6 +233,7 @@ export function ServiceOrderPage() {
             <div id={RECEPTION_ANCHOR} className="scroll-mt-4">
               <OrderIntakeCard
                 orderStatus={order.status}
+                vehicleType={vehicleRecord?.type}
                 intake={intake.intake}
                 voiceNote={intake.voiceNote}
                 form={intake.form}

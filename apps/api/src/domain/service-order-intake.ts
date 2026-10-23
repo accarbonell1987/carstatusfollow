@@ -25,9 +25,12 @@ export type WarningLight = (typeof WARNING_LIGHTS)[number];
 
 /** The zones of the car top view where a damage the vehicle already had can be marked. */
 export const DAMAGE_ZONES = [
+  'front_wheel',
   'front_bumper',
+  'handlebar',
   'hood',
   'windshield',
+  'fuel_tank',
   'roof',
   'front_left_fender',
   'front_right_fender',
@@ -35,7 +38,16 @@ export const DAMAGE_ZONES = [
   'front_right_door',
   'rear_left_door',
   'rear_right_door',
+  'seat',
+  'left_side',
+  'right_side',
+  'cargo_left',
+  'cargo_right',
+  'cargo_top',
+  'exhaust',
   'trunk',
+  'rear_doors',
+  'rear_wheel',
   'rear_bumper',
 ] as const;
 

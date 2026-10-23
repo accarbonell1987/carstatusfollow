@@ -346,11 +346,14 @@ export type WarningLight =
   | 'temperature'
   | 'tire_pressure';
 
-/** The zones of the car top view where a damage the vehicle already had can be marked. */
+/** The zones of the top views (car, van, truck, motorcycle) where a prior damage is marked. */
 export type DamageZone =
+  | 'front_wheel'
   | 'front_bumper'
+  | 'handlebar'
   | 'hood'
   | 'windshield'
+  | 'fuel_tank'
   | 'roof'
   | 'front_left_fender'
   | 'front_right_fender'
@@ -358,7 +361,16 @@ export type DamageZone =
   | 'front_right_door'
   | 'rear_left_door'
   | 'rear_right_door'
+  | 'seat'
+  | 'left_side'
+  | 'right_side'
+  | 'cargo_left'
+  | 'cargo_right'
+  | 'cargo_top'
+  | 'exhaust'
   | 'trunk'
+  | 'rear_doors'
+  | 'rear_wheel'
   | 'rear_bumper';
 
 /** A damage marked on one zone, with what the advisor saw there (up to 200 characters). */

@@ -11,3 +11,4 @@ export { useOrderIntake } from './use-order-intake';
 export { useNewReception } from './use-new-reception';
 export { useOrderStatusHistory } from './use-order-status-history';
 export { useOrderCustomer } from './use-order-customer';
+export { useOrderVehicle } from './use-order-vehicle';

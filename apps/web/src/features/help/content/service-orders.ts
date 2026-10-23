@@ -65,7 +65,7 @@ export const serviceOrdersTopic: HelpTopic = {
           items: [
             '**Combustible**: un reloj con aguja. Elegí debajo el nivel que marca el tablero, de **Reserva** a **Lleno**, y la aguja se mueve.',
             '**Testigos encendidos**: tocá cada luz que está prendida (Motor, Aceite, Batería, Frenos, ABS, Airbag, Temperatura, Presión de cubiertas), dibujadas como en el tablero. La prendida se pinta de rojo si el vehículo no debería andar así (aceite, batería, frenos, airbag, temperatura) o de ámbar si hay que revisarlo.',
-            '**Daños que ya tenía**: un auto visto desde arriba. Tocá la parte donde hay un golpe, raspón o rotura (paragolpes, capot, puertas, techo…): queda marcada con un número, y abajo escribís qué se ve (hasta 200 letras). Tocá de nuevo la marca para sacarla. Conviene sacarle una foto también. En las órdenes viejas, el texto de antes aparece como **Notas anteriores**.',
+            '**Daños que ya tenía**: el vehículo visto desde arriba, con la silueta de su tipo: auto (también **Otro**), utilitario, camión (también colectivo y maquinaria, con cabina y caja) o moto (ruedas, manubrio, tanque, asiento, laterales y escape). Mientras no elegís el vehículo se ve un auto. Tocá la parte donde hay un golpe, raspón o rotura: queda marcada con un número, y abajo escribís qué se ve (hasta 200 letras). Tocá de nuevo la marca para sacarla. Conviene sacarle una foto también. En las órdenes viejas, el texto de antes aparece como **Notas anteriores**.',
             '**Lo que deja el cliente**: objetos que quedan adentro del vehículo.',
             '**Otras observaciones**: cualquier otra cosa que quieras dejar anotada.',
           ],

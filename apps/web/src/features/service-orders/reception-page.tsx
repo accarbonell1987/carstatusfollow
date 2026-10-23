@@ -142,6 +142,7 @@ function NewReception() {
           <ReceptionBoxes
             form={form}
             lastOdometer={vehicle?.currentOdometer ?? null}
+            vehicleType={vehicle?.type ?? null}
             isDisabled={isBusy}
             onChange={setForm}
           />

@@ -23,10 +23,12 @@ import { ReceptionSummary } from './reception-summary';
 import { ReceptionWarningLights } from './reception-warning-lights';
 
 import { describeAutosaveStatus, type AutosaveStatus, type IntakeFormData } from '@/shared';
-import type { ServiceOrderIntake, VoiceNote } from '@/types/entities';
+import type { ServiceOrderIntake, VehicleType, VoiceNote } from '@/types/entities';
 
 interface OrderIntakeCardProps {
   orderStatus: ServiceOrderStatus;
+  /** Draws the damage map's silhouette; a car while the vehicle loads. */
+  vehicleType?: VehicleType | undefined;
   intake: ServiceOrderIntake | null;
   /** The voice note the vehicle was received with, while the shop keeps it. */
   voiceNote?: VoiceNote | null | undefined;
@@ -52,6 +54,7 @@ function describeLastSave(intake: ServiceOrderIntake): string {
  */
 export function OrderIntakeCard({
   orderStatus,
+  vehicleType,
   intake,
   voiceNote,
   form,
@@ -141,6 +144,7 @@ export function OrderIntakeCard({
               <ReceptionDamageMap
                 idPrefix="order-intake"
                 marks={form.damageZones}
+                vehicleType={vehicleType}
                 onChange={(damageZones) => {
                   onChange({ ...form, damageZones });
                 }}

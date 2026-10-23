@@ -18,11 +18,14 @@ import { ReceptionWarningLights } from './reception-warning-lights';
 
 import { fuelLevelLabels, type IntakeFormData } from '@/shared';
 import { DictatedTextarea, NumberInput } from '@/shared/components';
+import type { VehicleType } from '@/types/entities';
 
 interface ReceptionBoxesProps {
   form: OpenOrderFormData;
   /** The odometer the vehicle had last time, to catch a typo; null without a vehicle. */
   lastOdometer: number | null;
+  /** Draws the damage map's silhouette; a car until a vehicle is picked. */
+  vehicleType: VehicleType | null;
   isDisabled: boolean;
   onChange: (form: OpenOrderFormData) => void;
 }
@@ -33,7 +36,13 @@ const kmFormat = new Intl.NumberFormat('es-AR');
  * The boxes of the reception, one per thing to check at the counter: what the customer asks
  * and the odometer, fuel, dashboard lights, damage it already had, and what it leaves inside.
  */
-export function ReceptionBoxes({ form, lastOdometer, isDisabled, onChange }: ReceptionBoxesProps) {
+export function ReceptionBoxes({
+  form,
+  lastOdometer,
+  vehicleType,
+  isDisabled,
+  onChange,
+}: ReceptionBoxesProps) {
   const { intake } = form;
   const lightsOn = intake.warningLights.length;
   const changeIntake = (next: IntakeFormData) => {
@@ -134,6 +143,7 @@ export function ReceptionBoxes({ form, lastOdometer, isDisabled, onChange }: Rec
           <ReceptionDamageMap
             idPrefix="reception"
             marks={intake.damageZones}
+            vehicleType={vehicleType}
             onChange={
               isDisabled
                 ? undefined
