@@ -11,6 +11,10 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
 } from '@core/ui';
 import type { ChartConfig } from '@core/ui';
 import React from 'react';
@@ -45,12 +49,12 @@ const agendaConfig = {
   morning: { label: 'Mañana', color: 'hsl(var(--chart-2))' },
   afternoon: { label: 'Tarde', color: 'hsl(var(--chart-4))' },
 } satisfies ChartConfig;
-const pipelineConfig = {
-  received: { label: 'Recibidas', color: 'hsl(var(--muted-foreground))' },
-  inProgress: { label: 'En trabajo', color: 'hsl(var(--primary))' },
-  waitingParts: { label: 'Esperando repuestos', color: 'hsl(var(--warning))' },
-  finished: { label: 'Listas para entregar', color: 'hsl(var(--success))' },
-} satisfies ChartConfig;
+const pipelineRows = [
+  { key: 'received', label: 'Recibidas', bar: 'bg-muted-foreground' },
+  { key: 'inProgress', label: 'En trabajo', bar: 'bg-primary' },
+  { key: 'waitingParts', label: 'Esperando repuestos', bar: 'bg-warning' },
+  { key: 'finished', label: 'Listas para entregar', bar: 'bg-success' },
+] as const;
 const mixConfig = {
   labor: { label: 'Mano de obra', color: 'hsl(var(--chart-1))' },
   parts: { label: 'Repuestos', color: 'hsl(var(--chart-2))' },
@@ -124,125 +128,140 @@ export function DashboardCharts({ stats, counts, currency }: DashboardChartsProp
     finished: counts.readyForDeliveryOrders,
   };
   const money = (value: number) => formatMoney(value, currency);
-  const count = (value: number) => String(value);
+
+  const pipelineMax = Math.max(1, ...Object.values(pipeline));
 
   return (
-    <section aria-label="Estadísticas" className="grid gap-6 lg:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Estado de las órdenes</CardTitle>
-          <CardDescription>Abiertas y listas para entregar, hoy</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <StackedShare config={pipelineConfig} row={pipeline} format={count} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Carga de trabajo</CardTitle>
-          <CardDescription>Órdenes en curso, por días en el taller</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer config={workloadConfig} className="aspect-auto h-56 w-full">
-            <BarChart
-              data={stats.workload.map((row) => ({ ...row, label: bucketLabels[row.bucket] }))}
-            >
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="label" {...axis} />
-              <YAxis allowDecimals={false} width={28} {...axis} />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <ChartLegend content={<ChartLegendContent />} />
-              <Bar dataKey="inProgress" fill="var(--color-inProgress)" {...bar} />
-              <Bar dataKey="waitingParts" fill="var(--color-waitingParts)" {...bar} />
-            </BarChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Órdenes por semana</CardTitle>
-          <CardDescription>Abiertas y entregadas en las últimas ocho semanas</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer config={weeksConfig} className="aspect-auto h-56 w-full">
-            <BarChart data={weeks}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="label" {...axis} />
-              <YAxis allowDecimals={false} width={28} {...axis} />
-              <ChartTooltip content={<ChartTooltipContent />} />
-              <ChartLegend content={<ChartLegendContent />} />
-              <Bar dataKey="opened" fill="var(--color-opened)" {...bar} />
-              <Bar dataKey="delivered" fill="var(--color-delivered)" {...bar} />
-            </BarChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-
-      {hasRevenue ? (
+    <section aria-label="Estadísticas" className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Facturación por semana</CardTitle>
-            <CardDescription>Total de las órdenes entregadas cada semana</CardDescription>
+            <CardTitle>Estado de las órdenes</CardTitle>
+            <CardDescription>Abiertas ahora, por estado</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={revenueConfig} className="aspect-auto h-56 w-full">
-              <BarChart data={weeks}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="label" {...axis} />
-                <YAxis width={84} tickFormatter={(value: number) => money(value)} {...axis} />
-                <ChartTooltip
-                  content={
-                    <ChartTooltipContent formatter={(value) => money(Number(value))} hideLabel />
-                  }
-                />
-                <Bar dataKey="revenue" fill="var(--color-revenue)" {...bar} />
-              </BarChart>
-            </ChartContainer>
+            <ul className="flex flex-col gap-4">
+              {pipelineRows.map((row) => (
+                <li key={row.key} className="grid grid-cols-[9rem_1fr_2rem] items-center gap-3">
+                  <span className="text-sm">{row.label}</span>
+                  <span className="bg-muted h-2 overflow-hidden rounded-full">
+                    <span
+                      className={`block h-full rounded-full ${row.bar}`}
+                      style={{ width: `${String((pipeline[row.key] / pipelineMax) * 100)}%` }}
+                    />
+                  </span>
+                  <span className="text-right font-semibold tabular-nums">{pipeline[row.key]}</span>
+                </li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
-      ) : null}
 
-      {stats.mix ? (
         <Card>
           <CardHeader>
-            <CardTitle>Mano de obra y repuestos</CardTitle>
-            <CardDescription>De qué se compone lo facturado en ocho semanas</CardDescription>
+            <CardTitle>Carga de trabajo</CardTitle>
+            <CardDescription>Órdenes en curso, por días en el taller</CardDescription>
           </CardHeader>
           <CardContent>
-            {stats.mix.labor + stats.mix.parts === 0 ? (
-              <p className="text-muted-foreground text-sm">Todavía no hay órdenes entregadas.</p>
-            ) : (
-              <StackedShare config={mixConfig} row={stats.mix} format={money} />
-            )}
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {stats.agenda ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Turnos de la semana</CardTitle>
-            <CardDescription>Confirmados para los próximos siete días</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={agendaConfig} className="aspect-auto h-56 w-full">
+            <ChartContainer config={workloadConfig} className="aspect-auto h-48 w-full">
               <BarChart
-                data={stats.agenda.map((day) => ({ ...day, label: formatDayLabel(day.date) }))}
+                data={stats.workload.map((row) => ({ ...row, label: bucketLabels[row.bucket] }))}
               >
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="label" {...axis} />
                 <YAxis allowDecimals={false} width={28} {...axis} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <ChartLegend content={<ChartLegendContent />} />
-                <Bar dataKey="morning" stackId="day" fill="var(--color-morning)" />
-                <Bar dataKey="afternoon" stackId="day" fill="var(--color-afternoon)" {...bar} />
+                <Bar dataKey="inProgress" fill="var(--color-inProgress)" {...bar} />
+                <Bar dataKey="waitingParts" fill="var(--color-waitingParts)" {...bar} />
               </BarChart>
             </ChartContainer>
           </CardContent>
         </Card>
-      ) : null}
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Cómo viene el taller</CardTitle>
+          <CardDescription>
+            Las últimas ocho semanas y los turnos de los próximos siete días, cada uno en su
+            pestaña.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="weeks" className="flex flex-col gap-4">
+            <TabsList className="h-auto flex-wrap justify-start">
+              <TabsTrigger value="weeks">Órdenes por semana</TabsTrigger>
+              {hasRevenue ? (
+                <TabsTrigger value="revenue">Facturación por semana</TabsTrigger>
+              ) : null}
+              {stats.mix ? <TabsTrigger value="mix">Mano de obra y repuestos</TabsTrigger> : null}
+              {stats.agenda ? <TabsTrigger value="agenda">Turnos de la semana</TabsTrigger> : null}
+            </TabsList>
+            <TabsContent value="weeks">
+              <ChartContainer config={weeksConfig} className="aspect-auto h-56 w-full">
+                <BarChart data={weeks}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis dataKey="label" {...axis} />
+                  <YAxis allowDecimals={false} width={28} {...axis} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <ChartLegend content={<ChartLegendContent />} />
+                  <Bar dataKey="opened" fill="var(--color-opened)" {...bar} />
+                  <Bar dataKey="delivered" fill="var(--color-delivered)" {...bar} />
+                </BarChart>
+              </ChartContainer>
+            </TabsContent>
+            {hasRevenue ? (
+              <TabsContent value="revenue">
+                <ChartContainer config={revenueConfig} className="aspect-auto h-56 w-full">
+                  <BarChart data={weeks}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis dataKey="label" {...axis} />
+                    <YAxis width={84} tickFormatter={(value: number) => money(value)} {...axis} />
+                    <ChartTooltip
+                      content={
+                        <ChartTooltipContent
+                          formatter={(value) => money(Number(value))}
+                          hideLabel
+                        />
+                      }
+                    />
+                    <Bar dataKey="revenue" fill="var(--color-revenue)" {...bar} />
+                  </BarChart>
+                </ChartContainer>
+              </TabsContent>
+            ) : null}
+            {stats.mix ? (
+              <TabsContent value="mix">
+                {stats.mix.labor + stats.mix.parts === 0 ? (
+                  <p className="text-muted-foreground text-sm">
+                    Todavía no hay órdenes entregadas.
+                  </p>
+                ) : (
+                  <StackedShare config={mixConfig} row={stats.mix} format={money} />
+                )}
+              </TabsContent>
+            ) : null}
+            {stats.agenda ? (
+              <TabsContent value="agenda">
+                <ChartContainer config={agendaConfig} className="aspect-auto h-56 w-full">
+                  <BarChart
+                    data={stats.agenda.map((day) => ({ ...day, label: formatDayLabel(day.date) }))}
+                  >
+                    <CartesianGrid vertical={false} />
+                    <XAxis dataKey="label" {...axis} />
+                    <YAxis allowDecimals={false} width={28} {...axis} />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <ChartLegend content={<ChartLegendContent />} />
+                    <Bar dataKey="morning" stackId="day" fill="var(--color-morning)" />
+                    <Bar dataKey="afternoon" stackId="day" fill="var(--color-afternoon)" {...bar} />
+                  </BarChart>
+                </ChartContainer>
+              </TabsContent>
+            ) : null}
+          </Tabs>
+        </CardContent>
+      </Card>
 
       {stats.maintenance ? (
         <Card>

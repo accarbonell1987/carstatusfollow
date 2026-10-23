@@ -12,6 +12,7 @@ vi.mock('@/shared/components', async () => {
   return {
     StatusBadge: ({ tone, children }: { tone: string; children: React.ReactNode }) =>
       createElement('span', { 'data-tone': tone }, children),
+    InitialsAvatar: ({ name }: { name: string }) => createElement('span', null, name),
   };
 });
 

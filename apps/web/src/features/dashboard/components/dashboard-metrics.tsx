@@ -1,21 +1,33 @@
-import { Card, CardContent, CardDescription, CardHeader } from '@core/ui';
+import { Card, CardContent, CardDescription, CardHeader, cn } from '@core/ui';
 import Link from 'next/link';
 import React from 'react';
 
 import { KpiScene } from './kpi-scene';
 import type { KpiSceneName } from './kpi-scene';
+import type { MetricContext } from './metric-context';
 
 import { routes } from '@/shared';
 import type { DashboardSummary } from '@/types/dashboard';
 
+/** The colour each count is painted with, the same as its status elsewhere. */
+const sceneTones: Record<KpiSceneName, string> = {
+  'open-orders': 'border-l-foreground/25',
+  working: 'border-l-primary',
+  waiting: 'border-l-warning',
+  ready: 'border-l-success',
+  'today-appointments': 'border-l-primary',
+  'pending-requests': 'border-l-warning',
+};
+
 interface DashboardMetricsProps {
   counts: DashboardSummary['counts'];
+  contexts: Record<KpiSceneName, MetricContext>;
   /** Without turnos in the plan, their two counts are left out. */
   hasAppointments: boolean;
 }
 
 /** Exact shop-wide counts, independent of the bounded lists below. */
-export function DashboardMetrics({ counts, hasAppointments }: DashboardMetricsProps) {
+export function DashboardMetrics({ counts, contexts, hasAppointments }: DashboardMetricsProps) {
   const orderMetrics: { label: string; value: number; href: string; scene: KpiSceneName }[] = [
     {
       label: 'Órdenes abiertas',
@@ -66,12 +78,27 @@ export function DashboardMetrics({ counts, hasAppointments }: DashboardMetricsPr
           href={metric.href}
           className="group focus-visible:outline-ring rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          <Card className="group-hover:border-primary/60 h-full transition-colors">
+          <Card
+            className={cn(
+              'group-hover:border-primary/60 h-full border-l-4 transition-colors',
+              sceneTones[metric.scene]
+            )}
+          >
             <CardHeader className="pb-2">
               <CardDescription>{metric.label}</CardDescription>
             </CardHeader>
             <CardContent className="flex items-end justify-between gap-3">
-              <span className="text-4xl font-semibold tabular-nums">{metric.value}</span>
+              <div className="flex flex-col gap-1">
+                <span className="text-4xl font-semibold tabular-nums">{metric.value}</span>
+                <span
+                  className={cn(
+                    'text-xs',
+                    contexts[metric.scene].isWarning ? 'text-warning' : 'text-muted-foreground'
+                  )}
+                >
+                  {contexts[metric.scene].text}
+                </span>
+              </div>
               <KpiScene name={metric.scene} />
             </CardContent>
           </Card>
