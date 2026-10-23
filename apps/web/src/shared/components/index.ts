@@ -69,3 +69,5 @@ export type { InitialsAvatarProps } from './initials-avatar';
 
 export { DictatedTextarea } from './dictated-textarea';
 export type { DictatedTextareaProps } from './dictated-textarea';
+
+export { RowActionsMenu } from './data-table-row-actions';

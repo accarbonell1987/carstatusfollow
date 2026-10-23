@@ -9,7 +9,7 @@ import type {
   VehicleUpdate,
 } from '@/types/entities';
 
-export type { Vehicle, VehicleCreate, VehicleUpdate } from '@/types/entities';
+export type { Vehicle, VehicleCreate, VehicleType, VehicleUpdate } from '@/types/entities';
 
 export interface VehicleOwnerOption {
   id: string;

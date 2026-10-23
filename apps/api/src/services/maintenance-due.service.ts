@@ -66,6 +66,17 @@ export class MaintenanceDueService {
     };
   }
 
+  /** The vehicles on the call list: a reminder due or overdue and not postponed. */
+  async vehicleIdsNeedingService(shopId: string): Promise<string[]> {
+    const settings = await this.settings(shopId);
+    const today = this.today(settings);
+    const ids = (await this.repository.list(shopId, {}))
+      .map((record) => assessDue(record, today, settings))
+      .filter((due) => isInView(due, 'attention'))
+      .map((due) => due.vehicle.id);
+    return [...new Set(ids)];
+  }
+
   async get(shopId: string, id: string): Promise<MaintenanceDue> {
     const record = await this.repository.findById(shopId, id);
     if (!record) {

@@ -12,6 +12,7 @@ import type { CustomerRepository } from '../repositories/customers/index.js';
 import type { ServiceOrderRepository } from '../repositories/service-orders/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
+import type { MaintenanceDueService } from './maintenance-due.service.js';
 import type { StaffNotificationService } from './staff-notification.service.js';
 import type { VehiclePhotoService } from './vehicle-photo.service.js';
 
@@ -25,11 +26,20 @@ export class VehicleService {
       'assertRegistrationPhotos' | 'addAll' | 'removeAllFor'
     >,
     /** The owners hear about every new vehicle. */
-    private readonly staff: Pick<StaffNotificationService, 'vehicleRegistered'>
+    private readonly staff: Pick<StaffNotificationService, 'vehicleRegistered'>,
+    /** Which vehicles are on the maintenance call list, for the "service due" filter. */
+    private readonly dues: Pick<MaintenanceDueService, 'vehicleIdsNeedingService'>
   ) {}
 
-  list(shopId: string, query: PageQuery & VehicleQuery): Promise<Page<Vehicle>> {
-    return this.repository.list(shopId, query);
+  async list(
+    shopId: string,
+    { serviceDue, ...query }: PageQuery & VehicleQuery
+  ): Promise<Page<Vehicle>> {
+    if (!serviceDue) {
+      return this.repository.list(shopId, query);
+    }
+    const ids = await this.dues.vehicleIdsNeedingService(shopId);
+    return this.repository.list(shopId, { ...query, ids });
   }
 
   async get(shopId: string, id: string): Promise<Vehicle> {

@@ -1,11 +1,15 @@
 import type { Page, PageQuery } from '../../domain/pagination.js';
 import type { CatalogMakeQuery, CatalogModelQuery } from '../../domain/vehicle-catalog.js';
 import {
+  activityOf,
+  isInShopStatus,
+  NO_ACTIVITY,
   normalizePlate,
   type Vehicle,
   type VehicleInput,
   type VehicleOwner,
-  type VehicleQuery,
+  type VehicleListQuery,
+  type VehicleVisit,
 } from '../../domain/vehicle.js';
 
 import type { VehicleRepository } from './vehicle.repository.js';
@@ -24,8 +28,8 @@ export class VehicleInMemoryRepository implements VehicleRepository {
 
   constructor(
     private readonly findOwner: (shopId: string, customerId: string) => VehicleOwner | undefined,
-    /** When each vehicle had an order opened, as the orders table would answer. */
-    private readonly visitDatesOf: (shopId: string, vehicleId: string) => Date[] = () => []
+    /** Each vehicle's orders, as the orders table would answer. */
+    private readonly visitsOf: (shopId: string, vehicleId: string) => VehicleVisit[] = () => []
   ) {}
 
   list(
@@ -41,7 +45,10 @@ export class VehicleInMemoryRepository implements VehicleRepository {
       odometerMin,
       odometerMax,
       visitedSince,
-    }: PageQuery & VehicleQuery
+      idleSince,
+      inShop,
+      ids,
+    }: PageQuery & VehicleListQuery
   ): Promise<Page<Vehicle>> {
     const isWithin = (value: number | null, min?: number, max?: number) =>
       (min === undefined && max === undefined) ||
@@ -54,10 +61,22 @@ export class VehicleInMemoryRepository implements VehicleRepository {
       .filter((vehicle) => !type || vehicle.type === type)
       .filter((vehicle) => isWithin(vehicle.year, yearMin, yearMax))
       .filter((vehicle) => isWithin(vehicle.currentOdometer, odometerMin, odometerMax))
+      .filter((vehicle) => !ids || ids.includes(vehicle.id))
       .filter(
         (vehicle) =>
           !visitedSince ||
-          this.visitDatesOf(shopId, vehicle.id).some((date) => date >= visitedSince)
+          this.visitsOf(shopId, vehicle.id).some((visit) => visit.openedAt >= visitedSince)
+      )
+      .filter(
+        (vehicle) =>
+          !idleSince ||
+          !this.visitsOf(shopId, vehicle.id).some(
+            (visit) => visit.status !== 'cancelled' && visit.openedAt >= idleSince
+          )
+      )
+      .filter(
+        (vehicle) =>
+          !inShop || this.visitsOf(shopId, vehicle.id).some((visit) => isInShopStatus(visit.status))
       )
       .map((vehicle) => this.withOwner(vehicle))
       .filter(
@@ -68,13 +87,15 @@ export class VehicleInMemoryRepository implements VehicleRepository {
             value?.toLowerCase().includes(needle)
           )
       );
-    const data = matches.slice((page - 1) * pageSize, page * pageSize).map(toVehicle);
+    const data = matches
+      .slice((page - 1) * pageSize, page * pageSize)
+      .map((vehicle) => this.withActivity(vehicle));
     return Promise.resolve({ data, total: matches.length, page, pageSize });
   }
 
   findById(shopId: string, id: string): Promise<Vehicle | null> {
     const found = this.find(shopId, id);
-    return Promise.resolve(found ? toVehicle(this.withOwner(found)) : null);
+    return Promise.resolve(found ? this.withActivity(this.withOwner(found)) : null);
   }
 
   findTakenIdentifier(
@@ -101,6 +122,7 @@ export class VehicleInMemoryRepository implements VehicleRepository {
       id: `vehicle-${String(this.nextId++)}`,
       shopId,
       customer: { id: input.customerId, name: '', phone: null },
+      activity: NO_ACTIVITY,
       createdAt: now,
       updatedAt: now,
     };
@@ -114,7 +136,7 @@ export class VehicleInMemoryRepository implements VehicleRepository {
       return Promise.resolve(null);
     }
     Object.assign(found, input, { updatedAt: new Date() });
-    return Promise.resolve(toVehicle(this.withOwner(found)));
+    return Promise.resolve(this.withActivity(this.withOwner(found)));
   }
 
   delete(shopId: string, id: string): Promise<boolean> {
@@ -157,6 +179,13 @@ export class VehicleInMemoryRepository implements VehicleRepository {
 
   private find(shopId: string, id: string): StoredVehicle | undefined {
     return this.vehicles.find((vehicle) => vehicle.shopId === shopId && vehicle.id === id);
+  }
+
+  private withActivity(vehicle: StoredVehicle): Vehicle {
+    return toVehicle({
+      ...vehicle,
+      activity: activityOf(this.visitsOf(vehicle.shopId, vehicle.id)),
+    });
   }
 
   private withOwner(vehicle: StoredVehicle): StoredVehicle {

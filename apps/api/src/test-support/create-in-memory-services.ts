@@ -91,7 +91,7 @@ export function createInMemoryServices({
       );
       return owner ? { id: owner.id, name: owner.name, phone: owner.phone } : undefined;
     },
-    (shopId, vehicleId) => serviceOrderRepository.openedDatesFor(shopId, vehicleId)
+    (shopId, vehicleId) => serviceOrderRepository.visitsFor(shopId, vehicleId)
   );
   const serviceTypeRepository = new ServiceTypeInMemoryRepository();
   const partRepository = new PartInMemoryRepository();
@@ -375,7 +375,8 @@ export function createInMemoryServices({
         customers: customerRepository,
         shops: shopRepository,
         mailer,
-      })
+      }),
+      maintenanceDueService
     ),
     vehiclePhotoService,
     vehicleCatalogService: new VehicleCatalogService(vehicleCatalogRepository, vehicleRepository),

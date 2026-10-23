@@ -5,6 +5,8 @@ const sizes = {
   sm: 'size-10 rounded-md',
   md: 'size-14 rounded-md',
   lg: 'size-20 rounded-lg',
+  /** The width of its box; the caller gives the shape, such as `aspect-[4/3]`. */
+  fill: 'w-full',
 } as const;
 
 interface VehicleThumbnailProps {

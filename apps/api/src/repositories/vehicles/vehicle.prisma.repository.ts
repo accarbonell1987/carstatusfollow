@@ -1,10 +1,14 @@
 import type { Page, PageQuery } from '../../domain/pagination.js';
 import type { CatalogMakeQuery, CatalogModelQuery } from '../../domain/vehicle-catalog.js';
 import {
+  IN_SHOP_ORDER_STATUSES,
+  isInShopStatus,
+  NO_ACTIVITY,
   normalizePlate,
   type Vehicle,
+  type VehicleActivity,
   type VehicleInput,
-  type VehicleQuery,
+  type VehicleListQuery,
 } from '../../domain/vehicle.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 
@@ -30,9 +34,17 @@ export class VehiclePrismaRepository implements VehicleRepository {
       odometerMin,
       odometerMax,
       visitedSince,
-    }: PageQuery & VehicleQuery
+      idleSince,
+      inShop,
+      ids,
+    }: PageQuery & VehicleListQuery
   ): Promise<Page<Vehicle>> {
     const where: Prisma.VehicleWhereInput = { shopId };
+    // Several filters look at the orders; each one is its own condition.
+    const orderConditions: Prisma.VehicleWhereInput[] = [];
+    if (ids) {
+      where.id = { in: [...ids] };
+    }
     if (customerId) {
       where.customerId = customerId;
     }
@@ -46,7 +58,20 @@ export class VehiclePrismaRepository implements VehicleRepository {
       where.currentOdometer = rangeOf(odometerMin, odometerMax);
     }
     if (visitedSince) {
-      where.serviceOrders = { some: { openedAt: { gte: visitedSince } } };
+      orderConditions.push({ serviceOrders: { some: { openedAt: { gte: visitedSince } } } });
+    }
+    if (idleSince) {
+      orderConditions.push({
+        serviceOrders: { none: { openedAt: { gte: idleSince }, status: { not: 'cancelled' } } },
+      });
+    }
+    if (inShop) {
+      orderConditions.push({
+        serviceOrders: { some: { status: { in: [...IN_SHOP_ORDER_STATUSES] } } },
+      });
+    }
+    if (orderConditions.length > 0) {
+      where.AND = orderConditions;
     }
     if (search) {
       const contains = { contains: search, mode: 'insensitive' as const };
@@ -68,7 +93,16 @@ export class VehiclePrismaRepository implements VehicleRepository {
       }),
       this.database.vehicle.count({ where }),
     ]);
-    return { data: rows.map(toVehicle), total, page, pageSize };
+    const activity = await this.activityOf(
+      shopId,
+      rows.map((row) => row.id)
+    );
+    return {
+      data: rows.map((row) => toVehicle(row, activity.get(row.id))),
+      total,
+      page,
+      pageSize,
+    };
   }
 
   async findById(shopId: string, id: string): Promise<Vehicle | null> {
@@ -76,7 +110,11 @@ export class VehiclePrismaRepository implements VehicleRepository {
       where: { id, shopId },
       include: withOwner,
     });
-    return row ? toVehicle(row) : null;
+    if (!row) {
+      return null;
+    }
+    const activity = await this.activityOf(shopId, [row.id]);
+    return toVehicle(row, activity.get(row.id));
   }
 
   async findTakenIdentifier(
@@ -102,7 +140,7 @@ export class VehiclePrismaRepository implements VehicleRepository {
       data: { ...input, shopId },
       include: withOwner,
     });
-    return toVehicle(row);
+    return toVehicle(row, NO_ACTIVITY);
   }
 
   async update(shopId: string, id: string, input: VehicleInput): Promise<Vehicle | null> {
@@ -123,6 +161,49 @@ export class VehiclePrismaRepository implements VehicleRepository {
       where: { id, shopId, currentOdometer: { lt: reading } },
       data: { currentOdometer: reading },
     });
+  }
+
+  /**
+   * The last visit and the open order of each vehicle: two bounded queries for the whole
+   * page instead of loading every vehicle's history.
+   */
+  private async activityOf(
+    shopId: string,
+    vehicleIds: string[]
+  ): Promise<Map<string, VehicleActivity>> {
+    if (vehicleIds.length === 0) {
+      return new Map();
+    }
+    const scope = { shopId, vehicleId: { in: vehicleIds } };
+    const [lastVisits, openOrders] = await Promise.all([
+      this.database.serviceOrder.groupBy({
+        by: ['vehicleId'],
+        where: { ...scope, status: { not: 'cancelled' } },
+        _max: { openedAt: true },
+      }),
+      this.database.serviceOrder.findMany({
+        where: { ...scope, status: { in: [...IN_SHOP_ORDER_STATUSES] } },
+        select: { id: true, number: true, status: true, openedAt: true, vehicleId: true },
+        orderBy: { openedAt: 'desc' },
+      }),
+    ]);
+    return new Map(
+      vehicleIds.map((vehicleId): [string, VehicleActivity] => {
+        // Newest first, so the first open order is the one the vehicle is here for now.
+        const open = openOrders.find((order) => order.vehicleId === vehicleId);
+        return [
+          vehicleId,
+          {
+            lastVisitAt:
+              lastVisits.find((visit) => visit.vehicleId === vehicleId)?._max.openedAt ?? null,
+            openOrder:
+              open && isInShopStatus(open.status)
+                ? { id: open.id, number: open.number, status: open.status }
+                : null,
+          },
+        ];
+      })
+    );
   }
 
   async findUsedMakes(
@@ -163,8 +244,11 @@ export class VehiclePrismaRepository implements VehicleRepository {
   }
 }
 
-function toVehicle({ shopId: _shopId, ...row }: VehicleRow): Vehicle {
-  return row;
+function toVehicle(
+  { shopId: _shopId, ...row }: VehicleRow,
+  activity: VehicleActivity | undefined
+): Vehicle {
+  return { ...row, activity: activity ?? NO_ACTIVITY };
 }
 
 /** An inclusive range; a missing bound leaves that side open. */

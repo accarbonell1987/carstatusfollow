@@ -149,8 +149,20 @@ export interface Vehicle {
   usageUnit: UsageUnit;
   currentOdometer: number;
   notes: string | null;
+  /** Where it stands with the shop, read from its orders. */
+  activity: VehicleActivity;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Order statuses while the vehicle is still at the shop: a finished one waits for pickup. */
+export type InShopOrderStatus = 'received' | 'in_progress' | 'waiting_parts' | 'finished';
+
+export interface VehicleActivity {
+  /** When its last order opened; cancelled orders are not visits. */
+  lastVisitAt: string | null;
+  /** The order it is at the shop for now. */
+  openOrder: { id: string; number: number; status: InShopOrderStatus } | null;
 }
 
 export interface VehicleCreate {

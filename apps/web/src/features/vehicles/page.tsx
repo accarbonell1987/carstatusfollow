@@ -1,24 +1,43 @@
 'use client';
 
-import { CarIcon } from 'lucide-react';
+import { Sheet, SheetContent, SheetTitle } from '@core/ui';
+import { CarIcon, FileDownIcon, QrCodeIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 
-import { VehicleFormDialog, VehiclesTable } from './components';
-import { useVehicles, useVehicleSuggestions } from './hooks';
+import {
+  FleetSummaryCard,
+  VehicleFormDialog,
+  VehicleListFiltersBar,
+  VehiclePhotoGrid,
+  VehicleRows,
+  VehicleSheetCard,
+} from './components';
+import { useFleetSummary, useVehicles, useVehicleSheet, useVehicleSuggestions } from './hooks';
+import {
+  hasVehicleFilters,
+  NO_VEHICLE_FILTERS,
+  type VehicleListFilters,
+  type VehicleListView,
+} from './vehicle-list';
+import type { Vehicle } from './vehicles.types';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { useHistoryDownload } from '@/hooks/use-history-download';
 import { usePermissions } from '@/hooks/use-permissions';
 import { usePlan } from '@/hooks/use-plan';
 import { useSearchOptions } from '@/hooks/use-search-options';
+import { useStaffSession } from '@/hooks/use-staff-session';
 import { useStickerDownload } from '@/hooks/use-sticker-download';
 import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
+import { useMediaQuery } from '@/shared';
 import {
   CrudPageLayout,
   DeleteConfirmationDialog,
   Pagination,
+  pickRowActions,
   SearchInput,
   SearchPicker,
+  type DataTableRowAction,
 } from '@/shared/components';
 import type { Customer } from '@/types/entities';
 
@@ -28,11 +47,27 @@ const toOwnerOption = (customer: Customer) => ({
   detail: customer.phone ?? undefined,
 });
 
+/**
+ * The shop's vehicles: a list (or a grid of photos) with quick filters, and a side panel that
+ * sums up the fleet or shows the picked vehicle. On a phone the vehicle opens full screen.
+ */
 export function VehiclesPage() {
-  const { state, loadError, actions, save, remove, isSaving } = useVehicles();
+  const [filters, setFilters] = useState<VehicleListFilters>(NO_VEHICLE_FILTERS);
+  const [view, setView] = useState<VehicleListView>('list');
+  const [picked, setPicked] = useState<Vehicle | null>(null);
+  const [now] = useState(() => new Date());
+  const { state, loadError, actions, save, remove, isSaving } = useVehicles(filters);
   const covers = useVehicleCovers(state.items.map((vehicle) => vehicle.id));
   const { canWriteRecords, canDeleteRecords } = usePermissions();
-  const { hasPortal } = usePlan();
+  const { hasPortal, hasMaintenance } = usePlan();
+  const { profile } = useStaffSession();
+  const isWide = useMediaQuery('(min-width: 1024px)');
+  // A save refreshes the list; the panel follows the fresh copy of the picked vehicle.
+  const selected = picked
+    ? (state.items.find((vehicle) => vehicle.id === picked.id) ?? picked)
+    : null;
+  const sheet = useVehicleSheet(selected?.id ?? null);
+  const summary = useFleetSummary(state.total);
   const history = useHistoryDownload();
   const sticker = useStickerDownload();
   const [isOwnerPickerOpen, setIsOwnerPickerOpen] = useState(false);
@@ -52,13 +87,99 @@ export function VehiclesPage() {
   };
 
   const handleDelete = () => {
-    void remove();
+    const deletedId = state.selectedItem?.id;
+    void remove().then(() => {
+      // The panel lets go of a vehicle that is gone; a failed delete just closes it too.
+      setPicked((current) => (current?.id === deletedId ? null : current));
+    });
   };
 
-  const selected = state.selectedItem;
-  const deleteLabel = selected
-    ? `${selected.make} ${selected.model}${selected.plate ? ` (${selected.plate})` : ''}`
+  const toDelete = state.selectedItem;
+  const deleteLabel = toDelete
+    ? `${toDelete.make} ${toDelete.model}${toDelete.plate ? ` (${toDelete.plate})` : ''}`
     : '';
+
+  const getMenuActions = (vehicle: Vehicle): DataTableRowAction[] =>
+    pickRowActions(
+      {
+        key: 'history',
+        label: 'Descargar historial (PDF)',
+        icon: FileDownIcon,
+        isDisabled: history.downloadingId === vehicle.id,
+        onSelect: () => {
+          void history.download(vehicle);
+        },
+      },
+      hasPortal
+        ? {
+            key: 'sticker',
+            label: 'Etiqueta QR',
+            title: 'Etiqueta QR para el portal del cliente (PDF)',
+            icon: QrCodeIcon,
+            isDisabled: sticker.downloadingId === vehicle.id,
+            onSelect: () => {
+              void sticker.download(vehicle);
+            },
+          }
+        : null,
+      canDeleteRecords
+        ? {
+            key: 'delete',
+            label: 'Borrar',
+            icon: Trash2Icon,
+            isDestructive: true,
+            onSelect: () => {
+              actions.openDelete(vehicle);
+            },
+          }
+        : null
+    );
+
+  const changeFilters = (next: VehicleListFilters) => {
+    setFilters(next);
+    actions.setPage(1);
+  };
+
+  const closeSheet = () => {
+    setPicked(null);
+  };
+
+  const sheetCard = selected ? (
+    <VehicleSheetCard
+      vehicle={selected}
+      photos={sheet.photos}
+      recentOrders={sheet.recentOrders}
+      nextService={sheet.nextService}
+      isLoading={sheet.isLoading}
+      shopName={profile.shop.name}
+      currency={profile.shop.currency}
+      now={now}
+      canStartReception={canWriteRecords}
+      onEdit={
+        canWriteRecords
+          ? () => {
+              actions.openEdit(selected);
+            }
+          : undefined
+      }
+      menuActions={getMenuActions(selected)}
+      onClose={closeSheet}
+    />
+  ) : null;
+
+  const collection = {
+    vehicles: state.items,
+    covers,
+    selectedId: selected?.id ?? null,
+    onSelect: (vehicle: Vehicle) => {
+      setPicked(vehicle.id === selected?.id ? null : vehicle);
+    },
+    getMenuActions,
+    canStartReception: canWriteRecords,
+    isLoading: state.loading,
+    isFiltered: state.search.trim() !== '' || hasVehicleFilters(filters),
+    now,
+  };
 
   return (
     <>
@@ -72,13 +193,28 @@ export function VehiclesPage() {
         onCreateClick={canWriteRecords ? actions.openCreate : undefined}
         error={loadError}
         onClearError={actions.clearError}
+        isBare
         searchInput={
-          <SearchInput
-            value={state.search}
-            onChange={actions.setSearch}
-            placeholder="Patente, VIN, marca, modelo o dueño"
-            label="Buscar vehículos"
-          />
+          <div className="flex w-full flex-col gap-3">
+            <SearchInput
+              value={state.search}
+              onChange={actions.setSearch}
+              placeholder="Patente, VIN, marca, modelo o dueño"
+              label="Buscar vehículos"
+            />
+            <VehicleListFiltersBar
+              filters={filters}
+              onChange={changeFilters}
+              view={view}
+              onViewChange={setView}
+              canFilterServiceDue={hasMaintenance}
+            />
+          </div>
+        }
+        aside={
+          isWide
+            ? (sheetCard ?? <FleetSummaryCard summary={summary} hasMaintenance={hasMaintenance} />)
+            : undefined
         }
         pagination={
           <Pagination
@@ -89,27 +225,27 @@ export function VehiclesPage() {
           />
         }
       >
-        <VehiclesTable
-          vehicles={state.items}
-          covers={covers}
-          isLoading={state.loading}
-          isFiltered={state.search.trim() !== ''}
-          onEdit={canWriteRecords ? actions.openEdit : undefined}
-          onDelete={canDeleteRecords ? actions.openDelete : undefined}
-          onDownloadHistory={(vehicle) => {
-            void history.download(vehicle);
-          }}
-          downloadingId={history.downloadingId}
-          onDownloadSticker={
-            hasPortal
-              ? (vehicle) => {
-                  void sticker.download(vehicle);
-                }
-              : undefined
-          }
-          downloadingStickerId={sticker.downloadingId}
-        />
+        {view === 'list' ? <VehicleRows {...collection} /> : <VehiclePhotoGrid {...collection} />}
       </CrudPageLayout>
+
+      <Sheet
+        open={!isWide && sheetCard !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            closeSheet();
+          }
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="w-full overflow-y-auto p-0 sm:max-w-md [&>button]:hidden"
+        >
+          <SheetTitle className="sr-only">
+            {selected ? `${selected.make} ${selected.model}` : 'Vehículo'}
+          </SheetTitle>
+          {sheetCard}
+        </SheetContent>
+      </Sheet>
 
       <VehicleFormDialog
         open={isFormOpen}

@@ -64,11 +64,32 @@ export const customersAndVehiclesTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Para ver o sumar fotos después, tocá la fila del vehículo (o la flecha **>** del final) para abrir su ficha. Se puede borrar cualquier foto menos la última: todo vehículo queda siempre con al menos una. Para cambiar la portada, abrí una foto y tocá **Usar como portada** (dueño y asesor). Si borrás la portada, pasa a serlo la foto más vieja. El cliente las ve en el portal.',
+          text: 'Para ver o sumar fotos después, tocá el vehículo en la lista y, en su ficha, tocá la foto grande o el ícono de **Ficha completa**. Se puede borrar cualquier foto menos la última: todo vehículo queda siempre con al menos una. Para cambiar la portada, abrí una foto y tocá **Usar como portada** (dueño y asesor). Si borrás la portada, pasa a serlo la foto más vieja. El cliente las ve en el portal.',
         },
         {
           kind: 'tip',
-          text: 'Si el vehículo cambia de dueño, editalo (lápiz) y cambiá el **Dueño**. Las órdenes nuevas quedan a nombre del dueño actual.',
+          text: 'Si el vehículo cambia de dueño, abrí su ficha, tocá el lápiz (**Editar**) y cambiá el **Dueño**. Las órdenes nuevas quedan a nombre del dueño actual.',
+        },
+      ],
+      links: [{ href: routes.vehicles, label: 'Ir a Vehículos' }],
+    },
+    {
+      id: 'vehicle-list',
+      title: 'La lista de vehículos',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Cada fila muestra la foto, el vehículo con su patente y kilometraje, el dueño y dónde está: **En el taller** con el estado de su orden, la **Última visita** (en ámbar si pasaron más de 6 meses) o **Sin visitas**.',
+        },
+        {
+          kind: 'list',
+          items: [
+            'Arriba elegís el **Tipo** y prendés los filtros rápidos: **En el taller**, **Service por vencer** (si el plan incluye mantenimiento) y **Sin visitas hace 6 meses**. Se pueden combinar.',
+            '**Lista** o **Fotos** cambia la vista: en **Fotos** cada vehículo es su portada, para encontrarlo por cómo se ve.',
+            'En cada fila, **+** abre **Nueva recepción** con ese vehículo ya elegido, el reloj abre su **Historial** y el menú **…** tiene **Descargar historial (PDF)**, **Etiqueta QR** y **Borrar**.',
+            'Tocá un vehículo y su ficha se abre en el panel de la derecha (en el celular, a pantalla completa): fotos, dueño con **WhatsApp** y **Sus órdenes**, la orden en curso, kilometraje, última visita, color, VIN, el próximo service y las últimas visitas. Abajo: **Historial**, **Ficha completa**, **Editar**, el menú **…** y **Nueva recepción**. La **✕** la cierra.',
+            'Sin ningún vehículo elegido, el panel muestra cuántos hay, cuántos están en el taller y cuántos tienen el service por vencer, y los primeros de la lista de llamados de **Mantenimiento**.',
+          ],
         },
       ],
       links: [{ href: routes.vehicles, label: 'Ir a Vehículos' }],
@@ -118,7 +139,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: '**Descargar PDF** baja el historial para mandárselo al cliente o imprimirlo, con los datos del taller, la recepción de cada orden y los repuestos usados. También lo bajás desde **Vehículos** con el ícono de documento de cada fila (en el celular, **Descargar historial** en el menú **…**). El botón **Ver historial** de la ficha del vehículo y la búsqueda con **Ctrl+K** abren esta misma pantalla.',
+          text: '**Descargar PDF** baja el historial para mandárselo al cliente o imprimirlo, con los datos del taller, la recepción de cada orden y los repuestos usados. También lo bajás desde **Vehículos** con **Descargar historial (PDF)** en el menú **…** de cada fila. El botón **Ver historial** de la ficha del vehículo y la búsqueda con **Ctrl+K** abren esta misma pantalla.',
         },
       ],
       links: [{ href: routes.history, label: 'Ir a Historial' }],
@@ -134,7 +155,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'En **Vehículos**, tocá el ícono del QR en la fila del vehículo (en el celular, **Etiqueta QR** en el menú **…**). Se descarga un PDF.',
+            'En **Vehículos**, abrí el menú **…** del vehículo y tocá **Etiqueta QR**. Se descarga un PDF.',
             'Imprimilo y pegalo en el vehículo, en un lugar donde el cliente lo vea (por ejemplo el marco de la puerta o el parabrisas).',
             'Cuando el cliente lo escanea con el celular, escribe su email y le llega el link para entrar al portal.',
           ],
@@ -153,7 +174,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'El ícono del tacho (en el celular, **Borrar** en el menú **…**) pide confirmación antes de borrar. El historial se cuida:',
+          text: 'En **Clientes**, el ícono del tacho (en el celular, **Borrar** en el menú **…**); en **Vehículos**, **Borrar** en el menú **…** del vehículo. Siempre pide confirmación antes de borrar. El historial se cuida:',
         },
         {
           kind: 'list',

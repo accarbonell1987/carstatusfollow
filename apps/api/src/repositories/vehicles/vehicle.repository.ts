@@ -1,10 +1,10 @@
 import type { Page, PageQuery } from '../../domain/pagination.js';
 import type { CatalogMakeQuery, CatalogModelQuery } from '../../domain/vehicle-catalog.js';
-import type { Vehicle, VehicleInput, VehicleQuery } from '../../domain/vehicle.js';
+import type { Vehicle, VehicleInput, VehicleListQuery } from '../../domain/vehicle.js';
 
 /** Every method takes the shop first: no query exists without it. */
 export interface VehicleRepository {
-  list(shopId: string, query: PageQuery & VehicleQuery): Promise<Page<Vehicle>>;
+  list(shopId: string, query: PageQuery & VehicleListQuery): Promise<Page<Vehicle>>;
   findById(shopId: string, id: string): Promise<Vehicle | null>;
   /** Which identifier another vehicle of the shop already uses, if any. */
   findTakenIdentifier(
