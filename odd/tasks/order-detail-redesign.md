@@ -50,3 +50,4 @@ Design reference: canvas "CarStatus — Detalle de orden" (desktop, visual recep
 - L3 (user): "todo en esta misma rama" → backend parts (S7, S8, S9) join this branch.
 - L4: the number-less WhatsApp link was intentional (WhatsApp asks for the contact); the real bug was the Argentine phone format in a Paraguayan market, so no local mobile ever opened a chat directly. Kept the button active with an explicit label instead of disabling it.
 - L5 (user, during T5): the mockup is too colorful. Neutrals carry the screen, one accent (`--primary`) used sparingly, soft tints over solid fills, no red/amber/green blocks beyond real errors. Applies to T5-T8.
+- L6 (user, after T8): damage map too loud → empty zones are small muted dots, marks are numbered primary dots, FRENTE/TRASERA moved outside the car. Commit 1896d6f; web 242/242, type-check/lint clean; RDD medium, under_budget.
