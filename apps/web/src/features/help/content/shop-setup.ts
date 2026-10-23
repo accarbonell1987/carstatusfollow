@@ -19,12 +19,12 @@ export const shopSetupTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Lo que cargues en **Taller** aparece en el portal de clientes, en los emails que reciben tus clientes y en el historial en PDF de cada vehículo. El resto del equipo lo ve, pero no lo puede cambiar.',
+          text: '**Taller** tiene tres pestañas: **Datos**, **Avisos** (con los planes Taller y Pro) y **Asistente**. Lo que cargues en **Datos** aparece en el portal de clientes, en los emails que reciben tus clientes y en el historial en PDF de cada vehículo. El resto del equipo lo ve, pero no lo puede cambiar.',
         },
         {
           kind: 'steps',
           items: [
-            'Entrá a **Taller**.',
+            'Entrá a **Taller**, pestaña **Datos**.',
             'Completá **Slogan** (una frase corta, por ejemplo "Todo en un solo lugar"), **Dirección**, **Teléfono**, **Email de contacto** y **Sitio web**. Los que dejes vacíos no se muestran. El nombre del taller es el de tu organización: lo cambia el administrador en Corehub, en **Organización**, y se actualiza acá la próxima vez que abrís CarStatus.',
             'Para el mapa: abrí Google Maps en la compu, hacé clic derecho sobre el taller y tocá los números que aparecen arriba de todo (por ejemplo -34.6037, -58.3816). Se copian solos.',
             'Pegalos en **Ubicación en el mapa**. Si están bien, abajo aparece el mapa con el punto.',
@@ -51,7 +51,7 @@ export const shopSetupTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'Entrá a **Taller**.',
+            'Entrá a **Taller**, pestaña **Datos**.',
             'En **Logo**, tocá **Subir logo** y elegí la imagen. Se guarda al toque, sin tocar **Guardar**.',
             'Para cambiarlo, tocá **Cambiar logo**. Para sacarlo, **Quitar** y confirmá.',
           ],
@@ -75,7 +75,7 @@ export const shopSetupTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'Entrá a **Taller** y bajá hasta **Avisos al cliente**.',
+            'Entrá a **Taller** y abrí la pestaña **Avisos**.',
             'Con **Avisar automáticamente en órdenes nuevas** prendido, cada orden nueva arranca avisando. Apagado, arrancan sin avisar y se prende orden por orden.',
             'En **Avisar cuando la orden pasa a** marcá los estados que mandan mail: **Recibida**, **En trabajo**, **Esperando repuestos** y **Terminada**.',
             'Tocá **Guardar avisos**.',
@@ -86,7 +86,7 @@ export const shopSetupTopic: HelpTopic = {
           text: 'Aunque apagues todo, desde cada orden se puede tocar **Enviar aviso ahora** cuando el cliente lo pide.',
         },
       ],
-      links: [{ href: routes.shopSettings, label: 'Ir a Taller' }],
+      links: [{ href: routes.shopSettingsSection('notices'), label: 'Ir a Avisos' }],
     },
     {
       id: 'assistant',
@@ -101,7 +101,7 @@ export const shopSetupTopic: HelpTopic = {
           kind: 'steps',
           items: [
             'Creá una cuenta en console.anthropic.com, cargale saldo y generá una clave en **API Keys**.',
-            'Entrá a **Taller** y bajá hasta **Asistente de recepción**.',
+            'Entrá a **Taller** y abrí la pestaña **Asistente**.',
             'Pegá la clave en **Clave de Claude**. Se guarda cifrada: después solo vas a ver cómo termina.',
             'En **Instrucciones del taller** contale cómo trabajan, por ejemplo "si piden service, sumá revisión de frenos".',
             'En **Palabras del taller** anotá las palabras propias y qué significan, por ejemplo "chapería = carrocería". Los servicios, repuestos y plantillas del taller los conoce solo.',
@@ -140,7 +140,7 @@ export const shopSetupTopic: HelpTopic = {
         },
       ],
       links: [
-        { href: routes.shopSettings, label: 'Ir a Taller' },
+        { href: routes.shopSettingsSection('assistant'), label: 'Ir a Asistente' },
         { href: routes.helpTopic('service-orders'), label: 'Cómo se usa en la recepción' },
       ],
     },

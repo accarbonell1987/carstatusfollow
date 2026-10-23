@@ -101,7 +101,7 @@ export function IntakeAssistantDialog({
                   {canConfigure ? (
                     <>
                       Para usarlo, cargá la clave de Claude del taller en{' '}
-                      <Link href={routes.shopSettings} className="underline">
+                      <Link href={routes.shopSettingsSection('assistant')} className="underline">
                         Taller → Asistente
                       </Link>
                       .
