@@ -86,3 +86,4 @@ export {
   toFeedbackForm,
   type FeedbackExtensions,
 } from './feedback.extensions';
+export { createTeamExtensions, type TeamExtensions } from './team.extensions';

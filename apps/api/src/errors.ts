@@ -69,6 +69,41 @@ export class ModuleNotInPlanError extends AppError {
   }
 }
 
+// ─── Team (the organization's people, kept in the IAM) ──
+
+// The IAM only lets the organization's admin see and change product roles.
+export class TeamAdminOnlyError extends AppError {
+  constructor() {
+    super(403, 'TEAM_ADMIN_ONLY', "Only the organization's admin manages the team");
+  }
+}
+
+export class TeamMemberNotFoundError extends AppError {
+  constructor() {
+    super(404, 'TEAM_MEMBER_NOT_FOUND', 'No such member in this organization');
+  }
+}
+
+// Organization admins are owners in CarStatus whatever product role they hold.
+export class TeamAdminRoleFixedError extends AppError {
+  constructor() {
+    super(409, 'TEAM_ADMIN_ROLE_FIXED', "An organization admin is always CarStatus's owner");
+  }
+}
+
+// The IAM has no such CarStatus role yet: CarStatus registers them on boot.
+export class TeamRoleMissingError extends AppError {
+  constructor(role: string) {
+    super(409, 'TEAM_ROLE_MISSING', `The IAM has no CarStatus role ${role} yet`);
+  }
+}
+
+export class TeamUnavailableError extends AppError {
+  constructor() {
+    super(502, 'TEAM_UNAVAILABLE', 'The IAM did not answer about the team');
+  }
+}
+
 // ─── Customers and vehicles ────────────────────────────
 
 export class CustomerHasVehiclesError extends AppError {

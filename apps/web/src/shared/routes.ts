@@ -29,6 +29,8 @@ export const routes = {
   shopSettings: '/settings',
   /** One tab of the settings: `notices` or `assistant` (the shop's data is the default). */
   shopSettingsSection: (section: string) => `/settings?section=${encodeURIComponent(section)}`,
+  /** The organization's people and their CarStatus role; inviting them is Corehub's. */
+  team: '/team',
   /** Finds a vehicle by plate, owner, year or odometer to open its history. */
   history: '/history',
   /** A vehicle's timeline: every visit, its reception record, repairs, totals and parts used. */

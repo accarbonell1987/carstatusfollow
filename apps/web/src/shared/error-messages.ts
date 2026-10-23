@@ -10,6 +10,13 @@ const messagesByCode: Record<string, string> = {
   ENTITLEMENT_REQUIRED:
     'Tu organización no tiene CarStatus activo. Revisá el plan o el período de prueba en Corehub.',
   FORBIDDEN: 'Tu rol no permite hacer esto. Pedíselo al dueño del taller.',
+  TEAM_ADMIN_ONLY:
+    'Solo el administrador de la organización en Corehub puede ver y cambiar los roles del equipo.',
+  TEAM_MEMBER_NOT_FOUND: 'Esa persona ya no está en la organización. Recargá la lista.',
+  TEAM_ADMIN_ROLE_FIXED: 'El administrador de la organización siempre es Dueño en CarStatus.',
+  TEAM_ROLE_MISSING:
+    'Corehub todavía no tiene los roles de CarStatus. Probá de nuevo en unos minutos.',
+  TEAM_UNAVAILABLE: 'Corehub no respondió. Probá de nuevo en un momento.',
   MODULE_NOT_IN_PLAN:
     'Esto no está incluido en el plan actual del taller. Consultalo directamente con el taller.',
   NOT_FOUND: 'No encontramos lo que buscabas. Puede que alguien lo haya borrado.',

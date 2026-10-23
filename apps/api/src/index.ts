@@ -13,6 +13,7 @@ import {
   createIdentityFetcher,
   createRemoteKeySet,
 } from './lib/iam-client.js';
+import { createIamTeamDirectory } from './lib/iam-team-client.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { registerProduct } from './lib/product-registration.js';
 import { createSecretBox } from './lib/secret-box.js';
@@ -69,6 +70,7 @@ import { ShopResetService } from './services/shop-reset.service.js';
 import { ShopService } from './services/shop.service.js';
 import { StaffNotificationService } from './services/staff-notification.service.js';
 import { StarterCatalogService } from './services/starter-catalog.service.js';
+import { TeamService } from './services/team.service.js';
 import { UsageService } from './services/usage.service.js';
 import { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from './services/vehicle-history.service.js';
@@ -354,6 +356,7 @@ const app = createApp({
   assistantSettingsService,
   intakeDraftService,
   intakeLearningService,
+  teamService: new TeamService(createIamTeamDirectory(config.IAM_URL)),
   shopResetService: config.SHOP_RESET_ENABLED
     ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)
     : undefined,

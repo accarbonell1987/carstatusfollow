@@ -53,6 +53,7 @@ import { ShopPlanService } from '../services/shop-plan.service.js';
 import { ShopService } from '../services/shop.service.js';
 import { StaffNotificationService } from '../services/staff-notification.service.js';
 import { StarterCatalogService } from '../services/starter-catalog.service.js';
+import { TeamService } from '../services/team.service.js';
 import { UsageService } from '../services/usage.service.js';
 import { VehicleCatalogService } from '../services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from '../services/vehicle-history.service.js';
@@ -71,6 +72,8 @@ import { FakeTranscriber } from '../transcription/index.js';
  * comments find their author and the owners who hear about new vehicles; the test app
  * passes its signed-in users.
  */
+import { InMemoryTeamDirectory } from './in-memory-team-directory.js';
+
 export function createInMemoryServices({
   now,
   modules = PLAN_MODULES,
@@ -336,6 +339,7 @@ export function createInMemoryServices({
     learning: intakeLearningService,
   });
 
+  const teamDirectory = new InMemoryTeamDirectory();
   const vehicleSummaryRepository = new VehicleSummaryInMemoryRepository();
   const summaryModel = new FakeSummaryModel();
   const speechSynthesizer = new FakeSpeechSynthesizer();
@@ -430,6 +434,7 @@ export function createInMemoryServices({
     intakeDraftService,
     intakeLearningService,
     usageService,
+    teamService: new TeamService(teamDirectory),
     repositories: {
       assistantSettingsRepository,
       intakeDraftRepository,
@@ -453,6 +458,7 @@ export function createInMemoryServices({
       usageRepository,
       feedbackRepository,
       mailer,
+      teamDirectory,
     },
   };
 }

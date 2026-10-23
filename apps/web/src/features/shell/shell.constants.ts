@@ -13,6 +13,7 @@ import {
   PackageIcon,
   StoreIcon,
   UsersIcon,
+  UsersRoundIcon,
   WrenchIcon,
 } from 'lucide-react';
 
@@ -61,6 +62,9 @@ export const navigationGroups: NavigationGroup[] = [
   {
     id: 'admin',
     label: 'Administración',
-    items: [{ href: routes.shopSettings, label: 'Taller', icon: StoreIcon }],
+    items: [
+      { href: routes.shopSettings, label: 'Taller', icon: StoreIcon },
+      { href: routes.team, label: 'Equipo', icon: UsersRoundIcon, isOwnerOnly: true },
+    ],
   },
 ];

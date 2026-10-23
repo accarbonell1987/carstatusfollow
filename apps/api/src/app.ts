@@ -32,6 +32,7 @@ import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/ser
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
 import { createShopLogoRoutes, createShopRoutes } from './routes/shop/shop.routes.js';
+import { createTeamRoutes } from './routes/team/team.routes.js';
 import { createVehicleCatalogRoutes } from './routes/vehicle-catalog/vehicle-catalog.routes.js';
 import { createVehicleHistoryRoutes } from './routes/vehicle-history/vehicle-history.routes.js';
 import {
@@ -63,6 +64,7 @@ import type { ServiceTypeService } from './services/service-type.service.js';
 import type { ShopResetService } from './services/shop-reset.service.js';
 import type { ShopService } from './services/shop.service.js';
 import type { StarterCatalogService } from './services/starter-catalog.service.js';
+import type { TeamService } from './services/team.service.js';
 import type { UsageService } from './services/usage.service.js';
 import type { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
@@ -100,6 +102,7 @@ export interface AppDependencies {
   assistantSettingsService: AssistantSettingsService;
   intakeDraftService: IntakeDraftService;
   intakeLearningService: IntakeLearningService;
+  teamService: TeamService;
   /** The IAM entitlement cache; the IAM purges it through /api/internal. Omitted in tests. */
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
   /** Usage metrics, read by Corehub through /api/internal. Omitted in tests. */
@@ -146,6 +149,7 @@ export function createApp({
   assistantSettingsService,
   intakeDraftService,
   intakeLearningService,
+  teamService,
   entitlements,
   usageService,
   shopResetService,
@@ -169,6 +173,7 @@ export function createApp({
   app.route('/api/dashboard', createDashboardRoutes(dashboardService, authService));
   app.route('/api/shop', createShopRoutes(shopService, authService));
   app.route('/api/shop-logos', createShopLogoRoutes(shopService));
+  app.route('/api/team', createTeamRoutes(teamService, authService));
   app.route('/api/feedback', createFeedbackRoutes(feedbackService, authService));
   app.route('/api/customers', createCustomerRoutes(customerService, authService));
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));

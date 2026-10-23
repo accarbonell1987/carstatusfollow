@@ -52,6 +52,17 @@ describe('getVisibleGroups', () => {
 
     expect(work.items.map((item) => item.href)).toEqual([routes.serviceOrders]);
   });
+
+  it('shows the team to owners only', () => {
+    const adminHrefs = (isOwner: boolean) =>
+      findGroup(
+        getVisibleGroups(navigationGroups, { badges: {}, modules: ALL_MODULES, isOwner }),
+        'admin'
+      ).items.map((item) => item.href);
+
+    expect(adminHrefs(true)).toEqual([routes.shopSettings, routes.team]);
+    expect(adminHrefs(false)).toEqual([routes.shopSettings]);
+  });
 });
 
 describe('getMissingModule', () => {

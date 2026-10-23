@@ -44,6 +44,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   const groups = getVisibleGroups(navigationGroups, {
     badges: { [routes.appointments]: pendingAppointments.count },
     modules: profile.modules,
+    isOwner: profile.role === 'owner',
   });
   // A screen outside the plan never mounts, so its data is never asked for.
   const missingModule = getMissingModule(navigationGroups, pathname, profile.modules);
