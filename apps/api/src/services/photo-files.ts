@@ -4,8 +4,8 @@ import { MAX_PHOTO_BYTES, photoExtensions, type Photo, type PhotoUpload } from '
 import { PhotoTooLargeError, PhotoTypeNotAllowedError } from '../errors.js';
 import type { PhotoStorage } from '../storage/index.js';
 
-/** A photo with a link the browser can load right now. */
-export type PhotoView<T extends Photo = Photo> = T & { url: string };
+/** A photo with links the browser can load right now: the photo and its small copy. */
+export type PhotoView<T extends Photo = Photo> = T & { url: string; thumbnailUrl: string | null };
 
 /**
  * The file side of every photo: what is accepted, how it is stored and how it is linked.
@@ -56,7 +56,11 @@ export class PhotoFiles {
   }
 
   async withUrl<T extends Photo>(photo: T): Promise<PhotoView<T>> {
-    return { ...photo, url: await this.storage.urlFor(photo.storageKey) };
+    const [url, thumbnailUrl] = await Promise.all([
+      this.storage.urlFor(photo.storageKey),
+      photo.thumbnailKey ? this.storage.urlFor(photo.thumbnailKey) : Promise.resolve(null),
+    ]);
+    return { ...photo, url, thumbnailUrl };
   }
 
   withUrls<T extends Photo>(photos: T[]): Promise<PhotoView<T>[]> {
@@ -69,9 +73,7 @@ export class PhotoFiles {
   }
 
   /** Removes the files only, thumbnails included; the rows are the caller's. */
-  removeFiles(
-    photos: (Pick<Photo, 'storageKey'> & { thumbnailKey?: string | null })[]
-  ): Promise<void> {
+  removeFiles(photos: Pick<Photo, 'storageKey' | 'thumbnailKey'>[]): Promise<void> {
     return this.storage.remove(
       photos.flatMap((photo) =>
         photo.thumbnailKey ? [photo.storageKey, photo.thumbnailKey] : [photo.storageKey]

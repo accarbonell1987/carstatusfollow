@@ -1,6 +1,13 @@
-/** Longest side kept: sharp on a screen and in print, a fraction of a phone camera's size. */
-const MAX_SIDE = 2000;
-const JPEG_QUALITY = 0.85;
+/**
+ * Longest side kept: enough to read a plate or a part number full screen on a laptop, a
+ * fraction of a phone camera's size. Against the 2000 px at 0.85 used before, it keeps 64% of
+ * the pixels and compresses each one harder.
+ */
+const MAX_SIDE = 1600;
+const JPEG_QUALITY = 0.78;
+
+/** Seen small, so it compresses harder without anyone noticing. */
+const THUMBNAIL_QUALITY = 0.7;
 
 /** A logo is drawn small (a header, the top of an email); this keeps it sharp on any screen. */
 const LOGO_MAX_SIDE = 512;
@@ -19,7 +26,12 @@ export function fitWithin(
 }
 
 /** Draws the image at most maxSide wide or tall; null when the browser cannot decode it. */
-async function reencode(file: Blob, maxSide: number, type: string): Promise<Blob | null> {
+async function reencode(
+  file: Blob,
+  maxSide: number,
+  type: string,
+  quality = JPEG_QUALITY
+): Promise<Blob | null> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -38,7 +50,7 @@ async function reencode(file: Blob, maxSide: number, type: string): Promise<Blob
   context.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
   return new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(resolve, type, JPEG_QUALITY);
+    canvas.toBlob(resolve, type, quality);
   });
 }
 
@@ -62,20 +74,21 @@ export async function shrinkLogo(file: File): Promise<Blob> {
   return (await reencode(file, LOGO_MAX_SIDE, type)) ?? file;
 }
 
-/** A photo ready to upload, with the small copy lists show when the photo's kind keeps one. */
+/** A photo ready to upload, with the small copy grids and lists show. */
 export interface PreparedPhoto {
   photo: Blob;
   thumbnail: Blob | null;
 }
 
 /**
- * Shrinks a photo and, when asked, makes its thumbnail: a JPEG of THUMBNAIL_MAX_SIDE that
- * loads fast in a list of vehicles. No thumbnail when the browser cannot decode the file.
+ * Shrinks a photo and makes its thumbnail: a JPEG of THUMBNAIL_MAX_SIDE that loads fast in a
+ * grid of thirty order photos or a list of vehicles. No thumbnail when the browser cannot
+ * decode the file.
  */
-export async function preparePhoto(file: File, hasThumbnail: boolean): Promise<PreparedPhoto> {
+export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   const [photo, thumbnail] = await Promise.all([
     shrinkPhoto(file),
-    hasThumbnail ? reencode(file, THUMBNAIL_MAX_SIDE, 'image/jpeg') : Promise.resolve(null),
+    reencode(file, THUMBNAIL_MAX_SIDE, 'image/jpeg', THUMBNAIL_QUALITY),
   ]);
   return { photo, thumbnail };
 }

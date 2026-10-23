@@ -11,7 +11,7 @@ import type { Photo } from '@/types/entities';
 /** A vehicle's own photos and its cover. The API refuses to remove the last one. */
 export function useVehiclePhotos(vehicleId: string) {
   const { vehicles } = useDomainServices();
-  const gallery = usePhotoGallery(vehicles, vehicleId, true);
+  const gallery = usePhotoGallery(vehicles, vehicleId);
   const { setPhotos } = gallery;
   const [isSettingCover, setIsSettingCover] = useState(false);
 

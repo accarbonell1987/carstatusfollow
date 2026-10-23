@@ -8,6 +8,8 @@ export interface Photo {
   contentType: string;
   sizeBytes: number;
   caption: string | null;
+  /** The small copy grids and lists show; null for photos uploaded before thumbnails. */
+  thumbnailKey: string | null;
   uploadedById: string | null;
   createdAt: Date;
 }
@@ -18,7 +20,7 @@ export interface PhotoUpload {
   contentType: string;
   caption: string | null;
   uploadedById: string;
-  /** A small JPEG copy made by the web, kept where the photo's kind uses one (vehicles). */
+  /** A small JPEG copy made by the web, which grids and lists show instead of the photo. */
   thumbnail?: Uint8Array | undefined;
 }
 

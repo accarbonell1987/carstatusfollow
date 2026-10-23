@@ -60,7 +60,7 @@ export function useIntakeAssistant(onDraft: (form: OpenOrderFormData) => void) {
   const prepare = async () => {
     setIsPreparing(true);
     try {
-      const prepared = await Promise.all(photos.map((file) => preparePhoto(file, false)));
+      const prepared = await Promise.all(photos.map((file) => preparePhoto(file)));
       const draft = await assistant.createDraft({
         text,
         photos: prepared,

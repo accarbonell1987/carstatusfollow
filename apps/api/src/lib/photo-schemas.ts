@@ -19,7 +19,7 @@ export const UploadPhotoSchema = z.object({
   file: PhotoFileSchema,
   caption: z.string().max(200).optional(),
   thumbnail: PhotoFileSchema.optional().openapi({
-    description: 'A small JPEG copy, kept for vehicle photos',
+    description: 'A small JPEG copy that grids and lists show',
   }),
 });
 
@@ -34,6 +34,8 @@ export const PhotoSchema = z
     isCover: z.boolean(),
     /** Signed link, valid for a short while; ask for the list again to refresh it. */
     url: z.string(),
+    /** Signed link to the small copy; null for photos uploaded before thumbnails. */
+    thumbnailUrl: z.string().nullable(),
     createdAt: z.string().datetime(),
   })
   .openapi('Photo');
@@ -56,6 +58,7 @@ export function toPhotoDto(photo: PhotoView) {
     caption: photo.caption,
     isCover: 'isCover' in photo && photo.isCover === true,
     url: photo.url,
+    thumbnailUrl: photo.thumbnailUrl,
     createdAt: photo.createdAt.toISOString(),
   };
 }
