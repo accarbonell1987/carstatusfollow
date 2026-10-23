@@ -22,7 +22,7 @@ interface ShopHeaderProps {
   /** null when the screen is not one of the sections. */
   activeHref: string | null;
   /** Where "Nueva recepción" goes; null for a role that cannot open orders. */
-  newIntakeHref: string | null;
+  newReceptionHref: string | null;
   onSearchClick: () => void;
   /** Opens the comment form for the people who build CarStatus. */
   onFeedbackClick: () => void;
@@ -37,7 +37,7 @@ export function ShopHeader({
   helpHref,
   isHelpActive,
   activeHref,
-  newIntakeHref,
+  newReceptionHref,
   onSearchClick,
   onFeedbackClick,
 }: ShopHeaderProps) {
@@ -65,15 +65,15 @@ export function ShopHeader({
         </div>
         <DesktopNavigation groups={groups} activeHref={activeHref} />
         <div className="flex shrink-0 items-center gap-2 text-sm">
-          {newIntakeHref ? (
+          {newReceptionHref ? (
             <>
               <Button size="icon-sm" className="sm:hidden" aria-label="Nueva recepción" asChild>
-                <Link href={newIntakeHref}>
+                <Link href={newReceptionHref}>
                   <SparklesIcon />
                 </Link>
               </Button>
               <Button size="sm" className="hidden sm:inline-flex" asChild>
-                <Link href={newIntakeHref}>
+                <Link href={newReceptionHref}>
                   <SparklesIcon />
                   Nueva recepción
                 </Link>

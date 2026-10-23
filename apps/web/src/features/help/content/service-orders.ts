@@ -17,58 +17,39 @@ export const serviceOrdersTopic: HelpTopic = {
   sections: [
     {
       id: 'open',
-      title: 'Abrir una orden',
+      title: 'Nueva recepción: abrir una orden o una reparación',
       audience: 'Dueño y asesor',
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Cada vez que un vehículo entra al taller se abre una orden. Si el vehículo todavía no está cargado, cargalo primero en **Vehículos**.',
+          text: 'Cada vez que un vehículo entra al taller se hace una recepción. Tocá **Nueva recepción**, arriba a la derecha en cualquier pantalla (o en **Órdenes**). En el medio están las cajas de lo que se revisa en el mostrador; a la derecha, el vehículo, el cliente, el resumen y lo que se va a abrir. En el celular el vehículo y el cliente van primero y la vista previa al final.',
         },
         {
           kind: 'steps',
           items: [
-            'Entrá a **Órdenes** y tocá **Nueva orden**.',
-            'En **Vehículo** buscalo por patente, marca o dueño y elegilo. El cliente de la orden es el dueño actual del vehículo.',
-            'Anotá el **Kilometraje al ingresar**: con ese dato se calculan los próximos services.',
-            'En **Qué pide el cliente** escribí el motivo con sus palabras (por ejemplo "ruido al frenar").',
-            'Si querés, abrí **Recepción (opcional)** y anotá cómo llegó el vehículo (ver abajo). También se puede completar después, en la orden.',
-            'Tocá **Abrir orden**. Se abre la pantalla de la orden, con su número.',
-          ],
-        },
-      ],
-      links: [{ href: routes.serviceOrders, label: 'Ir a Órdenes' }],
-    },
-    {
-      id: 'assistant',
-      title: 'Recepción con IA: el asistente arma la orden',
-      audience: 'Dueño y asesor',
-      blocks: [
-        {
-          kind: 'paragraph',
-          text: 'En vez de llenar la orden a mano, contale al asistente qué trae el vehículo y sacale fotos. Arma la orden con el vehículo, el kilometraje, el pedido del cliente, la recepción y los trabajos y repuestos del catálogo. Nada se guarda hasta que vos la abrís.',
-        },
-        {
-          kind: 'steps',
-          items: [
-            'Tocá **Nueva recepción**, arriba a la derecha en cualquier pantalla, o entrá a **Órdenes** y tocá **Recepción con IA**.',
-            'Contá lo que pide el cliente y lo que ves: patente, marca, golpes, lo que deja adentro. Si el taller tiene notas de voz, tocá **Grabar nota de voz** (hasta 3 minutos), después **Detener**, y escuchala antes de mandar; si querés, sumá algo en **Algo más por escrito**. Si no, escribilo en **Qué trae el vehículo** o tocá **Dictar** y hablá: lo va escribiendo solo y sigue escuchando en las pausas hasta que tocás **Dejar de dictar**.',
-            'Con **Agregar fotos** sumá hasta 10: el tablero (kilometraje, combustible y testigos), la patente y los golpes.',
-            'Tocá **Armar la orden**. En unos segundos se abre **Nueva orden** ya llena.',
-            'Revisá lo que dice el cuadro **Lo armó el asistente**: qué sacó de las fotos o del historial y qué conviene preguntar. Corregí lo que haga falta.',
-            'En **Trabajos y repuestos a sumar** destildá lo que no va. Los precios salen del catálogo; lo que el catálogo no tiene aparece como **Nuevo, sin precio** y entra en 0 para que le pongas precio en la orden.',
-            'Tocá **Abrir orden**. Los trabajos, los repuestos y las fotos se suman solos, y la recepción queda marcada como **Dictada** con lo que dijiste y escribiste. La nota de voz se puede volver a escuchar desde la tarjeta **Recepción** de la orden durante 90 días.',
+            'En **Vehículo** buscalo por patente, marca o dueño y elegilo. Aparecen su foto, la patente y el kilometraje, y abajo el cliente con sus iniciales, su teléfono y **WhatsApp**. Si no está cargado, cargalo primero en **Vehículos**. Desde las órdenes de un vehículo, **Nueva recepción** abre con él ya elegido.',
+            'En **Contá qué pasa con el vehículo** escribí o dictá todo de una vez: lo que pide el cliente, el kilometraje, el combustible, las luces prendidas, los golpes y lo que deja. Con **Adjuntar fotos** sumá el tablero, la patente y los golpes.',
+            'Tocá **Completar con IA**: el asistente llena las cajas de abajo y propone trabajos y repuestos del catálogo. Revisá el cuadro **Lo llenó la IA**: qué sacó de las fotos o del historial y qué conviene preguntar. Sin el asistente, completá las cajas a mano.',
+            'Corregí las cajas: **Qué pide el cliente** y **Kilometraje** (abajo dice el último registrado), **Combustible**, **Testigos encendidos**, **Daños que ya tenía**, **Fotos de cómo entra**, **Lo que deja el cliente** y **Observaciones**.',
+            'A la derecha, el **Resumen de la recepción** muestra qué falta. En **Vista previa** destildá los trabajos y repuestos que no van: los precios salen del catálogo y lo que no está aparece como **Nuevo, sin precio** (entra en 0).',
+            'Elegí **Orden** o **Reparación**. La IA sugiere una reparación por etapas cuando encuentra una plantilla que encaja; vos confirmás con un toque y el botón cambia a **Generar orden** o **Generar reparación**.',
+            'Dejá prendido **Avisar al cliente por mail cuando cambie de estado** si el cliente tiene mail y acepta avisos (arranca como lo eligió el dueño en **Taller → Avisos**).',
+            'Tocá **Generar orden** o **Generar reparación**. La orden se abre con su número, sus ítems y sus fotos. Si elegiste reparación, se abre la reparación con las etapas de la plantilla (o una primera etapa de **Diagnóstico**) y esta orden queda en la primera etapa.',
           ],
         },
         {
           kind: 'tip',
-          text: 'Si el vehículo no está cargado, el asistente avisa la patente y el modelo que leyó: cargalo en **Vehículos** y después elegilo en la orden. El asistente nunca inventa precios ni vehículos.',
+          text: 'Las notas de voz: si el dueño eligió un proveedor en **Taller → Asistente de recepción**, arriba aparece **Grabar nota de voz** (hasta 3 minutos) y queda en la orden para volver a escucharla durante 90 días. Si no, el micrófono de cada caja usa el dictado del navegador (Chrome, Edge y Safari).',
         },
         {
           kind: 'paragraph',
-          text: 'Para usarlo, el dueño tiene que cargar la clave de Claude del taller en **Taller** → **Asistente de recepción**. Sin clave, el botón explica cómo prenderlo. **Dictar** anda en Chrome, Edge y Safari; en otros navegadores usá el micrófono del teclado.',
+          text: 'Para que la IA llene las cajas, el dueño tiene que cargar la clave de Claude del taller en **Taller** → **Asistente de recepción**. Sin clave, la caja de arriba lo explica y el resto se completa a mano. El asistente nunca inventa precios ni vehículos.',
         },
       ],
-      links: [{ href: routes.helpTopic('shop-setup'), label: 'Cómo prender el asistente' }],
+      links: [
+        { href: routes.newReception, label: 'Ir a Nueva recepción' },
+        { href: routes.helpTopic('shop-setup'), label: 'Cómo prender el asistente' },
+      ],
     },
     {
       id: 'intake',
@@ -77,13 +58,13 @@ export const serviceOrdersTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'La tarjeta **Recepción** de la orden guarda lo que se revisa al recibir el vehículo. Sirve ante cualquier reclamo ("el raspón ya estaba") y queda en el historial del vehículo.',
+          text: 'La tarjeta **Recepción** de la orden guarda lo que se cargó en **Nueva recepción** y se puede seguir completando. Sirve ante cualquier reclamo ("el raspón ya estaba") y queda en el historial del vehículo.',
         },
         {
           kind: 'list',
           items: [
             '**Combustible**: un reloj con aguja. Elegí debajo el nivel que marca el tablero, de **Reserva** a **Lleno**, y la aguja se mueve.',
-            '**Testigos encendidos**: tocá cada luz que está prendida (Motor, Aceite, Batería, Frenos, ABS, Airbag, Temperatura, Presión de cubiertas); la que está prendida se resalta.',
+            '**Testigos encendidos**: tocá cada luz que está prendida (Motor, Aceite, Batería, Frenos, ABS, Airbag, Temperatura, Presión de cubiertas), dibujadas como en el tablero. La prendida se pinta de rojo si el vehículo no debería andar así (aceite, batería, frenos, airbag, temperatura) o de ámbar si hay que revisarlo.',
             '**Daños que ya tenía**: un auto visto desde arriba. Tocá la parte donde hay un golpe, raspón o rotura (paragolpes, capot, puertas, techo…): queda marcada con un número, y abajo escribís qué se ve (hasta 200 letras). Tocá de nuevo la marca para sacarla. Conviene sacarle una foto también. En las órdenes viejas, el texto de antes aparece como **Notas anteriores**.',
             '**Lo que deja el cliente**: objetos que quedan adentro del vehículo.',
             '**Otras observaciones**: cualquier otra cosa que quieras dejar anotada.',

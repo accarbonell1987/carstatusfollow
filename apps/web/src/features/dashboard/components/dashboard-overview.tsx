@@ -56,8 +56,8 @@ export function DashboardOverview({
             <Link href={routes.vehicles} className="text-primary underline underline-offset-4">
               Nuevo vehículo (desde Vehículos)
             </Link>
-            <Link href={routes.serviceOrders} className="text-primary underline underline-offset-4">
-              Nueva orden (desde Órdenes)
+            <Link href={routes.newReception} className="text-primary underline underline-offset-4">
+              Nueva recepción
             </Link>
           </>
         ) : null}

@@ -91,7 +91,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
         helpHref={routes.help}
         isHelpActive={pathname.startsWith(routes.help)}
         activeHref={activeHref}
-        newIntakeHref={canWriteRecords ? routes.newIntake : null}
+        newReceptionHref={canWriteRecords ? routes.newReception : null}
         onSearchClick={() => {
           setIsSearchOpen(true);
         }}

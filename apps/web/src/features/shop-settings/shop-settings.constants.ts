@@ -41,7 +41,7 @@ export function withCurrent(options: readonly SelectOption[], current: string): 
     : [...options, { value: current, label: current }];
 }
 
-/** The draft fields the usage panel counts, as the person sees them in Nueva orden. */
+/** The draft fields the usage panel counts, as the person sees them in Nueva recepción. */
 export const correctableFieldLabels: Record<CorrectableField, string> = {
   vehicle: 'Vehículo',
   odometer: 'Kilometraje',

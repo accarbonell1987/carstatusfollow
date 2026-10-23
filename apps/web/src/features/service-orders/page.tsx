@@ -1,37 +1,23 @@
 'use client';
 
-import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
-import { ClipboardListIcon, SparklesIcon } from 'lucide-react';
-import { Suspense, useState } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
+import { ClipboardListIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Suspense } from 'react';
 
-import {
-  IntakeAssistantDialog,
-  OpenOrderDialog,
-  OrderDraftReview,
-  OrderHistoryBanner,
-  OrdersViewSwitch,
-  ServiceOrdersTable,
-} from './components';
-import { useIntakeAssistant, useIntakeRequest, useServiceOrders } from './hooks';
+import { OrderHistoryBanner, OrdersViewSwitch, ServiceOrdersTable } from './components';
+import { useServiceOrders } from './hooks';
 import { ALL_STATUSES, statusLabels, statusOrder } from './service-orders.constants';
 import type { ServiceOrderStatus } from './service-orders.types';
 
-import { useDomainServices } from '@/hooks/use-domain-services';
 import { useHistoryDownload } from '@/hooks/use-history-download';
 import { usePermissions } from '@/hooks/use-permissions';
-import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
-import { CrudPageLayout, Pagination, SearchInput, SearchPicker } from '@/shared/components';
-import type { Vehicle } from '@/types/entities';
+import { routes } from '@/shared';
+import { CrudPageLayout, Pagination, SearchInput } from '@/shared/components';
 
-const toVehicleOption = (vehicle: Vehicle) => ({
-  id: vehicle.id,
-  label: `${vehicle.make} ${vehicle.model}${vehicle.plate ? ` · ${vehicle.plate}` : ''}`,
-  detail: vehicle.customer.name,
-});
-
-/** Suspense: the list reads its history filter and the reception request from the URL. */
+/** Suspense: the list reads its history filter from the URL. */
 export function ServiceOrdersPage() {
   return (
     <Suspense>
@@ -41,21 +27,13 @@ export function ServiceOrdersPage() {
 }
 
 function ServiceOrdersList() {
-  const { state, loadError, actions, save, isSaving, status, changeStatusFilter, party } =
-    useServiceOrders();
-  const { canWriteRecords, canConfigureShop } = usePermissions();
+  const { state, loadError, actions, status, changeStatusFilter, party } = useServiceOrders();
+  const { canWriteRecords } = usePermissions();
+  const router = useRouter();
   const history = useHistoryDownload();
   const { profile } = useStaffSession();
-  const { vehicles } = useDomainServices();
-  const [isVehiclePickerOpen, setIsVehiclePickerOpen] = useState(false);
-  const vehicleOptions = useSearchOptions(vehicles, toVehicleOption, isVehiclePickerOpen);
   const covers = useVehicleCovers(state.items.map((order) => order.vehicle.id));
-  const intakeAssistant = useIntakeAssistant((form) => {
-    actions.openCreate();
-    actions.setFormData(form);
-  });
-  useIntakeRequest(intakeAssistant.open);
-  const { draft } = state.formData;
+  const vehicleId = party && 'vehicleId' in party ? party.vehicleId : null;
 
   return (
     <>
@@ -65,19 +43,15 @@ function ServiceOrdersList() {
         description="Cada visita de un vehículo al taller, con sus trabajos, repuestos y estado."
         total={state.total}
         countLabel={state.total === 1 ? 'orden' : 'órdenes'}
-        createLabel="Nueva orden"
-        headerActions={
-          <>
-            {canWriteRecords ? (
-              <Button variant="outline" onClick={intakeAssistant.open}>
-                <SparklesIcon />
-                Recepción con IA
-              </Button>
-            ) : null}
-            <OrdersViewSwitch active="list" />
-          </>
+        createLabel="Nueva recepción"
+        headerActions={<OrdersViewSwitch active="list" />}
+        onCreateClick={
+          canWriteRecords
+            ? () => {
+                router.push(vehicleId ? routes.newReceptionFor(vehicleId) : routes.newReception);
+              }
+            : undefined
         }
-        onCreateClick={canWriteRecords ? actions.openCreate : undefined}
         error={loadError}
         onClearError={actions.clearError}
         searchInput={
@@ -147,67 +121,6 @@ function ServiceOrdersList() {
           isFiltered={state.search.trim() !== '' || status !== ALL_STATUSES}
         />
       </CrudPageLayout>
-
-      <OpenOrderDialog
-        open={state.createOpen}
-        formData={state.formData}
-        isSaving={isSaving}
-        onFormChange={actions.setFormData}
-        onSubmit={() => {
-          void save();
-        }}
-        onClose={actions.closeDialogs}
-        draftReview={
-          draft ? (
-            <OrderDraftReview
-              draft={draft}
-              currency={profile.shop.currency}
-              isDisabled={isSaving}
-              onChange={(next) => {
-                actions.setFormData({ ...state.formData, draft: next });
-              }}
-            />
-          ) : null
-        }
-        vehiclePicker={
-          <SearchPicker
-            id="order-vehicle"
-            selected={state.formData.vehicle}
-            options={vehicleOptions.options}
-            search={vehicleOptions.search}
-            isOpen={isVehiclePickerOpen}
-            isLoading={vehicleOptions.isLoading}
-            placeholder="Elegí un vehículo"
-            searchPlaceholder="Buscar por patente, marca o dueño"
-            emptyMessage="No hay vehículos con ese dato."
-            onOpenChange={setIsVehiclePickerOpen}
-            onSearchChange={vehicleOptions.setSearch}
-            onSelect={(vehicle) => {
-              actions.setFormData({ ...state.formData, vehicle });
-              setIsVehiclePickerOpen(false);
-            }}
-          />
-        }
-      />
-
-      <IntakeAssistantDialog
-        open={intakeAssistant.isOpen}
-        isConfigured={intakeAssistant.isConfigured}
-        canConfigure={canConfigureShop}
-        text={intakeAssistant.text}
-        photos={intakeAssistant.photos}
-        isPreparing={intakeAssistant.isPreparing}
-        canRecord={intakeAssistant.canRecord}
-        recorder={intakeAssistant.recorder}
-        dictation={intakeAssistant.dictation}
-        onTextChange={intakeAssistant.setText}
-        onAddPhotos={intakeAssistant.addPhotos}
-        onRemovePhoto={intakeAssistant.removePhoto}
-        onSubmit={() => {
-          void intakeAssistant.prepare();
-        }}
-        onClose={intakeAssistant.close}
-      />
     </>
   );
 }

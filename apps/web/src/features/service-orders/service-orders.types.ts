@@ -6,7 +6,6 @@ import {
   toIntakeFormData,
   toIntakeInput,
   type IntakeFormData,
-  type PreparedPhoto,
 } from '@/shared';
 import type { SearchOption } from '@/shared/components';
 import type {
@@ -38,11 +37,9 @@ export interface OrderDraft {
   proposal: IntakeProposal;
   /** The suggested items the person keeps, by position. */
   selectedItems: number[];
-  /** Already shrunk; they become the order's photos. */
-  photos: PreparedPhoto[];
 }
 
-/** The open-order dialog. Plain strings keep every input controlled. */
+/** The reception form. Plain strings keep every input controlled. */
 export interface OpenOrderFormData {
   vehicle: SearchOption | null;
   odometerIn: string;
@@ -53,7 +50,7 @@ export interface OpenOrderFormData {
 }
 
 /** The form as the assistant filled it: every suggested item starts selected. */
-export function toOpenOrderForm(draft: IntakeDraft, photos: PreparedPhoto[]): OpenOrderFormData {
+export function toOpenOrderForm(draft: IntakeDraft): OpenOrderFormData {
   const { proposal } = draft;
   return {
     vehicle: proposal.vehicle
@@ -69,7 +66,6 @@ export function toOpenOrderForm(draft: IntakeDraft, photos: PreparedPhoto[]): Op
       id: draft.id,
       proposal,
       selectedItems: proposal.items.map((_item, index) => index),
-      photos,
     },
   };
 }

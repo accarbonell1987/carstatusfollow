@@ -92,7 +92,7 @@ export function ServiceOrdersTable({
           isFiltered={isFiltered}
           illustration="orders"
           title="Todavía no hay órdenes"
-          description="Cuando entra un vehículo al taller, abrile una orden con Nueva orden."
+          description="Cuando entra un vehículo al taller, tocá Nueva recepción."
         />
       }
     />
