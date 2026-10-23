@@ -304,7 +304,8 @@ const app = createApp({
       customers: customerRepository,
       shops: shopRepository,
       mailer,
-    })
+    }),
+    maintenanceDueService
   ),
   vehiclePhotoService,
   vehicleCatalogService,

@@ -11,7 +11,7 @@ import type {
   ServiceOrderStatusChange,
   ServiceOrderSummary,
 } from '../../domain/service-order.js';
-import { normalizePlate } from '../../domain/vehicle.js';
+import { normalizePlate, type VehicleVisit } from '../../domain/vehicle.js';
 
 import type { ServiceOrderRepository, StatusChangeRecord } from './service-order.repository.js';
 
@@ -38,11 +38,11 @@ export class ServiceOrderInMemoryRepository implements ServiceOrderRepository {
 
   constructor(private readonly findParties: (shopId: string, input: NewServiceOrder) => Parties) {}
 
-  /** When the vehicle's orders were opened; the vehicle repository filters by it in tests. */
-  openedDatesFor(shopId: string, vehicleId: string): Date[] {
+  /** The vehicle's orders, as the vehicle repository reads them in tests. */
+  visitsFor(shopId: string, vehicleId: string): VehicleVisit[] {
     return this.orders
       .filter((order) => order.shopId === shopId && order.vehicle.id === vehicleId)
-      .map((order) => order.openedAt);
+      .map(({ id, number, status, openedAt }) => ({ id, number, status, openedAt }));
   }
 
   list(

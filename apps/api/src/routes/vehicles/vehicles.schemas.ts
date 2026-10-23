@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 import { MAX_PHOTOS_PER_VEHICLE } from '../../domain/vehicle-photo.js';
-import type { Vehicle, VehicleInput } from '../../domain/vehicle.js';
+import { IN_SHOP_ORDER_STATUSES, type Vehicle, type VehicleInput } from '../../domain/vehicle.js';
 import { ValidationError } from '../../errors.js';
 import { PhotoFileSchema } from '../../lib/photo-schemas.js';
 import { optionalText, PageQuerySchema, pageSchema, toChanges } from '../../lib/shared-schemas.js';
@@ -21,6 +21,12 @@ const currentYear = new Date().getFullYear();
 
 const QueryCountSchema = z.coerce.number().int().min(0).optional();
 
+/** A switch in the query: `true` turns the filter on; anything else leaves it off. */
+const OnlyWhenTrueSchema = z
+  .enum(['true', 'false'])
+  .optional()
+  .transform((value) => (value === 'true' ? (true as const) : undefined));
+
 export const VehicleQuerySchema = PageQuerySchema.extend({
   customerId: z.string().optional(),
   type: VehicleTypeSchema.optional(),
@@ -32,6 +38,13 @@ export const VehicleQuerySchema = PageQuerySchema.extend({
     .date()
     .optional()
     .openapi({ description: 'Only vehicles with an order opened on or after this moment' }),
+  idleSince: z.coerce.date().optional().openapi({
+    description: 'Only vehicles with no order opened since this moment, cancelled ones aside',
+  }),
+  inShop: OnlyWhenTrueSchema.openapi({ description: 'Only vehicles at the shop right now' }),
+  serviceDue: OnlyWhenTrueSchema.openapi({
+    description: 'Only vehicles whose next service is due or overdue (maintenance call list)',
+  }),
 });
 
 export const VehicleSchema = z
@@ -49,6 +62,18 @@ export const VehicleSchema = z
     usageUnit: UsageUnitSchema,
     currentOdometer: z.number().int(),
     notes: z.string().nullable(),
+    activity: z
+      .object({
+        lastVisitAt: z.string().datetime().nullable(),
+        openOrder: z
+          .object({
+            id: z.string(),
+            number: z.number().int(),
+            status: z.enum(IN_SHOP_ORDER_STATUSES),
+          })
+          .nullable(),
+      })
+      .openapi({ description: 'Its last visit and the order it is at the shop for now' }),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime(),
   })
@@ -126,6 +151,10 @@ export const VehiclePageResponseSchema = z
 export function toVehicleDto(vehicle: Vehicle): z.infer<typeof VehicleSchema> {
   return {
     ...vehicle,
+    activity: {
+      lastVisitAt: vehicle.activity.lastVisitAt?.toISOString() ?? null,
+      openOrder: vehicle.activity.openOrder,
+    },
     createdAt: vehicle.createdAt.toISOString(),
     updatedAt: vehicle.updatedAt.toISOString(),
   };

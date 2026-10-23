@@ -31,6 +31,13 @@ export interface CrudPageLayoutProps {
   onClearError?: () => void;
   /** Additional action buttons in the header */
   headerActions?: ReactNode;
+  /**
+   * A side panel next to the list on wide screens: a summary, or the picked row's card. It
+   * decides on its own how it shows on a phone.
+   */
+  aside?: ReactNode;
+  /** The list draws its own rows (cards, a photo grid) instead of sitting in a bordered box. */
+  isBare?: boolean | undefined;
 }
 
 export function CrudPageLayout({
@@ -47,7 +54,16 @@ export function CrudPageLayout({
   error,
   onClearError,
   headerActions,
+  aside,
+  isBare = false,
 }: CrudPageLayoutProps) {
+  const list = (
+    <div className="flex min-w-0 flex-col">
+      <div className={isBare ? undefined : 'rounded-lg border'}>{children}</div>
+      {pagination}
+    </div>
+  );
+
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Error Banner */}
@@ -91,11 +107,14 @@ export function CrudPageLayout({
         </Badge>
       </div>
 
-      {/* Table */}
-      <div className="rounded-lg border">{children}</div>
-
-      {/* Pagination */}
-      {pagination}
+      {aside ? (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+          {list}
+          <aside className="lg:sticky lg:top-20">{aside}</aside>
+        </div>
+      ) : (
+        list
+      )}
     </div>
   );
 }

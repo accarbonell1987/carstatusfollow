@@ -8,6 +8,12 @@ export const MIN_VEHICLE_PHOTOS = 1;
 /** Repairs listed on a vehicle's page; the rest are one link away. */
 export const RECENT_REPAIRS_SHOWN = 3;
 
+/** Orders the side panel lists under "Últimas visitas"; the history has the rest. */
+export const SHEET_RECENT_ORDERS = 3;
+
+/** Reminders the summary panel lists under "Necesitan un llamado". */
+export const CALL_LIST_SHOWN = 4;
+
 /** Mirrors MAX_PHOTOS_PER_VEHICLE in the API. */
 export const MAX_VEHICLE_PHOTOS = 12;
 
