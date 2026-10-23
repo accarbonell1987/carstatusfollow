@@ -64,6 +64,7 @@ export {
 export type { PartFormData, ServiceTypeFormData } from './catalog-forms';
 export { isNoticeStatus, noticeStatuses, noticeStatusLabels } from './customer-notices';
 export {
+  damageSilhouetteOf,
   damageZoneLabels,
   damageZones,
   EMPTY_INTAKE_FORM,
@@ -72,6 +73,7 @@ export {
   getDamageNumber,
   MAX_DAMAGE_NOTE_LENGTH,
   setDamageNote,
+  silhouetteZones,
   toggleDamageZone,
   fuelLevels,
   isIntakeFormEmpty,
@@ -83,6 +85,7 @@ export {
   warningLightSeverity,
   type IntakeFormData,
 } from './intake';
+export type { DamageSilhouette } from './intake';
 export { dueStatusLabels, orderStatusLabels } from './status-labels';
 export {
   appendDictation,

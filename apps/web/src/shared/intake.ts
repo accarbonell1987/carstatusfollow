@@ -3,6 +3,7 @@ import type {
   DamageZone,
   FuelLevel,
   ServiceOrderIntakeInput,
+  VehicleType,
   WarningLight,
 } from '@/types/entities';
 
@@ -31,11 +32,14 @@ export function fuelGaugeAngle(level: FuelLevel | null): number | null {
   return { empty: -80, quarter: -40, half: 0, three_quarters: 40, full: 80 }[level];
 }
 
-/** Front to back, so a mark keeps its number however the marks were added. */
+/** Front to back across every silhouette, so a mark keeps its number however it was added. */
 export const damageZones: readonly DamageZone[] = [
+  'front_wheel',
   'front_bumper',
+  'handlebar',
   'hood',
   'windshield',
+  'fuel_tank',
   'roof',
   'front_left_fender',
   'front_right_fender',
@@ -43,14 +47,26 @@ export const damageZones: readonly DamageZone[] = [
   'front_right_door',
   'rear_left_door',
   'rear_right_door',
+  'seat',
+  'left_side',
+  'right_side',
+  'cargo_left',
+  'cargo_right',
+  'cargo_top',
+  'exhaust',
   'trunk',
+  'rear_doors',
+  'rear_wheel',
   'rear_bumper',
 ];
 
 export const damageZoneLabels: Record<DamageZone, string> = {
+  front_wheel: 'Rueda delantera',
   front_bumper: 'Paragolpes delantero',
+  handlebar: 'Manubrio',
   hood: 'Capot',
   windshield: 'Parabrisas',
+  fuel_tank: 'Tanque',
   roof: 'Techo',
   front_left_fender: 'Guardabarros delantero izquierdo',
   front_right_fender: 'Guardabarros delantero derecho',
@@ -58,8 +74,86 @@ export const damageZoneLabels: Record<DamageZone, string> = {
   front_right_door: 'Puerta delantera derecha',
   rear_left_door: 'Puerta trasera izquierda',
   rear_right_door: 'Puerta trasera derecha',
+  seat: 'Asiento',
+  left_side: 'Lateral izquierdo',
+  right_side: 'Lateral derecho',
+  cargo_left: 'Caja, lado izquierdo',
+  cargo_right: 'Caja, lado derecho',
+  cargo_top: 'Caja, arriba',
+  exhaust: 'Escape',
   trunk: 'Baúl',
+  rear_doors: 'Puertas traseras',
+  rear_wheel: 'Rueda trasera',
   rear_bumper: 'Paragolpes trasero',
+};
+
+/** The top views the damage map draws; each vehicle type uses the closest one. */
+export type DamageSilhouette = 'car' | 'van' | 'truck' | 'motorcycle';
+
+export const damageSilhouetteOf: Record<VehicleType, DamageSilhouette> = {
+  car: 'car',
+  motorcycle: 'motorcycle',
+  truck: 'truck',
+  van: 'van',
+  bus: 'truck',
+  machinery: 'truck',
+  other: 'car',
+};
+
+/** The zones each silhouette offers; a mark on another one (the type changed) still shows. */
+export const silhouetteZones: Record<DamageSilhouette, readonly DamageZone[]> = {
+  car: [
+    'front_bumper',
+    'hood',
+    'windshield',
+    'roof',
+    'front_left_fender',
+    'front_right_fender',
+    'front_left_door',
+    'front_right_door',
+    'rear_left_door',
+    'rear_right_door',
+    'trunk',
+    'rear_bumper',
+  ],
+  van: [
+    'front_bumper',
+    'hood',
+    'windshield',
+    'roof',
+    'front_left_fender',
+    'front_right_fender',
+    'front_left_door',
+    'front_right_door',
+    'rear_left_door',
+    'rear_right_door',
+    'rear_doors',
+    'rear_bumper',
+  ],
+  truck: [
+    'front_bumper',
+    'windshield',
+    'roof',
+    'front_left_fender',
+    'front_right_fender',
+    'front_left_door',
+    'front_right_door',
+    'cargo_left',
+    'cargo_right',
+    'cargo_top',
+    'rear_doors',
+    'rear_bumper',
+  ],
+  motorcycle: [
+    'front_wheel',
+    'handlebar',
+    'fuel_tank',
+    'seat',
+    'left_side',
+    'right_side',
+    'exhaust',
+    'rear_wheel',
+  ],
 };
 
 export const MAX_DAMAGE_NOTE_LENGTH = 200;
