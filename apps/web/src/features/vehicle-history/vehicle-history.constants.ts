@@ -1,4 +1,9 @@
-import type { LastVisitWindow, TimelineKind, TimelinePeriod } from './vehicle-history.types';
+import type {
+  HistorySort,
+  LastVisitWindow,
+  TimelineKind,
+  TimelinePeriod,
+} from './vehicle-history.types';
 
 export const PAGE_SIZE = 20;
 
@@ -19,7 +24,16 @@ export const timelineKindLabels: Record<TimelineKind, string> = {
 };
 
 export const timelinePeriodLabels: Record<TimelinePeriod, string> = {
-  all: 'Siempre',
+  all: 'Todo el tiempo',
   '365': 'Último año',
   '730': 'Últimos 2 años',
 };
+
+export const historySortLabels: Record<HistorySort, string> = {
+  date: 'Fecha',
+  km: 'Kilometraje',
+  kind: 'Tipo',
+};
+
+/** The km ruler and the "por kilometraje" groups step by this much. */
+export const KM_STEP = 10_000;

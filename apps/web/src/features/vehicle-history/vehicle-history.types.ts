@@ -1,12 +1,5 @@
 import { parseOdometer } from '@/shared';
-import type {
-  RepairJob,
-  ServiceOrderIntake,
-  TimelineOrder,
-  VehicleFilters,
-  VehicleTimeline,
-  VehicleType,
-} from '@/types/entities';
+import type { ServiceOrderIntake, VehicleFilters, VehicleType } from '@/types/entities';
 
 export type {
   RepairJob,
@@ -58,9 +51,7 @@ export function toVehicleFilters(form: HistoryFiltersForm, now: Date): VehicleFi
         : new Date(now.getTime() - Number(form.lastVisit) * DAY_MS).toISOString(),
   };
   // Left out, not sent as "undefined" in the query string.
-  return Object.fromEntries(
-    Object.entries(filters).filter(([, value]) => value !== undefined)
-  );
+  return Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined));
 }
 
 /** For the "Filtros (2)" button: how many filters narrow the list. */
@@ -73,34 +64,8 @@ export type TimelineKind = 'all' | 'orders' | 'repairs';
 /** How far back the timeline goes, in days. */
 export type TimelinePeriod = 'all' | '365' | '730';
 
-export type TimelineEvent =
-  | { kind: 'order'; at: string; order: TimelineOrder }
-  | { kind: 'repair'; at: string; repair: RepairJob };
-
-/** Orders and repairs in one list, newest first, narrowed by kind and period. */
-export function toTimelineEvents(
-  timeline: VehicleTimeline,
-  kind: TimelineKind,
-  period: TimelinePeriod,
-  now: Date
-): TimelineEvent[] {
-  const since = period === 'all' ? null : now.getTime() - Number(period) * DAY_MS;
-  const orders: TimelineEvent[] =
-    kind === 'repairs'
-      ? []
-      : timeline.orders.map((order) => ({ kind: 'order', at: order.openedAt, order }));
-  const repairs: TimelineEvent[] =
-    kind === 'orders'
-      ? []
-      : (timeline.repairs ?? []).map((repair) => ({
-          kind: 'repair',
-          at: repair.startedAt,
-          repair,
-        }));
-  return [...orders, ...repairs]
-    .filter((event) => since === null || new Date(event.at).getTime() >= since)
-    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
-}
+/** How the visit tree groups and orders its visits. */
+export type HistorySort = 'date' | 'km' | 'kind';
 
 /** Whether the reception record has anything worth showing. */
 export function hasIntakeDetails(intake: ServiceOrderIntake | null): intake is ServiceOrderIntake {
