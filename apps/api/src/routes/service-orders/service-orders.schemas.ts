@@ -1,6 +1,10 @@
 import { z } from '@hono/zod-openapi';
 
-import type { ServiceOrder, ServiceOrderSummary } from '../../domain/service-order.js';
+import type {
+  ServiceOrder,
+  ServiceOrderStatusChange,
+  ServiceOrderSummary,
+} from '../../domain/service-order.js';
 import {
   IdParamSchema,
   optionalText,
@@ -139,6 +143,21 @@ export const UpdateItemSchema = z
   .partial()
   .openapi('UpdateServiceOrderItem');
 
+const StatusChangeSchema = z
+  .object({
+    from: ServiceOrderStatusSchema.nullable().openapi({
+      description: 'Null on the first entry: the order was just opened',
+    }),
+    to: ServiceOrderStatusSchema,
+    changedBy: z.object({ id: z.string(), name: z.string() }).nullable(),
+    at: z.string().datetime(),
+  })
+  .openapi('ServiceOrderStatusChange');
+
+export const StatusHistoryResponseSchema = z
+  .object({ success: z.literal(true), data: z.array(StatusChangeSchema) })
+  .openapi('ServiceOrderStatusHistoryResponse');
+
 export const ServiceOrderResponseSchema = z
   .object({ success: z.literal(true), data: ServiceOrderSchema })
   .openapi('ServiceOrderResponse');
@@ -160,6 +179,17 @@ export function toServiceOrderSummaryDto(
     total: order.total,
     openedAt: order.openedAt.toISOString(),
     updatedAt: order.updatedAt.toISOString(),
+  };
+}
+
+export function toStatusChangeDto(
+  change: ServiceOrderStatusChange
+): z.infer<typeof StatusChangeSchema> {
+  return {
+    from: change.from,
+    to: change.to,
+    changedBy: change.changedBy,
+    at: change.at.toISOString(),
   };
 }
 

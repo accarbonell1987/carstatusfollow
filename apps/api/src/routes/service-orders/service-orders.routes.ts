@@ -19,8 +19,10 @@ import {
   ServiceOrderPageResponseSchema,
   ServiceOrderQuerySchema,
   ServiceOrderResponseSchema,
+  StatusHistoryResponseSchema,
   toServiceOrderDto,
   toServiceOrderSummaryDto,
+  toStatusChangeDto,
   UpdateItemSchema,
   UpdateServiceOrderSchema,
 } from './service-orders.schemas.js';
@@ -114,6 +116,22 @@ const changeStatus = createRoute({
     200: orderResponse('Status changed'),
     404: errorResponse('Not found'),
     409: errorResponse('Status change not allowed'),
+  },
+});
+
+const statusHistory = createRoute({
+  method: 'get',
+  path: '/{id}/status-history',
+  tags,
+  security,
+  summary: "The order's status changes, oldest first: from, to, who and when",
+  request: { params: IdParamSchema },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: StatusHistoryResponseSchema } },
+      description: 'The status changes',
+    },
+    404: errorResponse('Not found'),
   },
 });
 
@@ -228,12 +246,19 @@ export function createServiceOrderRoutes(
   });
 
   routes.openapi(changeStatus, async (c) => {
+    const { shopId, userId } = c.get('auth');
     const order = await orderService.changeStatus(
-      c.get('auth').shopId,
+      shopId,
       c.req.valid('param').id,
-      c.req.valid('json').status
+      c.req.valid('json').status,
+      userId
     );
     return c.json({ success: true as const, data: toServiceOrderDto(order) }, 200);
+  });
+
+  routes.openapi(statusHistory, async (c) => {
+    const changes = await orderService.statusHistory(c.get('auth').shopId, c.req.valid('param').id);
+    return c.json({ success: true as const, data: changes.map(toStatusChangeDto) }, 200);
   });
 
   routes.openapi(deleteOrder, async (c) => {
