@@ -63,8 +63,15 @@ export {
 export type { PartFormData, ServiceTypeFormData } from './catalog-forms';
 export { isNoticeStatus, noticeStatuses, noticeStatusLabels } from './customer-notices';
 export {
+  damageZoneLabels,
+  damageZones,
   EMPTY_INTAKE_FORM,
+  fuelGaugeAngle,
   fuelLevelLabels,
+  getDamageNumber,
+  MAX_DAMAGE_NOTE_LENGTH,
+  setDamageNote,
+  toggleDamageZone,
   fuelLevels,
   isIntakeFormEmpty,
   isSameIntake,

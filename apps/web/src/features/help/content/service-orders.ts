@@ -82,16 +82,16 @@ export const serviceOrdersTopic: HelpTopic = {
         {
           kind: 'list',
           items: [
-            '**Combustible**: tocá el nivel que marca el tablero, de **Reserva** a **Lleno**. Tocalo de nuevo para sacarlo.',
-            '**Testigos encendidos**: marcá las luces que están prendidas (Motor, Aceite, Batería, Frenos, ABS, Airbag, Temperatura, Presión de cubiertas).',
-            '**Daños que ya tenía**: golpes, raspones o roturas con los que llegó. Conviene sacarle una foto también.',
+            '**Combustible**: un reloj con aguja. Elegí debajo el nivel que marca el tablero, de **Reserva** a **Lleno**, y la aguja se mueve.',
+            '**Testigos encendidos**: tocá cada luz que está prendida (Motor, Aceite, Batería, Frenos, ABS, Airbag, Temperatura, Presión de cubiertas); la que está prendida se resalta.',
+            '**Daños que ya tenía**: un auto visto desde arriba. Tocá la parte donde hay un golpe, raspón o rotura (paragolpes, capot, puertas, techo…): queda marcada con un número, y abajo escribís qué se ve (hasta 200 letras). Tocá de nuevo la marca para sacarla. Conviene sacarle una foto también. En las órdenes viejas, el texto de antes aparece como **Notas anteriores**.',
             '**Lo que deja el cliente**: objetos que quedan adentro del vehículo.',
             '**Otras observaciones**: cualquier otra cosa que quieras dejar anotada.',
           ],
         },
         {
           kind: 'paragraph',
-          text: 'Tocá **Guardar recepción**. Abajo del título queda quién la cargó y cuándo. Todos los campos son opcionales y se pueden corregir cuando quieras.',
+          text: 'No hay botón de guardar: la recepción se guarda sola cuando dejás de tocar o escribir, y arriba a la derecha dice **Guardando…** o **Guardado** (si falla, **Reintentar**). Abajo del título queda quién la cargó y cuándo. Todos los campos son opcionales y se pueden corregir cuando quieras. Cuando la orden ya pasó de **Recibida**, la tarjeta se muestra como un resumen para leer; tocá **Editar recepción** para cambiarla. A la derecha de la orden, el cuadro **Recepción** resume combustible, testigos y daños, y **Ver / editar** te lleva a la tarjeta.',
         },
       ],
     },

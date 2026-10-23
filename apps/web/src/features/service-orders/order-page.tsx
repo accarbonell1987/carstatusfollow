@@ -95,6 +95,12 @@ export function ServiceOrderPage() {
   const intake = useOrderIntake(id);
   const history = useOrderStatusHistory(id, order?.updatedAt);
   const customer = useOrderCustomer(order?.customer.id);
+  const intakeAutosave = useAutosave({
+    changeKey: JSON.stringify(intake.form),
+    isDirty: intake.isDirty,
+    isEnabled: canWriteRecords,
+    save: intake.autosave,
+  });
   const notesAutosave = useAutosave({
     changeKey: JSON.stringify(details.form),
     isDirty: details.isDetailsDirty && details.isOdometerValid,
@@ -210,15 +216,14 @@ export function ServiceOrderPage() {
           {intake.form ? (
             <div id={RECEPTION_ANCHOR} className="scroll-mt-4">
               <OrderIntakeCard
+                orderStatus={order.status}
                 intake={intake.intake}
                 voiceNote={intake.voiceNote}
                 form={intake.form}
-                isDirty={intake.isDirty}
-                isSaving={intake.isSaving}
+                status={intakeAutosave.status}
                 onChange={canWriteRecords ? intake.setForm : undefined}
-                onSave={() => {
-                  void intake.save();
-                }}
+                onFlush={intakeAutosave.flush}
+                onRetry={intakeAutosave.retry}
               />
             </div>
           ) : null}

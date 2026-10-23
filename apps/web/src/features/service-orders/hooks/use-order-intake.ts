@@ -14,14 +14,13 @@ import {
 import type { ServiceOrderIntake, VoiceNote } from '@/types/entities';
 
 /**
- * The reception record of an order, loaded into a form and saved back whole, with the voice
- * note it was dictated in while the shop keeps it.
+ * The reception record of an order, loaded into a form and saved back whole by the autosave,
+ * with the voice note it was dictated in while the shop keeps it.
  */
 export function useOrderIntake(orderId: string) {
   const { serviceOrders } = useDomainServices();
   const [intake, setIntake] = useState<ServiceOrderIntake | null>(null);
   const [form, setForm] = useState<IntakeFormData | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
   const [voiceNote, setVoiceNote] = useState<VoiceNote | null>(null);
 
   const load = useCallback(async () => {
@@ -42,20 +41,21 @@ export function useOrderIntake(orderId: string) {
     void load();
   }, [load]);
 
-  const save = async () => {
-    if (!form) {
-      return;
+  const isDirty = form !== null && !isSameIntake(form, toIntakeFormData(intake));
+
+  /**
+   * Saves the form as it is. The form is not reset from the answer: the person may have typed
+   * more while it was on its way, and what they see is what they wrote.
+   */
+  const autosave = async () => {
+    if (!form || !isDirty) {
+      return true;
     }
-    setIsSaving(true);
     try {
-      const saved = await serviceOrders.saveIntake(orderId, toIntakeInput(form));
-      setIntake(saved);
-      setForm(toIntakeFormData(saved));
-      toast.success('Recepción guardada.');
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    } finally {
-      setIsSaving(false);
+      setIntake(await serviceOrders.saveIntake(orderId, toIntakeInput(form)));
+      return true;
+    } catch {
+      return false;
     }
   };
 
@@ -63,9 +63,8 @@ export function useOrderIntake(orderId: string) {
     intake,
     voiceNote,
     form,
-    isDirty: form !== null && !isSameIntake(form, toIntakeFormData(intake)),
-    isSaving,
+    isDirty,
     setForm,
-    save,
+    autosave,
   };
 }

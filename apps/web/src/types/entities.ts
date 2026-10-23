@@ -303,10 +303,33 @@ export type WarningLight =
   | 'temperature'
   | 'tire_pressure';
 
+/** The zones of the car top view where a damage the vehicle already had can be marked. */
+export type DamageZone =
+  | 'front_bumper'
+  | 'hood'
+  | 'windshield'
+  | 'roof'
+  | 'front_left_fender'
+  | 'front_right_fender'
+  | 'front_left_door'
+  | 'front_right_door'
+  | 'rear_left_door'
+  | 'rear_right_door'
+  | 'trunk'
+  | 'rear_bumper';
+
+/** A damage marked on one zone, with what the advisor saw there (up to 200 characters). */
+export interface DamageMark {
+  zone: DamageZone;
+  note: string;
+}
+
 /** What a person writes at the counter; each save replaces the record. */
 export interface ServiceOrderIntakeInput {
   fuelLevel: FuelLevel | null;
   priorDamage: string | null;
+  /** Left out, the record keeps none: the older free-text `priorDamage` still works. */
+  damageZones?: DamageMark[] | undefined;
   belongings: string | null;
   warningLights: WarningLight[];
   observations: string | null;
@@ -314,6 +337,8 @@ export interface ServiceOrderIntakeInput {
 
 /** Mirrors `/service-orders/:id/intake`. */
 export interface ServiceOrderIntake extends ServiceOrderIntakeInput {
+  /** Every record carries them, empty on orders from before the zones existed. */
+  damageZones: DamageMark[];
   /** What the person dictated, when the reception agent filled it in. */
   transcript: string | null;
   source: 'manual' | 'ai';
