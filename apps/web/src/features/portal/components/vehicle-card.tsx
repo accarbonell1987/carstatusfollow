@@ -1,92 +1,121 @@
-import { Card, CardContent } from '@core/ui';
 import { ChevronRightIcon, HammerIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { orderStatusScenes } from '../portal.constants';
 import { formatDate, formatOdometer, type PortalVehicle } from '../portal.types';
 
-
 import { OrderProgress } from './order-progress';
 
-import { repairStatusLabels, routes } from '@/shared';
-import { RepairProgress, Scene } from '@/shared/components';
+import {
+  orderStatusLabels,
+  orderStatusTones,
+  repairStatusLabels,
+  repairStatusTones,
+  routes,
+} from '@/shared';
+import { PlateTag, StatusBadge, VehicleThumbnail } from '@/shared/components';
 
-/** One of the customer's vehicles, with its repair or visit in progress if there is one. */
+const describeName = (vehicle: PortalVehicle) =>
+  `${vehicle.make} ${vehicle.model}${vehicle.year === null ? '' : ` ${String(vehicle.year)}`}`;
+
+/**
+ * One of the customer's vehicles. While it is at the shop it is a big card with its photo and
+ * how the visit goes; otherwise a short row to open it.
+ */
 export function VehicleCard({ vehicle }: { vehicle: PortalVehicle }) {
   const { currentOrder, currentRepair } = vehicle;
+  if (!currentOrder && !currentRepair) {
+    return <VehicleRow vehicle={vehicle} />;
+  }
   const scene = currentOrder ? orderStatusScenes[currentOrder.status] : undefined;
+  const repairStep = currentRepair
+    ? Math.min(currentRepair.progress.done + 1, currentRepair.progress.total)
+    : 0;
 
   return (
-    <Link href={routes.portalVehicle(vehicle.id)} className="block">
-      <Card className="hover:border-primary/50 transition-colors">
-        <CardContent className="flex flex-col gap-4 p-4">
-          <div className="flex items-start gap-3">
-            {vehicle.coverPhotoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- signed links from object storage
-              <img
-                src={vehicle.coverPhotoUrl}
-                alt=""
-                className="bg-muted aspect-[4/3] w-28 shrink-0 rounded-md object-cover sm:w-36"
-              />
-            ) : null}
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate font-semibold">
-                {vehicle.make} {vehicle.model}
-                {vehicle.year === null ? '' : ` ${String(vehicle.year)}`}
-              </span>
-              <span className="text-muted-foreground text-sm">
-                {[
-                  vehicle.plate,
-                  vehicle.currentOdometer > 0
-                    ? formatOdometer(vehicle.currentOdometer, vehicle.usageUnit)
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </span>
-            </div>
-            <ChevronRightIcon className="text-muted-foreground h-5 w-5 shrink-0" />
-          </div>
-          {currentRepair ? (
-            <div className="flex flex-col gap-2 rounded-md border p-3">
-              <span className="flex items-center gap-2 text-sm font-medium">
-                <HammerIcon className="text-primary h-4 w-4 shrink-0" />
-                <span className="truncate">{currentRepair.title}</span>
-              </span>
-              <RepairProgress progress={currentRepair.progress} />
-              <span className="text-muted-foreground text-xs">
-                {currentRepair.status === 'on_hold'
-                  ? repairStatusLabels.on_hold
-                  : currentRepair.currentStageTitle
-                    ? `Ahora: ${currentRepair.currentStageTitle}`
-                    : repairStatusLabels[currentRepair.status]}
-              </span>
-            </div>
-          ) : null}
+    <Link
+      href={routes.portalVehicle(vehicle.id)}
+      className="bg-card hover:border-primary/50 focus-visible:ring-ring block overflow-hidden rounded-xl border transition-colors outline-none focus-visible:ring-2"
+    >
+      <div className="bg-muted relative aspect-[16/7]">
+        {vehicle.coverPhotoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- signed links from object storage
+          <img src={vehicle.coverPhotoUrl} alt="" className="size-full object-cover" />
+        ) : null}
+        <span className="bg-background/90 absolute top-3 left-3 rounded-full">
           {currentOrder ? (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-3">
-                {scene ? (
-                  <Scene
-                    illustration={scene.illustration}
-                    isLooping={scene.isLooping}
-                    className="h-12 w-16"
-                  />
-                ) : null}
-                <div className="flex min-w-0 flex-col">
-                  {scene ? <span className="text-sm font-medium">{scene.title}</span> : null}
-                  <span className="text-muted-foreground text-xs">
-                    En el taller desde el {formatDate(currentOrder.openedAt)}
-                  </span>
-                </div>
-              </div>
-              <OrderProgress status={currentOrder.status} />
-            </div>
-          ) : currentRepair ? null : (
-            <span className="text-muted-foreground text-sm">Sin visitas en curso.</span>
-          )}
-        </CardContent>
-      </Card>
+            <StatusBadge tone={orderStatusTones[currentOrder.status]}>
+              {orderStatusLabels[currentOrder.status]}
+            </StatusBadge>
+          ) : currentRepair ? (
+            <StatusBadge tone={repairStatusTones[currentRepair.status]}>
+              {repairStatusLabels[currentRepair.status]}
+            </StatusBadge>
+          ) : null}
+        </span>
+      </div>
+      <div className="flex flex-col gap-3 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-lg font-semibold">{describeName(vehicle)}</span>
+          {vehicle.plate ? <PlateTag plate={vehicle.plate} size="md" /> : null}
+        </div>
+        {currentOrder ? (
+          <>
+            <p className="text-muted-foreground text-sm">
+              {scene ? `${scene.title} · ` : ''}desde el {formatDate(currentOrder.openedAt)}
+            </p>
+            <OrderProgress status={currentOrder.status} />
+          </>
+        ) : null}
+        {currentRepair ? (
+          <p className="flex items-center gap-2 border-t pt-3 text-sm">
+            <HammerIcon className="text-muted-foreground size-4 shrink-0" aria-hidden />
+            <span className="text-muted-foreground min-w-0 flex-1 truncate">
+              {currentRepair.title}
+              {currentRepair.status === 'on_hold'
+                ? ' · pausada'
+                : ` · etapa ${String(repairStep)} de ${String(currentRepair.progress.total)}`}
+              {currentRepair.currentStageTitle && currentRepair.status !== 'on_hold'
+                ? ` (${currentRepair.currentStageTitle})`
+                : ''}
+            </span>
+            <span className="text-primary flex shrink-0 items-center font-medium">
+              Ver
+              <ChevronRightIcon className="size-4" />
+            </span>
+          </p>
+        ) : (
+          <p className="text-primary flex items-center justify-end border-t pt-3 text-sm font-medium">
+            Ver cómo va
+            <ChevronRightIcon className="size-4" />
+          </p>
+        )}
+      </div>
+    </Link>
+  );
+}
+
+/** A vehicle with nothing going on: its photo, name and how far it has gone. */
+function VehicleRow({ vehicle }: { vehicle: PortalVehicle }) {
+  return (
+    <Link
+      href={routes.portalVehicle(vehicle.id)}
+      className="bg-card hover:border-primary/50 focus-visible:ring-ring flex items-center gap-3 rounded-xl border p-3 transition-colors outline-none focus-visible:ring-2"
+    >
+      <VehicleThumbnail url={vehicle.coverPhotoUrl ?? undefined} size="lg" />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="truncate font-semibold">{describeName(vehicle)}</span>
+          {vehicle.plate ? <PlateTag plate={vehicle.plate} /> : null}
+        </span>
+        <span className="text-muted-foreground text-sm">
+          {vehicle.currentOdometer > 0
+            ? `${formatOdometer(vehicle.currentOdometer, vehicle.usageUnit)} · `
+            : ''}
+          Sin visitas en curso
+        </span>
+      </span>
+      <ChevronRightIcon className="text-muted-foreground size-5 shrink-0" />
     </Link>
   );
 }

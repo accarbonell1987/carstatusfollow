@@ -6,8 +6,12 @@ import { useState } from 'react';
 import { AppointmentsCard, PortalMessage, ShopContactCard, VehicleCard } from './components';
 import { usePortalAppointments } from './hooks';
 import { APPOINTMENTS_SHOWN } from './portal.constants';
+import type { PortalVehicle } from './portal.types';
 
 import { usePortalSession } from '@/hooks/use-portal-session';
+
+const isAtShop = (vehicle: PortalVehicle) =>
+  vehicle.currentOrder !== null || vehicle.currentRepair !== null;
 
 /** The customer's vehicles at the shop, each with its visit in progress. */
 export function PortalHomePage() {
@@ -37,9 +41,15 @@ export function PortalHomePage() {
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-2xl font-semibold">Hola, {firstName}</h1>
         <p className="text-muted-foreground text-sm">
-          Tus vehículos en {overview.shop.name}: cómo van y qué se les hizo.
+          Tus vehículos en {overview.shop.name}. Tocá uno para ver cómo va y qué se le hizo.
         </p>
       </div>
+      {/* The ones at the shop first: they are what the customer came to see. */}
+      {[...overview.vehicles]
+        .sort((first, second) => Number(isAtShop(second)) - Number(isAtShop(first)))
+        .map((vehicle) => (
+          <VehicleCard key={vehicle.id} vehicle={vehicle} />
+        ))}
       {shown.length > 0 ? (
         <AppointmentsCard
           title="Tus turnos"
@@ -52,9 +62,6 @@ export function PortalHomePage() {
           }}
         />
       ) : null}
-      {overview.vehicles.map((vehicle) => (
-        <VehicleCard key={vehicle.id} vehicle={vehicle} />
-      ))}
       <p className="text-muted-foreground text-sm">Para pedir un turno, entrá a tu vehículo.</p>
       <ShopContactCard shop={overview.shop} />
     </div>
