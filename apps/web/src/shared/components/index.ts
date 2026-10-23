@@ -2,6 +2,10 @@ export { MoneyInput, NumberInput } from './number-input';
 export type { MoneyInputProps, NumberInputProps } from './number-input';
 export { SearchInput } from './search-input';
 export type { SearchInputProps } from './search-input';
+export { SegmentedControl } from './segmented-control';
+export type { SegmentedControlProps, SegmentedOption } from './segmented-control';
+export { FilterChip } from './filter-chip';
+export type { FilterChipProps } from './filter-chip';
 
 export { Pagination } from './pagination';
 export type { PaginationProps } from './pagination';
@@ -57,6 +61,8 @@ export { EmptyState, ListEmptyState } from './empty-state';
 export type { EmptyStateProps, ListEmptyStateProps } from './empty-state';
 
 export { VehicleThumbnail } from './vehicle-thumbnail';
+export { PlateTag } from './plate-tag';
+export type { PlateTagProps } from './plate-tag';
 
 export { Scene } from './scene';
 

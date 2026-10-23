@@ -186,7 +186,7 @@ export function VehiclesPage() {
       <CrudPageLayout
         icon={<CarIcon className="h-8 w-8" />}
         title="Vehículos"
-        description="Autos, motos, camiones y maquinaria de los clientes del taller."
+        description="Autos, motos, camiones y maquinaria de los clientes. Tocá uno para ver su ficha."
         total={state.total}
         countLabel={state.total === 1 ? 'vehículo' : 'vehículos'}
         createLabel="Nuevo vehículo"
@@ -195,8 +195,9 @@ export function VehiclesPage() {
         onClearError={actions.clearError}
         isBare
         searchInput={
-          <div className="flex w-full flex-col gap-3">
+          <>
             <SearchInput
+              className="basis-full sm:basis-auto"
               value={state.search}
               onChange={actions.setSearch}
               placeholder="Patente, VIN, marca, modelo o dueño"
@@ -209,7 +210,7 @@ export function VehiclesPage() {
               onViewChange={setView}
               canFilterServiceDue={hasMaintenance}
             />
-          </div>
+          </>
         }
         aside={
           isWide
@@ -220,6 +221,8 @@ export function VehiclesPage() {
           <Pagination
             page={state.page}
             totalPages={state.totalPages}
+            shown={state.items.length}
+            total={state.total}
             onPrevious={actions.previousPage}
             onNext={actions.nextPage}
           />

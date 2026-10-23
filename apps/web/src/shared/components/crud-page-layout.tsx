@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button } from '@core/ui';
+import { Button } from '@core/ui';
 import { PlusIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -11,9 +11,9 @@ export interface CrudPageLayoutProps {
   title: string;
   /** Page description */
   description: string;
-  /** Total count of items for the badge */
+  /** Total count of items, shown next to the title */
   total: number;
-  /** Label for the count badge (e.g., "users", "parties") */
+  /** What the items are, read with the count by screen readers (e.g., "vehículos") */
   countLabel: string;
   /** Label for the create button */
   createLabel: string;
@@ -79,11 +79,19 @@ export function CrudPageLayout({
       )}
 
       {/* Header */}
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="text-primary h-8 w-8">{icon}</div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+            <h1 className="flex items-baseline gap-2 text-2xl font-bold tracking-tight sm:text-3xl">
+              {title}
+              <span
+                className="text-muted-foreground text-sm font-medium tracking-normal"
+                aria-label={`${String(total)} ${countLabel}`}
+              >
+                {total}
+              </span>
+            </h1>
             <p className="text-muted-foreground text-sm">{description}</p>
           </div>
         </div>
@@ -99,13 +107,8 @@ export function CrudPageLayout({
         </div>
       </div>
 
-      {/* Search */}
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        {searchInput}
-        <Badge variant="secondary">
-          {total} {countLabel}
-        </Badge>
-      </div>
+      {/* Search and filters, in one row while they fit */}
+      <div className="mb-4 flex flex-wrap items-center gap-2">{searchInput}</div>
 
       {aside ? (
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">

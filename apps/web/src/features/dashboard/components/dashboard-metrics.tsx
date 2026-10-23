@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, cn } from '@core/ui';
+import { ArrowUpRightIcon } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
@@ -84,8 +85,12 @@ export function DashboardMetrics({ counts, contexts, hasAppointments }: Dashboar
               sceneTones[metric.scene]
             )}
           >
-            <CardHeader className="pb-2">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pb-2">
               <CardDescription>{metric.label}</CardDescription>
+              <ArrowUpRightIcon
+                className="text-muted-foreground group-hover:text-primary size-4 shrink-0 transition-colors"
+                aria-hidden="true"
+              />
             </CardHeader>
             <CardContent className="flex items-end justify-between gap-3">
               <div className="flex flex-col gap-1">

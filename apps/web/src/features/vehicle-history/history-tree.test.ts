@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   buildKmRuler,
+  describeVisitDetail,
   describeVisitTitle,
   groupVisits,
   summarizeVisits,
@@ -180,5 +181,25 @@ describe('describeVisitTitle', () => {
     );
 
     expect(visit ? describeVisitTitle(visit) : '').toBe('Orden #42 · Frenos');
+  });
+});
+
+describe('describeVisitDetail', () => {
+  const visitOf = (overrides: Partial<TimelineOrder>): HistoryVisit =>
+    ({
+      kind: 'order',
+      order: order('o1', '2026-10-01T12:00:00Z', 1000, overrides),
+    }) as HistoryVisit;
+
+  it('prefers the diagnosis', () => {
+    expect(describeVisitDetail(visitOf({ diagnosis: 'Pastillas gastadas\nOtra línea' }))).toBe(
+      'Pastillas gastadas'
+    );
+  });
+
+  it('names the items when nothing was written', () => {
+    const items = [{ description: 'Filtro' }, { description: 'Aceite' }] as TimelineOrder['items'];
+    expect(describeVisitDetail(visitOf({ items }))).toBe('Filtro, Aceite');
+    expect(describeVisitDetail(visitOf({}))).toBeNull();
   });
 });

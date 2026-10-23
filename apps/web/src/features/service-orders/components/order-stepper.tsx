@@ -32,66 +32,54 @@ function CancelledNotice({ cancelledAt }: { cancelledAt: string | null }) {
   );
 }
 
-const circleClasses: Record<OrderStage['state'], string> = {
-  done: 'bg-muted text-muted-foreground',
-  current: 'border-primary text-primary bg-background ring-primary/15 border-2 ring-4',
-  skipped: 'text-muted-foreground/60 border-muted-foreground/40 border border-dashed',
-  upcoming: 'text-muted-foreground/60 border-border border',
+const barClasses: Record<OrderStage['state'], string> = {
+  done: 'bg-success',
+  current: 'bg-primary',
+  skipped: 'bg-muted-foreground/15',
+  upcoming: 'bg-muted',
 };
 
-/** The five stages of a visit, wide: each one with the day it was reached. */
+/**
+ * The stages of a visit, wide: a segment each, coloured as far as the order got, with its
+ * name and the day it was reached underneath.
+ */
 export function OrderStepper({ stages }: OrderStepperProps) {
   if (stages.isCancelled) {
     return <CancelledNotice cancelledAt={stages.cancelledAt} />;
   }
 
   return (
-    <ol className="grid grid-cols-5">
-      {stages.stages.map((stage, index) => {
+    <ol
+      className="grid gap-1.5"
+      style={{ gridTemplateColumns: `repeat(${String(stages.stages.length)}, minmax(0, 1fr))` }}
+    >
+      {stages.stages.map((stage) => {
         const meta = describeMeta(stage);
-        const isLast = index === stages.stages.length - 1;
-        const isLineDashed = stage.state === 'skipped';
         return (
           <li
             key={stage.status}
-            className="flex min-w-0 flex-col gap-2"
+            className="flex min-w-0 flex-col gap-1.5"
             aria-current={stage.state === 'current' ? 'step' : undefined}
           >
-            <div className="flex items-center">
+            <span className={cn('h-1.5 rounded-full', barClasses[stage.state])} aria-hidden />
+            <span className="flex min-w-0 flex-col">
               <span
                 className={cn(
-                  'flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-medium',
-                  circleClasses[stage.state]
-                )}
-              >
-                {stage.state === 'done' ? <CheckIcon className="size-4" /> : null}
-                {stage.state === 'skipped' ? <MinusIcon className="size-4" /> : null}
-                {stage.state === 'current' || stage.state === 'upcoming' ? index + 1 : null}
-              </span>
-              {isLast ? null : (
-                <span
-                  className={cn(
-                    'mx-2 flex-1 border-t',
-                    isLineDashed ? 'border-muted-foreground/40 border-dashed' : 'border-border'
-                  )}
-                  aria-hidden
-                />
-              )}
-            </div>
-            <div className="flex min-w-0 flex-col pr-2">
-              <span
-                className={cn(
-                  'truncate text-sm',
-                  stage.state === 'current' && 'text-primary font-medium',
-                  stage.state === 'done' && 'text-foreground',
+                  'flex items-center gap-1 truncate text-xs',
+                  stage.state === 'current' && 'text-primary font-semibold',
+                  stage.state === 'done' && 'text-foreground font-medium',
                   (stage.state === 'skipped' || stage.state === 'upcoming') &&
                     'text-muted-foreground'
                 )}
               >
-                {stage.label}
+                {stage.state === 'done' ? <CheckIcon className="size-3 shrink-0" /> : null}
+                {stage.state === 'skipped' ? <MinusIcon className="size-3 shrink-0" /> : null}
+                <span className="truncate">{stage.label}</span>
               </span>
-              {meta ? <span className="text-muted-foreground truncate text-xs">{meta}</span> : null}
-            </div>
+              {meta ? (
+                <span className="text-muted-foreground truncate text-[11px]">{meta}</span>
+              ) : null}
+            </span>
           </li>
         );
       })}
@@ -111,13 +99,7 @@ export function OrderProgressBar({ stages }: OrderStepperProps) {
         {stages.stages.map((stage) => (
           <span
             key={stage.status}
-            className={cn(
-              'h-1.5 flex-1 rounded-full',
-              stage.state === 'current' && 'bg-primary',
-              stage.state === 'done' && 'bg-muted-foreground/40',
-              stage.state === 'skipped' && 'bg-muted-foreground/15',
-              stage.state === 'upcoming' && 'bg-muted'
-            )}
+            className={cn('h-1.5 flex-1 rounded-full', barClasses[stage.state])}
           />
         ))}
       </div>

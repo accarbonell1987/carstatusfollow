@@ -1,12 +1,17 @@
 'use client';
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
-import { ClipboardListIcon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@core/ui';
+import { ClipboardCheckIcon, ClipboardListIcon } from 'lucide-react';
+import Link from 'next/link';
 import { Suspense } from 'react';
 
-import { OrderHistoryBanner, OrdersViewSwitch, ServiceOrdersTable } from './components';
-import { useServiceOrders } from './hooks';
+import {
+  OrderHistoryBanner,
+  OrdersViewSwitch,
+  QuickOrderDialog,
+  ServiceOrdersTable,
+} from './components';
+import { useQuickOrder, useServiceOrders } from './hooks';
 import { ALL_STATUSES, statusLabels, statusOrder } from './service-orders.constants';
 import type { ServiceOrderStatus } from './service-orders.types';
 
@@ -15,7 +20,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 import { routes } from '@/shared';
-import { CrudPageLayout, Pagination, SearchInput } from '@/shared/components';
+import { CrudPageLayout, Pagination, SearchInput, SearchPicker } from '@/shared/components';
 
 /** Suspense: the list reads its history filter from the URL. */
 export function ServiceOrdersPage() {
@@ -29,7 +34,7 @@ export function ServiceOrdersPage() {
 function ServiceOrdersList() {
   const { state, loadError, actions, status, changeStatusFilter, party } = useServiceOrders();
   const { canWriteRecords } = usePermissions();
-  const router = useRouter();
+  const quickOrder = useQuickOrder();
   const history = useHistoryDownload();
   const { profile } = useStaffSession();
   const covers = useVehicleCovers(state.items.map((order) => order.vehicle.id));
@@ -43,17 +48,23 @@ function ServiceOrdersList() {
         description="Cada visita de un vehículo al taller, con sus trabajos, repuestos y estado."
         total={state.total}
         countLabel={state.total === 1 ? 'orden' : 'órdenes'}
-        // "Nueva recepción" lives in the header bar; here only a vehicle's own orders offer one
-        // with that vehicle already picked.
-        createLabel="Recibir este vehículo"
-        headerActions={<OrdersViewSwitch active="list" />}
-        onCreateClick={
-          canWriteRecords && vehicleId
-            ? () => {
-                router.push(routes.newReceptionFor(vehicleId));
-              }
-            : undefined
+        // The full reception lives in the header bar ("Nueva recepción"); here an order opens
+        // straight away, and a vehicle's own orders also offer its reception.
+        createLabel="Nueva orden"
+        headerActions={
+          <>
+            {canWriteRecords && vehicleId ? (
+              <Button variant="outline" asChild>
+                <Link href={routes.newReceptionFor(vehicleId)}>
+                  <ClipboardCheckIcon />
+                  Recibir este vehículo
+                </Link>
+              </Button>
+            ) : null}
+            <OrdersViewSwitch active="list" />
+          </>
         }
+        onCreateClick={canWriteRecords ? quickOrder.open : undefined}
         error={loadError}
         onClearError={actions.clearError}
         searchInput={
@@ -93,6 +104,8 @@ function ServiceOrdersList() {
           <Pagination
             page={state.page}
             totalPages={state.totalPages}
+            shown={state.items.length}
+            total={state.total}
             onPrevious={actions.previousPage}
             onNext={actions.nextPage}
           />
@@ -123,6 +136,34 @@ function ServiceOrdersList() {
           isFiltered={state.search.trim() !== '' || status !== ALL_STATUSES}
         />
       </CrudPageLayout>
+
+      <QuickOrderDialog
+        open={quickOrder.isOpen}
+        form={quickOrder.form}
+        isSaving={quickOrder.isSaving}
+        isComplete={quickOrder.isComplete}
+        onFormChange={quickOrder.setForm}
+        onSubmit={() => {
+          void quickOrder.submit();
+        }}
+        onClose={quickOrder.close}
+        vehiclePicker={
+          <SearchPicker
+            id="quick-order-vehicle"
+            selected={quickOrder.form.vehicle}
+            options={quickOrder.picker.options}
+            search={quickOrder.picker.search}
+            isOpen={quickOrder.picker.isOpen}
+            isLoading={quickOrder.picker.isLoading}
+            placeholder="Elegí un vehículo"
+            searchPlaceholder="Buscar por patente, marca o dueño"
+            emptyMessage="No hay vehículos con ese dato."
+            onOpenChange={quickOrder.picker.setIsOpen}
+            onSearchChange={quickOrder.picker.setSearch}
+            onSelect={quickOrder.picker.pick}
+          />
+        }
+      />
     </>
   );
 }

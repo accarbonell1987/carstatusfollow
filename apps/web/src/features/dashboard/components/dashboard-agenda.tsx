@@ -1,5 +1,5 @@
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@core/ui';
-import { ClipboardPlusIcon } from 'lucide-react';
+import { CalendarDaysIcon, ClipboardPlusIcon } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
@@ -25,8 +25,11 @@ export function DashboardAgenda({ appointments, timezone, canWriteRecords }: Das
           <CardTitle>Agenda de hoy</CardTitle>
           <CardDescription>Turnos confirmados · hora del taller</CardDescription>
         </div>
-        <Button variant="ghost" size="sm" asChild>
-          <Link href={routes.appointments}>Todos los turnos</Link>
+        <Button variant="outline" size="sm" asChild>
+          <Link href={routes.appointments}>
+            <CalendarDaysIcon />
+            Todos los turnos
+          </Link>
         </Button>
       </CardHeader>
       <CardContent>

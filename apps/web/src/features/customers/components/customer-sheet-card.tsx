@@ -248,12 +248,12 @@ export function CustomerSheetCard({
 
         <div className="flex flex-wrap items-center gap-2 border-t pt-4">
           {hasPortal && canWrite ? (
-            <Button variant="outline" onClick={onSharePortal}>
+            <Button variant="outline" size="sm" onClick={onSharePortal}>
               <LinkIcon />
               Link del portal
             </Button>
           ) : null}
-          <Button variant="outline" asChild>
+          <Button variant="outline" size="sm" asChild>
             <Link href={routes.customerHistory(customer.id)}>
               <ClipboardListIcon />
               Todas las órdenes
@@ -262,7 +262,7 @@ export function CustomerSheetCard({
           {canWrite ? (
             <Button
               variant="outline"
-              size="icon"
+              size="icon-sm"
               aria-label="Editar"
               title="Editar"
               onClick={onEdit}

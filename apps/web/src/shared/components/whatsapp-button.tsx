@@ -10,6 +10,8 @@ interface WhatsAppButtonProps {
   message: string;
   label?: string;
   size?: 'sm' | 'default';
+  variant?: 'outline' | 'ghost' | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -22,10 +24,12 @@ export function WhatsAppButton({
   message,
   label = 'WhatsApp',
   size = 'sm',
+  variant = 'outline',
+  className,
 }: WhatsAppButtonProps) {
   const direct = hasWhatsAppNumber(phone);
   return (
-    <Button variant="outline" size={size} asChild>
+    <Button variant={variant} size={size} className={className} asChild>
       <a
         href={whatsAppLink(phone, message)}
         target="_blank"

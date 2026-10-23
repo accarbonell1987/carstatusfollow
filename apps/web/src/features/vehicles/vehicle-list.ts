@@ -4,7 +4,7 @@
  */
 import type { Vehicle, VehicleType } from './vehicles.types';
 
-import { orderStatusLabels, orderStatusTones, type StatusTone } from '@/shared';
+import { orderStatusLabels, orderStatusTones, vehicleTypeLabels, type StatusTone } from '@/shared';
 
 /** "Sin visitas hace 6 meses": a vehicle that has not been back in this long. */
 export const IDLE_MONTHS = 6;
@@ -110,6 +110,30 @@ export function describeStanding({ activity }: Vehicle, now: Date): VehicleStand
 export function describeVehicleName(vehicle: Pick<Vehicle, 'make' | 'model' | 'year'>): string {
   const name = `${vehicle.make} ${vehicle.model}`;
   return vehicle.year === null ? name : `${name} ${String(vehicle.year)}`;
+}
+
+const visitDateFormat = new Intl.DateTimeFormat('es-AR', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+/** "Auto · Rojo · últ. visita 20 oct 2026": the row's second line, without what is missing. */
+export function describeVehicleMeta(vehicle: Pick<Vehicle, 'type' | 'color' | 'activity'>): string {
+  const parts = [vehicleTypeLabels[vehicle.type]];
+  const color = vehicle.color?.trim() ?? '';
+  if (color !== '') {
+    parts.push(color);
+  }
+  if (vehicle.activity.lastVisitAt !== null) {
+    const date = visitDateFormat
+      .formatToParts(new Date(vehicle.activity.lastVisitAt))
+      .filter((part) => part.type !== 'literal')
+      .map((part) => part.value.replace('.', ''))
+      .join(' ');
+    parts.push(`últ. visita ${date}`);
+  }
+  return parts.join(' · ');
 }
 
 /** The WhatsApp message to the owner from the vehicle's card. */

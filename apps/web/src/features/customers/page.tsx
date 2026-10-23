@@ -164,7 +164,7 @@ export function CustomersPage() {
       <CrudPageLayout
         icon={<UsersIcon className="h-8 w-8" />}
         title="Clientes"
-        description="Las personas y empresas dueñas de los vehículos que atiende el taller."
+        description="Personas y empresas dueñas de los vehículos. Tocá uno para ver su ficha."
         total={state.total}
         countLabel={state.total === 1 ? 'cliente' : 'clientes'}
         createLabel="Nuevo cliente"
@@ -173,8 +173,9 @@ export function CustomersPage() {
         onClearError={actions.clearError}
         isBare
         searchInput={
-          <div className="flex w-full flex-col gap-3">
+          <>
             <SearchInput
+              className="basis-full sm:basis-auto"
               value={state.search}
               onChange={actions.setSearch}
               placeholder="Nombre, teléfono, email o documento"
@@ -185,7 +186,7 @@ export function CustomersPage() {
               onChange={changeFilters}
               canFilterPortal={hasPortal}
             />
-          </div>
+          </>
         }
         aside={
           isWide
@@ -198,6 +199,8 @@ export function CustomersPage() {
           <Pagination
             page={state.page}
             totalPages={state.totalPages}
+            shown={state.items.length}
+            total={state.total}
             onPrevious={actions.previousPage}
             onNext={actions.nextPage}
           />

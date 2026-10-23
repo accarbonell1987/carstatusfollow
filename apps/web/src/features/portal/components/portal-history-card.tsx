@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
 import { ChevronDownIcon, ChevronRightIcon, HammerIcon, WrenchIcon } from 'lucide-react';
 import { useState } from 'react';

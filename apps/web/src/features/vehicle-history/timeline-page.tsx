@@ -125,8 +125,8 @@ export function VehicleTimelinePage() {
   const summaryPanel = (
     <>
       <HistorySummaryCard kind={kind} summary={summarizeVisits(visits)} currency={currency} />
-      {timeline.upcoming ? <UpcomingCard dues={timeline.upcoming} /> : null}
       <SuppliesCard supplies={timeline.supplies} currency={currency} />
+      {timeline.upcoming ? <UpcomingCard dues={timeline.upcoming} /> : null}
       {assistantSummary.isLoaded ? (
         <VehicleSummaryCard
           isConfigured={assistantSummary.isConfigured}

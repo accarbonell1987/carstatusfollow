@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   describeStanding,
   describeTimeAgo,
+  describeVehicleMeta,
   hasVehicleFilters,
   monthsBefore,
   NO_VEHICLE_FILTERS,
@@ -87,5 +88,19 @@ describe('describeStanding', () => {
     expect(describeStanding(vehicle({ lastVisitAt: null, openOrder: null }), now).label).toBe(
       'Sin visitas'
     );
+  });
+});
+
+describe('describeVehicleMeta', () => {
+  it('names the type, the color and the last visit', () => {
+    const meta = describeVehicleMeta({
+      ...vehicle({ lastVisitAt: '2026-10-21T15:00:00Z', openOrder: null }),
+      color: 'Gris ',
+    });
+    expect(meta).toBe('Auto · Gris · últ. visita 21 oct 2026');
+  });
+
+  it('leaves out what the vehicle does not have', () => {
+    expect(describeVehicleMeta(vehicle({ lastVisitAt: null, openOrder: null }))).toBe('Auto');
   });
 });
