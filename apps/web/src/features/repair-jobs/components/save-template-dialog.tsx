@@ -12,6 +12,7 @@ import {
   FieldLabel,
   Input,
 } from '@core/ui';
+import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 interface SaveTemplateDialogProps {
@@ -71,9 +72,11 @@ export function SaveTemplateDialog({
           </Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || name.trim() === '' || stageCount === 0}>
+              <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar plantilla'}
             </Button>
           </DialogFooter>

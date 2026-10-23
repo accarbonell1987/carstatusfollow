@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@core/ui';
+import { SaveIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { currencyOptions, timezoneOptions, withCurrent } from '../shop-settings.constants';
@@ -162,6 +163,7 @@ export function ShopProfileForm({
           {isReadOnly ? null : (
             <FormActions>
               <Button type="submit" disabled={isSaving || !isValid}>
+                <SaveIcon />
                 {isSaving ? 'Guardando…' : 'Guardar'}
               </Button>
             </FormActions>

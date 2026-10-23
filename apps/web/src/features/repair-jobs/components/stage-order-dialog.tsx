@@ -15,6 +15,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@core/ui';
+import { LinkIcon, XIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
 
 import type { RepairStage } from '../repair-jobs.types';
@@ -109,9 +110,11 @@ export function StageOrderDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || !isReady}>
+              <LinkIcon />
               {isSaving ? 'Guardando…' : mode === 'new' ? 'Abrir orden' : 'Vincular orden'}
             </Button>
           </DialogFooter>

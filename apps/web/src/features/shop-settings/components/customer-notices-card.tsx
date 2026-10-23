@@ -15,6 +15,7 @@ import {
   FieldSet,
   Switch,
 } from '@core/ui';
+import { SaveIcon } from 'lucide-react';
 
 import { noticeStatuses, noticeStatusLabels } from '@/shared';
 import { FormActions } from '@/shared/components';
@@ -91,6 +92,7 @@ export function CustomerNoticesCard({
           {isReadOnly ? null : (
             <FormActions>
               <Button onClick={onSubmit} disabled={!isDirty || isSaving}>
+                <SaveIcon />
                 {isSaving ? 'Guardando…' : 'Guardar avisos'}
               </Button>
             </FormActions>

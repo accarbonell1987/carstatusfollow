@@ -17,6 +17,7 @@ import {
   Spinner,
   Textarea,
 } from '@core/ui';
+import { CheckIcon, XIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 
 import {
@@ -137,10 +138,11 @@ export function ConfirmAppointmentDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
+              <XIcon />
               Volver
             </Button>
             <Button type="submit" disabled={isSubmitting || form.date < today || !form.time}>
-              {isSubmitting ? <Spinner /> : null}
+              {isSubmitting ? <Spinner /> : <CheckIcon />}
               {isMoving ? 'Guardar hora' : 'Confirmar'}
             </Button>
           </DialogFooter>

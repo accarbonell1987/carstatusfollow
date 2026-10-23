@@ -214,7 +214,7 @@ export const shopSetupTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'En **Servicios**, **Repuestos**, **Mantenimiento > Planes** o **Plantillas** (menú **Configuración**) tocá **Cargar catálogo sugerido**.',
+            'En **Servicios**, **Repuestos**, **Planes de mantenimiento** o **Plantillas** (menú **Configuración**) tocá **Cargar catálogo sugerido**.',
             'Leé cuántos servicios, repuestos, planes y plantillas se van a agregar.',
             'Tocá **Cargar**. Si te arrepentiste, tocá **Cancelar** y no se agrega nada.',
           ],

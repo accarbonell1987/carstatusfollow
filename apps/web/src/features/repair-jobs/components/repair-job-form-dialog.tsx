@@ -16,6 +16,7 @@ import {
   Label,
   Textarea,
 } from '@core/ui';
+import { PlusIcon, XIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
 
 import {
@@ -144,9 +145,11 @@ export function RepairJobFormDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || !isRepairJobFormComplete(formData)}>
+              <PlusIcon />
               {isSaving ? 'Abriendo…' : 'Abrir reparación'}
             </Button>
           </DialogFooter>

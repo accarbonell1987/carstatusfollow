@@ -6,6 +6,7 @@
  */
 import {
   CalendarCheckIcon,
+  CalendarCogIcon,
   CalendarClockIcon,
   CarIcon,
   ClipboardListIcon,
@@ -72,6 +73,12 @@ export const navigationGroups: NavigationGroup[] = [
         label: 'Plantillas',
         icon: LayoutTemplateIcon,
         module: 'repairs',
+      },
+      {
+        href: routes.maintenancePlans,
+        label: 'Planes de mantenimiento',
+        icon: CalendarCogIcon,
+        module: 'maintenance',
       },
       { href: routes.team, label: 'Equipo', icon: UsersRoundIcon, isOwnerOnly: true },
     ],

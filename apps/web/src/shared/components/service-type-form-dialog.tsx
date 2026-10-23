@@ -14,6 +14,7 @@ import {
   Input,
   Textarea,
 } from '@core/ui';
+import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { isServiceTypeFormComplete, type ServiceTypeFormData } from '../catalog-forms';
@@ -108,9 +109,11 @@ export function ServiceTypeFormDialog({
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+              <XIcon />
               Cancelar
             </Button>
             <Button type="submit" disabled={isSaving || !isServiceTypeFormComplete(formData)}>
+              <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>
           </DialogFooter>

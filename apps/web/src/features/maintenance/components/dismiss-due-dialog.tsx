@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@core/ui';
+import { CircleXIcon, XIcon } from 'lucide-react';
 
 import { describeDueVehicle, type MaintenanceDue } from '../maintenance.types';
 
@@ -46,10 +47,12 @@ export function DismissDueDialog({ due, isBusy, onConfirm, onClose }: DismissDue
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" disabled={isBusy}>
+              <XIcon />
               Cancelar
             </Button>
           </DialogClose>
           <Button variant="destructive" onClick={onConfirm} disabled={isBusy}>
+            <CircleXIcon />
             {isBusy ? 'Descartando…' : 'Descartar'}
           </Button>
         </DialogFooter>

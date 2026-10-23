@@ -19,6 +19,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@core/ui';
+import { SendIcon, XIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 
 import { appointmentSlotLabels } from '../portal.constants';
@@ -165,10 +166,11 @@ export function RequestAppointmentDialog({
             </FieldGroup>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
+                <XIcon />
                 Cancelar
               </Button>
               <Button type="submit" disabled={isSubmitting || !isDateValid}>
-                {isSubmitting ? <Spinner /> : null}
+                {isSubmitting ? <Spinner /> : <SendIcon />}
                 Pedir turno
               </Button>
             </DialogFooter>

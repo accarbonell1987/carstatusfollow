@@ -8,7 +8,7 @@ import {
   DialogFooter,
   DialogTitle,
 } from '@core/ui';
-import { StarIcon, Trash2Icon } from 'lucide-react';
+import { StarIcon, Trash2Icon, XIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import type { Photo } from '@/types/entities';
@@ -94,6 +94,7 @@ export function PhotoViewerDialog({
                     setIsConfirming(false);
                   }}
                 >
+                  <XIcon />
                   Cancelar
                 </Button>
                 <Button
@@ -103,6 +104,7 @@ export function PhotoViewerDialog({
                     onRemove(photo);
                   }}
                 >
+                  <Trash2Icon />
                   Borrar
                 </Button>
               </>

@@ -12,7 +12,7 @@ import {
   DialogTitle,
   Spinner,
 } from '@core/ui';
-import { LibraryBigIcon } from 'lucide-react';
+import { DownloadIcon, LibraryBigIcon, XIcon } from 'lucide-react';
 
 import { describeStarterCatalogPreview, hasStarterCatalogAdditions } from '@/shared';
 import type { StarterCatalogSummary } from '@/types/entities';
@@ -75,9 +75,11 @@ export function StarterCatalogButton({
           {preview ? <p className="text-sm">{describeStarterCatalogPreview(preview)}</p> : null}
           <DialogFooter>
             <Button variant="outline" onClick={onClose} disabled={isLoading}>
+              <XIcon />
               Cancelar
             </Button>
             <Button onClick={onConfirm} disabled={!canConfirm}>
+              <DownloadIcon />
               {isLoading ? 'Cargando…' : 'Cargar'}
             </Button>
           </DialogFooter>
