@@ -128,22 +128,20 @@ describe('an order from the assistant', () => {
       inferredFields: ['odometer'],
     },
   };
-  const photo = { photo: new Blob(), thumbnail: null };
-
   it('fills the open-order form with every suggestion selected', () => {
-    const form = toOpenOrderForm(draft, [photo]);
+    const form = toOpenOrderForm(draft);
 
     expect(form).toMatchObject({
       vehicle: { id: 'v-1', label: 'Toyota Hilux · AB123CD' },
       odometerIn: '152340',
       complaint: 'Cambio de aceite',
       intake: { fuelLevel: 'half', priorDamage: 'Raspón', warningLights: ['oil'] },
-      draft: { id: 'draft-1', selectedItems: [0, 1], photos: [photo] },
+      draft: { id: 'draft-1', selectedItems: [0, 1] },
     });
   });
 
   it('opens the order linked to the draft, with its notes', () => {
-    const create = toServiceOrderCreate(toOpenOrderForm(draft, []));
+    const create = toServiceOrderCreate(toOpenOrderForm(draft));
 
     expect(create).toMatchObject({
       vehicleId: 'v-1',
@@ -155,7 +153,7 @@ describe('an order from the assistant', () => {
   });
 
   it('adds only the items kept, something new at 0 for the shop to price', () => {
-    const form = toOpenOrderForm(draft, []);
+    const form = toOpenOrderForm(draft);
     const kept = form.draft ? { ...form.draft, selectedItems: [1] } : null;
 
     expect(kept ? toDraftItemCreates(kept) : []).toEqual([

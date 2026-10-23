@@ -16,6 +16,8 @@ export interface IntakeDraftRequest {
   photos: PreparedPhoto[];
   /** A recorded voice note, transcribed by the shop's provider. */
   audio: Blob | null;
+  /** The vehicle already picked on screen, so the assistant reads its history. */
+  vehicleId?: string | null | undefined;
 }
 
 // `type`, not `interface`: ServiceExtender requires it (.atl/webapp-architecture.md §4).
@@ -58,9 +60,12 @@ export function createAssistantExtensions(postForm: FormPoster) {
       const { text } = await postForm<{ text: string }>(`${basePath}/try-transcription`, form);
       return text;
     },
-    createDraft: ({ text, photos, audio }) => {
+    createDraft: ({ text, photos, audio, vehicleId }) => {
       const form = new FormData();
       form.append('text', text);
+      if (vehicleId) {
+        form.append('vehicleId', vehicleId);
+      }
       photos.forEach(({ photo }, index) => {
         form.append('photos', photo, `photo-${String(index + 1)}.jpg`);
       });

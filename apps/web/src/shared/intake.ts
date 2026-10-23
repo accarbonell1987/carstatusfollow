@@ -119,6 +119,21 @@ export const warningLightLabels: Record<WarningLight, string> = {
   tire_pressure: 'Presión de cubiertas',
 };
 
+/**
+ * How serious each light is, as the dashboard paints it: red means the vehicle should not be
+ * driven like that, amber means it needs a look.
+ */
+export const warningLightSeverity: Record<WarningLight, 'danger' | 'warning'> = {
+  check_engine: 'warning',
+  oil: 'danger',
+  battery: 'danger',
+  brakes: 'danger',
+  abs: 'warning',
+  airbag: 'danger',
+  temperature: 'danger',
+  tire_pressure: 'warning',
+};
+
 /** The reception fields as inputs hold them: plain strings keep every input controlled. */
 export interface IntakeFormData {
   fuelLevel: FuelLevel | null;

@@ -80,6 +80,7 @@ export {
   toIntakeInput,
   warningLightLabels,
   warningLights,
+  warningLightSeverity,
   type IntakeFormData,
 } from './intake';
 export { dueStatusLabels, orderStatusLabels } from './status-labels';

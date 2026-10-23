@@ -66,7 +66,7 @@ export const faqTopic: HelpTopic = {
             {
               term: 'El asistente no pudo armar la recepción',
               description:
-                'Contalo con otras palabras o sumá una foto del tablero o la patente. Mientras tanto, abrí la orden con **Nueva orden**.',
+                'Contalo con otras palabras o sumá una foto del tablero o la patente. Mientras tanto, completá las cajas de **Nueva recepción** a mano.',
             },
           ],
         },

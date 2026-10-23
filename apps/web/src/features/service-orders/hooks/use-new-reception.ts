@@ -1,0 +1,306 @@
+'use client';
+
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+
+import {
+  MAX_RECEPTION_PHOTOS,
+  mergeDraftForm,
+  suggestReceptionKind,
+  toRepairJobCreate,
+  type ReceptionKind,
+  type ReceptionPhoto,
+} from '../reception';
+import {
+  describeVehicle,
+  isOpenOrderFormComplete,
+  toDraftItemCreates,
+  toOpenOrderForm,
+  toServiceOrderCreate,
+  type OpenOrderFormData,
+} from '../service-orders.types';
+
+import { useDomainServices } from '@/hooks/use-domain-services';
+import { usePlan } from '@/hooks/use-plan';
+import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
+import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
+import {
+  EMPTY_INTAKE_FORM,
+  getErrorMessage,
+  MAX_INTAKE_PHOTOS,
+  preparePhoto,
+  routes,
+} from '@/shared';
+import type { AssistantSettings, Customer, Vehicle } from '@/types/entities';
+
+const EMPTY_FORM: OpenOrderFormData = {
+  vehicle: null,
+  odometerIn: '',
+  complaint: '',
+  intake: EMPTY_INTAKE_FORM,
+  draft: null,
+};
+
+/** Loads one record by id for the right column; a failure leaves the box empty. */
+function useRecord<T>(id: string | null, load: (id: string) => Promise<T>): T | null {
+  const [record, setRecord] = useState<{ id: string; value: T } | null>(null);
+  const loadRef = useRef(load);
+  loadRef.current = load;
+
+  useEffect(() => {
+    if (!id) {
+      return;
+    }
+    let isCurrent = true;
+    loadRef
+      .current(id)
+      .then((value) => {
+        if (isCurrent) {
+          setRecord({ id, value });
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      isCurrent = false;
+    };
+  }, [id]);
+
+  return record?.id === id ? record.value : null;
+}
+
+/**
+ * The reception screen: what the person tells the assistant, the boxes it fills, the photos
+ * of how the vehicle came in, and whether it opens as an order or as a repair by stages. The
+ * assistant proposes the kind and the person confirms it with one tap.
+ */
+export function useNewReception() {
+  const services = useDomainServices();
+  const { assistant, serviceOrders, vehicles, customers, customerNotices } = services;
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { hasRepairs } = usePlan();
+  const recorder = useVoiceRecorder();
+  const [form, setForm] = useState<OpenOrderFormData>(EMPTY_FORM);
+  const [story, setStory] = useState('');
+  const [photos, setPhotos] = useState<ReceptionPhoto[]>([]);
+  const [isAddingPhotos, setIsAddingPhotos] = useState(false);
+  const [settings, setSettings] = useState<AssistantSettings | null>(null);
+  const [isDrafting, setIsDrafting] = useState(false);
+  const [chosenKind, setChosenKind] = useState<ReceptionKind | null>(null);
+  const [notifyCustomer, setNotifyCustomer] = useState<boolean | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const photosRef = useRef(photos);
+  photosRef.current = photos;
+
+  const vehicleId = form.vehicle?.id ?? null;
+  const vehicle = useRecord<Vehicle>(vehicleId, (id) => vehicles.getById(id));
+  const customer = useRecord<Customer>(vehicle?.customerId ?? null, (id) => customers.getById(id));
+  const covers = useVehicleCovers(vehicleId ? [vehicleId] : []);
+  const requestedVehicleId = searchParams.get('vehicleId');
+
+  // The assistant's settings say whether it can be used and how the person speaks to it; the
+  // notice settings say where "Avisar al cliente" starts.
+  useEffect(() => {
+    assistant
+      .getSettings()
+      .then(setSettings)
+      .catch(() => undefined);
+    customerNotices
+      .getSettings()
+      .then((noticeSettings) => {
+        setNotifyCustomer((current) => current ?? noticeSettings.isOnByDefault);
+      })
+      .catch(() => {
+        setNotifyCustomer((current) => current ?? true);
+      });
+  }, [assistant, customerNotices]);
+
+  // Opened from a vehicle ("Nueva orden" on its page): it starts with that vehicle picked.
+  useEffect(() => {
+    if (!requestedVehicleId) {
+      return;
+    }
+    vehicles
+      .getById(requestedVehicleId)
+      .then((found) => {
+        setForm((current) =>
+          current.vehicle
+            ? current
+            : { ...current, vehicle: { id: found.id, label: describeVehicle(found) } }
+        );
+      })
+      .catch(() => undefined);
+  }, [vehicles, requestedVehicleId]);
+
+  // Previews are local links: free them when the screen closes.
+  useEffect(
+    () => () => {
+      photosRef.current.forEach((photo) => {
+        URL.revokeObjectURL(photo.previewUrl);
+      });
+    },
+    []
+  );
+
+  const addPhotos = async (files: File[]) => {
+    const room = MAX_RECEPTION_PHOTOS - photos.length;
+    if (room <= 0) {
+      return;
+    }
+    setIsAddingPhotos(true);
+    try {
+      const prepared = await Promise.all(files.slice(0, room).map((file) => preparePhoto(file)));
+      setPhotos((current) => [
+        ...current,
+        ...prepared.map((photo) => ({
+          id: crypto.randomUUID(),
+          prepared: photo,
+          previewUrl: URL.createObjectURL(photo.thumbnail ?? photo.photo),
+        })),
+      ]);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setIsAddingPhotos(false);
+    }
+  };
+
+  const removePhoto = (id: string) => {
+    setPhotos((current) => {
+      const removed = current.find((photo) => photo.id === id);
+      if (removed) {
+        URL.revokeObjectURL(removed.previewUrl);
+      }
+      return current.filter((photo) => photo.id !== id);
+    });
+  };
+
+  const canRecord = settings?.transcription.isConfigured ?? false;
+  const hasVoiceNote = canRecord && recorder.state === 'recorded';
+
+  /** Sends the story, the voice note and the photos; the draft fills the boxes it can. */
+  const completeWithAssistant = async () => {
+    setIsDrafting(true);
+    try {
+      const draft = await assistant.createDraft({
+        text: story,
+        photos: photos.slice(0, MAX_INTAKE_PHOTOS).map((photo) => photo.prepared),
+        audio: hasVoiceNote ? recorder.recording : null,
+        vehicleId,
+      });
+      setForm((current) => mergeDraftForm(current, toOpenOrderForm(draft)));
+      setChosenKind(null);
+      toast.success('Listo: revisá lo que llenó la IA.');
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setIsDrafting(false);
+    }
+  };
+
+  /** The order is open by now: a failure here is told, never undone. */
+  const addOrderExtras = async (orderId: string): Promise<number> => {
+    let failures = 0;
+    for (const item of form.draft ? toDraftItemCreates(form.draft) : []) {
+      await serviceOrders.addItem(orderId, item).catch(() => (failures += 1));
+    }
+    for (const photo of photos) {
+      await serviceOrders.uploadPhoto(orderId, photo.prepared).catch(() => (failures += 1));
+    }
+    return failures;
+  };
+
+  /** Opens the repair this visit starts and hangs the order on its first stage. */
+  const openRepair = async (orderId: string, forVehicleId: string): Promise<string> => {
+    const templateId = form.draft?.proposal.repairTemplate?.id ?? null;
+    const template = templateId
+      ? await services.repairTemplates.getById(templateId).catch(() => null)
+      : null;
+    const job = await services.repairJobs.create(
+      toRepairJobCreate(forVehicleId, form.complaint, template)
+    );
+    const firstStage = job.stages[0];
+    if (firstStage) {
+      await services.repairJobs.linkStageOrder(job.id, firstStage.id, orderId);
+    }
+    return job.id;
+  };
+
+  const suggestedKind = suggestReceptionKind(form.draft);
+  const kind: ReceptionKind = hasRepairs ? (chosenKind ?? suggestedKind) : 'order';
+
+  const submit = async () => {
+    if (!form.vehicle) {
+      return;
+    }
+    setIsSaving(true);
+    try {
+      const order = await serviceOrders.create({
+        ...toServiceOrderCreate(form),
+        ...(notifyCustomer === null ? {} : { notifyCustomer }),
+      });
+      if ((await addOrderExtras(order.id)) > 0) {
+        toast.warning(
+          'La orden se abrió, pero faltaron algunos ítems o fotos. Sumalos en la orden.'
+        );
+      }
+      if (kind === 'repair') {
+        try {
+          const repairId = await openRepair(order.id, form.vehicle.id);
+          toast.success('Reparación abierta.');
+          router.push(routes.repairJob(repairId));
+          return;
+        } catch (error) {
+          toast.warning(
+            `La orden se abrió, pero no la reparación (${getErrorMessage(error)}). Abrila desde Reparaciones.`
+          );
+        }
+      } else {
+        toast.success('Orden abierta.');
+      }
+      router.push(routes.serviceOrder(order.id));
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const isListeningOrRecording = recorder.state === 'recording';
+
+  return {
+    form,
+    setForm,
+    story,
+    setStory,
+    photos,
+    isAddingPhotos,
+    addPhotos,
+    removePhoto,
+    recorder,
+    /** Null while it loads. */
+    isAssistantConfigured: settings?.isConfigured ?? null,
+    /** Voice notes go to the shop's provider; without one, the browser dictates. */
+    canRecord,
+    isDrafting,
+    canDraft:
+      settings?.isConfigured === true &&
+      !isDrafting &&
+      !isListeningOrRecording &&
+      (story.trim() !== '' || photos.length > 0 || hasVoiceNote),
+    completeWithAssistant,
+    vehicle,
+    customer,
+    coverUrl: vehicleId ? (covers[vehicleId] ?? null) : null,
+    canOpenRepairs: hasRepairs,
+    kind,
+    suggestedKind,
+    chooseKind: setChosenKind,
+    notifyCustomer: notifyCustomer ?? false,
+    setNotifyCustomer,
+    isSaving,
+    canSubmit: isOpenOrderFormComplete(form) && !isSaving && !isDrafting && !isAddingPhotos,
+    submit,
+  };
+}
