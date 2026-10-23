@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Skeleton } from '@core/ui';
-import { ClipboardPlusIcon, KanbanSquareIcon, RefreshCwIcon } from 'lucide-react';
+import { KanbanSquareIcon, RefreshCwIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { DashboardOverview } from './components';
@@ -53,14 +53,6 @@ export function DashboardPage() {
               Abrir tablero
             </Link>
           </Button>
-          {canWriteRecords ? (
-            <Button asChild>
-              <Link href={routes.newReception}>
-                <ClipboardPlusIcon />
-                Nueva recepción
-              </Link>
-            </Button>
-          ) : null}
         </div>
       </header>
       {error ? (

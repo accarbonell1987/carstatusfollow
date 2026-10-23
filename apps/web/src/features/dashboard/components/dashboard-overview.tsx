@@ -1,11 +1,5 @@
 import { Button } from '@core/ui';
-import {
-  CalendarDaysIcon,
-  CarIcon,
-  ClipboardPlusIcon,
-  KanbanSquareIcon,
-  UserPlusIcon,
-} from 'lucide-react';
+import { CalendarDaysIcon, CarIcon, KanbanSquareIcon, UserPlusIcon } from 'lucide-react';
 import Link from 'next/link';
 import React from 'react';
 
@@ -83,12 +77,6 @@ export function DashboardOverview({
               <Link href={routes.vehicles}>
                 <CarIcon />
                 Nuevo vehículo
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link href={routes.newReception}>
-                <ClipboardPlusIcon />
-                Nueva recepción
               </Link>
             </Button>
           </>

@@ -22,12 +22,12 @@ export const serviceOrdersTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Cada vez que un vehículo entra al taller se hace una recepción. Tocá **Nueva recepción**, arriba a la derecha en cualquier pantalla (o en **Órdenes**). En el medio están las cajas de lo que se revisa en el mostrador; a la derecha, el vehículo, el cliente, el resumen y lo que se va a abrir. En el celular el vehículo y el cliente van primero y la vista previa al final.',
+          text: 'Cada vez que un vehículo entra al taller se hace una recepción. Tocá **Nueva recepción**, arriba a la derecha en la barra de CarStatus: está en todas las pantallas. En el medio están las cajas de lo que se revisa en el mostrador; a la derecha, el vehículo, el cliente, el resumen y lo que se va a abrir. En el celular el vehículo y el cliente van primero y la vista previa al final.',
         },
         {
           kind: 'steps',
           items: [
-            'En **Vehículo** buscalo por patente, marca o dueño y elegilo. Aparecen su foto, la patente y el kilometraje, y abajo el cliente con sus iniciales, su teléfono y **WhatsApp**. Si no está cargado, cargalo primero en **Vehículos**. Desde las órdenes de un vehículo, **Nueva recepción** abre con él ya elegido.',
+            'En **Vehículo** buscalo por patente, marca o dueño y elegilo. Aparecen su foto, la patente y el kilometraje, y abajo el cliente con sus iniciales, su teléfono y **WhatsApp**. Si no está cargado, cargalo primero en **Vehículos**. Desde las órdenes de un vehículo, **Recibir este vehículo** abre la recepción con él ya elegido.',
             'En **Contá qué pasa con el vehículo** escribí o dictá todo de una vez: lo que pide el cliente, el kilometraje, el combustible, las luces prendidas, los golpes y lo que deja. Con **Adjuntar fotos** sumá el tablero, la patente y los golpes.',
             'Tocá **Completar con IA**: el asistente llena las cajas de abajo y propone trabajos y repuestos del catálogo. Revisá el cuadro **Lo llenó la IA**: qué sacó de las fotos o del historial y qué conviene preguntar. Sin el asistente, completá las cajas a mano.',
             'Corregí las cajas: **Qué pide el cliente** y **Kilometraje** (abajo dice el último registrado), **Combustible**, **Testigos encendidos**, **Daños que ya tenía**, **Fotos de cómo entra**, **Lo que deja el cliente** y **Observaciones**.',

@@ -43,12 +43,14 @@ function ServiceOrdersList() {
         description="Cada visita de un vehículo al taller, con sus trabajos, repuestos y estado."
         total={state.total}
         countLabel={state.total === 1 ? 'orden' : 'órdenes'}
-        createLabel="Nueva recepción"
+        // "Nueva recepción" lives in the header bar; here only a vehicle's own orders offer one
+        // with that vehicle already picked.
+        createLabel="Recibir este vehículo"
         headerActions={<OrdersViewSwitch active="list" />}
         onCreateClick={
-          canWriteRecords
+          canWriteRecords && vehicleId
             ? () => {
-                router.push(vehicleId ? routes.newReceptionFor(vehicleId) : routes.newReception);
+                router.push(routes.newReceptionFor(vehicleId));
               }
             : undefined
         }

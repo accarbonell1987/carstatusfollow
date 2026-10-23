@@ -25,7 +25,7 @@ export const dashboardTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Tocá un número para ir a la pantalla correspondiente. **Ver tablero**, **Todos los turnos** y **Todas las reparaciones** abren las listas completas; arriba están **Abrir tablero** y **Nueva recepción**, y al pie los accesos rápidos. El resumen no cambia estados: para mover órdenes usá el tablero.',
+          text: 'Tocá un número para ir a la pantalla correspondiente. **Ver tablero**, **Todos los turnos** y **Todas las reparaciones** abren las listas completas; arriba está **Abrir tablero** (**Nueva recepción** queda siempre en la barra de arriba), y al pie los accesos rápidos. El resumen no cambia estados: para mover órdenes usá el tablero.',
         },
       ],
       links: [{ href: routes.home, label: 'Ir al resumen' }],
