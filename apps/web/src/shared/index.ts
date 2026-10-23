@@ -9,7 +9,7 @@ export { routes } from './routes';
 export { getInitials } from './initials';
 export { preparePhoto, shrinkLogo, shrinkPhoto, type PreparedPhoto } from './image';
 export { usageUnitLabels, usageUnitShortLabels, vehicleTypeLabels } from './vehicles';
-export { toWhatsAppNumber, whatsAppLink } from './whatsapp';
+export { hasWhatsAppNumber, toWhatsAppNumber, whatsAppLink } from './whatsapp';
 export { saveFile } from './download';
 export { copyText } from './clipboard';
 export {

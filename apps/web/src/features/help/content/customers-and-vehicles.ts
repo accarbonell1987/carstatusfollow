@@ -32,6 +32,26 @@ export const customersAndVehiclesTopic: HelpTopic = {
       links: [{ href: routes.customers, label: 'Ir a Clientes' }],
     },
     {
+      id: 'customer-list',
+      title: 'La lista de clientes',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Cada fila muestra al cliente (las empresas con un edificio en lugar de iniciales), su teléfono y email, cuántos vehículos tiene y cómo se le avisa: **Recibe avisos** (tiene email y aceptó los avisos), **No quiere avisos**, **Solo WhatsApp** (tiene teléfono pero no email) o **No se le puede avisar** (ni teléfono ni email). **En el taller** aparece si tiene una orden en curso.',
+        },
+        {
+          kind: 'list',
+          items: [
+            'Arriba elegís **Todos**, **Personas** o **Empresas** y prendés los filtros rápidos: **Con vehículo en el taller**, **Sin mail para avisos** y **Sin portal** (si el plan incluye el portal). Se pueden combinar.',
+            'En cada fila, el globo abre **WhatsApp** con un saludo, la cadena da el **Link del portal** y el menú **…** tiene **Ver sus órdenes**, **Editar** y **Borrar**.',
+            'Tocá un cliente y su ficha se abre en el panel de la derecha (en el celular, a pantalla completa): teléfono con **WhatsApp**, email y dirección, desde cuándo es cliente, cuántas visitas tiene, sus vehículos con **+** para abrir una **Nueva recepción** con cada uno, sus últimas órdenes y las **Notas del taller**, que se escriben o se dictan con el micrófono y se guardan con **Guardar nota**. Abajo: **Link del portal**, **Todas las órdenes**, **Editar** y el menú **…**. La **✕** la cierra.',
+            'Sin ningún cliente elegido, el panel cuenta cuántos clientes hay, cuántos reciben avisos y cuántos usan el portal, y lista a los que **no se les puede avisar**: tocá uno para abrir su ficha y completar los datos.',
+          ],
+        },
+      ],
+      links: [{ href: routes.customers, label: 'Ir a Clientes' }],
+    },
+    {
       id: 'new-vehicle',
       title: 'Cargar un vehículo',
       audience: 'Dueño y asesor',
@@ -174,7 +194,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'En **Clientes**, el ícono del tacho (en el celular, **Borrar** en el menú **…**); en **Vehículos**, **Borrar** en el menú **…** del vehículo. Siempre pide confirmación antes de borrar. El historial se cuida:',
+          text: 'En **Clientes** y en **Vehículos**, **Borrar** está en el menú **…** de la fila y de la ficha. Siempre pide confirmación antes de borrar. El historial se cuida:',
         },
         {
           kind: 'list',

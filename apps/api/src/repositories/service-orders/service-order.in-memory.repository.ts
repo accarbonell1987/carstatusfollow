@@ -45,6 +45,16 @@ export class ServiceOrderInMemoryRepository implements ServiceOrderRepository {
       .map(({ id, number, status, openedAt }) => ({ id, number, status, openedAt }));
   }
 
+  /** The customer's orders, as the customer repository reads them in tests. */
+  customerVisitsFor(
+    shopId: string,
+    customerId: string
+  ): { status: ServiceOrderStatus; openedAt: Date }[] {
+    return this.orders
+      .filter((order) => order.shopId === shopId && order.customer.id === customerId)
+      .map(({ status, openedAt }) => ({ status, openedAt }));
+  }
+
   list(
     shopId: string,
     { page, pageSize, search, status, vehicleId, customerId }: PageQuery & ServiceOrderQuery

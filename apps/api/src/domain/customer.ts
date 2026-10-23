@@ -1,3 +1,6 @@
+import type { ServiceOrderStatus } from './service-order.js';
+import { isInShopStatus } from './vehicle.js';
+
 export type CustomerKind = 'person' | 'company';
 
 export interface Customer {
@@ -12,8 +15,57 @@ export interface Customer {
   notifyOptIn: boolean;
   marketingOptIn: boolean;
   vehicleCount: number;
+  /** Where the customer stands with the shop, read from their orders and portal sessions. */
+  activity: CustomerActivity;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface CustomerActivity {
+  /** When their last order opened; cancelled orders are not visits. */
+  lastVisitAt: Date | null;
+  /** How many of their orders are at the shop now. */
+  ordersInShop: number;
+  /** Whether they ever opened the customer portal. */
+  hasUsedPortal: boolean;
+}
+
+export const NO_CUSTOMER_ACTIVITY: CustomerActivity = {
+  lastVisitAt: null,
+  ordersInShop: 0,
+  hasUsedPortal: false,
+};
+
+/** One order of a customer, as much as their activity needs. */
+export interface CustomerVisit {
+  status: ServiceOrderStatus;
+  openedAt: Date;
+}
+
+export function customerActivityOf(
+  visits: readonly CustomerVisit[],
+  hasUsedPortal: boolean
+): CustomerActivity {
+  const counted = visits.filter((visit) => visit.status !== 'cancelled');
+  const last = Math.max(...counted.map((visit) => visit.openedAt.getTime()));
+  return {
+    lastVisitAt: counted.length === 0 ? null : new Date(last),
+    ordersInShop: counted.filter((visit) => isInShopStatus(visit.status)).length,
+    hasUsedPortal,
+  };
+}
+
+/** The list's filters, on top of page and search. */
+export interface CustomerQuery {
+  kind?: CustomerKind | undefined;
+  /** Only customers with a vehicle at the shop now. */
+  inShop?: true | undefined;
+  /** Only customers a status email cannot reach: no email, or no consent to notices. */
+  noEmailNotices?: true | undefined;
+  /** Only customers who never opened the portal. */
+  noPortal?: true | undefined;
+  /** Only customers with neither phone nor email: nobody can tell them anything. */
+  unreachable?: true | undefined;
 }
 
 /** Writable fields. Optional text fields take null to clear them. */

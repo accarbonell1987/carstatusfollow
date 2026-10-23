@@ -1,12 +1,7 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 
 import { createApiRouter } from '../../lib/create-api-router.js';
-import {
-  DeletedResponseSchema,
-  errorResponse,
-  IdParamSchema,
-  PageQuerySchema,
-} from '../../lib/shared-schemas.js';
+import { DeletedResponseSchema, errorResponse, IdParamSchema } from '../../lib/shared-schemas.js';
 import { requireAuth, requireRole, type AuthEnv } from '../../middleware/require-auth.js';
 import type { AuthService } from '../../services/auth.service.js';
 import type { CustomerService } from '../../services/customer.service.js';
@@ -14,6 +9,7 @@ import type { CustomerService } from '../../services/customer.service.js';
 import {
   CreateCustomerSchema,
   CustomerPageResponseSchema,
+  CustomerQuerySchema,
   CustomerResponseSchema,
   toCustomerChanges,
   toCustomerDto,
@@ -42,7 +38,7 @@ const listCustomers = createRoute({
   tags,
   security,
   summary: 'List customers, searching name, phone, email or document',
-  request: { query: PageQuerySchema },
+  request: { query: CustomerQuerySchema },
   responses: listResponses,
 });
 

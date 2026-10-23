@@ -1,34 +1,163 @@
 'use client';
 
-import { UsersIcon } from 'lucide-react';
+import { Sheet, SheetContent, SheetTitle } from '@core/ui';
+import { ClipboardListIcon, PencilIcon, Trash2Icon, UsersIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
-import { CustomerFormDialog, CustomersTable } from './components';
-import { useCustomers } from './hooks';
+import {
+  CustomerFormDialog,
+  CustomerListFiltersBar,
+  CustomerRows,
+  CustomerSheetCard,
+  CustomerSummaryCard,
+} from './components';
+import {
+  describeCustomerGreeting,
+  hasCustomerFilters,
+  NO_CUSTOMER_FILTERS,
+  type CustomerListFilters,
+} from './customer-list';
+import type { Customer } from './customers.types';
+import { useCustomers, useCustomerSheet, useCustomerSummary } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
 import { usePlan } from '@/hooks/use-plan';
 import { usePortalLink } from '@/hooks/use-portal-link';
+import { useStaffSession } from '@/hooks/use-staff-session';
+import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
+import { routes, useMediaQuery } from '@/shared';
 import {
   CrudPageLayout,
   DeleteConfirmationDialog,
   Pagination,
+  pickRowActions,
   PortalLinkDialog,
   SearchInput,
+  type DataTableRowAction,
 } from '@/shared/components';
 
+/**
+ * The shop's customers: a list with quick filters, and a side panel that counts who hears
+ * from the shop or shows the picked customer. On a phone the customer opens full screen.
+ */
 export function CustomersPage() {
-  const { state, loadError, actions, save, remove, isSaving } = useCustomers();
+  const [filters, setFilters] = useState<CustomerListFilters>(NO_CUSTOMER_FILTERS);
+  const [picked, setPicked] = useState<Customer | null>(null);
+  const { state, loadError, actions, save, remove, isSaving } = useCustomers(filters);
   const { canWriteRecords, canDeleteRecords } = usePermissions();
   const { hasPortal } = usePlan();
+  const { profile } = useStaffSession();
   const portalLink = usePortalLink();
+  const router = useRouter();
+  const isWide = useMediaQuery('(min-width: 1024px)');
+  // A save refreshes the list; the panel follows the fresh copy of the picked customer.
+  const selected = picked
+    ? (state.items.find((customer) => customer.id === picked.id) ?? picked)
+    : null;
+  const sheet = useCustomerSheet(selected?.id ?? null, () => {
+    void actions.refresh();
+  });
+  const covers = useVehicleCovers(sheet.vehicles.map((vehicle) => vehicle.id));
+  const summary = useCustomerSummary(state.total);
 
   const handleSave = () => {
     void save();
   };
 
   const handleDelete = () => {
-    void remove();
+    const deletedId = state.selectedItem?.id;
+    void remove().then(() => {
+      // The panel lets go of a customer that is gone; a failed delete just closes it too.
+      setPicked((current) => (current?.id === deletedId ? null : current));
+    });
   };
+
+  const sharePortal = (customer: Customer) => {
+    void portalLink.open(customer);
+  };
+
+  const getMenuActions = (customer: Customer): DataTableRowAction[] =>
+    pickRowActions(
+      {
+        key: 'orders',
+        label: 'Ver sus órdenes',
+        icon: ClipboardListIcon,
+        onSelect: () => {
+          router.push(routes.customerHistory(customer.id));
+        },
+      },
+      canWriteRecords
+        ? {
+            key: 'edit',
+            label: 'Editar',
+            icon: PencilIcon,
+            onSelect: () => {
+              actions.openEdit(customer);
+            },
+          }
+        : null,
+      canDeleteRecords
+        ? {
+            key: 'delete',
+            label: 'Borrar',
+            icon: Trash2Icon,
+            isDestructive: true,
+            onSelect: () => {
+              actions.openDelete(customer);
+            },
+          }
+        : null
+    );
+
+  const changeFilters = (next: CustomerListFilters) => {
+    setFilters(next);
+    actions.setPage(1);
+  };
+
+  const closeSheet = () => {
+    setPicked(null);
+  };
+
+  const sheetCard = selected ? (
+    <CustomerSheetCard
+      key={selected.id}
+      customer={selected}
+      vehicles={sheet.vehicles}
+      covers={covers}
+      recentOrders={sheet.recentOrders}
+      orderCount={sheet.orderCount}
+      isLoading={sheet.isLoading}
+      shopName={profile.shop.name}
+      currency={profile.shop.currency}
+      hasPortal={hasPortal}
+      canWrite={canWriteRecords}
+      isSavingNotes={sheet.isSavingNotes}
+      onSaveNotes={(notes) => {
+        void sheet.saveNotes(notes);
+      }}
+      onEdit={() => {
+        actions.openEdit(selected);
+      }}
+      onSharePortal={() => {
+        sharePortal(selected);
+      }}
+      menuActions={pickRowActions(
+        canDeleteRecords
+          ? {
+              key: 'delete',
+              label: 'Borrar',
+              icon: Trash2Icon,
+              isDestructive: true,
+              onSelect: () => {
+                actions.openDelete(selected);
+              },
+            }
+          : null
+      )}
+      onClose={closeSheet}
+    />
+  ) : null;
 
   return (
     <>
@@ -42,13 +171,28 @@ export function CustomersPage() {
         onCreateClick={canWriteRecords ? actions.openCreate : undefined}
         error={loadError}
         onClearError={actions.clearError}
+        isBare
         searchInput={
-          <SearchInput
-            value={state.search}
-            onChange={actions.setSearch}
-            placeholder="Nombre, teléfono, email o documento"
-            label="Buscar clientes"
-          />
+          <div className="flex w-full flex-col gap-3">
+            <SearchInput
+              value={state.search}
+              onChange={actions.setSearch}
+              placeholder="Nombre, teléfono, email o documento"
+              label="Buscar clientes"
+            />
+            <CustomerListFiltersBar
+              filters={filters}
+              onChange={changeFilters}
+              canFilterPortal={hasPortal}
+            />
+          </div>
+        }
+        aside={
+          isWide
+            ? (sheetCard ?? (
+                <CustomerSummaryCard summary={summary} hasPortal={hasPortal} onSelect={setPicked} />
+              ))
+            : undefined
         }
         pagination={
           <Pagination
@@ -59,21 +203,36 @@ export function CustomersPage() {
           />
         }
       >
-        <CustomersTable
+        <CustomerRows
           customers={state.items}
+          selectedId={selected?.id ?? null}
+          onSelect={(customer) => {
+            setPicked(customer.id === selected?.id ? null : customer);
+          }}
+          getMenuActions={getMenuActions}
+          onSharePortal={canWriteRecords && hasPortal ? sharePortal : undefined}
+          greetingFor={(customer) => describeCustomerGreeting(customer.name, profile.shop.name)}
           isLoading={state.loading}
-          isFiltered={state.search.trim() !== ''}
-          onEdit={canWriteRecords ? actions.openEdit : undefined}
-          onDelete={canDeleteRecords ? actions.openDelete : undefined}
-          onSharePortal={
-            canWriteRecords && hasPortal
-              ? (customer) => {
-                  void portalLink.open(customer);
-                }
-              : undefined
-          }
+          isFiltered={state.search.trim() !== '' || hasCustomerFilters(filters)}
         />
       </CrudPageLayout>
+
+      <Sheet
+        open={!isWide && sheetCard !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            closeSheet();
+          }
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="w-full overflow-y-auto p-0 sm:max-w-md [&>button]:hidden"
+        >
+          <SheetTitle className="sr-only">{selected?.name ?? 'Cliente'}</SheetTitle>
+          {sheetCard}
+        </SheetContent>
+      </Sheet>
 
       <CustomerFormDialog
         open={state.createOpen || state.editOpen}
