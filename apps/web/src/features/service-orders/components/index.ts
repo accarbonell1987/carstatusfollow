@@ -4,7 +4,7 @@ export { OrderHistoryBanner } from './order-history-banner';
 export { OrderIntakeCard } from './order-intake-card';
 export { OrderItemsCard } from './order-items-card';
 export { OrderNotesCard } from './order-notes-card';
-export { OrderActivityCard } from './order-activity-card';
+export { OrderLogCard } from './order-log-card';
 export { OrderPhotosCard } from './order-photos-card';
 export { OrderStatusActions } from './order-status-actions';
 export { OrderStatusBadge } from './order-status-badge';

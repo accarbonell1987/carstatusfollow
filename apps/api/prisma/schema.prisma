@@ -61,6 +61,7 @@ model Shop {
   serviceOrders            ServiceOrder[]
   photos                   ServiceOrderPhoto[]
   orderNotices             ServiceOrderNotice[]
+  orderLogNotes            ServiceOrderLogNote[]
   orderStatusChanges       ServiceOrderStatusChange[]
   orderIntakes             ServiceOrderIntake[]
   vehiclePhotos            VehiclePhoto[]
@@ -98,6 +99,7 @@ model User {
   photos        ServiceOrderPhoto[]
   vehiclePhotos VehiclePhoto[]
   orderNotices  ServiceOrderNotice[]
+  orderLogNotes ServiceOrderLogNote[]
   statusChanges ServiceOrderStatusChange[]
   orderIntakes  ServiceOrderIntake[]
   intakeDrafts  IntakeDraft[]
@@ -306,6 +308,7 @@ model ServiceOrder {
   items          ServiceOrderItem[]
   photos         ServiceOrderPhoto[]
   notices        ServiceOrderNotice[]
+  logNotes       ServiceOrderLogNote[]
   statusChanges  ServiceOrderStatusChange[]
   intake         ServiceOrderIntake?
   intakeDraft    IntakeDraft?
@@ -360,6 +363,25 @@ model ServiceOrderNotice {
 
   @@index([serviceOrderId, createdAt])
   @@map("service_order_notices")
+}
+
+// A note someone left in the order's log ("Bitácora"): what they saw, said or decided.
+model ServiceOrderLogNote {
+  id             String       @id @default(cuid())
+  shopId         String       @map("shop_id")
+  serviceOrderId String       @map("service_order_id")
+  // Null once the person is gone; the note stays.
+  authorId       String?      @map("author_id")
+  text           String
+  createdAt      DateTime     @default(now()) @map("created_at")
+  // Set when the text changes after it was written.
+  editedAt       DateTime?    @map("edited_at")
+  shop           Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  serviceOrder   ServiceOrder @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  author         User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([serviceOrderId, createdAt])
+  @@map("service_order_log_notes")
 }
 
 /// One move of an order between statuses, and who made it. Orders opened before this table

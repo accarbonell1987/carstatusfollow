@@ -20,8 +20,8 @@ export const faqTopic: HelpTopic = {
           items: [
             'Abrí la ficha del cliente en **Clientes** y revisá que el **Email** esté bien escrito.',
             'Para los avisos de la orden, fijate que **Acepta avisos de servicio** esté prendido.',
-            'Fijate que la orden tenga prendido **Avisar al cliente en esta orden** (en la tarjeta **Actividad**) y que el estado esté marcado en **Taller** → **Avisos al cliente**. Al entregar o cancelar nunca se manda mail.',
-            'Si lo necesita ya, tocá **Enviar aviso ahora** en la orden.',
+            'Fijate que la orden tenga prendido **Avisos al cliente** (en la tarjeta **Bitácora**) y que el estado esté marcado en **Taller** → **Avisos al cliente**. Al entregar o cancelar nunca se manda mail.',
+            'Si lo necesita ya, tocá **Avisar ahora** en la orden.',
             'Pedile que mire en spam o correo no deseado.',
             'Si pidió el link por el QR: tiene que escribir el mismo email que tiene el taller, y se puede pedir una vez por minuto.',
           ],

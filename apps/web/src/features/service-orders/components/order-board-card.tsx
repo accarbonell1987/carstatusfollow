@@ -74,6 +74,7 @@ export function OrderBoardCard({
                     onMove(action.status);
                   }}
                 >
+                  <action.icon />
                   {action.label}
                 </DropdownMenuItem>
               ))}

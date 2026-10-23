@@ -83,7 +83,7 @@ export const shopSetupTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Aunque apagues todo, desde cada orden se puede tocar **Enviar aviso ahora** cuando el cliente lo pide.',
+          text: 'Aunque apagues todo, desde cada orden se puede tocar **Avisar ahora** cuando el cliente lo pide.',
         },
       ],
       links: [{ href: routes.shopSettingsSection('notices'), label: 'Ir a Avisos' }],

@@ -6,6 +6,7 @@ export { useOrderBoard, type BoardColumn } from './use-order-board';
 export { useOrderPhotos } from './use-order-photos';
 export { useNewCatalogEntry, type CreatedCatalogEntry } from './use-new-catalog-entry';
 export { useOrderNotices } from './use-order-notices';
+export { useOrderLogNotes } from './use-order-log-notes';
 export { useOrderIntake } from './use-order-intake';
 export { useNewReception } from './use-new-reception';
 export { useOrderStatusHistory } from './use-order-status-history';

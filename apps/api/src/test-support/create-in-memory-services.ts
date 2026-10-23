@@ -20,6 +20,7 @@ import { PortalInMemoryRepository } from '../repositories/portal/index.js';
 import { RepairJobInMemoryRepository } from '../repositories/repair-jobs/index.js';
 import { RepairTemplateInMemoryRepository } from '../repositories/repair-templates/index.js';
 import { ServiceOrderIntakeInMemoryRepository } from '../repositories/service-order-intakes/index.js';
+import { ServiceOrderLogNoteInMemoryRepository } from '../repositories/service-order-log-notes/index.js';
 import { ServiceOrderPhotoInMemoryRepository } from '../repositories/service-order-photos/index.js';
 import { ServiceOrderInMemoryRepository } from '../repositories/service-orders/index.js';
 import { ServiceTypeInMemoryRepository } from '../repositories/service-types/index.js';
@@ -46,6 +47,7 @@ import { PortalService } from '../services/portal.service.js';
 import { RepairJobService } from '../services/repair-job.service.js';
 import { RepairTemplateService } from '../services/repair-template.service.js';
 import { ServiceOrderIntakeService } from '../services/service-order-intake.service.js';
+import { ServiceOrderLogNoteService } from '../services/service-order-log-note.service.js';
 import { ServiceOrderPhotoService } from '../services/service-order-photo.service.js';
 import { ServiceOrderService } from '../services/service-order.service.js';
 import { ServiceTypeService } from '../services/service-type.service.js';
@@ -399,6 +401,10 @@ export function createInMemoryServices({
     serviceOrderService,
     serviceOrderPhotoService,
     serviceOrderIntakeService,
+    serviceOrderLogNoteService: new ServiceOrderLogNoteService(
+      new ServiceOrderLogNoteInMemoryRepository(),
+      serviceOrderRepository
+    ),
     customerNotificationService,
     repairJobService,
     repairTemplateService: new RepairTemplateService(repairTemplateRepository),

@@ -28,6 +28,7 @@ import { createPortalSharingRoutes } from './routes/portal-sharing/portal-sharin
 import { createRepairJobRoutes } from './routes/repair-jobs/repair-jobs.routes.js';
 import { createRepairTemplateRoutes } from './routes/repair-templates/repair-templates.routes.js';
 import { createServiceOrderIntakeRoutes } from './routes/service-order-intakes/service-order-intakes.routes.js';
+import { createServiceOrderLogNoteRoutes } from './routes/service-order-log-notes/service-order-log-notes.routes.js';
 import { createServiceOrderPhotoRoutes } from './routes/service-order-photos/service-order-photos.routes.js';
 import { createServiceOrderRoutes } from './routes/service-orders/service-orders.routes.js';
 import { createServiceTypeRoutes } from './routes/service-types/service-types.routes.js';
@@ -58,6 +59,7 @@ import type { PortalService } from './services/portal.service.js';
 import type { RepairJobService } from './services/repair-job.service.js';
 import type { RepairTemplateService } from './services/repair-template.service.js';
 import type { ServiceOrderIntakeService } from './services/service-order-intake.service.js';
+import type { ServiceOrderLogNoteService } from './services/service-order-log-note.service.js';
 import type { ServiceOrderPhotoService } from './services/service-order-photo.service.js';
 import type { ServiceOrderService } from './services/service-order.service.js';
 import type { ServiceTypeService } from './services/service-type.service.js';
@@ -86,6 +88,7 @@ export interface AppDependencies {
   serviceOrderService: ServiceOrderService;
   serviceOrderPhotoService: ServiceOrderPhotoService;
   serviceOrderIntakeService: ServiceOrderIntakeService;
+  serviceOrderLogNoteService: ServiceOrderLogNoteService;
   customerNotificationService: CustomerNotificationService;
   repairJobService: RepairJobService;
   repairTemplateService: RepairTemplateService;
@@ -133,6 +136,7 @@ export function createApp({
   serviceOrderService,
   serviceOrderPhotoService,
   serviceOrderIntakeService,
+  serviceOrderLogNoteService,
   customerNotificationService,
   repairJobService,
   repairTemplateService,
@@ -193,6 +197,10 @@ export function createApp({
   app.route(
     '/api/service-orders',
     createServiceOrderIntakeRoutes(serviceOrderIntakeService, authService)
+  );
+  app.route(
+    '/api/service-orders',
+    createServiceOrderLogNoteRoutes(serviceOrderLogNoteService, authService)
   );
   app.route(
     '/api',

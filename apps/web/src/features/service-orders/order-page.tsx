@@ -11,7 +11,7 @@ import {
   OrderIntakeCard,
   OrderItemsCard,
   OrderNotesCard,
-  OrderActivityCard,
+  OrderLogCard,
   OrderPhotosCard,
   OrderCustomerCard,
   OrderHeaderCard,
@@ -28,12 +28,13 @@ import {
   useOrderCustomer,
   useOrderDetailsForm,
   useOrderIntake,
+  useOrderLogNotes,
   useOrderNotices,
   useOrderPhotos,
   useOrderStatusHistory,
   useServiceOrder,
 } from './hooks';
-import { buildActivity, getNotifyBlockReason } from './order-activity';
+import { buildActivity, getNotifyBlockReason, isOrderLogOpen } from './order-activity';
 import { summarizeReception } from './order-reception';
 import { deriveOrderStages, describeOrderSubtitle } from './order-stages';
 import {
@@ -93,6 +94,7 @@ export function ServiceOrderPage() {
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
   const stageLink = useOrderRepairStage(id);
   const notices = useOrderNotices(id);
+  const logNotes = useOrderLogNotes(id);
   const intake = useOrderIntake(id);
   const history = useOrderStatusHistory(id, order?.updatedAt);
   const customer = useOrderCustomer(order?.customer.id);
@@ -137,6 +139,7 @@ export function ServiceOrderPage() {
   }
 
   const isEditable = isOrderEditable(order.status);
+  const isLogOpen = isOrderLogOpen(order.status);
 
   const handleStatusChange = (status: ServiceOrderStatus) => {
     void changeStatus(status).then(notices.reload);
@@ -246,13 +249,26 @@ export function ServiceOrderPage() {
             onFlush={notesAutosave.flush}
             onRetry={notesAutosave.retry}
           />
-          <OrderActivityCard
+          <OrderLogCard
             entries={buildActivity({
               history,
               photos: photos.photos,
               notices: notices.notices,
               intake: intake.intake,
+              notes: logNotes.notes,
+              viewer: isLogOpen
+                ? {
+                    userId: profile.user.id,
+                    isOwner: profile.role === 'owner',
+                    canWrite: canWriteRecords,
+                  }
+                : null,
             })}
+            writerName={profile.user.name}
+            isOpen={isLogOpen}
+            onAdd={canWriteRecords ? logNotes.add : undefined}
+            onEdit={logNotes.edit}
+            onDelete={logNotes.remove}
             hasNotices={hasPortal}
             isNotifyOn={order.notifyCustomer}
             notifyBlockReason={getNotifyBlockReason({
@@ -260,7 +276,7 @@ export function ServiceOrderPage() {
               isEditable,
               hasEmail: customer ? Boolean(customer.email) : undefined,
             })}
-            isSaving={isSaving}
+            isSaving={isSaving || logNotes.isSaving}
             isSending={notices.isSending}
             onNotifyChange={
               canWriteRecords && isEditable && customer?.email

@@ -56,6 +56,8 @@ const messagesByCode: Record<string, string> = {
   AI_ANSWER_FAILED: 'El asistente no pudo responder. Probá de nuevo en un rato.',
   AI_SUMMARY_FAILED: 'El asistente no pudo resumir el historial. Probá de nuevo en un rato.',
   NOTHING_TO_SUMMARIZE: 'Este vehículo todavía no tiene visitas para resumir.',
+  ORDER_LOG_CLOSED: 'La orden ya se entregó o se canceló: su bitácora quedó cerrada.',
+  LOG_NOTE_NOT_YOURS: 'Solo quien escribió la nota o el dueño pueden cambiarla.',
   ORDER_LOCKED: 'La orden ya está terminada. Reabrila para cambiar ítems o precios.',
   ORDER_NOT_DELETABLE: 'Solo se pueden borrar órdenes recién abiertas o canceladas.',
   VEHICLE_HAS_ORDERS: 'El vehículo tiene órdenes de servicio y su historial no se puede borrar.',

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildActivity, getNotifyBlockReason } from './order-activity';
+import { buildActivity, canChangeLogNote, getNotifyBlockReason } from './order-activity';
 
 import type {
   CustomerNotice,
+  OrderLogNote,
   Photo,
   ServiceOrderIntake,
   ServiceOrderStatusChange,
@@ -57,7 +58,16 @@ const intake = (overrides: Partial<ServiceOrderIntake> = {}): ServiceOrderIntake
   ...overrides,
 });
 
-const none = { history: [], photos: [], notices: [], intake: null };
+const logNote = (overrides: Partial<OrderLogNote> = {}): OrderLogNote => ({
+  id: 'l1',
+  author: { id: 'u4', name: 'Rosa' },
+  text: 'Llamé al cliente',
+  createdAt: '2026-10-22T11:30:00.000Z',
+  editedAt: null,
+  ...overrides,
+});
+
+const none = { history: [], photos: [], notices: [], intake: null, notes: [], viewer: null };
 
 describe('buildActivity', () => {
   it('merges every source, newest first, each with its text, who and when', () => {
@@ -69,6 +79,8 @@ describe('buildActivity', () => {
       photos: [photo('p1', 'front', '2026-10-22T10:00:00.000Z')],
       notices: [notice({})],
       intake: intake(),
+      notes: [],
+      viewer: null,
     });
 
     expect(entries.map((entry) => entry.kind)).toEqual([
@@ -111,6 +123,36 @@ describe('buildActivity', () => {
       photos: [photo('a', 'front', at), photo('b', 'rear', at)],
     });
     expect(entries.map((entry) => entry.id)).toEqual(['photo-a', 'photo-b']);
+  });
+});
+
+describe('log notes', () => {
+  const viewer = { userId: 'u4', isOwner: false, canWrite: true };
+
+  it('slots a note in by date, signed, with whether it was edited', () => {
+    const entries = buildActivity({
+      ...none,
+      history: [change(null, 'received', '2026-10-22T09:00:00.000Z')],
+      notes: [logNote({ editedAt: '2026-10-22T12:00:00.000Z' })],
+      viewer,
+    });
+
+    expect(entries.map((entry) => entry.kind)).toEqual(['note', 'status']);
+    expect(entries[0]).toMatchObject({
+      text: 'Llamé al cliente',
+      who: 'Rosa',
+      note: { id: 'l1', editedAt: '2026-10-22T12:00:00.000Z', canChange: true },
+    });
+  });
+
+  it('lets only the author or an owner change a note, and nobody who only reads', () => {
+    const someoneElses = logNote({ author: { id: 'u9', name: 'Pedro' } });
+
+    expect(canChangeLogNote(logNote(), viewer)).toBe(true);
+    expect(canChangeLogNote(someoneElses, viewer)).toBe(false);
+    expect(canChangeLogNote(someoneElses, { ...viewer, isOwner: true })).toBe(true);
+    expect(canChangeLogNote(logNote(), { ...viewer, canWrite: false })).toBe(false);
+    expect(canChangeLogNote(logNote(), null)).toBe(false);
   });
 });
 
