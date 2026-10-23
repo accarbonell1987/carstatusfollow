@@ -268,6 +268,14 @@ export interface ServiceOrder extends ServiceOrderSummary {
   items: ServiceOrderItem[];
 }
 
+/** One entry of `/service-orders/:id/status-history`; `from` is null when the order was opened. */
+export interface ServiceOrderStatusChange {
+  from: ServiceOrderStatus | null;
+  to: ServiceOrderStatus;
+  changedBy: { id: string; name: string } | null;
+  at: string;
+}
+
 export interface ServiceOrderCreate {
   vehicleId: string;
   /** Left out, it follows the shop's setting. */

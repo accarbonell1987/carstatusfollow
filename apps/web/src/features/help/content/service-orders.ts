@@ -101,11 +101,11 @@ export const serviceOrdersTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Arriba de la orden están los botones para pasarla al estado siguiente. Solo aparecen los pasos posibles desde el estado actual.',
+          text: 'Arriba de la orden se ve en qué paso está: **Recibida**, **En trabajo**, **Esperando repuestos**, **Lista para entregar** y **Entregada**, cada uno con el día y la hora en que llegó. Un paso que la orden no necesitó (por ejemplo, nunca esperó repuestos) aparece con línea punteada y **No hizo falta**. Una orden cancelada muestra el aviso de cancelada en lugar de los pasos. Al lado están los botones para pasarla al estado siguiente; solo aparecen los pasos posibles desde el estado actual. En el celular los pasos se resumen en una barra y los botones quedan abajo, junto al total, con **Más acciones** (…) para el resto.',
         },
         {
           kind: 'tip',
-          text: 'Cada estado tiene su color, igual en las listas, el tablero y el portal del cliente: **Recibida** sin color, **En trabajo** con el color del sistema, **Esperando repuestos** en ámbar, **Terminada** en verde, **Entregada** en gris y **Cancelada** en rojo.',
+          text: 'Cada estado tiene su tono suave, igual en las listas, el tablero y el portal del cliente: **Recibida** neutro, **En trabajo** con el color del sistema, **Esperando repuestos** en ámbar, **Terminada** en verde, **Entregada** en gris y **Cancelada** en rojo.',
         },
         {
           kind: 'terms',
@@ -272,7 +272,7 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Además, arriba de la orden están **Avisar por WhatsApp**, que abre WhatsApp con un mensaje según el estado (lo podés cambiar antes de mandarlo), y **Link del portal**, para mandarle el acceso.',
+          text: 'Además, en la tarjeta **Cliente** (a la derecha de la orden, y debajo del trabajo en el celular) están **Avisar por WhatsApp**, que abre WhatsApp con un mensaje según el estado (lo podés cambiar antes de mandarlo), y **Link del portal**, para mandarle el acceso. Si el cliente no tiene teléfono ni mail, la tarjeta avisa que no se le puede avisar que el auto está listo.',
         },
       ],
     },

@@ -27,7 +27,7 @@ Design reference: canvas "CarStatus — Detalle de orden" (desktop, visual recep
 | T2 | S9 (API: status history model, migration, service, endpoint) | delegated (writer) | done | (see git log: `feat(api): record order status history`) |
 | T3 | S7 (API: damage zones on intake) | delegated (writer) | done | (see git log: `feat(api): mark prior damage by zone on the intake`) |
 | T4 | S8 (API: photo slot) | delegated (writer) | done | (see git log: `feat(api): tag order photos with a slot`) |
-| T5 | S2, S3, S4, S11 (web layout, stepper, rail, split bar, mobile bar) | delegated (writer) | pending | |
+| T5 | S2, S3, S4, S11 (web layout, stepper, rail, split bar, mobile bar) | delegated (writer) | done | (see git log: `feat(web): redesign the order header, side rail and mobile bar`) |
 | T6 | S5 (notes tabs + autosave) | delegated (writer) | pending | |
 | T7 | S6, S7 (visual reception web) | delegated (writer) | pending | |
 | T8 | S8, S10, S12 (photo slots web, activity list, help) | delegated (writer) | pending | |
@@ -38,6 +38,7 @@ Design reference: canvas "CarStatus — Detalle de orden" (desktop, visual recep
 - T2: RED observed (4 of 4 failing in `src/routes/service-orders/service-order-status-history.routes.test.ts`, route absent), then GREEN 4/4 (22/22 in `src/routes/service-orders`); api suite 387/387; api `type-check`, `lint`, web `type-check`, `pnpm check:architecture` clean; migration `20261023123422_service_order_status_changes` applied with `migrate deploy` (additive); `/health` answers. API: `GET /service-orders/{id}/status-history` -> `[{ from, to, changedBy: {id,name}|null, at }]` oldest first.
 - T3: RED observed (9 failing: 4 in `src/domain/service-order-intake.test.ts`, 5 in the new `damage zones` block of `service-order-intakes.routes.test.ts`), then GREEN 15/15; api suite 396/396; api `type-check`, `lint`, web `type-check`, `pnpm check:architecture` clean; migration `20261023123730_intake_damage_zones` (additive column, default `[]`) applied; `/health` answers. API: intake `damageZones: [{ zone, note }]` on PUT body (optional) and every intake response.
 - T4: RED observed (3 failing in the new `slots` block of `service-order-photos.routes.test.ts`), then GREEN 8/8; api suite 399/399; api `type-check`, `lint`, web `type-check`, `pnpm check:architecture` clean; migration `20261023123920_order_photo_slot` (additive nullable column) applied; `/health` answers. API: upload form field `slot` (front|rear|left|right|dashboard, optional); photo DTO `slot: ... | null`. No PATCH: photos have no update route, upload-time only.
+- T5: RED observed (4 new test files failed to load, modules absent: `order-stages`, `order-costs`, `order-status-flow`, `order-reception`), then GREEN (stages 12 incl. skipped/reopen/fallback/cancelled, costs 3, status flow 3, reception 2); `pnpm --filter @app/web test` 39 files / 210 tests passed; web `type-check`, `lint`, `pnpm check:architecture` clean; dev server `/` answers 200 and `docker logs carstatus-web-dev` shows only successful compiles. Palette follows L5 (neutrals plus one accent): `StatusBadge` is now a soft tint everywhere, split bar is primary at two strengths, total card is a light surface.
 
 ## Log
 
@@ -45,3 +46,4 @@ Design reference: canvas "CarStatus — Detalle de orden" (desktop, visual recep
 - L2: mapping showed stage timestamps exist only for opened/finished/delivered, photos have no label, intake damage is free text and there is no status-history table.
 - L3 (user): "todo en esta misma rama" → backend parts (S7, S8, S9) join this branch.
 - L4: the number-less WhatsApp link was intentional (WhatsApp asks for the contact); the real bug was the Argentine phone format in a Paraguayan market, so no local mobile ever opened a chat directly. Kept the button active with an explicit label instead of disabling it.
+- L5 (user, during T5): the mockup is too colorful. Neutrals carry the screen, one accent (`--primary`) used sparingly, soft tints over solid fills, no red/amber/green blocks beyond real errors. Applies to T5-T8.
