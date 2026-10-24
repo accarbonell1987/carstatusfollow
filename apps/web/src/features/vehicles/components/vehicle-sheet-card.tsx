@@ -226,42 +226,45 @@ export function VehicleSheetCard({
           )}
         </section>
 
-        <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-          <Button variant="outline" asChild>
-            <Link href={routes.vehicleHistory(vehicle.id)}>
-              <HistoryIcon />
-              Historial
-            </Link>
-          </Button>
-          <Button variant="outline" size="icon" asChild>
-            <Link
-              href={routes.vehicle(vehicle.id)}
-              aria-label="Ficha completa"
-              title="Ficha completa"
-            >
-              <ExternalLinkIcon />
-            </Link>
-          </Button>
-          {onEdit ? (
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label="Editar"
-              title="Editar"
-              onClick={onEdit}
-            >
-              <PencilIcon />
-            </Button>
-          ) : null}
-          <RowActionsMenu actions={menuActions} rowLabel={vehicle.plate ?? name} />
+        {/* The next step on its own line, the rest of the actions in one row under it. */}
+        <div className="grid gap-2 border-t pt-4">
           {canStartReception ? (
-            <Button asChild className="ml-auto">
+            <Button asChild>
               <Link href={routes.newReceptionFor(vehicle.id)}>
                 <PlusIcon />
                 Nueva recepción
               </Link>
             </Button>
           ) : null}
+          <div className="flex items-center gap-2">
+            <Button variant="outline" asChild className="flex-1">
+              <Link href={routes.vehicleHistory(vehicle.id)}>
+                <HistoryIcon />
+                Historial
+              </Link>
+            </Button>
+            <Button variant="outline" size="icon" asChild>
+              <Link
+                href={routes.vehicle(vehicle.id)}
+                aria-label="Ficha completa"
+                title="Ficha completa"
+              >
+                <ExternalLinkIcon />
+              </Link>
+            </Button>
+            {onEdit ? (
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Editar"
+                title="Editar"
+                onClick={onEdit}
+              >
+                <PencilIcon />
+              </Button>
+            ) : null}
+            <RowActionsMenu actions={menuActions} rowLabel={vehicle.plate ?? name} isOutlined />
+          </div>
         </div>
       </CardContent>
     </Card>

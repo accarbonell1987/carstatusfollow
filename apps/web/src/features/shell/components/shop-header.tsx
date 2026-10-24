@@ -110,10 +110,11 @@ export function ShopHeader({
             <CircleHelpIcon className="h-4 w-4" />
             Ayuda
           </Link>
+          {/* In the warning colour so it stands out: feedback is what the pilot is for. */}
           <Button
-            variant="ghost"
+            variant="warning"
             size="icon-sm"
-            className="text-muted-foreground hover:text-foreground hidden lg:inline-flex"
+            className="hidden lg:inline-flex"
             aria-label="Comentarios"
             title="Comentarios"
             onClick={onFeedbackClick}

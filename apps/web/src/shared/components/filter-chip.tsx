@@ -1,6 +1,7 @@
 'use client';
 
 import { Toggle } from '@core/ui';
+import { CheckIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export interface FilterChipProps {
@@ -9,7 +10,7 @@ export interface FilterChipProps {
   children: ReactNode;
 }
 
-/** A quick filter of a list toolbar: a rounded chip with a dot that turns primary when on. */
+/** A quick filter of a list toolbar: a rounded chip that turns primary, with a check, when on. */
 export function FilterChip({ isOn, onChange, children }: FilterChipProps) {
   return (
     <Toggle
@@ -19,7 +20,7 @@ export function FilterChip({ isOn, onChange, children }: FilterChipProps) {
       pressed={isOn}
       onPressedChange={onChange}
     >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      {isOn ? <CheckIcon aria-hidden="true" /> : null}
       {children}
     </Toggle>
   );

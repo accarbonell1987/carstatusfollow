@@ -14,4 +14,4 @@ export { StageListEditor } from './stage-list-editor';
 export { StageOrderDialog, type StageOrderMode } from './stage-order-dialog';
 export { RepairCustomerCard } from './repair-customer-card';
 export { SaveTemplateCard } from './save-template-card';
-export { StageCards } from './stage-cards';
+export { StageOrderButtons } from './stage-order-buttons';

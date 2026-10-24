@@ -39,11 +39,20 @@ export function RowActionButtons({ actions, rowLabel }: RowActionsProps) {
   );
 }
 
-export function RowActionsMenu({ actions, rowLabel }: RowActionsProps) {
+interface RowActionsMenuProps extends RowActionsProps {
+  /** Outlined and full size when it sits next to other outlined buttons, as in a card's footer. */
+  isOutlined?: boolean | undefined;
+}
+
+export function RowActionsMenu({ actions, rowLabel, isOutlined = false }: RowActionsMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={`Acciones de ${rowLabel}`}>
+        <Button
+          variant={isOutlined ? 'outline' : 'ghost'}
+          size={isOutlined ? 'icon' : 'icon-sm'}
+          aria-label={`Acciones de ${rowLabel}`}
+        >
           <MoreHorizontalIcon />
         </Button>
       </DropdownMenuTrigger>
