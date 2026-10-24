@@ -103,4 +103,12 @@ describe('createHubSession', () => {
 
     expect(postMessage).not.toHaveBeenCalled();
   });
+
+  it('answers at once without a token when it is not inside the hub', async () => {
+    const { host } = createHost(false);
+    const session = createHubSession({ hubOrigin: HUB, host, timeoutMs: 60_000 });
+    session.start();
+
+    await expect(session.waitForToken()).resolves.toBeNull();
+  });
 });

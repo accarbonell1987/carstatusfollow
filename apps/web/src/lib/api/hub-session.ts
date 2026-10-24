@@ -39,7 +39,7 @@ export interface HubHost {
 export interface HubSession {
   /** Starts listening and asks the hub for the token. Returns the cleanup. */
   start: () => () => void;
-  /** The current token, or the first one the hub sends; null if none comes in time. */
+  /** The current token, or the first one the hub sends; null if none comes in time or there is no hub. */
   waitForToken: (options?: { differentFrom?: string | undefined }) => Promise<string | null>;
   /** Asks the hub to send its current token again, after the API rejected ours. */
   requestToken: () => void;
@@ -117,6 +117,11 @@ export function createHubSession({
     waitForToken: ({ differentFrom } = {}) => {
       if (token !== null && token !== differentFrom) {
         return Promise.resolve(token);
+      }
+      // Outside the hub, such as the customer portal, nobody will send one: waiting would
+      // hold every request for the whole timeout.
+      if (!host?.isFramed) {
+        return Promise.resolve(null);
       }
       return new Promise((resolve) => {
         const listener = (next: string | null) => {
