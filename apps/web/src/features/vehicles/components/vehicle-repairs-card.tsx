@@ -2,8 +2,8 @@ import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
 import { HammerIcon, PlusIcon } from 'lucide-react';
 import Link from 'next/link';
 
-import { repairStatusLabels, repairStatusTones, routes } from '@/shared';
-import { RepairProgress, StatusBadge } from '@/shared/components';
+import { repairStatusTones, routes } from '@/shared';
+import { NomenclatorText, RepairProgress, StatusBadge } from '@/shared/components';
 import type { RepairJob } from '@/types/entities';
 
 interface VehicleRepairsCardProps {
@@ -62,7 +62,7 @@ export function VehicleRepairsCard({
                   {job.title}
                 </span>
                 <StatusBadge tone={repairStatusTones[job.status]}>
-                  {repairStatusLabels[job.status]}
+                  <NomenclatorText group="RPR" code={job.status} />
                 </StatusBadge>
               </span>
               <RepairProgress progress={job.progress} />

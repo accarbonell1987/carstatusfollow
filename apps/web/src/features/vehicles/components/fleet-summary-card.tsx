@@ -4,8 +4,8 @@ import Link from 'next/link';
 
 import type { FleetSummary } from '../hooks';
 
-import { dueStatusLabels, dueStatusTones, routes } from '@/shared';
-import { InitialsAvatar, StatusBadge } from '@/shared/components';
+import { dueStatusTones, routes } from '@/shared';
+import { InitialsAvatar, NomenclatorText, StatusBadge } from '@/shared/components';
 
 interface FleetSummaryCardProps {
   summary: FleetSummary;
@@ -70,7 +70,7 @@ export function FleetSummaryCard({ summary, hasMaintenance }: FleetSummaryCardPr
                       </span>
                     </span>
                     <StatusBadge tone={dueStatusTones[due.status]}>
-                      {dueStatusLabels[due.status]}
+                      <NomenclatorText group="VEN" code={due.status} />
                     </StatusBadge>
                   </li>
                 ))}

@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { describeCurrentStage, describeProgress } from '../repair-job-list';
 import type { RepairJob } from '../repair-jobs.types';
 
-import { formatCalendarDate, repairStatusLabels, repairStatusTones, routes } from '@/shared';
-import { PlateTag, StatusBadge, VehicleThumbnail } from '@/shared/components';
+import { formatCalendarDate, repairStatusTones, routes } from '@/shared';
+import { NomenclatorText, PlateTag, StatusBadge, VehicleThumbnail } from '@/shared/components';
 
 /** The row's columns, shared with the header above the list so both line up. */
 const ROW_COLUMNS =
@@ -44,8 +44,11 @@ export function RepairJobRows({ jobs, covers, selectedId, onSelect, isLate }: Re
           const isSelected = job.id === selectedId;
           const isJobLate = isLate(job);
           const status = isJobLate
-            ? { tone: 'danger' as const, label: 'Atrasada' }
-            : { tone: repairStatusTones[job.status], label: repairStatusLabels[job.status] };
+            ? { tone: 'danger' as const, label: 'ATRASADA' }
+            : {
+                tone: repairStatusTones[job.status],
+                label: <NomenclatorText group="RPR" code={job.status} />,
+              };
           const name = `Reparación #${String(job.number).padStart(2, '0')} · ${job.title}`;
           return (
             <li

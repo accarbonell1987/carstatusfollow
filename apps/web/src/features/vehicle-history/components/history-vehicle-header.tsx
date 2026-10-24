@@ -4,14 +4,14 @@ import Link from 'next/link';
 
 import type { Vehicle } from '../vehicle-history.types';
 
+import { orderStatusTones, routes, usageUnitShortLabels, vehicleTypeLabels } from '@/shared';
 import {
-  orderStatusLabels,
-  orderStatusTones,
-  routes,
-  usageUnitShortLabels,
-  vehicleTypeLabels,
-} from '@/shared';
-import { InitialsAvatar, PlateTag, StatusBadge, VehicleThumbnail } from '@/shared/components';
+  InitialsAvatar,
+  NomenclatorText,
+  PlateTag,
+  StatusBadge,
+  VehicleThumbnail,
+} from '@/shared/components';
 
 const numberFormat = new Intl.NumberFormat('es-AR');
 const monthFormat = new Intl.DateTimeFormat('es-AR', { month: 'short', year: 'numeric' });
@@ -75,7 +75,7 @@ export function HistoryVehicleHeader({
           {openOrder ? (
             <Link href={routes.serviceOrder(openOrder.id)}>
               <StatusBadge tone={orderStatusTones[openOrder.status]}>
-                {orderStatusLabels[openOrder.status]} · Orden #{openOrder.number}
+                <NomenclatorText group="ORD" code={openOrder.status} /> · Orden #{openOrder.number}
               </StatusBadge>
             </Link>
           ) : null}

@@ -29,6 +29,7 @@ import { IntakeDraftPrismaRepository } from './repositories/intake-drafts/index.
 import { MaintenanceDuePrismaRepository } from './repositories/maintenance-dues/index.js';
 import { MaintenanceRulePrismaRepository } from './repositories/maintenance-rules/index.js';
 import { MaintenanceSettingsPrismaRepository } from './repositories/maintenance-settings/index.js';
+import { NomenclatorPrismaRepository } from './repositories/nomenclators/index.js';
 import { PartPrismaRepository } from './repositories/parts/index.js';
 import { PortalPrismaRepository } from './repositories/portal/index.js';
 import { RepairJobPrismaRepository } from './repositories/repair-jobs/index.js';
@@ -57,6 +58,7 @@ import { IntakeDraftService } from './services/intake-draft.service.js';
 import { IntakeLearningService } from './services/intake-learning.service.js';
 import { MaintenanceDueService } from './services/maintenance-due.service.js';
 import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
+import { NomenclatorService } from './services/nomenclator.service.js';
 import { PartService } from './services/part.service.js';
 import { PortalAccessService } from './services/portal-access.service.js';
 import { PortalService } from './services/portal.service.js';
@@ -225,6 +227,21 @@ async function importCuratedVehicleCatalog(): Promise<void> {
 }
 void importCuratedVehicleCatalog();
 
+const nomenclatorService = new NomenclatorService(new NomenclatorPrismaRepository(prisma));
+// Same idea for the nomenclators: each start adds the rows the code knows and the table lacks,
+// never touching a text edited there. Without them the screens fall back to their own copy.
+async function importDefaultNomenclators(): Promise<void> {
+  try {
+    const added = await nomenclatorService.importDefaults();
+    if (added > 0) {
+      console.log(`Nomenclators: added ${String(added)} rows`);
+    }
+  } catch (error) {
+    console.warn('Nomenclator import failed; screens use their built-in texts', error);
+  }
+}
+void importDefaultNomenclators();
+
 const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
   vehicles: vehicleRepository,
   serviceTypes: serviceTypeRepository,
@@ -311,6 +328,7 @@ const app = createApp({
   ),
   vehiclePhotoService,
   vehicleCatalogService,
+  nomenclatorService,
   serviceTypeService: new ServiceTypeService(serviceTypeRepository),
   partService: new PartService(partRepository),
   starterCatalogService,

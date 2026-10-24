@@ -51,7 +51,7 @@ export function OrderCard({
     : [`Orden #${String(order.number)}`, date, odometer].filter(Boolean).join(' · ');
   const badge =
     stageLabel && (order.status === 'finished' || order.status === 'delivered') ? (
-      <StatusBadge tone="neutral">Etapa hecha</StatusBadge>
+      <StatusBadge tone="neutral">ETAPA HECHA</StatusBadge>
     ) : (
       <OrderStatusBadge status={order.status} />
     );

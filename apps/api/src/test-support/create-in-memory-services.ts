@@ -15,6 +15,7 @@ import { IntakeDraftInMemoryRepository } from '../repositories/intake-drafts/ind
 import { MaintenanceDueInMemoryRepository } from '../repositories/maintenance-dues/index.js';
 import { MaintenanceRuleInMemoryRepository } from '../repositories/maintenance-rules/index.js';
 import { MaintenanceSettingsInMemoryRepository } from '../repositories/maintenance-settings/index.js';
+import { NomenclatorInMemoryRepository } from '../repositories/nomenclators/index.js';
 import { PartInMemoryRepository } from '../repositories/parts/index.js';
 import { PortalInMemoryRepository } from '../repositories/portal/index.js';
 import { RepairJobInMemoryRepository } from '../repositories/repair-jobs/index.js';
@@ -41,6 +42,7 @@ import { IntakeDraftService } from '../services/intake-draft.service.js';
 import { IntakeLearningService } from '../services/intake-learning.service.js';
 import { MaintenanceDueService } from '../services/maintenance-due.service.js';
 import { MaintenanceRuleService } from '../services/maintenance-rule.service.js';
+import { NomenclatorService } from '../services/nomenclator.service.js';
 import { PartService } from '../services/part.service.js';
 import { PortalAccessService } from '../services/portal-access.service.js';
 import { PortalService } from '../services/portal.service.js';
@@ -286,6 +288,7 @@ export function createInMemoryServices({
   }, now);
 
   const vehicleCatalogRepository = new VehicleCatalogInMemoryRepository();
+  const nomenclatorRepository = new NomenclatorInMemoryRepository();
 
   const serviceOrderIntakeRepository = new ServiceOrderIntakeInMemoryRepository();
   const intakeDraftRepository = new IntakeDraftInMemoryRepository();
@@ -388,6 +391,7 @@ export function createInMemoryServices({
     ),
     vehiclePhotoService,
     vehicleCatalogService: new VehicleCatalogService(vehicleCatalogRepository, vehicleRepository),
+    nomenclatorService: new NomenclatorService(nomenclatorRepository),
     serviceTypeService: new ServiceTypeService(serviceTypeRepository),
     partService: new PartService(partRepository),
     starterCatalogService: new StarterCatalogService(
@@ -461,6 +465,7 @@ export function createInMemoryServices({
       photoRepository,
       vehiclePhotoRepository,
       vehicleCatalogRepository,
+      nomenclatorRepository,
       photoStorage,
       maintenanceDueRepository,
       portalRepository,

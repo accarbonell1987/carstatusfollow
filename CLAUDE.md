@@ -73,6 +73,13 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   se muestran con `InitialsAvatar` (`getInitials`), nunca con fotos.
 - **Colores de estado.** Los estados se pintan con `StatusBadge` y los mapas de
   `apps/web/src/shared/status-tones.ts`, iguales en el taller y en el portal.
+  El texto del badge sale de los **nomencladores**: la tabla `nomenclators` de la API (grupo
+  de 3 letras, `value` de 3 letras por estado, `code` como lo nombra la API y un texto corto en
+  mayúscula; grupos `ORD` órdenes, `RPR` reparaciones, `ETA` etapas, `TUR` turnos, `VEN`
+  vencimientos). La API suma al arrancar las filas de `domain/nomenclator.ts` que falten, sin
+  pisar un texto editado, y las sirve públicas en `GET /api/nomenclators` (caché de 5 minutos).
+  La web las lee una vez con `NomenclatorText`/`useNomenclatorText` y, hasta que contesta, usa
+  su copia de `shared/nomenclators.ts`. Las etiquetas largas (`*StatusLabels`) quedan para filtros y frases.
 - **Defaults abiertos.** Moneda configurable por taller (PYG y `America/Asuncion` por
   defecto: el mercado es Paraguay), sin
   control de stock en el MVP, deploy en una VPS propia con Docker (`docker-compose.prod.yml`).

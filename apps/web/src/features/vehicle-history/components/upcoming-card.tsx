@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@core/ui';
 
-import { dueStatusLabels, dueStatusTones } from '@/shared';
-import { StatusBadge } from '@/shared/components';
+import { dueStatusTones } from '@/shared';
+import { NomenclatorText, StatusBadge } from '@/shared/components';
 import type { MaintenanceDue } from '@/types/entities';
 
 const numberFormat = new Intl.NumberFormat('es-AR');
@@ -33,7 +33,7 @@ export function UpcomingCard({ dues }: { dues: MaintenanceDue[] }) {
                     {targets.join(' o ')}
                   </span>
                   <StatusBadge tone={dueStatusTones[due.status]}>
-                    {dueStatusLabels[due.status]}
+                    <NomenclatorText group="VEN" code={due.status} />
                   </StatusBadge>
                 </li>
               );

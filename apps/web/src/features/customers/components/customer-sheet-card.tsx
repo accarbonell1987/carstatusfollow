@@ -24,14 +24,15 @@ import type { Customer } from '../customers.types';
 
 import { CustomerAvatar } from './customer-avatar';
 
-import { formatMoney, orderStatusLabels, orderStatusTones, routes } from '@/shared';
+import { formatMoney, orderStatusTones, routes } from '@/shared';
 import {
   DictatedTextarea,
+  NomenclatorText,
   RowActionsMenu,
   StatusBadge,
+  type DataTableRowAction,
   VehicleThumbnail,
   WhatsAppButton,
-  type DataTableRowAction,
 } from '@/shared/components';
 import type { ServiceOrderSummary, Vehicle } from '@/types/entities';
 
@@ -209,7 +210,7 @@ export function CustomerSheetCard({
                       #{String(order.number)} · {order.vehicle.make} {order.vehicle.model}
                     </span>
                     <StatusBadge tone={orderStatusTones[order.status]}>
-                      {orderStatusLabels[order.status]}
+                      <NomenclatorText group="ORD" code={order.status} />
                     </StatusBadge>
                     <span className="text-muted-foreground tabular-nums">
                       {formatMoney(order.total, currency)}

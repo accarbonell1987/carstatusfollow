@@ -21,6 +21,7 @@ import { createIntakeDraftRoutes } from './routes/intake-drafts/intake-drafts.ro
 import { createInternalRoutes } from './routes/internal/internal.routes.js';
 import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes.js';
 import { createMaintenanceRuleRoutes } from './routes/maintenance-rules/maintenance-rules.routes.js';
+import { createNomenclatorRoutes } from './routes/nomenclators/nomenclators.routes.js';
 import { createPartRoutes } from './routes/parts/parts.routes.js';
 import { createPortalRoutes } from './routes/portal/portal.routes.js';
 import { createPortalAppointmentRoutes } from './routes/portal-appointments/portal-appointments.routes.js';
@@ -53,6 +54,7 @@ import type { IntakeDraftService } from './services/intake-draft.service.js';
 import type { IntakeLearningService } from './services/intake-learning.service.js';
 import type { MaintenanceDueService } from './services/maintenance-due.service.js';
 import type { MaintenanceRuleService } from './services/maintenance-rule.service.js';
+import type { NomenclatorService } from './services/nomenclator.service.js';
 import type { PartService } from './services/part.service.js';
 import type { PortalAccessService } from './services/portal-access.service.js';
 import type { PortalService } from './services/portal.service.js';
@@ -82,6 +84,7 @@ export interface AppDependencies {
   vehicleService: VehicleService;
   vehiclePhotoService: VehiclePhotoService;
   vehicleCatalogService: VehicleCatalogService;
+  nomenclatorService: NomenclatorService;
   serviceTypeService: ServiceTypeService;
   partService: PartService;
   starterCatalogService: StarterCatalogService;
@@ -130,6 +133,7 @@ export function createApp({
   vehicleService,
   vehiclePhotoService,
   vehicleCatalogService,
+  nomenclatorService,
   serviceTypeService,
   partService,
   starterCatalogService,
@@ -186,6 +190,7 @@ export function createApp({
   app.route('/api/vehicles', createVehiclePhotoRoutes(vehiclePhotoService, authService));
   app.route('/api/vehicle-covers', createVehicleCoverRoutes(vehiclePhotoService, authService));
   app.route('/api/vehicle-catalog', createVehicleCatalogRoutes(vehicleCatalogService, authService));
+  app.route('/api/nomenclators', createNomenclatorRoutes(nomenclatorService));
   app.route('/api/service-types', createServiceTypeRoutes(serviceTypeService, authService));
   app.route('/api/parts', createPartRoutes(partService, authService));
   app.route('/api/catalog', createCatalogRoutes(starterCatalogService, authService));

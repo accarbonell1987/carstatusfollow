@@ -6,14 +6,8 @@ import { formatDate, formatOdometer, type PortalVehicle } from '../portal.types'
 
 import { OrderProgress } from './order-progress';
 
-import {
-  orderStatusLabels,
-  orderStatusTones,
-  repairStatusLabels,
-  repairStatusTones,
-  routes,
-} from '@/shared';
-import { PlateTag, StatusBadge, VehicleThumbnail } from '@/shared/components';
+import { orderStatusTones, repairStatusTones, routes } from '@/shared';
+import { NomenclatorText, PlateTag, StatusBadge, VehicleThumbnail } from '@/shared/components';
 
 const describeName = (vehicle: PortalVehicle) =>
   `${vehicle.make} ${vehicle.model}${vehicle.year === null ? '' : ` ${String(vehicle.year)}`}`;
@@ -45,11 +39,11 @@ export function VehicleCard({ vehicle }: { vehicle: PortalVehicle }) {
         <span className="absolute top-3 left-3">
           {currentOrder ? (
             <StatusBadge tone={orderStatusTones[currentOrder.status]}>
-              {orderStatusLabels[currentOrder.status]}
+              <NomenclatorText group="ORD" code={currentOrder.status} />
             </StatusBadge>
           ) : currentRepair ? (
             <StatusBadge tone={repairStatusTones[currentRepair.status]}>
-              {repairStatusLabels[currentRepair.status]}
+              <NomenclatorText group="RPR" code={currentRepair.status} />
             </StatusBadge>
           ) : null}
         </span>
