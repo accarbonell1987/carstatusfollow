@@ -37,6 +37,7 @@ export { ServiceTypeFormDialog } from './service-type-form-dialog';
 
 export { HelpArticle } from './help-article';
 
+export { NomenclatorText } from './nomenclator-text';
 export { StatusBadge } from './status-badge';
 
 export { FormActions } from './form-actions';

@@ -11,14 +11,8 @@ import {
   type VisitGroup,
 } from '../history-tree';
 
-import {
-  formatMoney,
-  orderStatusLabels,
-  orderStatusTones,
-  repairStatusLabels,
-  repairStatusTones,
-} from '@/shared';
-import { StatusBadge } from '@/shared/components';
+import { formatMoney, orderStatusLabels, orderStatusTones, repairStatusTones } from '@/shared';
+import { NomenclatorText, StatusBadge } from '@/shared/components';
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium' });
 const numberFormat = new Intl.NumberFormat('es-AR');
@@ -145,11 +139,11 @@ function VisitRow({ visit, currency, isSelected, isOpen, onToggle, onSelect }: V
             </span>
             {visit.kind === 'repair' ? (
               <StatusBadge tone={repairStatusTones[visit.repair.status]}>
-                {repairStatusLabels[visit.repair.status]}
+                <NomenclatorText group="RPR" code={visit.repair.status} />
               </StatusBadge>
             ) : (
               <StatusBadge tone={orderStatusTones[visit.order.status]}>
-                {orderStatusLabels[visit.order.status]}
+                <NomenclatorText group="ORD" code={visit.order.status} />
               </StatusBadge>
             )}
           </span>

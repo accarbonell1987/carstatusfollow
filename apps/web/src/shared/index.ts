@@ -103,3 +103,5 @@ export {
 export type { DictationControls, RecorderState, VoiceRecorderControls } from './assistant';
 export { createAutosaver, describeAutosaveStatus } from './autosave';
 export type { Autosaver, AutosaveStatus } from './autosave';
+export { applyNomenclators, DEFAULT_NOMENCLATOR_TEXTS } from './nomenclators';
+export type { NomenclatorCodes, NomenclatorGroupCode, NomenclatorTexts } from './nomenclators';

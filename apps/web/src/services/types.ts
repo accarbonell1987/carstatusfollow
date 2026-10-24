@@ -20,6 +20,7 @@ import type {
   ServiceOrderExtensions,
   SessionExtensions,
   ShopExtensions,
+  NomenclatorExtensions,
   VehicleCatalogExtensions,
   VehicleExtensions,
 } from './extensions';
@@ -57,6 +58,7 @@ import type {
   Session,
   ShopResource,
   Vehicle,
+  NomenclatorResource,
   VehicleCatalogResource,
   VehicleCreate,
   VehicleUpdate,
@@ -81,6 +83,8 @@ export interface DomainServices {
   vehicles: CrudService<Vehicle, VehicleCreate, VehicleUpdate> & VehicleExtensions;
   /** Make and model suggestions for the vehicle form; the form still takes any text. */
   vehicleCatalog: CrudService<VehicleCatalogResource, never, never> & VehicleCatalogExtensions;
+  /** The states' short texts, from the nomenclator table. */
+  nomenclators: CrudService<NomenclatorResource, never, never> & NomenclatorExtensions;
   serviceTypes: CrudService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>;
   parts: CrudService<Part, PartCreate, PartUpdate>;
   /** The suggested starter catalog; only owners may call it. */

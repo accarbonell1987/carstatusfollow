@@ -22,8 +22,14 @@ import {
 import { currentStageOf, stageBarStateOf, type StageBarState } from '../repair-job-list';
 import type { RepairJob, RepairStage } from '../repair-jobs.types';
 
-import { daysInShop, formatCalendarDate, repairStatusLabels, repairStatusTones } from '@/shared';
-import { PlateTag, StatusBadge, VehicleThumbnail, WhatsAppButton } from '@/shared/components';
+import { daysInShop, formatCalendarDate, repairStatusTones } from '@/shared';
+import {
+  NomenclatorText,
+  PlateTag,
+  StatusBadge,
+  VehicleThumbnail,
+  WhatsAppButton,
+} from '@/shared/components';
 
 const dayFormat = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' });
 
@@ -99,7 +105,7 @@ export function RepairJobHeader({
           <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl leading-tight font-bold tracking-tight">
             Reparación #{String(job.number).padStart(2, '0')} · {job.title}
             <StatusBadge tone={repairStatusTones[job.status]}>
-              {repairStatusLabels[job.status]}
+              <NomenclatorText group="RPR" code={job.status} />
             </StatusBadge>
           </h1>
           <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">

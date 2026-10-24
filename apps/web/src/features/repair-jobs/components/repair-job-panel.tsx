@@ -9,13 +9,18 @@ import {
   daysInShop,
   formatCalendarDate,
   formatMoney,
-  repairStatusLabels,
   repairStatusTones,
   routes,
   todayCalendarDate,
   toShopTimelineStage,
 } from '@/shared';
-import { PlateTag, StageTimeline, StatusBadge, WhatsAppButton } from '@/shared/components';
+import {
+  NomenclatorText,
+  PlateTag,
+  StageTimeline,
+  StatusBadge,
+  WhatsAppButton,
+} from '@/shared/components';
 
 interface RepairJobPanelProps {
   job: RepairJob;
@@ -46,7 +51,7 @@ export function RepairJobPanel({
         <div className="flex min-w-0 flex-col gap-1">
           <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
             <StatusBadge tone={repairStatusTones[job.status]}>
-              {repairStatusLabels[job.status]}
+              <NomenclatorText group="RPR" code={job.status} />
             </StatusBadge>
             {days} {days === 1 ? 'día' : 'días'} en el taller
           </p>

@@ -1,11 +1,10 @@
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
 import { CalendarPlusIcon } from 'lucide-react';
 
-import { dueStatusLabels } from '../portal.constants';
 import { describeDueTarget, type PortalUpcomingService } from '../portal.types';
 
 import { dueStatusTones } from '@/shared';
-import { EmptyState, Scene, StatusBadge } from '@/shared/components';
+import { EmptyState, NomenclatorText, Scene, StatusBadge } from '@/shared/components';
 import type { UsageUnit } from '@/types/entities';
 
 interface UpcomingServicesCardProps {
@@ -47,7 +46,7 @@ export function UpcomingServicesCard({
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-2">
                   <StatusBadge tone={dueStatusTones[service.status]}>
-                    {dueStatusLabels[service.status]}
+                    <NomenclatorText group="VEN" code={service.status} />
                   </StatusBadge>
                   <Button
                     variant="outline"

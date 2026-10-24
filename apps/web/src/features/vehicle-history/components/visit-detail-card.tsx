@@ -10,14 +10,12 @@ import { visitChildren } from './visit-tree';
 import {
   formatMoney,
   fuelLevelLabels,
-  orderStatusLabels,
   orderStatusTones,
-  repairStatusLabels,
   repairStatusTones,
   routes,
   warningLightLabels,
 } from '@/shared';
-import { StatusBadge } from '@/shared/components';
+import { NomenclatorText, StatusBadge } from '@/shared/components';
 import type { ServiceOrderIntake } from '@/types/entities';
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', { dateStyle: 'long' });
@@ -49,11 +47,11 @@ export function VisitDetailCard({ visit, currency, onClose }: VisitDetailCardPro
           <div>
             {visit.kind === 'repair' ? (
               <StatusBadge tone={repairStatusTones[visit.repair.status]}>
-                {repairStatusLabels[visit.repair.status]}
+                <NomenclatorText group="RPR" code={visit.repair.status} />
               </StatusBadge>
             ) : (
               <StatusBadge tone={orderStatusTones[visit.order.status]}>
-                {orderStatusLabels[visit.order.status]}
+                <NomenclatorText group="ORD" code={visit.order.status} />
               </StatusBadge>
             )}
           </div>

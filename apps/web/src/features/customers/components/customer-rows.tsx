@@ -105,7 +105,7 @@ export function CustomerRows({
                   <span className="flex flex-wrap gap-1 sm:hidden">
                     <StatusBadge tone={reach.tone}>{reach.label}</StatusBadge>
                     {customer.activity.ordersInShop > 0 ? (
-                      <StatusBadge tone="info">En el taller</StatusBadge>
+                      <StatusBadge tone="info">EN EL TALLER</StatusBadge>
                     ) : null}
                   </span>
                 </span>
@@ -125,7 +125,7 @@ export function CustomerRows({
                 <span className="hidden flex-col items-start gap-1 sm:flex">
                   <StatusBadge tone={reach.tone}>{reach.label}</StatusBadge>
                   {customer.activity.ordersInShop > 0 ? (
-                    <StatusBadge tone="info">En el taller</StatusBadge>
+                    <StatusBadge tone="info">EN EL TALLER</StatusBadge>
                   ) : null}
                 </span>
               </button>

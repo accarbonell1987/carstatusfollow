@@ -192,6 +192,17 @@ export interface VehicleCreate {
 
 export type VehicleUpdate = Partial<VehicleCreate>;
 
+/** The resource behind `/nomenclators`: read-only, every call is an extension. */
+export interface NomenclatorResource {
+  id: string;
+}
+
+/** A nomenclator group as the API sends it: its 3-letter code and its states in order. */
+export interface NomenclatorGroup {
+  group: string;
+  entries: { value: string; code: string; text: string }[];
+}
+
 /** The resource behind `/vehicle-catalog`. Like Session, it has no CRUD; every call is an extension. */
 export interface VehicleCatalogResource {
   id: string;

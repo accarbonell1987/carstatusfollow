@@ -917,3 +917,21 @@ model VehicleSummary {
   @@index([shopId])
   @@map("vehicle_summaries")
 }
+
+/// The system's states as nomenclators: a 3-letter group, a 3-letter value per state and the
+/// short uppercase text the screens show. `code` is the state as the API names it. The API
+/// adds the rows its code knows at start; a text edited here is never overwritten.
+model Nomenclator {
+  id        String   @id @default(cuid())
+  group     String   @db.VarChar(3)
+  value     String   @db.VarChar(3)
+  code      String
+  text      String
+  position  Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([group, value])
+  @@unique([group, code])
+  @@map("nomenclators")
+}

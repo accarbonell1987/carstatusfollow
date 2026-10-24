@@ -3,8 +3,14 @@ import { PauseIcon } from 'lucide-react';
 
 import { formatDate, toPortalTimelineStage, type PortalRepair } from '../portal.types';
 
-import { formatCalendarDate, formatMoney, repairStatusLabels, repairStatusTones } from '@/shared';
-import { RepairCostsBar, RepairProgress, StageTimeline, StatusBadge } from '@/shared/components';
+import { formatCalendarDate, formatMoney, repairStatusTones } from '@/shared';
+import {
+  NomenclatorText,
+  RepairCostsBar,
+  RepairProgress,
+  StageTimeline,
+  StatusBadge,
+} from '@/shared/components';
 
 interface RepairCardProps {
   repair: PortalRepair;
@@ -40,7 +46,7 @@ export function RepairCard({ repair, currency, today }: RepairCardProps) {
             </h3>
           </div>
           <StatusBadge tone={repairStatusTones[repair.status]}>
-            {repairStatusLabels[repair.status]}
+            <NomenclatorText group="RPR" code={repair.status} />
           </StatusBadge>
         </div>
         {repair.summary ? <p className="text-sm">{repair.summary}</p> : null}

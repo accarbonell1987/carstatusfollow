@@ -15,21 +15,20 @@ import { usageUnitShortLabels, vehicleTypeLabels } from '../vehicles.constants';
 import type { Vehicle } from '../vehicles.types';
 
 import {
-  dueStatusLabels,
   dueStatusTones,
   formatCalendarDate,
   formatMoney,
-  orderStatusLabels,
   orderStatusTones,
   routes,
 } from '@/shared';
 import {
   InitialsAvatar,
+  NomenclatorText,
   RowActionsMenu,
   StatusBadge,
+  type DataTableRowAction,
   VehicleThumbnail,
   WhatsAppButton,
-  type DataTableRowAction,
 } from '@/shared/components';
 import type { MaintenanceDue, Photo, ServiceOrderSummary } from '@/types/entities';
 
@@ -165,7 +164,7 @@ export function VehicleSheetCard({
               En el taller con la orden <strong>#{String(openOrder.number)}</strong>
             </span>
             <StatusBadge tone={orderStatusTones[openOrder.status]}>
-              {orderStatusLabels[openOrder.status]}
+              <NomenclatorText group="ORD" code={openOrder.status} />
             </StatusBadge>
           </Link>
         ) : null}
@@ -188,7 +187,7 @@ export function VehicleSheetCard({
             <div className="flex items-center gap-2 text-sm">
               <span className="min-w-0 flex-1">{describeNextService(nextService)}</span>
               <StatusBadge tone={dueStatusTones[nextService.status]}>
-                {dueStatusLabels[nextService.status]}
+                <NomenclatorText group="VEN" code={nextService.status} />
               </StatusBadge>
             </div>
           </section>
@@ -214,7 +213,7 @@ export function VehicleSheetCard({
                       #{String(order.number)} · {order.complaint ?? 'Sin pedido anotado'}
                     </span>
                     <StatusBadge tone={orderStatusTones[order.status]}>
-                      {orderStatusLabels[order.status]}
+                      <NomenclatorText group="ORD" code={order.status} />
                     </StatusBadge>
                     <span className="text-muted-foreground tabular-nums">
                       {formatMoney(order.total, currency)}
