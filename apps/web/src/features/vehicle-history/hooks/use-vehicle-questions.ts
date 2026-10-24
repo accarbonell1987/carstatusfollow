@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { useDictation } from '@/hooks/use-dictation';
 import { useDomainServices } from '@/hooks/use-domain-services';
-import { useSpeechDictation } from '@/hooks/use-speech-dictation';
 import { appendDictation, getErrorMessage } from '@/shared';
 import type { VehicleAnswer } from '@/types/entities';
 
@@ -20,7 +20,7 @@ export function useVehicleQuestions(vehicleId: string) {
   const [question, setQuestion] = useState('');
   const [answers, setAnswers] = useState<VehicleAnswer[]>([]);
   const [isAsking, setIsAsking] = useState(false);
-  const dictation = useSpeechDictation((phrase) => {
+  const dictation = useDictation((phrase) => {
     setQuestion((current) => appendDictation(current, phrase).slice(0, MAX_QUESTION_LENGTH));
   });
 

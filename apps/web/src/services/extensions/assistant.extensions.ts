@@ -31,6 +31,8 @@ export type AssistantExtensions = {
   trySpeech: (text: string) => Promise<string>;
   /** The owner's try of the transcription provider: what it heard. */
   tryTranscription: (audio: Blob) => Promise<string>;
+  /** A dictation from any microphone, turned into text by the shop's provider; not kept. */
+  transcribe: (audio: Blob) => Promise<string>;
   /** The owner's panel: receptions, what people corrected and tokens, over the last days. */
   getUsage: (days: number) => Promise<AssistantUsage>;
   /** A reception from text, a voice note and photos; nothing is created until the order opens. */
@@ -58,6 +60,12 @@ export function createAssistantExtensions(postForm: FormPoster) {
       const form = new FormData();
       form.append('audio', audio, voiceNoteName(audio));
       const { text } = await postForm<{ text: string }>(`${basePath}/try-transcription`, form);
+      return text;
+    },
+    transcribe: async (audio) => {
+      const form = new FormData();
+      form.append('audio', audio, voiceNoteName(audio));
+      const { text } = await postForm<{ text: string }>(`${basePath}/transcribe`, form);
       return text;
     },
     createDraft: ({ text, photos, audio, vehicleId }) => {

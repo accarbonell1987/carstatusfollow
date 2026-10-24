@@ -54,6 +54,11 @@ export const faqTopic: HelpTopic = {
               description: 'Fue un problema momentáneo. Probá de nuevo en un rato.',
             },
             {
+              term: 'El dictado del navegador necesita internet o no pudo usar el micrófono',
+              description:
+                'El dictado gratis depende del servicio del navegador y en algunas computadoras y celulares no conecta. El dueño puede elegir **OpenAI** o **Deepgram** en **Taller** → **Asistente de recepción** → **Notas de voz**: desde ahí todos los micrófonos graban y el proveedor lo pasa a texto.',
+            },
+            {
               term: 'Las notas de voz no están prendidas',
               description:
                 'El dueño elige **OpenAI** o **Deepgram** en **Taller** → **Asistente de recepción** → **Notas de voz** y carga su clave. Mientras tanto, escribilo o tocá **Dictar**.',

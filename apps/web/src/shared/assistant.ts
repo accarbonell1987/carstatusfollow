@@ -62,10 +62,12 @@ export interface VoiceRecorderControls {
   clear: () => void;
 }
 
-/** The browser's own dictation, as `useSpeechDictation` hands it to a screen. */
+/** A microphone that dictates into a text, as `useDictation` hands it to a screen. */
 export interface DictationControls {
   isSupported: boolean;
   isListening: boolean;
+  /** The recording went to the shop's provider and its text has not come back yet. */
+  isTranscribing: boolean;
   start: () => void;
   stop: () => void;
 }

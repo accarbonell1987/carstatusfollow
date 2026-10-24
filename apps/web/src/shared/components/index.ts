@@ -79,5 +79,6 @@ export { DictatedInput } from './dictated-input';
 export type { DictatedInputProps } from './dictated-input';
 export { DictatedTextarea } from './dictated-textarea';
 export type { DictatedTextareaProps } from './dictated-textarea';
+export { DictationIcon, dictationLabel } from './dictation-icon';
 
 export { RowActionsMenu } from './data-table-row-actions';

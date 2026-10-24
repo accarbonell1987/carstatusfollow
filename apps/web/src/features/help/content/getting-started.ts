@@ -27,7 +27,7 @@ export const gettingStartedTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'En los cuadros de texto largos (la recepción de la orden, las notas, el diagnóstico) hay un micrófono en la esquina: tocalo y dictá; lo que decís se suma a lo escrito. Aparece solo en los navegadores que dictan (Chrome, Edge, Safari).',
+          text: 'En los cuadros de texto largos (la recepción de la orden, las notas, el diagnóstico) hay un micrófono en la esquina: tocalo y dictá; lo que decís se suma a lo escrito. Si el dueño eligió **OpenAI** o **Deepgram** en **Taller → Asistente de recepción → Notas de voz**, el micrófono graba y al tocar de nuevo se pasa a texto en unos segundos, en cualquier navegador. Si no, usa el dictado del navegador (Chrome, Edge, Safari), que a veces falla en algunas computadoras y celulares.',
         },
         {
           kind: 'tip',

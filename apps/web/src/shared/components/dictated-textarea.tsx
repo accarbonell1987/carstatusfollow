@@ -1,12 +1,13 @@
 'use client';
 
 import { Button, cn, Textarea } from '@core/ui';
-import { MicIcon, SquareIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { appendDictation } from '../assistant';
 
-import { useSpeechDictation } from '@/hooks/use-speech-dictation';
+import { DictationIcon, dictationLabel } from './dictation-icon';
+
+import { useDictation } from '@/hooks/use-dictation';
 
 export interface DictatedTextareaProps extends Omit<
   ComponentProps<'textarea'>,
@@ -31,7 +32,7 @@ export function DictatedTextarea({
   className,
   ...textareaProps
 }: DictatedTextareaProps) {
-  const dictation = useSpeechDictation((phrase) => {
+  const dictation = useDictation((phrase) => {
     onChange(appendDictation(value, phrase));
   });
   const hasMicrophone = dictation.isSupported && readOnly !== true && disabled !== true;
@@ -54,12 +55,13 @@ export function DictatedTextarea({
           variant={dictation.isListening ? 'secondary' : 'ghost'}
           size="icon-sm"
           className="absolute right-1.5 bottom-1.5"
-          aria-label={dictation.isListening ? 'Dejar de dictar' : 'Dictar'}
+          aria-label={dictationLabel(dictation)}
           aria-pressed={dictation.isListening}
-          title={dictation.isListening ? 'Dejar de dictar' : 'Dictar'}
+          title={dictationLabel(dictation)}
+          disabled={dictation.isTranscribing}
           onClick={dictation.isListening ? dictation.stop : dictation.start}
         >
-          {dictation.isListening ? <SquareIcon /> : <MicIcon />}
+          <DictationIcon dictation={dictation} />
         </Button>
       ) : null}
     </div>

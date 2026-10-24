@@ -115,7 +115,7 @@ export const shopSetupTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'En **Notas de voz** elegís cómo se dicta. Con **El celular (gratis)** el asesor dicta con el micrófono del teléfono o con el botón **Dictar**, y no se guarda audio. Con **OpenAI** o **Deepgram** el asesor graba una nota de voz, el proveedor la pasa a texto usando las **Palabras del taller** y los nombres del catálogo, y el audio queda 90 días en la orden para volver a escucharlo. Ese uso lo paga el taller en su cuenta del proveedor (unos centavos de dólar por recepción).',
+          text: 'En **Notas de voz** elegís cómo se dicta. Con **El celular (gratis)** el asesor dicta con el micrófono del teléfono o con el botón **Dictar**, y no se guarda audio; depende del navegador y en algunos equipos no conecta. Con **OpenAI** o **Deepgram** todos los micrófonos del sistema graban y el proveedor pasa a texto lo dicho, y en la recepción el asesor además graba una nota de voz, el proveedor la pasa a texto usando las **Palabras del taller** y los nombres del catálogo, y el audio queda 90 días en la orden para volver a escucharlo. Ese uso lo paga el taller en su cuenta del proveedor (unos centavos de dólar por recepción).',
         },
         {
           kind: 'steps',
