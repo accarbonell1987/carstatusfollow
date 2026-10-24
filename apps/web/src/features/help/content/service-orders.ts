@@ -43,7 +43,7 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Las notas de voz: si el dueño eligió un proveedor en **Taller → Asistente de recepción**, arriba aparece **Grabar nota de voz** (hasta 3 minutos) y queda en la orden para volver a escucharla durante 90 días. Si no, el micrófono de cada caja usa el dictado del navegador (Chrome, Edge y Safari).',
+          text: 'Las notas de voz: si el dueño eligió un proveedor en **Taller → Asistente de recepción**, arriba aparece **Grabar nota de voz** (hasta 3 minutos) y queda en la orden para volver a escucharla durante 90 días. Con proveedor, el micrófono de cada caja también graba y lo pasa a texto con esa clave; sin proveedor usa el dictado del navegador (Chrome, Edge y Safari).',
         },
         {
           kind: 'paragraph',

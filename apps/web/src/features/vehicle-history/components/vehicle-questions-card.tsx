@@ -10,10 +10,11 @@ import {
   Input,
   Spinner,
 } from '@core/ui';
-import { MessageCircleQuestionIcon, MicIcon, SquareIcon } from 'lucide-react';
+import { MessageCircleQuestionIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { routes, type DictationControls } from '@/shared';
+import { DictationIcon, dictationLabel } from '@/shared/components';
 import type { VehicleAnswer } from '@/types/entities';
 
 interface VehicleQuestionsCardProps {
@@ -68,11 +69,11 @@ export function VehicleQuestionsCard({
               <Button
                 type="button"
                 variant={dictation.isListening ? 'secondary' : 'outline'}
-                disabled={isAsking}
+                disabled={isAsking || dictation.isTranscribing}
                 onClick={dictation.isListening ? dictation.stop : dictation.start}
               >
-                {dictation.isListening ? <SquareIcon /> : <MicIcon />}
-                {dictation.isListening ? 'Dejar de dictar' : 'Dictar'}
+                <DictationIcon dictation={dictation} />
+                {dictationLabel(dictation)}
               </Button>
             ) : null}
             <Button type="submit" disabled={isAsking || question.trim() === ''}>

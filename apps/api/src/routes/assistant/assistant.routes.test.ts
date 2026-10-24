@@ -175,6 +175,27 @@ describe('assistant routes', () => {
   const voiceNote = (type = 'audio/webm;codecs=opus') =>
     new File([new Uint8Array(2048)], 'voice-note', { type });
 
+  it("lets any staff member dictate with the shop's provider", async () => {
+    const dictate = (email: string) => {
+      const form = new FormData();
+      form.append('audio', voiceNote());
+      return testApp.uploadAs(email, '/api/assistant/transcribe', form);
+    };
+    const before = await dictate('desk@shop-1.test');
+    await owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'openai',
+      transcriptionKey: 'sk-openai-1234',
+    });
+    testApp.transcriber.text = 'deja la llave de rueda';
+
+    const { status, body } = await dictate('desk@shop-1.test');
+
+    expect(before.status).toBe(409);
+    expect(before.body.error?.code).toBe('TRANSCRIPTION_NOT_CONFIGURED');
+    expect(status).toBe(200);
+    expect(body.data).toEqual({ text: 'deja la llave de rueda' });
+  });
+
   it('asks for a transcription provider before trying one', async () => {
     const { status, body } = await tryTranscription('owner@shop-1.test', voiceNote());
 

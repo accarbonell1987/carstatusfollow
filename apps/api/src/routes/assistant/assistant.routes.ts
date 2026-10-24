@@ -120,6 +120,34 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     },
   });
 
+  const transcribe = createRoute({
+    method: 'post',
+    path: '/transcribe',
+    tags,
+    security,
+    middleware: [authenticated, photoUploadLimit(0, MAX_INTAKE_AUDIO_BYTES)] as const,
+    summary: "Turn a dictation into text with the shop's provider; nothing is kept",
+    description:
+      "Every microphone in the shop's screens uses it when the owner set a provider: the " +
+      "browser's own dictation fails inside the hub's frame on some browsers.",
+    request: {
+      body: {
+        content: { 'multipart/form-data': { schema: TryTranscriptionSchema } },
+        required: true,
+      },
+    },
+    responses: {
+      200: {
+        content: { 'application/json': { schema: TryTranscriptionResponseSchema } },
+        description: 'What the provider heard',
+      },
+      409: errorResponse('No provider or key (TRANSCRIPTION_NOT_CONFIGURED)'),
+      415: errorResponse('Not audio the providers read'),
+      422: errorResponse('The provider rejected the shop key'),
+      502: errorResponse('The provider could not transcribe it'),
+    },
+  });
+
   const trySpeech = createRoute({
     method: 'post',
     path: '/try-speech',
@@ -157,7 +185,15 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     },
   });
 
-  return { getSettings, updateSettings, tryAssistant, tryTranscription, trySpeech, getUsage };
+  return {
+    getSettings,
+    updateSettings,
+    tryAssistant,
+    tryTranscription,
+    transcribe,
+    trySpeech,
+    getUsage,
+  };
 }
 
 export function createAssistantRoutes(
@@ -168,8 +204,15 @@ export function createAssistantRoutes(
   authService: AuthService
 ): OpenAPIHono<AuthEnv> {
   const routes = createApiRouter<AuthEnv>();
-  const { getSettings, updateSettings, tryAssistant, tryTranscription, trySpeech, getUsage } =
-    defineRoutes(requireAuth(authService));
+  const {
+    getSettings,
+    updateSettings,
+    tryAssistant,
+    tryTranscription,
+    transcribe,
+    trySpeech,
+    getUsage,
+  } = defineRoutes(requireAuth(authService));
 
   routes.openapi(getSettings, async (c) => {
     const current = await settings.get(c.get('auth').shopId);
@@ -187,6 +230,12 @@ export function createAssistantRoutes(
   });
 
   routes.openapi(tryTranscription, async (c) => {
+    const audio = await toVoiceNote(c.req.valid('form').audio);
+    const text = await drafts.transcribeSample(c.get('auth'), audio);
+    return c.json({ success: true as const, data: { text } }, 200);
+  });
+
+  routes.openapi(transcribe, async (c) => {
     const audio = await toVoiceNote(c.req.valid('form').audio);
     const text = await drafts.transcribeSample(c.get('auth'), audio);
     return c.json({ success: true as const, data: { text } }, 200);
