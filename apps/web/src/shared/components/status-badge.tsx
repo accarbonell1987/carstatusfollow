@@ -1,19 +1,25 @@
-import { Badge, cn } from '@core/ui';
+import { Badge, type BadgeProps } from '@core/ui';
 import type { ReactNode } from 'react';
 
 import type { StatusTone } from '../status-tones';
 
 /**
- * Soft tints of the design tokens, one per meaning: the badge names the state without
- * shouting, and only the tone's own colour carries the difference. Text uses the token itself.
+ * shadcn's Badge as it comes: its own variants where one means the same (primary, destructive,
+ * secondary), and the same solid fill in the success and warning tokens for the two it lacks.
  */
-const toneClasses: Record<StatusTone, string> = {
-  neutral: 'bg-muted text-foreground border-transparent',
-  info: 'bg-primary/10 text-primary border-transparent',
-  warning: 'bg-warning/15 text-warning border-transparent',
-  success: 'bg-success/15 text-success border-transparent',
-  danger: 'bg-destructive/10 text-destructive border-transparent',
-  muted: 'bg-muted text-muted-foreground border-transparent',
+const toneProps: Record<StatusTone, { variant: BadgeProps['variant']; className?: string }> = {
+  info: { variant: 'default' },
+  danger: { variant: 'destructive' },
+  neutral: { variant: 'secondary' },
+  muted: { variant: 'secondary', className: 'text-muted-foreground' },
+  success: {
+    variant: 'default',
+    className: 'bg-success text-success-foreground hover:bg-success/80',
+  },
+  warning: {
+    variant: 'default',
+    className: 'bg-warning text-warning-foreground hover:bg-warning/80',
+  },
 };
 
 interface StatusBadgeProps {
@@ -21,11 +27,11 @@ interface StatusBadgeProps {
   children: ReactNode;
 }
 
-/** The tone's tint with a dot of its colour in front, as every list and card shows a state. */
+/** A state, the same way in every list and card of the shop and the portal. */
 export function StatusBadge({ tone, children }: StatusBadgeProps) {
+  const { variant, className } = toneProps[tone];
   return (
-    <Badge variant="outline" className={cn('gap-1.5 shadow-none', toneClasses[tone])}>
-      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
+    <Badge variant={variant} className={className}>
       {children}
     </Badge>
   );

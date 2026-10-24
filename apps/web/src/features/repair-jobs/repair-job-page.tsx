@@ -23,8 +23,8 @@ import {
   SaveTemplateCard,
   SaveTemplateDialog,
   StageActions,
-  StageCards,
   StageFormDialog,
+  StageOrderButtons,
   StageOrderDialog,
 } from './components';
 import { useRepairDialogs, useRepairJob, useSaveTemplate } from './hooks';
@@ -45,11 +45,12 @@ import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
 import { useVehicleRecord } from '@/hooks/use-vehicle-record';
-import { parseOdometer, routes, todayCalendarDate } from '@/shared';
+import { parseOdometer, routes, todayCalendarDate, toShopTimelineStage } from '@/shared';
 import {
   DeleteConfirmationDialog,
   PortalLinkDialog,
   SearchPicker,
+  StageTimeline,
   VehicleBriefCard,
 } from '@/shared/components';
 import type { ServiceOrderSummary } from '@/types/entities';
@@ -198,6 +199,25 @@ export function RepairJobPage() {
     />
   );
 
+  const currentStageId = job.status === 'cancelled' ? null : job.currentStageId;
+  const renderStageButtons = ({ id }: { id: string }) => {
+    const stage = job.stages.find((candidate) => candidate.id === id);
+    return stage ? (
+      <StageOrderButtons
+        stage={stage}
+        isCurrent={stage.id === currentStageId}
+        isSaving={isSaving}
+        onOpenOrder={(picked) => {
+          stageOrder.open(picked);
+        }}
+        onLinkOrder={(picked) => {
+          stageOrder.open(picked, 'existing');
+        }}
+        menu={renderStageMenu(stage)}
+      />
+    ) : null;
+  };
+
   return (
     <div className="container mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
       {backLink}
@@ -256,23 +276,14 @@ export function RepairJobPage() {
             ) : null}
           </CardHeader>
           <CardContent>
-            <StageCards
-              stages={job.stages}
-              currentStageId={job.status === 'cancelled' ? null : job.currentStageId}
+            <StageTimeline
+              stages={job.stages.map(toShopTimelineStage)}
+              currentStageId={currentStageId}
               today={todayCalendarDate(now)}
               currency={currency}
-              isSaving={isSaving}
-              {...(canPlan
-                ? {
-                    onOpenOrder: (stage: RepairStage) => {
-                      stageOrder.open(stage);
-                    },
-                    onLinkOrder: (stage: RepairStage) => {
-                      stageOrder.open(stage, 'existing');
-                    },
-                    renderMenu: renderStageMenu,
-                  }
-                : {})}
+              orderHref={routes.serviceOrder}
+              isLateShown
+              renderActions={canPlan ? renderStageButtons : undefined}
             />
           </CardContent>
         </Card>

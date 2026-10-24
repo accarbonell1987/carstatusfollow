@@ -85,7 +85,7 @@ export const repairsTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Cada etapa es una tarjeta con su monto (el de su orden, o el estimado con "est."). Cuando arranca una etapa, tocá **Abrir orden de la etapa** en su tarjeta, o el botón **Abrir orden de …** arriba a la derecha, que abre la de la etapa en la que está la reparación. Para usar una orden abierta antes, por ejemplo la del diagnóstico, tocá **Vincular una**. Solo se pueden usar órdenes del mismo vehículo, y cada orden va en una sola etapa. Una etapa con orden tiene **Abrir orden** para ir a ella.',
+          text: 'Las etapas se ven en una línea de arriba hacia abajo, como en el panel de la lista: cada una con su estado, su fecha y su monto (el de su orden, o el estimado con "~"). Cuando arranca una etapa, tocá **Abrir orden de la etapa** debajo de ella, o el botón **Abrir orden de …** arriba a la derecha, que abre la de la etapa en la que está la reparación. Para usar una orden abierta antes, por ejemplo la del diagnóstico, tocá **Vincular una**. Solo se pueden usar órdenes del mismo vehículo, y cada orden va en una sola etapa. En una etapa con orden, tocá **Orden #…** para ir a ella.',
         },
         {
           kind: 'terms',

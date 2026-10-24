@@ -42,7 +42,7 @@ export function VehicleCard({ vehicle }: { vehicle: PortalVehicle }) {
           // eslint-disable-next-line @next/next/no-img-element -- signed links from object storage
           <img src={vehicle.coverPhotoUrl} alt="" className="size-full object-cover" />
         ) : null}
-        <span className="bg-background/90 absolute top-3 left-3 rounded-full">
+        <span className="absolute top-3 left-3">
           {currentOrder ? (
             <StatusBadge tone={orderStatusTones[currentOrder.status]}>
               {orderStatusLabels[currentOrder.status]}

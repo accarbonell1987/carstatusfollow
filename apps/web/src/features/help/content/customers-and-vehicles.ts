@@ -107,7 +107,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
             'Arriba elegís el **Tipo** y prendés los filtros rápidos: **En el taller**, **Service por vencer** (si el plan incluye mantenimiento) y **Sin visitas hace 6 meses**. Se pueden combinar.',
             '**Lista** o **Fotos** cambia la vista: en **Fotos** cada vehículo es su portada, para encontrarlo por cómo se ve.',
             'En cada fila, **+** abre **Nueva recepción** con ese vehículo ya elegido, el reloj abre su **Historial** y el menú **…** tiene **Descargar historial (PDF)**, **Etiqueta QR** y **Borrar**.',
-            'Tocá un vehículo y su ficha se abre en el panel de la derecha (en el celular, a pantalla completa): fotos, dueño con **WhatsApp** y **Sus órdenes**, la orden en curso, kilometraje, última visita, color, VIN, el próximo service y las últimas visitas. Abajo: **Historial**, **Ficha completa**, **Editar**, el menú **…** y **Nueva recepción**. La **✕** la cierra.',
+            'Tocá un vehículo y su ficha se abre en el panel de la derecha (en el celular, a pantalla completa): fotos, dueño con **WhatsApp** y **Sus órdenes**, la orden en curso, kilometraje, última visita, color, VIN, el próximo service y las últimas visitas. Abajo, **Nueva recepción** y debajo **Historial**, **Ficha completa**, **Editar** y el menú **…**. La **✕** la cierra.',
             'Sin ningún vehículo elegido, el panel muestra cuántos hay, cuántos están en el taller y cuántos tienen el service por vencer, y los primeros de la lista de llamados de **Mantenimiento**.',
           ],
         },
