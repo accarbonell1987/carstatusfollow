@@ -13,7 +13,7 @@ import {
 import { MessageCircleQuestionIcon } from 'lucide-react';
 import Link from 'next/link';
 
-import { routes, type DictationControls } from '@/shared';
+import { appendDictation, routes, type DictationControls } from '@/shared';
 import { DictationIcon, dictationLabel } from '@/shared/components';
 import type { VehicleAnswer } from '@/types/entities';
 
@@ -55,7 +55,10 @@ export function VehicleQuestionsCard({
           }}
         >
           <Input
-            value={question}
+            value={
+              dictation.interim === '' ? question : appendDictation(question, dictation.interim)
+            }
+            readOnly={dictation.isListening}
             maxLength={maxLength}
             disabled={isAsking}
             placeholder="Escribí o dictá tu pregunta"

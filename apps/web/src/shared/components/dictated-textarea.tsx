@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, cn, Textarea } from '@core/ui';
-import type { ComponentProps } from 'react';
+import { useRef, type ComponentProps } from 'react';
 
 import { appendDictation } from '../assistant';
 
@@ -19,8 +19,9 @@ export interface DictatedTextareaProps extends Omit<
 }
 
 /**
- * A text box with a microphone in its corner: what the person dictates with the browser's
- * own speech recognition is appended to what they wrote. The microphone hides where the
+ * A text box with a microphone in its corner: what the person dictates shows in the box while
+ * they talk and is appended to what they wrote (`useDictation`: the shop's provider or the
+ * browser's own speech recognition). The microphone hides where the
  * browser has none and when the box is read-only or disabled, so the box behaves like a
  * plain `Textarea` everywhere else.
  */
@@ -32,8 +33,12 @@ export function DictatedTextarea({
   className,
   ...textareaProps
 }: DictatedTextareaProps) {
+  // Two phrases can land before the next render: each appends to the text the last one left.
+  const latestRef = useRef(value);
+  latestRef.current = value;
   const dictation = useDictation((phrase) => {
-    onChange(appendDictation(value, phrase));
+    latestRef.current = appendDictation(latestRef.current, phrase);
+    onChange(latestRef.current);
   });
   const hasMicrophone = dictation.isSupported && readOnly !== true && disabled !== true;
 
@@ -41,8 +46,9 @@ export function DictatedTextarea({
     <div className="relative">
       <Textarea
         {...textareaProps}
-        value={value}
-        readOnly={readOnly}
+        value={dictation.interim === '' ? value : appendDictation(value, dictation.interim)}
+        // What it hears shows in the box while the person talks; typing waits until they stop.
+        readOnly={readOnly === true || dictation.isListening}
         disabled={disabled}
         className={cn(hasMicrophone && 'pr-11', className)}
         onChange={(event) => {
