@@ -13,6 +13,7 @@ interface SpeechRecognitionLike {
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+  abort?: (() => void) | undefined;
 }
 
 interface SpeechResultEvent {
@@ -71,9 +72,18 @@ export function useSpeechDictation(onText: (text: string) => void) {
     setIsSupported(getRecognition() !== null);
   }, []);
 
+  // Some browsers (Safari and Chrome on iPhone) never call onend after an error, so stopping
+  // also clears the state here: the button must never stay stuck as listening.
   const stop = useCallback(() => {
     stoppedRef.current = true;
-    recognitionRef.current?.stop();
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    if (recognition?.abort) {
+      recognition.abort();
+    } else {
+      recognition?.stop();
+    }
+    setIsListening(false);
   }, []);
 
   const listen = (language: string) => {
@@ -103,12 +113,20 @@ export function useSpeechDictation(onText: (text: string) => void) {
         return;
       }
       nextLanguage = null;
+      if (recognitionRef.current === recognition) {
+        recognitionRef.current = null;
+      }
+      setIsListening(false);
       const message = DICTATION_ERRORS[event.error];
       if (message !== null) {
         toast.error(message ?? `No pudimos dictar (${event.error}). Probá de nuevo.`);
       }
     };
     recognition.onend = () => {
+      if (recognitionRef.current !== recognition) {
+        // Stopped already, or replaced by a newer session.
+        return;
+      }
       recognitionRef.current = null;
       // A session that ends at once, with no error, would only end again.
       const lasted = Date.now() - startedAt > MIN_SESSION_MS;
@@ -119,7 +137,15 @@ export function useSpeechDictation(onText: (text: string) => void) {
       setIsListening(false);
     };
     recognitionRef.current = recognition;
-    recognition.start();
+    try {
+      recognition.start();
+    } catch {
+      // start() throws when the browser is still busy with the last session.
+      recognitionRef.current = null;
+      setIsListening(false);
+      toast.error('No pudimos usar el micrófono. Probá de nuevo.');
+      return;
+    }
     setIsListening(true);
   };
 
