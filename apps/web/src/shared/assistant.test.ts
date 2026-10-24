@@ -5,6 +5,7 @@ import {
   describeInferredFields,
   describeVehicleHint,
   MAX_INTAKE_TEXT_LENGTH,
+  shouldCloseLiveSegment,
 } from './assistant';
 
 describe('describeInferredFields', () => {
@@ -48,5 +49,17 @@ describe('appendDictation', () => {
     const long = 'a'.repeat(MAX_INTAKE_TEXT_LENGTH);
 
     expect(appendDictation(long, 'más')).toHaveLength(MAX_INTAKE_TEXT_LENGTH);
+  });
+});
+
+describe('shouldCloseLiveSegment', () => {
+  it('waits for a pause after a few seconds', () => {
+    expect(shouldCloseLiveSegment(3_000, 2_000)).toBe(false);
+    expect(shouldCloseLiveSegment(8_000, 300)).toBe(false);
+    expect(shouldCloseLiveSegment(8_000, 900)).toBe(true);
+  });
+
+  it('closes a long piece without a pause', () => {
+    expect(shouldCloseLiveSegment(30_000, 0)).toBe(true);
   });
 });

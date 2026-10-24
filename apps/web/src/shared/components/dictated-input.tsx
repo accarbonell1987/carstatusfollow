@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, cn, Input } from '@core/ui';
-import type { ComponentProps } from 'react';
+import { useRef, type ComponentProps } from 'react';
 
 import { appendDictation } from '../assistant';
 
@@ -31,8 +31,12 @@ export function DictatedInput({
   className,
   ...inputProps
 }: DictatedInputProps) {
+  // Two phrases can land before the next render: each appends to the text the last one left.
+  const latestRef = useRef(value);
+  latestRef.current = value;
   const dictation = useDictation((phrase) => {
-    onChange(appendDictation(value, phrase));
+    latestRef.current = appendDictation(latestRef.current, phrase);
+    onChange(latestRef.current);
   });
   const hasMicrophone = dictation.isSupported && readOnly !== true && disabled !== true;
 
@@ -40,8 +44,9 @@ export function DictatedInput({
     <div className="relative">
       <Input
         {...inputProps}
-        value={value}
-        readOnly={readOnly}
+        value={dictation.interim === '' ? value : appendDictation(value, dictation.interim)}
+        // What it hears shows in the box while the person talks; typing waits until they stop.
+        readOnly={readOnly === true || dictation.isListening}
         disabled={disabled}
         className={cn(hasMicrophone && 'pr-11', className)}
         onChange={(event) => {

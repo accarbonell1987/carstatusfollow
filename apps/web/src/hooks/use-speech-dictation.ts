@@ -56,13 +56,14 @@ const DICTATION_ERRORS: Record<string, string | null> = {
 };
 
 /**
- * Dictation with the browser's own speech recognition: free, nothing is recorded, and each
- * finished phrase goes to `onText`. It listens through pauses until `stop`. Chrome, Edge and
+ * Dictation with the browser's own speech recognition: free, nothing is recorded, the phrase
+ * being said shows in `interim` and each finished one goes to `onText`. It listens through pauses until `stop`. Chrome, Edge and
  * Safari have it; Firefox does not.
  */
 export function useSpeechDictation(onText: (text: string) => void) {
   const [isSupported, setIsSupported] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [interim, setInterim] = useState('');
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const stoppedRef = useRef(false);
   const onTextRef = useRef(onText);
@@ -84,6 +85,7 @@ export function useSpeechDictation(onText: (text: string) => void) {
       recognition?.stop();
     }
     setIsListening(false);
+    setInterim('');
   }, []);
 
   const listen = (language: string) => {
@@ -94,14 +96,19 @@ export function useSpeechDictation(onText: (text: string) => void) {
     const recognition = new Recognition();
     recognition.lang = language;
     recognition.continuous = true;
-    recognition.interimResults = false;
+    // Interim results show the phrase while it is said; only final ones are appended.
+    recognition.interimResults = true;
     recognition.onresult = (event) => {
+      let heard = '';
       for (let index = event.resultIndex; index < event.results.length; index += 1) {
         const result = event.results[index];
         if (result?.isFinal) {
           onTextRef.current(result[0].transcript.trim());
+        } else if (result) {
+          heard += result[0].transcript;
         }
       }
+      setInterim(heard.trim());
     };
     const startedAt = Date.now();
     // Chrome ends a continuous session after a pause: keep listening until the person stops.
@@ -117,6 +124,7 @@ export function useSpeechDictation(onText: (text: string) => void) {
         recognitionRef.current = null;
       }
       setIsListening(false);
+      setInterim('');
       const message = DICTATION_ERRORS[event.error];
       if (message !== null) {
         toast.error(message ?? `No pudimos dictar (${event.error}). Probá de nuevo.`);
@@ -135,6 +143,7 @@ export function useSpeechDictation(onText: (text: string) => void) {
         return;
       }
       setIsListening(false);
+      setInterim('');
     };
     recognitionRef.current = recognition;
     try {
@@ -156,5 +165,5 @@ export function useSpeechDictation(onText: (text: string) => void) {
 
   useEffect(() => stop, [stop]);
 
-  return { isSupported, isListening, start, stop };
+  return { isSupported, isListening, isTranscribing: false, interim, start, stop };
 }

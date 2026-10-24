@@ -68,8 +68,22 @@ export interface DictationControls {
   isListening: boolean;
   /** The recording went to the shop's provider and its text has not come back yet. */
   isTranscribing: boolean;
+  /** What it heard of the phrase still being said, shown after the text until it is final. */
+  interim: string;
   start: () => void;
   stop: () => void;
+}
+
+/** How often a live dictation sends what it heard so far, to show it while the person talks. */
+export const LIVE_DICTATION_PREVIEW_MS = 2500;
+
+/**
+ * When a live dictation closes the piece being said and appends its final text: at the
+ * first pause after a few seconds, or at a hard limit so a long monologue still advances.
+ * Short pieces would cut words; long ones cost more, since every preview sends it again.
+ */
+export function shouldCloseLiveSegment(spokenMs: number, silentMs: number): boolean {
+  return spokenMs >= 30_000 || (spokenMs >= 6_000 && silentMs >= 700);
 }
 
 /** The transcription providers, in the order the owner picks from. */
