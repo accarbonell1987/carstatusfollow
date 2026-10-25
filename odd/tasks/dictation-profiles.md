@@ -30,7 +30,7 @@ Branch: `feat/dictation-profiles` (from `develop` dd90fed, upstream unset: first
 
 ## Verification evidence
 
-- T1: RED observed (3 of 4 failing in the new `src/assistant/claude-errors.test.ts`: `failed is not a function`, codes absent), then GREEN 4/4; api suite 433/433, web suite 302/302; api and web `type-check` and `lint` clean; `pnpm check:architecture` OK; prettier clean. The web already toasted assistant errors (`use-new-reception.ts:195`); the fix is the copy: a 400 no longer says "probá contándolo de otra forma". Pending: the actual cause of the dev 400 lives in the dev API log (`Claude request failed:` line), which needs access to the VPS.
+- T1: RED observed (3 of 4 failing in the new `src/assistant/claude-errors.test.ts`: `failed is not a function`, codes absent), then GREEN 4/4; api suite 433/433, web suite 302/302; api and web `type-check` and `lint` clean; `pnpm check:architecture` OK; prettier clean. The web already toasted assistant errors (`use-new-reception.ts:195`); the fix is the copy: a 400 no longer says "probá contándolo de otra forma". Pending: the actual cause of the dev 400 lives in the dev API log (`Claude request failed:` line), which needs access to the VPS. Narrowed from the browser on dev (2026.10.24.6+dd90fed, 2026-10-25): `POST /vehicles/{id}/summary` (no tools, effort low) also answers 502 `AI_SUMMARY_FAILED` "Claude rejected the request", so the intake tools/strict schema are ruled out; what both calls share is the shop key (credit), the model id, the `server-side-fallback-2026-07-01` beta with `fallbacks`, adaptive thinking with `effort`, and `output_config.format`.
 
 ## Log
 
