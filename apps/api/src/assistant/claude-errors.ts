@@ -1,23 +1,35 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-import { AiKeyRejectedError, AiUnavailableError, type AppError } from '../errors.js';
+import {
+  AiKeyNoCreditError,
+  AiKeyRejectedError,
+  AiRequestInvalidError,
+  AiUnavailableError,
+  type AppError,
+} from '../errors.js';
 
 /**
- * The shop learns whether its key is the problem or Claude is; details go to the log. `failed`
- * names what Claude could not do (a draft, a summary).
+ * The shop learns whether its key, the server's request or Claude is the problem; Anthropic's
+ * own message and request id go to the log.
  */
-export function toClaudeError(error: unknown, failed: (reason: string) => AppError): AppError {
+export function toClaudeError(error: unknown): AppError {
   if (
     error instanceof Anthropic.AuthenticationError ||
     error instanceof Anthropic.PermissionDeniedError
   ) {
     return new AiKeyRejectedError();
   }
-  console.error('Claude request failed:', error);
   if (error instanceof Anthropic.BadRequestError) {
-    // A key without credit, or a request Claude cannot take: nothing a retry fixes.
-    return failed('Claude rejected the request');
+    console.error(
+      `Claude rejected the request (request id ${error.requestID ?? 'none'}):`,
+      error.message
+    );
+    // Anthropic answers a key without credit with a 400 too, and only says so in the message.
+    return /credit balance/i.test(error.message)
+      ? new AiKeyNoCreditError()
+      : new AiRequestInvalidError();
   }
+  console.error('Claude request failed:', error);
   return new AiUnavailableError();
 }
 

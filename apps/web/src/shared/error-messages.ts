@@ -37,7 +37,11 @@ const messagesByCode: Record<string, string> = {
   AI_KEYS_UNAVAILABLE:
     'Este servidor todavía no puede guardar claves del asistente. Avisanos por Comentarios.',
   AI_KEY_REJECTED:
-    'Claude no aceptó la clave del taller. Revisá que esté bien copiada y que la cuenta tenga saldo.',
+    'Claude no aceptó la clave del taller. Revisá que esté bien copiada y que no la hayan dado de baja.',
+  AI_KEY_NO_CREDIT:
+    'La cuenta de Claude del taller se quedó sin saldo. El dueño la recarga en console.anthropic.com.',
+  AI_REQUEST_INVALID:
+    'El asistente falló por un problema nuestro, no por cómo lo contaste. Avisanos por Comentarios.',
   AI_UNAVAILABLE: 'Claude no respondió. Probá de nuevo en un momento.',
   AI_DRAFT_FAILED: 'El asistente no pudo armar la recepción. Probá contándolo de otra forma.',
   INTAKE_DRAFT_USED: 'Esa recepción ya abrió una orden. Para otra, armá una recepción nueva.',

@@ -387,10 +387,24 @@ export class AiKeysUnavailableError extends AppError {
   }
 }
 
-// Anthropic turned the shop's key down: wrong, revoked, or without credit.
+// Anthropic turned the shop's key down: wrong or revoked.
 export class AiKeyRejectedError extends AppError {
   constructor() {
     super(422, 'AI_KEY_REJECTED', 'Claude rejected the shop key');
+  }
+}
+
+// Anthropic took the key but the account behind it has no credit left.
+export class AiKeyNoCreditError extends AppError {
+  constructor() {
+    super(422, 'AI_KEY_NO_CREDIT', 'The shop key has no Claude credit left');
+  }
+}
+
+// Claude turned down a request this server built; rewording the dictation does not help.
+export class AiRequestInvalidError extends AppError {
+  constructor() {
+    super(502, 'AI_REQUEST_INVALID', 'Claude rejected the request the server sent');
   }
 }
 

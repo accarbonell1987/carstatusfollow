@@ -111,7 +111,7 @@ export class ClaudeIntakeModel implements IntakeModel {
         messages,
       });
     } catch (error) {
-      throw toClaudeError(error, (reason) => new AiDraftFailedError(reason));
+      throw toClaudeError(error);
     }
   }
 }
