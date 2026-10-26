@@ -120,25 +120,28 @@ export function anonymizeReception(
   };
 }
 
+const EPOCH = new Date(0);
+
+/** A case's service as the catalog row the prompt and the resolver read; only id and name matter. */
+export function evalServiceType(service: { id: string; name: string }): ServiceType {
+  return {
+    ...service,
+    description: null,
+    defaultLaborPrice: 0,
+    createdAt: EPOCH,
+    updatedAt: EPOCH,
+  };
+}
+
 /** The case's catalog as the draft resolver reads it; prices do not matter here. */
 function lookupsOf(evalCase: EvalCase) {
-  const epoch = new Date(0);
   const serviceTypes = new Map<string, ServiceType>(
-    evalCase.shop.services.map((service) => [
-      service.id,
-      {
-        ...service,
-        description: null,
-        defaultLaborPrice: 0,
-        createdAt: epoch,
-        updatedAt: epoch,
-      },
-    ])
+    evalCase.shop.services.map((service) => [service.id, evalServiceType(service)])
   );
   const parts = new Map<string, Part>(
     evalCase.shop.parts.map((part) => [
       part.id,
-      { ...part, unitPrice: 0, createdAt: epoch, updatedAt: epoch },
+      { ...part, unitPrice: 0, createdAt: EPOCH, updatedAt: EPOCH },
     ])
   );
   return { vehicle: null, serviceTypes, parts, templates: new Map() };
@@ -190,6 +193,31 @@ export function summarizeEval(model: string, results: readonly EvalResult[]): Ev
 const MAX_PART_MATCHES = 15;
 const ToolInput = z.object({ plate: z.string().optional(), query: z.string().optional() });
 
+export interface EvalPart {
+  id: string;
+  name: string;
+  brand: string | null;
+  sku: string | null;
+}
+
+/** `search_parts` answered from a case's catalog: any word of the query found in a part. */
+export function searchEvalParts(parts: readonly EvalPart[], query: string): string {
+  const words = query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word.length >= 3);
+  const matches = parts.filter((part) => {
+    const haystack = [part.name, part.brand, part.sku].filter(Boolean).join(' ').toLowerCase();
+    return words.some((word) => haystack.includes(word));
+  });
+  return matches.length
+    ? matches
+        .slice(0, MAX_PART_MATCHES)
+        .map((part) => [part.id, part.name, part.brand, part.sku].filter(Boolean).join(' | '))
+        .join('\n')
+    : 'No part in the catalog matches that.';
+}
+
 /**
  * The assistant's tools answered from the case instead of the database: the plate finds only
  * the case's vehicle, the history is not part of a case, and parts come from its catalog.
@@ -206,22 +234,8 @@ export function runEvalTool(evalCase: EvalCase, name: string, input: unknown): s
     }
     case 'get_vehicle_history':
       return 'This vehicle has no visits recorded yet.';
-    case 'search_parts': {
-      const words = (args.query ?? '')
-        .toLowerCase()
-        .split(/\s+/)
-        .filter((word) => word.length >= 3);
-      const matches = evalCase.shop.parts.filter((part) => {
-        const haystack = [part.name, part.brand, part.sku].filter(Boolean).join(' ').toLowerCase();
-        return words.some((word) => haystack.includes(word));
-      });
-      return matches.length
-        ? matches
-            .slice(0, MAX_PART_MATCHES)
-            .map((part) => [part.id, part.name, part.brand, part.sku].filter(Boolean).join(' | '))
-            .join('\n')
-        : 'No part in the catalog matches that.';
-    }
+    case 'search_parts':
+      return searchEvalParts(evalCase.shop.parts, args.query ?? '');
     default:
       throw new Error(`There is no tool called ${name}.`);
   }
