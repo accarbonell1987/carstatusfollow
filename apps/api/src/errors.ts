@@ -422,6 +422,13 @@ export class AiDraftFailedError extends AppError {
   }
 }
 
+// Claude answered a view's dictation, but not with something that view can use.
+export class AiDictationFailedError extends AppError {
+  constructor(reason: string) {
+    super(502, 'AI_DICTATION_FAILED', `The assistant could not complete the dictation: ${reason}`);
+  }
+}
+
 // A draft opens one order; a second order starts from a new reception.
 export class IntakeDraftUsedError extends AppError {
   constructor() {

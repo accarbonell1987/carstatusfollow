@@ -11,13 +11,17 @@ export {
   GENERIC_TRANSCRIPTION_CONTEXT,
   isDictationProfileId,
   MAX_DICTATION_TEXT_LENGTH,
+  SERVED_DICTATION_PROFILE_IDS,
+  type ServedDictationProfileId,
   type DictationProfile,
   type DictationProfileId,
   type DictationTool,
 } from './profile.js';
 
 export {
+  DIAGNOSIS_BASE_PROMPT,
   DIAGNOSIS_FINDING_SEVERITIES,
+  DIAGNOSIS_JSON_SCHEMA,
   DiagnosisDraftSchema,
   renderDiagnosisMessage,
   renderDiagnosisShopPrompt,

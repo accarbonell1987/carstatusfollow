@@ -11,6 +11,16 @@ export const MAX_DICTATION_TEXT_LENGTH = 4000;
 
 export type DictationProfileId = (typeof DICTATION_PROFILE_IDS)[number];
 
+/**
+ * The profiles `POST /assistant/dictation/{profile}` runs. The reception is not one of them: it
+ * keeps `/intake-drafts`, which also keeps the photos, the voice note and what it learns.
+ */
+export const SERVED_DICTATION_PROFILE_IDS = [
+  'diagnosis',
+] as const satisfies readonly DictationProfileId[];
+
+export type ServedDictationProfileId = (typeof SERVED_DICTATION_PROFILE_IDS)[number];
+
 /** A read-only tool, in the shape the model port takes (assistant/ may not be imported here). */
 export interface DictationTool {
   name: string;

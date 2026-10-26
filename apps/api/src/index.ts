@@ -54,6 +54,7 @@ import { AuthService } from './services/auth.service.js';
 import { CustomerNotificationService } from './services/customer-notification.service.js';
 import { CustomerService } from './services/customer.service.js';
 import { DashboardService } from './services/dashboard.service.js';
+import { DictationService } from './services/dictation.service.js';
 import { FeedbackService } from './services/feedback.service.js';
 import { IntakeDraftService } from './services/intake-draft.service.js';
 import { IntakeLearningService } from './services/intake-learning.service.js';
@@ -282,9 +283,10 @@ const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
   intakes: serviceOrderIntakeRepository,
   dictationRuns: dictationRunRepository,
 });
+const structuredModel = new ClaudeStructuredModel({ model: ASSISTANT_MODEL });
 const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   settings: assistantSettingsService,
-  model: new ClaudeStructuredModel({ model: ASSISTANT_MODEL }),
+  model: structuredModel,
   transcribers: createTranscribers(),
   storage: photoStorage,
   shops: shopRepository,
@@ -294,6 +296,17 @@ const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   templates: repairTemplateRepository,
   history: vehicleHistoryService,
   learning: intakeLearningService,
+});
+const dictationService = new DictationService(dictationRunRepository, {
+  settings: assistantSettingsService,
+  model: structuredModel,
+  shops: shopRepository,
+  orders: serviceOrderRepository,
+  intakes: serviceOrderIntakeRepository,
+  vehicles: vehicleRepository,
+  serviceTypes: serviceTypeRepository,
+  parts: partRepository,
+  history: vehicleHistoryService,
 });
 
 const vehicleSummaryService = new VehicleSummaryService(
@@ -384,6 +397,7 @@ const app = createApp({
   assistantSettingsService,
   intakeDraftService,
   intakeLearningService,
+  dictationService,
   teamService: new TeamService(createIamTeamDirectory(config.IAM_URL)),
   shopResetService: config.SHOP_RESET_ENABLED
     ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)

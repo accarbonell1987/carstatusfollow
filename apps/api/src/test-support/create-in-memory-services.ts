@@ -38,6 +38,7 @@ import { AssistantSettingsService } from '../services/assistant-settings.service
 import { CustomerNotificationService } from '../services/customer-notification.service.js';
 import { CustomerService } from '../services/customer.service.js';
 import { DashboardService } from '../services/dashboard.service.js';
+import { DictationService } from '../services/dictation.service.js';
 import { FeedbackService } from '../services/feedback.service.js';
 import { IntakeDraftService } from '../services/intake-draft.service.js';
 import { IntakeLearningService } from '../services/intake-learning.service.js';
@@ -353,6 +354,19 @@ export function createInMemoryServices({
     learning: intakeLearningService,
   });
 
+  const dictationModel = new FakeStructuredModel();
+  const dictationService = new DictationService(dictationRunRepository, {
+    settings: assistantSettingsService,
+    model: dictationModel,
+    shops: shopRepository,
+    orders: serviceOrderRepository,
+    intakes: serviceOrderIntakeRepository,
+    vehicles: vehicleRepository,
+    serviceTypes: serviceTypeRepository,
+    parts: partRepository,
+    history: vehicleHistoryService,
+  });
+
   const teamDirectory = new InMemoryTeamDirectory();
   const vehicleSummaryRepository = new VehicleSummaryInMemoryRepository();
   const summaryModel = new FakeSummaryModel();
@@ -453,6 +467,7 @@ export function createInMemoryServices({
     assistantSettingsService,
     intakeDraftService,
     intakeLearningService,
+    dictationService,
     usageService,
     teamService: new TeamService(teamDirectory),
     repositories: {
@@ -460,6 +475,7 @@ export function createInMemoryServices({
       intakeDraftRepository,
       dictationRunRepository,
       intakeModel,
+      dictationModel,
       transcriber,
       vehicleSummaryRepository,
       summaryModel,

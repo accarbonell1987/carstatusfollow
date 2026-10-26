@@ -49,6 +49,7 @@ import type { AuthService } from './services/auth.service.js';
 import type { CustomerNotificationService } from './services/customer-notification.service.js';
 import type { CustomerService } from './services/customer.service.js';
 import type { DashboardService } from './services/dashboard.service.js';
+import type { DictationService } from './services/dictation.service.js';
 import type { FeedbackService } from './services/feedback.service.js';
 import type { IntakeDraftService } from './services/intake-draft.service.js';
 import type { IntakeLearningService } from './services/intake-learning.service.js';
@@ -108,6 +109,7 @@ export interface AppDependencies {
   assistantSettingsService: AssistantSettingsService;
   intakeDraftService: IntakeDraftService;
   intakeLearningService: IntakeLearningService;
+  dictationService: DictationService;
   teamService: TeamService;
   /** The IAM entitlement cache; the IAM purges it through /api/internal. Omitted in tests. */
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
@@ -157,6 +159,7 @@ export function createApp({
   assistantSettingsService,
   intakeDraftService,
   intakeLearningService,
+  dictationService,
   teamService,
   entitlements,
   usageService,
@@ -218,6 +221,7 @@ export function createApp({
       intakeDraftService,
       vehicleSummaryService,
       intakeLearningService,
+      dictationService,
       authService
     )
   );

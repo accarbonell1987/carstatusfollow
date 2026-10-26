@@ -7,6 +7,7 @@ import { errorResponse } from '../../lib/shared-schemas.js';
 import { requireAuth, requireRole, type AuthEnv } from '../../middleware/require-auth.js';
 import type { AssistantSettingsService } from '../../services/assistant-settings.service.js';
 import type { AuthService } from '../../services/auth.service.js';
+import type { DictationService } from '../../services/dictation.service.js';
 import type { IntakeDraftService } from '../../services/intake-draft.service.js';
 import type { IntakeLearningService } from '../../services/intake-learning.service.js';
 import type { VehicleSummaryService } from '../../services/vehicle-summary.service.js';
@@ -15,10 +16,14 @@ import { toVoiceNote } from '../intake-drafts/voice-note.js';
 
 import {
   AssistantSettingsResponseSchema,
+  DiagnosisDictationResponseSchema,
+  DiagnosisDictationSchema,
+  DictationParamsSchema,
   AssistantUsageQuerySchema,
   AssistantUsageResponseSchema,
   toAssistantSettingsDto,
   toAssistantUsageDto,
+  toDiagnosisSuggestionDto,
   TryAssistantResponseSchema,
   TryAssistantSchema,
   TrySpeechResponseSchema,
@@ -150,6 +155,36 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     },
   });
 
+  // Any signed-in role: they are the same ones that can save an order's diagnosis.
+  const dictate = createRoute({
+    method: 'post',
+    path: '/dictation/{profile}',
+    tags,
+    security,
+    middleware: [authenticated] as const,
+    summary: "Complete a view from a dictation with the shop's assistant; nothing is saved",
+    description:
+      'The assistant reads what the view already holds (for a diagnosis, the order, its vehicle ' +
+      "and history) and proposes what to write. The person confirms and saves with the view's " +
+      'own endpoints. Every run counts in the shop usage.',
+    request: { params: DictationParamsSchema, body: jsonBody(DiagnosisDictationSchema) },
+    responses: {
+      200: {
+        content: { 'application/json': { schema: DiagnosisDictationResponseSchema } },
+        description: 'What the assistant proposes',
+      },
+      400: errorResponse('Validation error, or a profile this route does not serve'),
+      401: errorResponse('Not signed in'),
+      403: errorResponse('Role not allowed'),
+      404: errorResponse("The order is not in this shop's records"),
+      409: errorResponse('No key loaded (AI_NOT_CONFIGURED)'),
+      422: errorResponse('Claude rejected the shop key or it has no credit'),
+      502: errorResponse(
+        'Claude could not complete it (AI_DICTATION_FAILED) or rejected the request (AI_REQUEST_INVALID)'
+      ),
+    },
+  });
+
   const trySpeech = createRoute({
     method: 'post',
     path: '/try-speech',
@@ -193,6 +228,7 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     tryAssistant,
     tryTranscription,
     transcribe,
+    dictate,
     trySpeech,
     getUsage,
   };
@@ -203,6 +239,7 @@ export function createAssistantRoutes(
   drafts: IntakeDraftService,
   summaries: VehicleSummaryService,
   learning: Pick<IntakeLearningService, 'usage'>,
+  dictation: DictationService,
   authService: AuthService
 ): OpenAPIHono<AuthEnv> {
   const routes = createApiRouter<AuthEnv>();
@@ -212,6 +249,7 @@ export function createAssistantRoutes(
     tryAssistant,
     tryTranscription,
     transcribe,
+    dictate,
     trySpeech,
     getUsage,
   } = defineRoutes(requireAuth(authService));
@@ -243,6 +281,12 @@ export function createAssistantRoutes(
     const audio = await toVoiceNote(form.audio);
     const text = await drafts.transcribeSample(c.get('auth'), audio, form.profile ?? null);
     return c.json({ success: true as const, data: { text } }, 200);
+  });
+
+  routes.openapi(dictate, async (c) => {
+    const { profile } = c.req.valid('param');
+    const suggestion = await dictation.run(c.get('auth'), profile, c.req.valid('json'));
+    return c.json({ success: true as const, data: toDiagnosisSuggestionDto(suggestion) }, 200);
   });
 
   routes.openapi(trySpeech, async (c) => {

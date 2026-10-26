@@ -44,6 +44,7 @@ import type { PhotoStorage } from '../storage/index.js';
 import type { Transcribers } from '../transcription/index.js';
 
 import type { AssistantSettingsService, ReceptionSettings } from './assistant-settings.service.js';
+import { searchPartsForModel } from './assistant-tools.js';
 import type { IntakeLearningService } from './intake-learning.service.js';
 import type { VehicleHistoryService } from './vehicle-history.service.js';
 
@@ -51,7 +52,6 @@ import type { VehicleHistoryService } from './vehicle-history.service.js';
 const MAX_PROMPT_SERVICES = 300;
 const MAX_PROMPT_TEMPLATES = 50;
 const MAX_PLATE_MATCHES = 5;
-const MAX_PART_MATCHES = 15;
 /** The parts most worth spelling right; the provider's term list is short anyway. */
 const MAX_TERM_PARTS = 30;
 const AUDIO_PURGE_BATCH = 100;
@@ -89,7 +89,6 @@ interface IntakeDraftDependencies {
 
 const PlateInput = z.object({ plate: z.string() });
 const VehicleIdInput = z.object({ vehicleId: z.string() });
-const QueryInput = z.object({ query: z.string() });
 
 /**
  * Prepares receptions with the shop's assistant: gathers the shop's catalog and instructions,
@@ -320,17 +319,8 @@ export class IntakeDraftService {
         }
         return this.historyOf(auth, vehicle);
       }
-      case 'search_parts': {
-        const { query } = QueryInput.parse(input);
-        const page = await parts.list(shopId, {
-          page: 1,
-          pageSize: MAX_PART_MATCHES,
-          search: query,
-        });
-        return page.data.length
-          ? page.data.map(describePart).join('\n')
-          : 'No part in the catalog matches that.';
-      }
+      case 'search_parts':
+        return searchPartsForModel(parts, shopId, input);
       default:
         throw new Error(`There is no tool called ${name}.`);
     }
@@ -378,8 +368,4 @@ function idsOf(draft: AgentDraft, kind: 'labor' | 'part'): string[] {
       draft.items.flatMap((item) => (item.kind === kind && item.catalogId ? [item.catalogId] : []))
     ),
   ];
-}
-
-function describePart(part: Part): string {
-  return [part.id, part.name, part.brand, part.sku].filter(Boolean).join(' | ');
 }
