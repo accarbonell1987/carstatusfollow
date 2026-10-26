@@ -69,6 +69,11 @@ export const faqTopic: HelpTopic = {
                 'Si rechazó la clave, el dueño revisa que esté bien copiada y que la cuenta tenga saldo. Si no pudo pasarla a texto, grabala de nuevo más cerca del celular o escribilo.',
             },
             {
+              term: 'No aparece "Completar con IA" en el diagnóstico, o no pudo completarlo',
+              description:
+                'El botón aparece cuando el dueño cargó la clave de Claude del taller y podés editar la orden. Si el asistente falla, probá de nuevo o completá el diagnóstico a mano.',
+            },
+            {
               term: 'El asistente no pudo armar la recepción',
               description:
                 'Contalo con otras palabras o sumá una foto del tablero o la patente. Mientras tanto, completá las cajas de **Nueva recepción** a mano.',

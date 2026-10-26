@@ -115,7 +115,7 @@ export const shopSetupTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'En **Notas de voz** elegís cómo se dicta. Con **El celular (gratis)** el asesor dicta con el micrófono del teléfono o con el botón **Dictar**, y no se guarda audio; depende del navegador y en algunos equipos no conecta. Con **OpenAI** o **Deepgram** todos los micrófonos del sistema graban y el proveedor pasa a texto lo dicho, y en la recepción el asesor además graba una nota de voz, el proveedor la pasa a texto usando las **Palabras del taller** y los nombres del catálogo, y el audio queda 90 días en la orden para volver a escucharlo. Ese uso lo paga el taller en su cuenta del proveedor (unos centavos de dólar por recepción).',
+          text: 'En **Notas de voz** elegís cómo se dicta. Con **El celular (gratis)** el asesor dicta con el micrófono del teléfono o con el botón **Dictar**, y no se guarda audio; depende del navegador y en algunos equipos no conecta. Con **OpenAI** o **Deepgram** todos los micrófonos del sistema graban y el proveedor pasa a texto lo dicho, y en la recepción el asesor además graba una nota de voz, el proveedor la pasa a texto usando las **Palabras del taller** y los nombres del catálogo, y el audio queda 90 días en la orden para volver a escucharlo. Con **OpenAI**, cada micrófono además le avisa en qué pantalla estás (la recepción o el diagnóstico), para que entienda mejor las palabras del taller. Ese uso lo paga el taller en su cuenta del proveedor (unos centavos de dólar por recepción).',
         },
         {
           kind: 'steps',
@@ -136,7 +136,7 @@ export const shopSetupTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Con la clave cargada aparece la tarjeta **Uso del asistente**. Elegís **7**, **30** o **90 días** y ves cuántas recepciones se hicieron con IA, cuántas terminaron en orden, cuántas se abrieron **Sin cambios**, cuánto se tardó **Hasta abrir la orden**, **Lo que más se corrige** y los tokens de Claude que se cobran en la cuenta del taller.',
+          text: 'Con la clave cargada aparece la tarjeta **Uso del asistente**. Elegís **7**, **30** o **90 días** y ves cuántas recepciones se hicieron con IA, cuántas terminaron en orden, cuántas se abrieron **Sin cambios**, cuánto se tardó **Hasta abrir la orden**, **Lo que más se corrige** y los tokens de Claude que se cobran en la cuenta del taller, también los de **Completar con IA** en el diagnóstico de una orden.',
         },
       ],
       links: [
