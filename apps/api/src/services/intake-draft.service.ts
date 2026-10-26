@@ -3,8 +3,8 @@ import { z } from 'zod';
 import type { ModelImage, StructuredModel } from '../assistant/index.js';
 import type { AuthContext } from '../domain/auth.js';
 import type { Part, ServiceType } from '../domain/catalog.js';
+import { DICTATION_PROFILES } from '../domain/dictation-profiles/index.js';
 import {
-  AGENT_DRAFT_JSON_SCHEMA,
   AgentDraftSchema,
   MAX_INTAKE_PHOTOS,
   resolveProposal,
@@ -16,8 +16,6 @@ import {
 import { renderLearnedExamples, type LearnedReception } from '../domain/intake-learning.js';
 import {
   describeVehicleForPrompt,
-  INTAKE_BASE_PROMPT,
-  INTAKE_TOOLS,
   renderShopPrompt,
   renderVehicleHistory,
 } from '../domain/intake-prompt.js';
@@ -220,10 +218,11 @@ export class IntakeDraftService {
       throw new NotFoundError('Shop', shopId);
     }
 
+    const profile = DICTATION_PROFILES.intake;
     const result = await model.generate({
       apiKey: reception.apiKey,
       system: {
-        base: INTAKE_BASE_PROMPT,
+        base: profile.instructions,
         shop: renderShopPrompt({
           shopName: shop.name,
           currency: shop.currency,
@@ -234,8 +233,8 @@ export class IntakeDraftService {
         }),
         examples: renderLearnedExamples(examples),
       },
-      tools: INTAKE_TOOLS,
-      outputSchema: AGENT_DRAFT_JSON_SCHEMA,
+      tools: profile.tools,
+      outputSchema: profile.outputSchema,
       message: {
         text: [
           chosenHistory

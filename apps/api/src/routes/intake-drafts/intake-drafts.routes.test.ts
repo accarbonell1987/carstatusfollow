@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { AgentDraft } from '../../domain/intake-draft.js';
+import { AGENT_DRAFT_JSON_SCHEMA, type AgentDraft } from '../../domain/intake-draft.js';
+import { INTAKE_BASE_PROMPT, INTAKE_TOOLS } from '../../domain/intake-prompt.js';
 import { AiKeyRejectedError } from '../../errors.js';
 import { createTestApp, photoFile, type ApiCaller } from '../../test-support/create-test-app.js';
 
@@ -155,6 +156,10 @@ describe('intake draft routes', () => {
     });
     const [request] = testApp.intakeModel.requests;
     expect(request?.message.images).toHaveLength(2);
+    // The profile registry hands the model exactly what the reception always sent.
+    expect(request?.system.base).toBe(INTAKE_BASE_PROMPT);
+    expect(request?.tools).toBe(INTAKE_TOOLS);
+    expect(request?.outputSchema).toBe(AGENT_DRAFT_JSON_SCHEMA);
     expect(request?.system.shop).toContain(`${idOf(service.body)} | Cambio de aceite`);
     expect(testApp.intakeModel.toolResults[0]).toContain(`${vehicleId} | AB123CD | Toyota Hilux`);
     expect(testApp.intakeModel.toolResults[1]).toContain(`${idOf(part.body)} | Filtro de aceite`);
