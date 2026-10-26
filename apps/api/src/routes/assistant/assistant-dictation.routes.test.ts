@@ -216,7 +216,7 @@ describe('POST /api/assistant/dictation/diagnosis', () => {
     testApp.dictationModel.answer = answer({
       diagnosis: 'd'.repeat(4500),
       findings: Array.from({ length: 25 }, (_, index) => ({
-        description: `Hallazgo ${index} ${'x'.repeat(400)}`,
+        description: `Hallazgo ${String(index)} ${'x'.repeat(400)}`,
         severity: 'monitor' as const,
       })),
     });
@@ -231,13 +231,26 @@ describe('POST /api/assistant/dictation/diagnosis', () => {
     expect(testApp.dictationRunRepository.runs).toHaveLength(1);
   });
 
-  it('answers 502 AI_DICTATION_FAILED when the answer is outside the schema', async () => {
+  it('answers 502 AI_DICTATION_FAILED when the answer is outside the schema, and records its tokens', async () => {
     testApp.dictationModel.answer = { diagnosis: 42 };
 
     const { status, body } = await diagnose('Pastillas al ras');
+    const usage = await owner('GET', '/api/assistant/usage');
 
     expect(status).toBe(502);
     expect(body.error?.code).toBe('AI_DICTATION_FAILED');
+    expect(testApp.dictationRunRepository.runs).toEqual([
+      expect.objectContaining({
+        shopId: 'shop-1',
+        profile: 'diagnosis',
+        createdById: 'user-2',
+        model: 'fake-model',
+        inputTokens: 100,
+        outputTokens: 50,
+        cacheReadTokens: 0,
+      }),
+    ]);
+    expect(usage.body.data).toMatchObject({ tokens: { input: 100, output: 50, cacheRead: 0 } });
   });
 
   it('lets what Claude says about the key through, as the reception does', async () => {

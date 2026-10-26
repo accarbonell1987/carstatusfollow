@@ -126,20 +126,19 @@ export class DictationService {
       failure: (reason) => new AiDictationFailedError(reason),
     });
 
+    const run = { ...result.usage, profile: profileId, createdById: auth.userId };
     const parsed = DiagnosisDraftSchema.safeParse(clampDiagnosisDraft(result.output));
     if (!parsed.success) {
       console.error('The assistant answered outside the diagnosis schema:', parsed.error.issues);
+      // The tokens were spent even though the answer is unusable, so the usage counts them.
+      await this.repository.create(shopId, run);
       throw new AiDictationFailedError('the answer was not a diagnosis');
     }
     const suggestion = resolveDiagnosis(parsed.data, {
       serviceTypes: await this.serviceTypesFor(shopId, parsed.data, servicePage.data),
       parts: await this.partsFor(shopId, parsed.data),
     });
-    await this.repository.create(shopId, {
-      ...result.usage,
-      profile: profileId,
-      createdById: auth.userId,
-    });
+    await this.repository.create(shopId, run);
     return suggestion;
   }
 
