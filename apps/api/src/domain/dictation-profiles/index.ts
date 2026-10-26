@@ -1,3 +1,4 @@
+import { DIAGNOSIS_PROFILE } from './diagnosis.js';
 import { INTAKE_PROFILE } from './intake.js';
 import {
   GENERIC_TRANSCRIPTION_CONTEXT,
@@ -9,10 +10,24 @@ export {
   DICTATION_PROFILE_IDS,
   GENERIC_TRANSCRIPTION_CONTEXT,
   isDictationProfileId,
+  MAX_DICTATION_TEXT_LENGTH,
   type DictationProfile,
   type DictationProfileId,
   type DictationTool,
 } from './profile.js';
+
+export {
+  DIAGNOSIS_FINDING_SEVERITIES,
+  DiagnosisDraftSchema,
+  renderDiagnosisMessage,
+  renderDiagnosisShopPrompt,
+  resolveDiagnosis,
+  type DiagnosisContext,
+  type DiagnosisDraft,
+  type DiagnosisFinding,
+  type DiagnosisSuggestedItem,
+  type DiagnosisSuggestion,
+} from './diagnosis.js';
 
 export {
   IntakeFormStateSchema,
@@ -22,6 +37,7 @@ export {
 
 export const DICTATION_PROFILES: Record<DictationProfileId, DictationProfile> = {
   intake: INTAKE_PROFILE,
+  diagnosis: DIAGNOSIS_PROFILE,
 };
 
 /** What the transcriber is told about a dictation: its view's sentence, or the generic one. */

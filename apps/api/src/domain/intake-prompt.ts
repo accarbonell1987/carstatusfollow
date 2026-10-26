@@ -82,9 +82,6 @@ export interface ShopIntakeContext {
  * do, so it caches between receptions of the same shop.
  */
 export function renderShopPrompt(context: ShopIntakeContext): string {
-  const services = context.serviceTypes.length
-    ? context.serviceTypes.map((service) => `- ${service.id} | ${service.name}`).join('\n')
-    : '(none yet)';
   const templates = context.templates.length
     ? context.templates
         .map(
@@ -95,9 +92,26 @@ export function renderShopPrompt(context: ShopIntakeContext): string {
     : '(none)';
   const sections = [
     `The shop: ${context.shopName}. Currency: ${context.currency}.`,
-    `<services>\nThe shop's services, as id | name:\n${services}\n</services>`,
+    renderServices(context.serviceTypes),
     `<repair_templates>\nLong repairs the shop has planned, as id | name: stages:\n${templates}\n</repair_templates>`,
   ];
+  sections.push(...renderOwnerSections(context));
+  return sections.join('\n\n');
+}
+
+/** The shop's services as the prompts list them, so a view's answer can cite their ids. */
+export function renderServices(serviceTypes: readonly ServiceType[]): string {
+  const services = serviceTypes.length
+    ? serviceTypes.map((service) => `- ${service.id} | ${service.name}`).join('\n')
+    : '(none yet)';
+  return `<services>\nThe shop's services, as id | name:\n${services}\n</services>`;
+}
+
+/** What the owner wrote for the assistant: how the shop works and the words it uses. */
+export function renderOwnerSections(
+  context: Pick<ShopIntakeContext, 'instructions' | 'vocabulary'>
+): string[] {
+  const sections: string[] = [];
   if (context.instructions) {
     sections.push(`<owner_instructions>\n${context.instructions}\n</owner_instructions>`);
   }
@@ -106,7 +120,7 @@ export function renderShopPrompt(context: ShopIntakeContext): string {
       `<shop_vocabulary>\nWords this shop uses and what they mean:\n${context.vocabulary}\n</shop_vocabulary>`
     );
   }
-  return sections.join('\n\n');
+  return sections;
 }
 
 const MAX_HISTORY_ORDERS = 5;

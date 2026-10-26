@@ -4,7 +4,10 @@
  * transcriber what is being dictated. Pure data, so the services and routes share one registry.
  */
 
-export const DICTATION_PROFILE_IDS = ['intake'] as const;
+export const DICTATION_PROFILE_IDS = ['intake', 'diagnosis'] as const;
+
+/** Longest dictation a profile takes, in characters. */
+export const MAX_DICTATION_TEXT_LENGTH = 4000;
 
 export type DictationProfileId = (typeof DICTATION_PROFILE_IDS)[number];
 

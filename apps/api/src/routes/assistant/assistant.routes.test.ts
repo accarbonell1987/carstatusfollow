@@ -205,6 +205,17 @@ describe('assistant routes', () => {
     ]);
   });
 
+  it('tells the transcriber it is hearing a diagnosis', async () => {
+    await useOpenAi();
+
+    const { status } = await dictateAs('desk@shop-1.test', 'diagnosis');
+
+    expect(status).toBe(200);
+    expect(testApp.transcriber.requests.map((request) => request.context)).toEqual([
+      'Diagnóstico de un vehículo en un taller mecánico.',
+    ]);
+  });
+
   it('rejects a profile it does not have, before it reaches the provider', async () => {
     await useOpenAi();
 
