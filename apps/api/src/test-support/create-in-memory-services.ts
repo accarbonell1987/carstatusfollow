@@ -10,6 +10,7 @@ import type { AuthRepository } from '../repositories/auth/index.js';
 import { CustomerNoticeInMemoryRepository } from '../repositories/customer-notices/index.js';
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
 import { DashboardListRepository } from '../repositories/dashboard/index.js';
+import { DictationRunInMemoryRepository } from '../repositories/dictation-runs/index.js';
 import { FeedbackInMemoryRepository } from '../repositories/feedback/index.js';
 import { IntakeDraftInMemoryRepository } from '../repositories/intake-drafts/index.js';
 import { MaintenanceDueInMemoryRepository } from '../repositories/maintenance-dues/index.js';
@@ -331,9 +332,11 @@ export function createInMemoryServices({
   );
   const intakeModel = new FakeStructuredModel();
   const transcriber = new FakeTranscriber();
+  const dictationRunRepository = new DictationRunInMemoryRepository();
   const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
     orders: serviceOrderRepository,
     intakes: serviceOrderIntakeRepository,
+    dictationRuns: dictationRunRepository,
     now,
   });
   const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
@@ -455,6 +458,7 @@ export function createInMemoryServices({
     repositories: {
       assistantSettingsRepository,
       intakeDraftRepository,
+      dictationRunRepository,
       intakeModel,
       transcriber,
       vehicleSummaryRepository,

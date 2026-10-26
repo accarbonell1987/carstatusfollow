@@ -24,6 +24,7 @@ import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerNoticePrismaRepository } from './repositories/customer-notices/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
 import { DashboardPrismaRepository } from './repositories/dashboard/index.js';
+import { DictationRunPrismaRepository } from './repositories/dictation-runs/index.js';
 import { FeedbackPrismaRepository } from './repositories/feedback/index.js';
 import { IntakeDraftPrismaRepository } from './repositories/intake-drafts/index.js';
 import { MaintenanceDuePrismaRepository } from './repositories/maintenance-dues/index.js';
@@ -275,9 +276,11 @@ const assistantSettingsService = new AssistantSettingsService(
   new AssistantSettingsPrismaRepository(prisma),
   config.AI_KEYS_SECRET ? createSecretBox(config.AI_KEYS_SECRET) : null
 );
+const dictationRunRepository = new DictationRunPrismaRepository(prisma);
 const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
   orders: serviceOrderRepository,
   intakes: serviceOrderIntakeRepository,
+  dictationRuns: dictationRunRepository,
 });
 const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   settings: assistantSettingsService,
