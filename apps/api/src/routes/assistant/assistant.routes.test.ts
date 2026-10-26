@@ -87,6 +87,19 @@ describe('assistant routes', () => {
     });
   });
 
+  it.each([
+    ['apiKey', { apiKey: 'sk-ant-api03-secretA¡™¡' }],
+    ['apiKey', { apiKey: 'sk-ant-api03 secretAbCd' }],
+    ['transcriptionKey', { transcriptionProvider: 'openai', transcriptionKey: 'sk-ñ' }],
+    ['speechKey', { speechProvider: 'openai', speechKey: 'sk-a\u200Bb' }],
+  ])('refuses a %s a key cannot be and stores nothing', async (field, changes) => {
+    const { status, body } = await owner('PUT', '/api/assistant/settings', changes);
+
+    expect(status).toBe(400);
+    expect(body.error).toMatchObject({ code: 'AI_KEY_MALFORMED', details: { field } });
+    expect(testApp.assistantSettingsRepository.settings.get('shop-1')).toBeUndefined();
+  });
+
   it('lets only the owner change it', async () => {
     const { status } = await desk('PUT', '/api/assistant/settings', { apiKey: 'sk-ant-x' });
 

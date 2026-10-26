@@ -14,6 +14,7 @@ import {
   type ServerTranscriptionProvider,
 } from '../domain/transcription.js';
 import {
+  AiKeyMalformedError,
   AiKeysUnavailableError,
   AiNotConfiguredError,
   SpeechNotConfiguredError,
@@ -77,6 +78,7 @@ export class AssistantSettingsService {
   }
 
   async update(shopId: string, changes: AssistantSettingsChanges): Promise<AssistantSettings> {
+    assertKeysWellFormed(changes);
     const current = (await this.repository.find(shopId)) ?? EMPTY;
     const next: Omit<StoredAssistantSettings, 'updatedAt'> = {
       ...pickStored(current),
@@ -196,6 +198,24 @@ export class AssistantSettingsService {
       throw new AiKeysUnavailableError();
     }
     return this.secrets;
+  }
+}
+
+/** What a pasted key can be: printable ASCII, no spaces. Anything else was pasted wrong. */
+const KEY_SHAPE = /^[\x21-\x7E]+$/;
+
+/** A key with a stray character only fails later, on its first use: refuse it when it is saved. */
+function assertKeysWellFormed(changes: AssistantSettingsChanges): void {
+  const keys = {
+    apiKey: changes.apiKey,
+    transcriptionKey: changes.transcriptionKey,
+    speechKey: changes.speechKey,
+  };
+  for (const [field, key] of Object.entries(keys)) {
+    const trimmed = key?.trim();
+    if (trimmed && !KEY_SHAPE.test(trimmed)) {
+      throw new AiKeyMalformedError({ field });
+    }
   }
 }
 

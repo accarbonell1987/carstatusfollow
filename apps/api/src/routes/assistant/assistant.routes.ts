@@ -74,7 +74,9 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
         content: { 'application/json': { schema: AssistantSettingsResponseSchema } },
         description: 'Saved',
       },
-      400: errorResponse('Validation error'),
+      400: errorResponse(
+        'Validation error, or a key with characters a key cannot have (AI_KEY_MALFORMED)'
+      ),
       403: errorResponse('Only the owner'),
       503: errorResponse('This server cannot store keys (AI_KEYS_UNAVAILABLE)'),
     },

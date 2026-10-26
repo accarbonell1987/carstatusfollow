@@ -40,6 +40,10 @@ const messagesByCode: Record<string, string> = {
     'Claude no aceptó la clave del taller. Revisá que esté bien copiada y que no la hayan dado de baja.',
   AI_KEY_NO_CREDIT:
     'La cuenta de Claude del taller se quedó sin saldo. El dueño la recarga en console.anthropic.com.',
+  AI_KEY_NOT_IN_WORKSPACE:
+    'La clave de Claude no es de un workspace. Creá una clave dentro de un workspace en console.anthropic.com y cargala de nuevo en Taller → Asistente.',
+  AI_KEY_MALFORMED:
+    'La clave tiene caracteres que una clave no puede tener. Copiala de nuevo desde la consola y pegala sin tocar nada más.',
   AI_REQUEST_INVALID:
     'El asistente falló por un problema nuestro, no por cómo lo contaste. Avisanos por Comentarios.',
   AI_UNAVAILABLE: 'Claude no respondió. Probá de nuevo en un momento.',
