@@ -74,7 +74,7 @@ export type AgentDraft = z.infer<typeof AgentDraftSchema>;
 
 const nullable = (schema: Record<string, unknown>) => ({ anyOf: [schema, { type: 'null' }] });
 const text = { type: 'string' };
-const object = (properties: Record<string, unknown>) => ({
+export const jsonObject = (properties: Record<string, unknown>) => ({
   type: 'object',
   properties,
   required: Object.keys(properties),
@@ -82,8 +82,8 @@ const object = (properties: Record<string, unknown>) => ({
 });
 
 /** The same shape as AgentDraftSchema, as the JSON schema Claude's structured output takes. */
-export const AGENT_DRAFT_JSON_SCHEMA = object({
-  vehicle: object({
+export const AGENT_DRAFT_JSON_SCHEMA = jsonObject({
+  vehicle: jsonObject({
     vehicleId: {
       ...nullable(text),
       description: 'Id from find_vehicle_by_plate, only for an exact plate match',
@@ -97,7 +97,7 @@ export const AGENT_DRAFT_JSON_SCHEMA = object({
   odometer: { ...nullable({ type: 'integer' }), description: 'Reading at reception' },
   complaint: { ...nullable(text), description: 'What the customer asks for, in their words' },
   notes: { ...nullable(text), description: 'Internal notes for the shop' },
-  intake: object({
+  intake: jsonObject({
     fuelLevel: nullable({ type: 'string', enum: [...FUEL_LEVELS] }),
     priorDamage: nullable(text),
     belongings: nullable(text),
@@ -106,7 +106,7 @@ export const AGENT_DRAFT_JSON_SCHEMA = object({
   }),
   items: {
     type: 'array',
-    items: object({
+    items: jsonObject({
       kind: { type: 'string', enum: ['labor', 'part'] },
       catalogId: {
         ...nullable(text),

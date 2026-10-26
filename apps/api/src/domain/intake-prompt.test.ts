@@ -28,6 +28,11 @@ describe('the reception prompt', () => {
     expect(INTAKE_BASE_PROMPT).toContain('Never write prices');
   });
 
+  it('tells the model to respect what the front desk already typed', () => {
+    expect(INTAKE_BASE_PROMPT).toContain('<form_state>');
+    expect(INTAKE_BASE_PROMPT).toContain('clearly corrects');
+  });
+
   it("adds the owner's instructions and vocabulary only when there are some", () => {
     const base = {
       shopName: 'Taller Uno',

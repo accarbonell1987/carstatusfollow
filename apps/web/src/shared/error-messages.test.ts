@@ -46,9 +46,34 @@ describe('getErrorMessage', () => {
     expect(getErrorMessage(last)).toContain('tiene que quedar al menos una');
   });
 
+  it('tells the owner what to do about a key outside a workspace or pasted wrong', () => {
+    const outside = createAxiosLikeError(422, {
+      success: false,
+      error: { code: 'AI_KEY_NOT_IN_WORKSPACE' },
+    });
+    const malformed = createAxiosLikeError(400, {
+      success: false,
+      error: { code: 'AI_KEY_MALFORMED' },
+    });
+
+    expect(getErrorMessage(outside)).toContain('workspace');
+    expect(getErrorMessage(malformed)).toContain('Copiala de nuevo');
+  });
+
   it('never shows raw text for unexpected errors', () => {
     expect(getErrorMessage(new Error('boom'))).toBe(
       'Algo salió mal. Probá de nuevo en un momento.'
+    );
+  });
+
+  it('says the assistant could not complete a dictation, for any view', () => {
+    const error = createAxiosLikeError(502, {
+      success: false,
+      error: { code: 'AI_DICTATION_FAILED' },
+    });
+
+    expect(getErrorMessage(error)).toBe(
+      'El asistente no pudo completarlo con IA. Probá de nuevo o completalo a mano.'
     );
   });
 });

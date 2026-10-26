@@ -2,12 +2,14 @@ import type { HttpHelpers } from '@core/core/services';
 
 import type { FormPoster } from './photo.extensions';
 
-import type { PreparedPhoto } from '@/shared';
+import type { DictationProfileId, PreparedPhoto } from '@/shared';
 import type {
   AssistantSettings,
   AssistantSettingsUpdate,
   AssistantUsage,
+  DiagnosisSuggestion,
   IntakeDraft,
+  IntakeFormState,
   IntakeProposal,
 } from '@/types/entities';
 
@@ -18,6 +20,20 @@ export interface IntakeDraftRequest {
   audio: Blob | null;
   /** The vehicle already picked on screen, so the assistant reads its history. */
   vehicleId?: string | null | undefined;
+  /** What the person already typed in the form, so the draft builds on it. */
+  formState?: IntakeFormState | null | undefined;
+}
+
+/** What each view that dictates to the assistant sends and gets back (POST /dictation/{profile}). */
+export interface DictationRuns {
+  diagnosis: {
+    request: {
+      text: string;
+      /** The order being diagnosed: the API reads its vehicle, history and what it already says. */
+      orderId: string;
+    };
+    result: DiagnosisSuggestion;
+  };
 }
 
 // `type`, not `interface`: ServiceExtender requires it (.atl/webapp-architecture.md §4).
@@ -31,10 +47,21 @@ export type AssistantExtensions = {
   trySpeech: (text: string) => Promise<string>;
   /** The owner's try of the transcription provider: what it heard. */
   tryTranscription: (audio: Blob) => Promise<string>;
-  /** A dictation from any microphone, turned into text by the shop's provider; not kept. */
-  transcribe: (audio: Blob) => Promise<string>;
+  /**
+   * A dictation from any microphone, turned into text by the shop's provider; not kept. The
+   * profile names the view that is dictating, so the provider hears its words in context.
+   */
+  transcribe: (audio: Blob, profile?: DictationProfileId) => Promise<string>;
   /** The owner's panel: receptions, what people corrected and tokens, over the last days. */
   getUsage: (days: number) => Promise<AssistantUsage>;
+  /**
+   * A dictation, already text, completed by the assistant for the view that dictates: it
+   * proposes and saves nothing. The reception is not here: it uses `createDraft`.
+   */
+  dictate: <P extends keyof DictationRuns>(
+    profile: P,
+    request: DictationRuns[P]['request']
+  ) => Promise<DictationRuns[P]['result']>;
   /** A reception from text, a voice note and photos; nothing is created until the order opens. */
   createDraft: (request: IntakeDraftRequest) => Promise<IntakeDraft>;
 };
@@ -62,17 +89,28 @@ export function createAssistantExtensions(postForm: FormPoster) {
       const { text } = await postForm<{ text: string }>(`${basePath}/try-transcription`, form);
       return text;
     },
-    transcribe: async (audio) => {
+    transcribe: async (audio, profile) => {
       const form = new FormData();
       form.append('audio', audio, voiceNoteName(audio));
+      if (profile) {
+        form.append('profile', profile);
+      }
       const { text } = await postForm<{ text: string }>(`${basePath}/transcribe`, form);
       return text;
     },
-    createDraft: ({ text, photos, audio, vehicleId }) => {
+    dictate: (profile, request) =>
+      http.post<DictationRuns[typeof profile]['result']>(
+        `${basePath}/dictation/${profile}`,
+        request
+      ),
+    createDraft: ({ text, photos, audio, vehicleId, formState }) => {
       const form = new FormData();
       form.append('text', text);
       if (vehicleId) {
         form.append('vehicleId', vehicleId);
+      }
+      if (formState) {
+        form.append('formState', JSON.stringify(formState));
       }
       photos.forEach(({ photo }, index) => {
         form.append('photos', photo, `photo-${String(index + 1)}.jpg`);

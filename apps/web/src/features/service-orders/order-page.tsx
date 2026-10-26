@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 
 import {
+  DiagnosisSuggestionDialog,
   ItemFormDialog,
   OrderIntakeCard,
   OrderItemsCard,
@@ -21,6 +22,7 @@ import {
   OrderTotalCard,
 } from './components';
 import {
+  useDiagnosisAssistant,
   useItemDialog,
   useNewCatalogEntry,
   useOrderCustomer,
@@ -75,6 +77,7 @@ export function ServiceOrderPage() {
     saveDetails,
     autosaveDetails,
     addItem,
+    addItemQuietly,
     updateItem,
     removeItem,
   } = useServiceOrder(id);
@@ -102,14 +105,29 @@ export function ServiceOrderPage() {
     isEnabled: canWriteRecords,
     save: intake.autosave,
   });
+  const saveNotes = async () => {
+    const changes = details.toChanges('details');
+    return Object.keys(changes).length === 0 ? true : autosaveDetails(changes);
+  };
   const notesAutosave = useAutosave({
     changeKey: JSON.stringify(details.form),
     isDirty: details.isDetailsDirty && details.isOdometerValid,
     isEnabled: canWriteRecords,
-    save: async () => {
-      const changes = details.toChanges('details');
-      return Object.keys(changes).length === 0 ? true : autosaveDetails(changes);
+    save: saveNotes,
+  });
+  const diagnosisAssistant = useDiagnosisAssistant({
+    orderId: id,
+    text: details.form?.diagnosis ?? '',
+    canWrite: canWriteRecords,
+    canAddItems: order ? isOrderEditable(order.status) : false,
+    saveNotes,
+    // The accepted text goes through the notes box and its save, like anything the person types:
+    // if the save fails it stays in the box with the autosave's "Reintentar".
+    applyDiagnosis: (diagnosis) => {
+      details.setForm((current) => (current ? { ...current, diagnosis } : current));
+      return autosaveDetails({ diagnosis: diagnosis === '' ? null : diagnosis });
     },
+    addItem: addItemQuietly,
   });
 
   const backLink = (
@@ -265,6 +283,18 @@ export function ServiceOrderPage() {
             onChange={canWriteRecords ? details.setForm : undefined}
             onFlush={notesAutosave.flush}
             onRetry={notesAutosave.retry}
+            diagnosisAssistant={
+              diagnosisAssistant.isAvailable
+                ? {
+                    canRun: diagnosisAssistant.canRun,
+                    isRunning: diagnosisAssistant.isRunning,
+                    isTooLong: diagnosisAssistant.isTooLong,
+                    onComplete: () => {
+                      void diagnosisAssistant.run();
+                    },
+                  }
+                : undefined
+            }
           />
           <OrderLogCard
             entries={buildActivity({
@@ -420,6 +450,22 @@ export function ServiceOrderPage() {
             onSelect={itemDialog.picker.select}
           />
         }
+      />
+
+      <DiagnosisSuggestionDialog
+        proposal={diagnosisAssistant.proposal}
+        currentText={details.form.diagnosis}
+        currency={currency}
+        canAddItems={isEditable}
+        isTooLong={diagnosisAssistant.application?.isTooLong ?? false}
+        isApplying={diagnosisAssistant.isApplying}
+        onDiagnosisChange={diagnosisAssistant.setDiagnosis}
+        onIncludeFindingsChange={diagnosisAssistant.setIncludeFindings}
+        onToggleItem={diagnosisAssistant.toggleItem}
+        onApply={() => {
+          void diagnosisAssistant.apply();
+        }}
+        onCancel={diagnosisAssistant.dismiss}
       />
 
       <ServiceTypeFormDialog

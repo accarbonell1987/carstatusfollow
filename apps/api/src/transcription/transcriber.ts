@@ -7,6 +7,8 @@ export interface TranscriptionRequest {
   audio: Uint8Array;
   /** A base type from domain/transcription.ts, without codecs. */
   contentType: string;
+  /** What is being dictated, in a sentence (the view's own, or a generic one). */
+  context: string;
   /** Words to expect: the shop's vocabulary, its catalog, vehicle makes. */
   terms: readonly string[];
 }

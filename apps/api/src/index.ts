@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 
 import { createApp } from './app.js';
-import { ClaudeIntakeModel, ClaudeSummaryModel } from './assistant/index.js';
+import { ClaudeStructuredModel, ClaudeSummaryModel } from './assistant/index.js';
 import { config } from './config.js';
 import { ASSISTANT_MODEL } from './domain/assistant.js';
 import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
@@ -24,6 +24,7 @@ import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerNoticePrismaRepository } from './repositories/customer-notices/index.js';
 import { CustomerPrismaRepository } from './repositories/customers/index.js';
 import { DashboardPrismaRepository } from './repositories/dashboard/index.js';
+import { DictationRunPrismaRepository } from './repositories/dictation-runs/index.js';
 import { FeedbackPrismaRepository } from './repositories/feedback/index.js';
 import { IntakeDraftPrismaRepository } from './repositories/intake-drafts/index.js';
 import { MaintenanceDuePrismaRepository } from './repositories/maintenance-dues/index.js';
@@ -53,6 +54,7 @@ import { AuthService } from './services/auth.service.js';
 import { CustomerNotificationService } from './services/customer-notification.service.js';
 import { CustomerService } from './services/customer.service.js';
 import { DashboardService } from './services/dashboard.service.js';
+import { DictationService } from './services/dictation.service.js';
 import { FeedbackService } from './services/feedback.service.js';
 import { IntakeDraftService } from './services/intake-draft.service.js';
 import { IntakeLearningService } from './services/intake-learning.service.js';
@@ -275,13 +277,16 @@ const assistantSettingsService = new AssistantSettingsService(
   new AssistantSettingsPrismaRepository(prisma),
   config.AI_KEYS_SECRET ? createSecretBox(config.AI_KEYS_SECRET) : null
 );
+const dictationRunRepository = new DictationRunPrismaRepository(prisma);
 const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
   orders: serviceOrderRepository,
   intakes: serviceOrderIntakeRepository,
+  dictationRuns: dictationRunRepository,
 });
+const structuredModel = new ClaudeStructuredModel({ model: ASSISTANT_MODEL });
 const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   settings: assistantSettingsService,
-  model: new ClaudeIntakeModel({ model: ASSISTANT_MODEL }),
+  model: structuredModel,
   transcribers: createTranscribers(),
   storage: photoStorage,
   shops: shopRepository,
@@ -291,6 +296,17 @@ const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   templates: repairTemplateRepository,
   history: vehicleHistoryService,
   learning: intakeLearningService,
+});
+const dictationService = new DictationService(dictationRunRepository, {
+  settings: assistantSettingsService,
+  model: structuredModel,
+  shops: shopRepository,
+  orders: serviceOrderRepository,
+  intakes: serviceOrderIntakeRepository,
+  vehicles: vehicleRepository,
+  serviceTypes: serviceTypeRepository,
+  parts: partRepository,
+  history: vehicleHistoryService,
 });
 
 const vehicleSummaryService = new VehicleSummaryService(
@@ -381,6 +397,7 @@ const app = createApp({
   assistantSettingsService,
   intakeDraftService,
   intakeLearningService,
+  dictationService,
   teamService: new TeamService(createIamTeamDirectory(config.IAM_URL)),
   shopResetService: config.SHOP_RESET_ENABLED
     ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { AgentDraft } from '../../domain/intake-draft.js';
+import { AGENT_DRAFT_JSON_SCHEMA, type AgentDraft } from '../../domain/intake-draft.js';
+import { INTAKE_BASE_PROMPT, INTAKE_TOOLS } from '../../domain/intake-prompt.js';
 import { AiKeyRejectedError } from '../../errors.js';
 import { createTestApp, photoFile, type ApiCaller } from '../../test-support/create-test-app.js';
 
@@ -73,6 +74,71 @@ describe('intake draft routes', () => {
     expect(status).toBe(409);
     expect(body.error?.code).toBe('AI_NOT_CONFIGURED');
     expect(testApp.intakeModel.requests).toHaveLength(0);
+  });
+
+  describe('what the person already typed', () => {
+    const draftWith = (formState?: string) =>
+      draftAs('desk@shop-1.test', {
+        text: 'Cambio de aceite',
+        ...(formState === undefined ? {} : { formState }),
+      });
+
+    it('reaches the model before the dictation, outside the cached system prompt', async () => {
+      await loadKey();
+      testApp.intakeModel.answer = answer();
+
+      const { status } = await draftWith(
+        JSON.stringify({
+          complaint: 'Ruido al frenar',
+          odometer: 84300,
+          intake: { fuelLevel: 'half', warningLights: ['oil'], observations: '' },
+        })
+      );
+
+      expect(status).toBe(201);
+      const [request] = testApp.intakeModel.requests;
+      const message = request?.message.text ?? '';
+      expect(message).toContain('<form_state>');
+      expect(message).toContain('"complaint": "Ruido al frenar"');
+      expect(message).toContain('"odometer": 84300');
+      expect(message).toContain('"warningLights": [');
+      expect(message).not.toContain('observations');
+      expect(message.indexOf('<form_state>')).toBeLessThan(message.indexOf('Cambio de aceite'));
+      expect(request?.system.base).not.toContain('Ruido al frenar');
+      expect(request?.system.shop).not.toContain('Ruido al frenar');
+    });
+
+    it('adds no block when nothing was typed', async () => {
+      await loadKey();
+      testApp.intakeModel.answer = answer();
+
+      await draftWith();
+      await draftWith('{}');
+      await draftWith(JSON.stringify({ complaint: ' ', intake: { warningLights: [] } }));
+
+      expect(testApp.intakeModel.requests).toHaveLength(3);
+      testApp.intakeModel.requests.forEach((request) => {
+        expect(request.message.text).not.toContain('form_state');
+      });
+    });
+
+    it('turns down a form state that is not what the form can hold, before calling the model', async () => {
+      await loadKey();
+
+      const results = await Promise.all([
+        draftWith('not json'),
+        draftWith('[]'),
+        draftWith(JSON.stringify({ odometer: 'lots' })),
+        draftWith(JSON.stringify({ complaint: 'x'.repeat(2001) })),
+        draftWith(JSON.stringify({ intake: { damageZones: [{ zone: 'moon', note: '' }] } })),
+      ]);
+
+      results.forEach(({ status, body }) => {
+        expect(status).toBe(400);
+        expect(body.error?.code).toBe('VALIDATION_ERROR');
+      });
+      expect(testApp.intakeModel.requests).toHaveLength(0);
+    });
   });
 
   it('needs something to work from', async () => {
@@ -155,6 +221,10 @@ describe('intake draft routes', () => {
     });
     const [request] = testApp.intakeModel.requests;
     expect(request?.message.images).toHaveLength(2);
+    // The profile registry hands the model exactly what the reception always sent.
+    expect(request?.system.base).toBe(INTAKE_BASE_PROMPT);
+    expect(request?.tools).toBe(INTAKE_TOOLS);
+    expect(request?.outputSchema).toBe(AGENT_DRAFT_JSON_SCHEMA);
     expect(request?.system.shop).toContain(`${idOf(service.body)} | Cambio de aceite`);
     expect(testApp.intakeModel.toolResults[0]).toContain(`${vehicleId} | AB123CD | Toyota Hilux`);
     expect(testApp.intakeModel.toolResults[1]).toContain(`${idOf(part.body)} | Filtro de aceite`);
@@ -260,6 +330,16 @@ describe('intake draft routes', () => {
     expect(body.error?.code).toBe('AI_KEY_REJECTED');
   });
 
+  it('answers AI_DRAFT_FAILED when the model cannot give a usable answer', async () => {
+    await loadKey();
+    testApp.intakeModel.unusableAnswer = 'Claude declined the request';
+
+    const { status, body } = await draftAs('desk@shop-1.test', { text: 'Service' });
+
+    expect(status).toBe(502);
+    expect(body.error?.code).toBe('AI_DRAFT_FAILED');
+  });
+
   it('refuses an answer that is not a draft', async () => {
     await loadKey();
     testApp.intakeModel.answer = { hello: 'world' };
@@ -323,6 +403,7 @@ describe('intake draft routes', () => {
       model: 'nova-3',
       contentType: 'audio/mp4',
       terms: ['Service 10.000'],
+      context: 'Recepción de un vehículo en un taller mecánico.',
     });
     expect(testApp.intakeModel.requests[0]?.message.text).toContain(
       'Hilux de Ana, service de los diez mil\n\nTanque a la mitad'

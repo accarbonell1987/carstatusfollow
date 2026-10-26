@@ -1,4 +1,5 @@
 export { useItemDialog } from './use-item-dialog';
+export { useDiagnosisAssistant } from './use-diagnosis-assistant';
 export { useServiceOrder } from './use-service-order';
 export { useServiceOrders } from './use-service-orders';
 export { useOrderDetailsForm, type OrderDetailsFormData } from './use-order-details-form';

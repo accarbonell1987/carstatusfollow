@@ -13,7 +13,10 @@ const ResponseSchema = z.object({
   }),
 });
 
-/** Deepgram's Nova models; key terms tell it which words the shop uses. */
+/**
+ * Deepgram's Nova models; key terms tell it which words the shop uses. It has no free-text
+ * prompt, so the request's context is not sent.
+ */
 export class DeepgramTranscriber implements Transcriber {
   constructor(private readonly fetchFn: Fetch = fetch) {}
 

@@ -57,6 +57,7 @@ export function ReceptionBoxes({
             <FieldLabel htmlFor="reception-complaint">Qué pide el cliente</FieldLabel>
             <DictatedTextarea
               id="reception-complaint"
+              profile="intake"
               rows={3}
               value={form.complaint}
               disabled={isDisabled}
@@ -166,6 +167,7 @@ export function ReceptionBoxes({
             <FieldLabel htmlFor="reception-belongings">Lo que deja el cliente</FieldLabel>
             <DictatedTextarea
               id="reception-belongings"
+              profile="intake"
               rows={3}
               value={intake.belongings}
               disabled={isDisabled}
@@ -179,6 +181,7 @@ export function ReceptionBoxes({
             <FieldLabel htmlFor="reception-observations">Observaciones</FieldLabel>
             <DictatedTextarea
               id="reception-observations"
+              profile="intake"
               rows={3}
               value={intake.observations}
               disabled={isDisabled}

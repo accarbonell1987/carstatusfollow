@@ -51,7 +51,7 @@ export class ClaudeSummaryModel implements SummaryModel {
         messages: [{ role: 'user', content: userContent(request) }],
       });
     } catch (error) {
-      throw toClaudeError(error, failed);
+      throw toClaudeError(error);
     }
     if (response.stop_reason === 'refusal') {
       throw failed('Claude declined the request');

@@ -87,6 +87,19 @@ describe('assistant routes', () => {
     });
   });
 
+  it.each([
+    ['apiKey', { apiKey: 'sk-ant-api03-secretA¡™¡' }],
+    ['apiKey', { apiKey: 'sk-ant-api03 secretAbCd' }],
+    ['transcriptionKey', { transcriptionProvider: 'openai', transcriptionKey: 'sk-ñ' }],
+    ['speechKey', { speechProvider: 'openai', speechKey: 'sk-a\u200Bb' }],
+  ])('refuses a %s a key cannot be and stores nothing', async (field, changes) => {
+    const { status, body } = await owner('PUT', '/api/assistant/settings', changes);
+
+    expect(status).toBe(400);
+    expect(body.error).toMatchObject({ code: 'AI_KEY_MALFORMED', details: { field } });
+    expect(testApp.assistantSettingsRepository.settings.get('shop-1')).toBeUndefined();
+  });
+
   it('lets only the owner change it', async () => {
     const { status } = await desk('PUT', '/api/assistant/settings', { apiKey: 'sk-ant-x' });
 
@@ -128,6 +141,8 @@ describe('assistant routes', () => {
     const [request] = testApp.intakeModel.requests;
     expect(request?.apiKey).toBe('sk-ant-api03-secretAbCd');
     expect(request?.system.shop).toContain('no les cobramos diagnóstico');
+    // A sample has no form behind it.
+    expect(request?.message.text).not.toContain('form_state');
     expect(testApp.intakeDraftRepository.drafts).toHaveLength(0);
   });
 
@@ -175,12 +190,57 @@ describe('assistant routes', () => {
   const voiceNote = (type = 'audio/webm;codecs=opus') =>
     new File([new Uint8Array(2048)], 'voice-note', { type });
 
+  const dictateAs = (email: string, profile?: string) => {
+    const form = new FormData();
+    form.append('audio', voiceNote());
+    if (profile !== undefined) {
+      form.append('profile', profile);
+    }
+    return testApp.uploadAs(email, '/api/assistant/transcribe', form);
+  };
+  const useOpenAi = () =>
+    owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'openai',
+      transcriptionKey: 'sk-openai-1234',
+    });
+
+  it('tells the transcriber which view is dictating, or that it is any shop view', async () => {
+    await useOpenAi();
+
+    const named = await dictateAs('desk@shop-1.test', 'intake');
+    const unnamed = await dictateAs('desk@shop-1.test');
+
+    expect(named.status).toBe(200);
+    expect(unnamed.status).toBe(200);
+    expect(testApp.transcriber.requests.map((request) => request.context)).toEqual([
+      'Recepción de un vehículo en un taller mecánico.',
+      'Dictado en un taller mecánico.',
+    ]);
+  });
+
+  it('tells the transcriber it is hearing a diagnosis', async () => {
+    await useOpenAi();
+
+    const { status } = await dictateAs('desk@shop-1.test', 'diagnosis');
+
+    expect(status).toBe(200);
+    expect(testApp.transcriber.requests.map((request) => request.context)).toEqual([
+      'Diagnóstico de un vehículo en un taller mecánico.',
+    ]);
+  });
+
+  it('rejects a profile it does not have, before it reaches the provider', async () => {
+    await useOpenAi();
+
+    const { status, body } = await dictateAs('desk@shop-1.test', 'astrology');
+
+    expect(status).toBe(400);
+    expect(body.error?.code).toBe('VALIDATION_ERROR');
+    expect(testApp.transcriber.requests).toHaveLength(0);
+  });
+
   it("lets any staff member dictate with the shop's provider", async () => {
-    const dictate = (email: string) => {
-      const form = new FormData();
-      form.append('audio', voiceNote());
-      return testApp.uploadAs(email, '/api/assistant/transcribe', form);
-    };
+    const dictate = (email: string) => dictateAs(email);
     const before = await dictate('desk@shop-1.test');
     await owner('PUT', '/api/assistant/settings', {
       transcriptionProvider: 'openai',
@@ -223,6 +283,8 @@ describe('assistant routes', () => {
       contentType: 'audio/webm',
     });
     expect(request?.terms).toEqual(['chapería', 'carrocería', 'tren delantero']);
+    // The owner's try belongs to no view.
+    expect(request?.context).toBe('Dictado en un taller mecánico.');
   });
 
   it('says when the provider turns the key down', async () => {

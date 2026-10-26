@@ -1,4 +1,4 @@
-import { FakeIntakeModel, FakeSummaryModel } from '../assistant/index.js';
+import { FakeStructuredModel, FakeSummaryModel } from '../assistant/index.js';
 import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
 import { roundMoney } from '../domain/service-order.js';
 import { createShopLogoLinker } from '../domain/shop.js';
@@ -10,6 +10,7 @@ import type { AuthRepository } from '../repositories/auth/index.js';
 import { CustomerNoticeInMemoryRepository } from '../repositories/customer-notices/index.js';
 import { CustomerInMemoryRepository } from '../repositories/customers/index.js';
 import { DashboardListRepository } from '../repositories/dashboard/index.js';
+import { DictationRunInMemoryRepository } from '../repositories/dictation-runs/index.js';
 import { FeedbackInMemoryRepository } from '../repositories/feedback/index.js';
 import { IntakeDraftInMemoryRepository } from '../repositories/intake-drafts/index.js';
 import { MaintenanceDueInMemoryRepository } from '../repositories/maintenance-dues/index.js';
@@ -37,6 +38,7 @@ import { AssistantSettingsService } from '../services/assistant-settings.service
 import { CustomerNotificationService } from '../services/customer-notification.service.js';
 import { CustomerService } from '../services/customer.service.js';
 import { DashboardService } from '../services/dashboard.service.js';
+import { DictationService } from '../services/dictation.service.js';
 import { FeedbackService } from '../services/feedback.service.js';
 import { IntakeDraftService } from '../services/intake-draft.service.js';
 import { IntakeLearningService } from '../services/intake-learning.service.js';
@@ -329,11 +331,13 @@ export function createInMemoryServices({
     assistantSettingsRepository,
     createSecretBox('a test secret that is long enough to use')
   );
-  const intakeModel = new FakeIntakeModel();
+  const intakeModel = new FakeStructuredModel();
   const transcriber = new FakeTranscriber();
+  const dictationRunRepository = new DictationRunInMemoryRepository();
   const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
     orders: serviceOrderRepository,
     intakes: serviceOrderIntakeRepository,
+    dictationRuns: dictationRunRepository,
     now,
   });
   const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
@@ -348,6 +352,19 @@ export function createInMemoryServices({
     templates: repairTemplateRepository,
     history: vehicleHistoryService,
     learning: intakeLearningService,
+  });
+
+  const dictationModel = new FakeStructuredModel();
+  const dictationService = new DictationService(dictationRunRepository, {
+    settings: assistantSettingsService,
+    model: dictationModel,
+    shops: shopRepository,
+    orders: serviceOrderRepository,
+    intakes: serviceOrderIntakeRepository,
+    vehicles: vehicleRepository,
+    serviceTypes: serviceTypeRepository,
+    parts: partRepository,
+    history: vehicleHistoryService,
   });
 
   const teamDirectory = new InMemoryTeamDirectory();
@@ -450,12 +467,15 @@ export function createInMemoryServices({
     assistantSettingsService,
     intakeDraftService,
     intakeLearningService,
+    dictationService,
     usageService,
     teamService: new TeamService(teamDirectory),
     repositories: {
       assistantSettingsRepository,
       intakeDraftRepository,
+      dictationRunRepository,
       intakeModel,
+      dictationModel,
       transcriber,
       vehicleSummaryRepository,
       summaryModel,

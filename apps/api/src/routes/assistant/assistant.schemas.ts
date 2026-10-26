@@ -5,6 +5,13 @@ import {
   MAX_ASSISTANT_VOCABULARY_LENGTH,
   type AssistantSettings,
 } from '../../domain/assistant.js';
+import {
+  DICTATION_PROFILE_IDS,
+  DIAGNOSIS_FINDING_SEVERITIES,
+  MAX_DICTATION_TEXT_LENGTH,
+  SERVED_DICTATION_PROFILE_IDS,
+  type DiagnosisSuggestion,
+} from '../../domain/dictation-profiles/index.js';
 import { MAX_INTAKE_TEXT_LENGTH } from '../../domain/intake-draft.js';
 import { CORRECTABLE_FIELDS, type AssistantUsage } from '../../domain/intake-learning.js';
 import { MAX_SPEECH_TEXT_LENGTH, SPEECH_PROVIDERS } from '../../domain/speech.js';
@@ -73,6 +80,63 @@ export const UpdateAssistantSettingsSchema = z
   .openapi('UpdateAssistantSettings');
 
 export const TryTranscriptionSchema = z.object({ audio: AudioFileSchema });
+
+export const TranscribeSchema = TryTranscriptionSchema.extend({
+  profile: z.enum(DICTATION_PROFILE_IDS).optional().openapi({
+    description: 'The view that is dictating, so the provider hears its words in context',
+  }),
+});
+
+export const DictationParamsSchema = z.object({
+  profile: z.enum(SERVED_DICTATION_PROFILE_IDS).openapi({
+    description: 'The view that dictates. The reception is not served here: it uses /intake-drafts',
+    param: { name: 'profile', in: 'path' },
+  }),
+});
+
+export const DiagnosisDictationSchema = z
+  .object({
+    text: z.string().trim().min(1).max(MAX_DICTATION_TEXT_LENGTH).openapi({
+      description: 'What the mechanic found, already transcribed',
+    }),
+    orderId: z.string().min(1).openapi({
+      description: 'The order being diagnosed; the server reads its context from it',
+    }),
+  })
+  .openapi('DiagnosisDictation');
+
+const DiagnosisSuggestionSchema = z
+  .object({
+    diagnosis: z.string().openapi({ description: "The text for the order's Diagnóstico field" }),
+    findings: z.array(
+      z.object({ description: z.string(), severity: z.enum(DIAGNOSIS_FINDING_SEVERITIES) })
+    ),
+    suggestedItems: z
+      .array(
+        z.object({
+          kind: z.enum(['labor', 'part']),
+          serviceTypeId: z.string().nullable(),
+          partId: z.string().nullable(),
+          description: z.string(),
+          quantity: z.number(),
+          unitPrice: z.number().openapi({ description: "The catalog's price, never the model's" }),
+          reason: z.string().openapi({ description: 'Which finding it fixes' }),
+        })
+      )
+      .openapi({ description: 'Shaped like the items of an order, ready to add' }),
+  })
+  .openapi('DiagnosisSuggestion');
+
+export const DiagnosisDictationResponseSchema = z.object({
+  success: z.literal(true),
+  data: DiagnosisSuggestionSchema,
+});
+
+export function toDiagnosisSuggestionDto(
+  suggestion: DiagnosisSuggestion
+): z.infer<typeof DiagnosisSuggestionSchema> {
+  return suggestion;
+}
 
 export const TryTranscriptionResponseSchema = z.object({
   success: z.literal(true),

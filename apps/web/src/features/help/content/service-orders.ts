@@ -12,7 +12,7 @@ export const serviceOrdersTopic: HelpTopic = {
   slug: 'service-orders',
   title: 'Órdenes de servicio',
   summary:
-    'Abrir una orden, la recepción con IA, los estados, trabajos y precios, fotos, terminar y avisar al cliente.',
+    'Abrir una orden, la recepción con IA, los estados, trabajos y precios, fotos, el diagnóstico con IA, terminar y avisar al cliente.',
   icon: ClipboardListIcon,
   sections: [
     {
@@ -33,7 +33,7 @@ export const serviceOrdersTopic: HelpTopic = {
           items: [
             'En **Vehículo** buscalo por patente, marca o dueño y elegilo. Aparecen su foto, la patente y el kilometraje, y abajo el cliente con sus iniciales, su teléfono y **WhatsApp**. Si no está cargado, cargalo primero en **Vehículos**. Desde las órdenes de un vehículo, **Recibir este vehículo** abre la recepción con él ya elegido.',
             'En **Contá qué pasa con el vehículo** escribí o dictá todo de una vez: lo que pide el cliente, el kilometraje, el combustible, las luces prendidas, los golpes y lo que deja. Con **Adjuntar fotos** sumá el tablero, la patente y los golpes.',
-            'Tocá **Completar con IA**: el asistente llena las cajas de abajo y propone trabajos y repuestos del catálogo. Revisá el cuadro **Lo llenó la IA**: qué sacó de las fotos o del historial y qué conviene preguntar. Sin el asistente, completá las cajas a mano.',
+            'Tocá **Completar con IA**: el asistente llena las cajas de abajo y propone trabajos y repuestos del catálogo. También lee lo que ya cargaste en las cajas (pedido, kilometraje, combustible, testigos, daños, lo que deja) y lo mantiene, salvo que lo dictado lo corrija. Revisá el cuadro **Lo llenó la IA**: qué sacó de las fotos o del historial y qué conviene preguntar. Sin el asistente, completá las cajas a mano.',
             'Corregí las cajas: **Qué pide el cliente** y **Kilometraje** (abajo dice el último registrado), **Combustible**, **Testigos encendidos**, **Daños que ya tenía**, **Fotos de cómo entra**, **Lo que deja el cliente** y **Observaciones**.',
             'A la derecha, el **Resumen de la recepción** muestra qué falta. En **Vista previa** destildá los trabajos y repuestos que no van: los precios salen del catálogo y lo que no está aparece como **Nuevo, sin precio** (entra en 0).',
             'Elegí **Orden** o **Reparación**. La IA sugiere una reparación por etapas cuando encuentra una plantilla que encaja; vos confirmás con un toque y el botón cambia a **Generar orden** o **Generar reparación**.',
@@ -217,6 +217,32 @@ export const serviceOrdersTopic: HelpTopic = {
         {
           kind: 'warning',
           text: 'El cliente ve en el portal **Qué pide el cliente** (como "Motivo") y el **Diagnóstico**. Las **Notas internas** no las ve nunca: usalas para lo que es solo del taller.',
+        },
+      ],
+    },
+    {
+      id: 'diagnosis-assistant',
+      title: 'Completar el diagnóstico con IA',
+      audience: 'Dueño y asesor',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'En la pestaña **Diagnóstico** de la tarjeta **Notas** contale al asistente lo que encontraste y él lo ordena: propone un diagnóstico prolijo, los hallazgos con su urgencia y trabajos o repuestos del catálogo. Para armarlo mira también lo que la orden ya dice (kilometraje, testigos, qué pidió el cliente, los ítems cargados) y el historial del vehículo. El botón aparece cuando el dueño cargó la clave de Claude del taller y podés editar la orden.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'En **Diagnóstico**, escribí o dictá con el micrófono lo que encontraste, con tus palabras: "pastillas al ras, tiene juego la rótula".',
+            'Tocá **Completar con IA**. Lo que escribiste se guarda como cualquier nota y el botón dice **Pensando…** unos segundos. Queda apagado si la caja está vacía o pasa de 4000 letras.',
+            'Se abre **Diagnóstico sugerido**. Cambiá el **Diagnóstico propuesto** como quieras; si la orden ya tenía uno, arriba lo ves en **Lo que dice ahora**.',
+            'Los **Hallazgos** traen su urgencia: **Urgente**, **Pronto** o **Vigilar**. Con **Agregar hallazgos al diagnóstico** tildado, se suman al final del texto como una lista; destildalo si no los querés ahí.',
+            'En **Ítems sugeridos** destildá los que no van. Los precios salen del catálogo, la IA no los inventa. Con la orden terminada, entregada o cancelada esta lista no aparece, porque ya no se tocan los ítems.',
+            'Tocá **Aplicar** para guardar el texto y sumar a la orden los ítems tildados, o **Cancelar** para dejar todo como estaba.',
+          ],
+        },
+        {
+          kind: 'warning',
+          text: 'La IA propone y vos confirmás: hasta que tocás **Aplicar** no cambia nada de la orden. Revisá el texto y los ítems antes. Si falla, probá de nuevo o completá el diagnóstico a mano.',
         },
       ],
     },

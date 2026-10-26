@@ -1,3 +1,4 @@
+export { DiagnosisSuggestionDialog } from './diagnosis-suggestion-dialog';
 export { ItemFormDialog } from './item-form-dialog';
 export { OrderBoardColumn } from './order-board-column';
 export { OrderHistoryBanner } from './order-history-banner';

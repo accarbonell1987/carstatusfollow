@@ -28,6 +28,13 @@ describe('searchHelpTopics', () => {
     expect(faq?.sections.map((section) => section.id)).toContain('forgot-password');
   });
 
+  it('finds how to complete the diagnosis with the assistant', () => {
+    const results = searchHelpTopics(helpTopics, 'completar ia diagnostico aplicar');
+    const orders = results.find((result) => result.topic.slug === 'service-orders');
+
+    expect(orders?.sections.map((section) => section.id)).toEqual(['diagnosis-assistant']);
+  });
+
   it('finds nothing for words no section holds', () => {
     expect(searchHelpTopics(helpTopics, 'helicóptero')).toEqual([]);
   });

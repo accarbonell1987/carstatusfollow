@@ -1,6 +1,6 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 
-import type { IntakeImage } from '../../assistant/index.js';
+import type { ModelImage } from '../../assistant/index.js';
 import { MAX_INTAKE_PHOTOS } from '../../domain/intake-draft.js';
 import { photoExtensions } from '../../domain/photo.js';
 import { MAX_INTAKE_AUDIO_BYTES } from '../../domain/transcription.js';
@@ -48,7 +48,9 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
         content: { 'application/json': { schema: IntakeDraftResponseSchema } },
         description: 'The draft',
       },
-      400: errorResponse('No text, voice note or photos, or too many photos'),
+      400: errorResponse(
+        'No text, voice note or photos, too many photos, or a form state that is not JSON of the form'
+      ),
       403: errorResponse('Role not allowed'),
       404: errorResponse('Vehicle not found'),
       409: errorResponse(
@@ -81,6 +83,7 @@ export function createIntakeDraftRoutes(
       vehicleId: form.vehicleId ?? null,
       photos: await Promise.all(toFileList(form.photos).map(toIntakeImage)),
       audio: form.audio ? await toVoiceNote(form.audio) : null,
+      formState: form.formState,
     });
     return c.json({ success: true as const, data: toIntakeDraftDto(draft) }, 201);
   });
@@ -88,7 +91,7 @@ export function createIntakeDraftRoutes(
   return routes;
 }
 
-async function toIntakeImage(file: File): Promise<IntakeImage> {
+async function toIntakeImage(file: File): Promise<ModelImage> {
   if (!(file.type in photoExtensions)) {
     throw new PhotoTypeNotAllowedError(file.type);
   }

@@ -20,7 +20,8 @@
     "db:seed:demo": "tsx src/scripts/seed-demo.ts",
     "db:catalog:vehicles": "tsx src/scripts/import-vehicle-catalog.ts",
     "eval:export": "tsx src/scripts/export-intake-cases.ts",
-    "eval:intake": "tsx src/scripts/eval-intake.ts"
+    "eval:intake": "tsx src/scripts/eval-intake.ts",
+    "eval:diagnosis": "tsx src/scripts/eval-diagnosis.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.1.0",

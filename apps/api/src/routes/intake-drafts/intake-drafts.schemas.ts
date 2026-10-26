@@ -1,5 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
+import { IntakeFormStateSchema } from '../../domain/dictation-profiles/index.js';
 import {
   INFERABLE_FIELDS,
   MAX_INTAKE_TEXT_LENGTH,
@@ -13,6 +14,35 @@ import { PhotoFileSchema } from '../../lib/photo-schemas.js';
 export const AudioFileSchema = z
   .instanceof(File)
   .openapi({ type: 'string', format: 'binary', description: 'WebM, Ogg, MP4/M4A, MP3 or WAV' });
+
+/** Generous for the shape's real size (a few KB); only stops a body made to be large. */
+const MAX_FORM_STATE_LENGTH = 40_000;
+
+/** A multipart field is text, so the form state travels as JSON and is checked here. */
+const FormStateFieldSchema = z
+  .string()
+  .max(MAX_FORM_STATE_LENGTH)
+  .openapi({
+    description: 'JSON of what the person already typed: complaint, odometer and the intake fields',
+  })
+  .transform((raw, ctx) => {
+    let json: unknown;
+    try {
+      json = JSON.parse(raw);
+    } catch {
+      ctx.addIssue({ code: 'custom', message: 'The form state is not valid JSON' });
+      return z.NEVER;
+    }
+    const parsed = IntakeFormStateSchema.safeParse(json);
+    if (!parsed.success) {
+      parsed.error.issues.forEach((issue) => {
+        ctx.addIssue({ ...issue, message: `Form state: ${issue.message}` });
+      });
+      return z.NEVER;
+    }
+    return parsed.data;
+  })
+  .optional();
 
 /** Multipart, so the photos travel with the text. */
 export const CreateIntakeDraftSchema = z.object({
@@ -29,6 +59,7 @@ export const CreateIntakeDraftSchema = z.object({
   audio: AudioFileSchema.optional().openapi({
     description: "A voice note of up to 3 minutes, transcribed by the shop's provider",
   }),
+  formState: FormStateFieldSchema,
 });
 
 export const IntakeProposalSchema = z

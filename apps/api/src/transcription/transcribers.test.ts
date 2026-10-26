@@ -30,6 +30,7 @@ const request = (changes: Partial<TranscriptionRequest> = {}): TranscriptionRequ
   model: 'a-model',
   audio: new Uint8Array([1, 2, 3]),
   contentType: 'audio/webm',
+  context: 'Recepción de un vehículo en un taller mecánico.',
   terms: ['pastillas', 'Hilux'],
   ...changes,
 });
@@ -47,8 +48,20 @@ describe('OpenAiTranscriber', () => {
     const form = call?.init.body as FormData;
     expect(form.get('model')).toBe('a-model');
     expect(form.get('language')).toBe('es');
-    expect(form.get('prompt')).toContain('pastillas, Hilux');
+    expect(form.get('prompt')).toBe(
+      'Recepción de un vehículo en un taller mecánico. Palabras que pueden aparecer: pastillas, Hilux.'
+    );
     expect((form.get('file') as File).name).toBe('voice-note.webm');
+  });
+
+  it('still tells what is being dictated when the shop has no words yet', async () => {
+    const { calls, fetchFn } = scriptedFetch(200, { text: 'Hola' });
+
+    await new OpenAiTranscriber(fetchFn).transcribe(
+      request({ context: 'Dictado en un taller mecánico.', terms: [] })
+    );
+
+    expect((calls[0]?.init.body as FormData).get('prompt')).toBe('Dictado en un taller mecánico.');
   });
 
   it('tells a rejected key or an empty account from a passing failure', async () => {

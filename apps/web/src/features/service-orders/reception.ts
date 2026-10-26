@@ -6,7 +6,7 @@
 import type { OpenOrderFormData, OrderDraft } from './service-orders.types';
 
 import { fuelLevelLabels, formatMoney, type IntakeFormData, type PreparedPhoto } from '@/shared';
-import type { RepairJobCreate, RepairTemplate } from '@/types/entities';
+import type { IntakeFormState, RepairJobCreate, RepairTemplate } from '@/types/entities';
 
 /** An order for a visit of one day; a repair for a long job split into stages. */
 export type ReceptionKind = 'order' | 'repair';
@@ -76,6 +76,43 @@ export function mergeDraftForm(
     intake: mergeIntake(current.intake, drafted.intake),
     draft: drafted.draft,
   };
+}
+
+/** What the API takes of each free text and of the odometer; more would refuse the draft. */
+const MAX_FORM_STATE_TEXT_LENGTH = 2000;
+const MAX_FORM_STATE_ODOMETER = 99_999_999;
+
+const typedText = (value: string): string | undefined => {
+  const text = value.trim().slice(0, MAX_FORM_STATE_TEXT_LENGTH);
+  return text === '' ? undefined : text;
+};
+
+/**
+ * What the person already filled before asking the assistant, in the names its answer uses,
+ * so it builds on those values instead of guessing them again. Null when nothing is filled.
+ */
+export function toDraftFormState(form: OpenOrderFormData): IntakeFormState | null {
+  const { intake } = form;
+  const digits = form.odometerIn.replace(/\D/g, '');
+  const odometer = digits === '' ? undefined : Math.min(Number(digits), MAX_FORM_STATE_ODOMETER);
+  const complaint = typedText(form.complaint);
+  const priorDamage = typedText(intake.priorDamage);
+  const belongings = typedText(intake.belongings);
+  const observations = typedText(intake.observations);
+  const typedIntake: NonNullable<IntakeFormState['intake']> = {
+    ...(intake.fuelLevel ? { fuelLevel: intake.fuelLevel } : {}),
+    ...(intake.warningLights.length > 0 ? { warningLights: intake.warningLights } : {}),
+    ...(intake.damageZones.length > 0 ? { damageZones: intake.damageZones } : {}),
+    ...(priorDamage === undefined ? {} : { priorDamage }),
+    ...(belongings === undefined ? {} : { belongings }),
+    ...(observations === undefined ? {} : { observations }),
+  };
+  const state: IntakeFormState = {
+    ...(complaint === undefined ? {} : { complaint }),
+    ...(odometer === undefined ? {} : { odometer }),
+    ...(Object.keys(typedIntake).length > 0 ? { intake: typedIntake } : {}),
+  };
+  return Object.keys(state).length > 0 ? state : null;
 }
 
 /** The estimate of the items the person kept, and how many still need a price. */

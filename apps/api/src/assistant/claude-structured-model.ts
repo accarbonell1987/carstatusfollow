@@ -1,40 +1,42 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-import { AiDraftFailedError } from '../errors.js';
-
 import { parseJsonAnswer, toClaudeError } from './claude-errors.js';
-import type { IntakeModel, IntakeModelRequest, IntakeModelResult } from './intake-model.js';
+import type {
+  StructuredModel,
+  StructuredModelRequest,
+  StructuredModelResult,
+} from './structured-model.js';
 
 /** Plate, history and a few parts, with room to spare; more means the model is lost. */
 const MAX_ROUNDS = 6;
-// A reception should come back while the person is still at the counter.
+// A dictation should come back while the person is still at the counter.
 const TIMEOUT_MS = 120_000;
 const MAX_TOKENS = 16_000;
 
 type ImageMediaType = 'image/jpeg' | 'image/png' | 'image/webp';
 const IMAGE_TYPES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
 
-export interface ClaudeIntakeModelOptions {
+export interface ClaudeStructuredModelOptions {
   model: string;
   /** Tests pass a client that never leaves the machine. */
   createClient?: ((apiKey: string) => Anthropic) | undefined;
 }
 
 /**
- * Prepares a draft with Claude: the photos and text in one message, read-only tools in a short
+ * Answers a dictation with Claude: the photos and text in one message, read-only tools in a short
  * loop, and the answer as structured output. Server-side fallbacks let another model finish a
- * request the first one declines, instead of failing the reception.
+ * request the first one declines, instead of failing the view.
  */
-export class ClaudeIntakeModel implements IntakeModel {
+export class ClaudeStructuredModel implements StructuredModel {
   private readonly createClient: (apiKey: string) => Anthropic;
 
-  constructor(private readonly options: ClaudeIntakeModelOptions) {
+  constructor(private readonly options: ClaudeStructuredModelOptions) {
     this.createClient =
       options.createClient ??
       ((apiKey) => new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 1 }));
   }
 
-  async draft(request: IntakeModelRequest): Promise<IntakeModelResult> {
+  async generate(request: StructuredModelRequest): Promise<StructuredModelResult> {
     const client = this.createClient(request.apiKey);
     const messages: Anthropic.Beta.BetaMessageParam[] = [
       {
@@ -62,25 +64,24 @@ export class ClaudeIntakeModel implements IntakeModel {
         continue;
       }
       if (response.stop_reason === 'refusal') {
-        throw new AiDraftFailedError('Claude declined the request');
+        throw request.failure('Claude declined the request');
       }
       if (response.stop_reason === 'max_tokens') {
-        throw new AiDraftFailedError('the answer was cut short');
+        throw request.failure('the answer was cut short');
       }
       return {
-        output: parseJsonAnswer(
-          response.content,
-          () => new AiDraftFailedError('the answer was not a draft')
+        output: parseJsonAnswer(response.content, () =>
+          request.failure('the answer did not follow the schema')
         ),
         usage,
       };
     }
-    throw new AiDraftFailedError('too many lookups');
+    throw request.failure('too many lookups');
   }
 
   private async send(
     client: Anthropic,
-    request: IntakeModelRequest,
+    request: StructuredModelRequest,
     messages: Anthropic.Beta.BetaMessageParam[]
   ): Promise<Anthropic.Beta.BetaMessage> {
     try {
@@ -111,7 +112,7 @@ export class ClaudeIntakeModel implements IntakeModel {
         messages,
       });
     } catch (error) {
-      throw toClaudeError(error, (reason) => new AiDraftFailedError(reason));
+      throw toClaudeError(error);
     }
   }
 }
@@ -121,7 +122,7 @@ function textBlock(text: string): Anthropic.Beta.BetaTextBlockParam {
 }
 
 /** The web only sends JPEG, PNG or WebP; anything else is left out rather than failing. */
-function toImageBlock(image: IntakeModelRequest['message']['images'][number]) {
+function toImageBlock(image: StructuredModelRequest['message']['images'][number]) {
   if (!IMAGE_TYPES.includes(image.contentType)) {
     return [];
   }
@@ -140,7 +141,7 @@ function toImageBlock(image: IntakeModelRequest['message']['images'][number]) {
 /** Every call of a turn answered in one message, failures included, so the model can adapt. */
 async function runTools(
   content: Anthropic.Beta.BetaContentBlock[],
-  request: IntakeModelRequest
+  request: StructuredModelRequest
 ): Promise<Anthropic.Beta.BetaToolResultBlockParam[]> {
   const calls = content.filter(
     (block): block is Anthropic.Beta.BetaToolUseBlock => block.type === 'tool_use'

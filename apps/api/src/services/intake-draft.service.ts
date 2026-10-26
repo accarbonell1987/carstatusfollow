@@ -1,10 +1,16 @@
 import { z } from 'zod';
 
-import type { IntakeImage, IntakeModel } from '../assistant/index.js';
+import type { ModelImage, StructuredModel } from '../assistant/index.js';
 import type { AuthContext } from '../domain/auth.js';
 import type { Part, ServiceType } from '../domain/catalog.js';
 import {
-  AGENT_DRAFT_JSON_SCHEMA,
+  DICTATION_PROFILES,
+  renderFormState,
+  transcriptionContextOf,
+  type IntakeFormState,
+  type DictationProfileId,
+} from '../domain/dictation-profiles/index.js';
+import {
   AgentDraftSchema,
   MAX_INTAKE_PHOTOS,
   resolveProposal,
@@ -16,8 +22,6 @@ import {
 import { renderLearnedExamples, type LearnedReception } from '../domain/intake-learning.js';
 import {
   describeVehicleForPrompt,
-  INTAKE_BASE_PROMPT,
-  INTAKE_TOOLS,
   renderShopPrompt,
   renderVehicleHistory,
 } from '../domain/intake-prompt.js';
@@ -40,6 +44,7 @@ import type { PhotoStorage } from '../storage/index.js';
 import type { Transcribers } from '../transcription/index.js';
 
 import type { AssistantSettingsService, ReceptionSettings } from './assistant-settings.service.js';
+import { searchPartsForModel } from './assistant-tools.js';
 import type { IntakeLearningService } from './intake-learning.service.js';
 import type { VehicleHistoryService } from './vehicle-history.service.js';
 
@@ -47,7 +52,6 @@ import type { VehicleHistoryService } from './vehicle-history.service.js';
 const MAX_PROMPT_SERVICES = 300;
 const MAX_PROMPT_TEMPLATES = 50;
 const MAX_PLATE_MATCHES = 5;
-const MAX_PART_MATCHES = 15;
 /** The parts most worth spelling right; the provider's term list is short anyway. */
 const MAX_TERM_PARTS = 30;
 const AUDIO_PURGE_BATCH = 100;
@@ -56,9 +60,11 @@ export interface IntakeDraftRequest {
   text: string;
   /** The vehicle the person already picked, if any. */
   vehicleId: string | null;
-  photos: IntakeImage[];
+  photos: ModelImage[];
   /** A voice note, transcribed by the shop's provider before Claude reads it. */
   audio: IntakeVoiceNote | null;
+  /** What the person already typed in the form, so the draft builds on it. */
+  formState?: IntakeFormState | undefined;
 }
 
 export interface IntakeVoiceNote {
@@ -69,7 +75,7 @@ export interface IntakeVoiceNote {
 
 interface IntakeDraftDependencies {
   settings: Pick<AssistantSettingsService, 'forReception' | 'forTranscription'>;
-  model: IntakeModel;
+  model: StructuredModel;
   transcribers: Transcribers;
   storage: Pick<PhotoStorage, 'put' | 'remove'>;
   shops: Pick<ShopRepository, 'findProfile'>;
@@ -83,7 +89,6 @@ interface IntakeDraftDependencies {
 
 const PlateInput = z.object({ plate: z.string() });
 const VehicleIdInput = z.object({ vehicleId: z.string() });
-const QueryInput = z.object({ query: z.string() });
 
 /**
  * Prepares receptions with the shop's assistant: gathers the shop's catalog and instructions,
@@ -107,7 +112,7 @@ export class IntakeDraftService {
     // The Claude key first: without it, transcribing would be paid for nothing.
     const reception = await this.dependencies.settings.forReception(auth.shopId);
     const transcript = request.audio
-      ? blankToNull(await this.transcribe(auth.shopId, request.audio))
+      ? blankToNull(await this.transcribe(auth.shopId, request.audio, 'intake'))
       : null;
     if (request.audio && transcript === null && text === '' && request.photos.length === 0) {
       throw new TranscriptionFailedError('nothing was heard in the voice note');
@@ -130,9 +135,13 @@ export class IntakeDraftService {
     return draft;
   }
 
-  /** The owner's try of the transcription provider: what it heard, not kept. */
-  async transcribeSample(auth: AuthContext, audio: IntakeVoiceNote): Promise<string> {
-    return this.transcribe(auth.shopId, audio);
+  /** What a dictation says, not kept; the profile tells the provider which view is talking. */
+  async transcribeSample(
+    auth: AuthContext,
+    audio: IntakeVoiceNote,
+    profile: DictationProfileId | null = null
+  ): Promise<string> {
+    return this.transcribe(auth.shopId, audio, profile);
   }
 
   /** Removes voice notes older than the retention, files first; the transcripts stay. */
@@ -165,7 +174,11 @@ export class IntakeDraftService {
     return proposal;
   }
 
-  private async transcribe(shopId: string, audio: IntakeVoiceNote): Promise<string> {
+  private async transcribe(
+    shopId: string,
+    audio: IntakeVoiceNote,
+    profile: DictationProfileId | null
+  ): Promise<string> {
     const { settings, transcribers, serviceTypes, parts } = this.dependencies;
     const access = await settings.forTranscription(shopId);
     const [servicePage, partPage] = await Promise.all([
@@ -177,6 +190,7 @@ export class IntakeDraftService {
       model: access.model,
       audio: audio.data,
       contentType: audio.contentType,
+      context: transcriptionContextOf(profile),
       terms: transcriptionTerms({
         vocabulary: access.vocabulary,
         catalog: [
@@ -220,10 +234,11 @@ export class IntakeDraftService {
       throw new NotFoundError('Shop', shopId);
     }
 
-    const result = await model.draft({
+    const profile = DICTATION_PROFILES.intake;
+    const result = await model.generate({
       apiKey: reception.apiKey,
       system: {
-        base: INTAKE_BASE_PROMPT,
+        base: profile.instructions,
         shop: renderShopPrompt({
           shopName: shop.name,
           currency: shop.currency,
@@ -234,13 +249,14 @@ export class IntakeDraftService {
         }),
         examples: renderLearnedExamples(examples),
       },
-      tools: INTAKE_TOOLS,
-      outputSchema: AGENT_DRAFT_JSON_SCHEMA,
+      tools: profile.tools,
+      outputSchema: profile.outputSchema,
       message: {
         text: [
           chosenHistory
             ? `The front desk already picked this vehicle (use its id):\n${chosenHistory}`
             : null,
+          renderFormState(request.formState),
           `The front desk wrote or dictated:\n${request.text || '(nothing; only photos)'}`,
         ]
           .filter(Boolean)
@@ -248,6 +264,7 @@ export class IntakeDraftService {
         images: request.photos,
       },
       runTool: (name, input) => this.runTool(auth, name, input),
+      failure: (reason) => new AiDraftFailedError(reason),
     });
 
     const parsed = AgentDraftSchema.safeParse(result.output);
@@ -302,17 +319,8 @@ export class IntakeDraftService {
         }
         return this.historyOf(auth, vehicle);
       }
-      case 'search_parts': {
-        const { query } = QueryInput.parse(input);
-        const page = await parts.list(shopId, {
-          page: 1,
-          pageSize: MAX_PART_MATCHES,
-          search: query,
-        });
-        return page.data.length
-          ? page.data.map(describePart).join('\n')
-          : 'No part in the catalog matches that.';
-      }
+      case 'search_parts':
+        return searchPartsForModel(parts, shopId, input);
       default:
         throw new Error(`There is no tool called ${name}.`);
     }
@@ -360,8 +368,4 @@ function idsOf(draft: AgentDraft, kind: 'labor' | 'part'): string[] {
       draft.items.flatMap((item) => (item.kind === kind && item.catalogId ? [item.catalogId] : []))
     ),
   ];
-}
-
-function describePart(part: Part): string {
-  return [part.id, part.name, part.brand, part.sku].filter(Boolean).join(' | ');
 }

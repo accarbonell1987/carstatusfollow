@@ -8,6 +8,7 @@ import {
   MAX_RECEPTION_PHOTOS,
   mergeDraftForm,
   suggestReceptionKind,
+  toDraftFormState,
   toRepairJobCreate,
   type ReceptionKind,
   type ReceptionPhoto,
@@ -188,6 +189,7 @@ export function useNewReception() {
         photos: photos.slice(0, MAX_INTAKE_PHOTOS).map((photo) => photo.prepared),
         audio: hasVoiceNote ? recorder.recording : null,
         vehicleId,
+        formState: toDraftFormState(form),
       });
       setForm((current) => mergeDraftForm(current, toOpenOrderForm(draft)));
       setChosenKind(null);
