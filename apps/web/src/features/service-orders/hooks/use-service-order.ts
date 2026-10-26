@@ -70,6 +70,18 @@ export function useServiceOrder(id: string) {
     },
     addItem: (item: ServiceOrderItemCreate) =>
       run(() => serviceOrders.addItem(id, item), 'Ítem agregado.'),
+    /**
+     * Adds an item without the toast or the busy state: whoever adds several at once says how
+     * the whole batch went, and one line per item would bury it.
+     */
+    addItemQuietly: async (item: ServiceOrderItemCreate) => {
+      try {
+        setOrder(await serviceOrders.addItem(id, item));
+        return true;
+      } catch {
+        return false;
+      }
+    },
     updateItem: (itemId: string, changes: ServiceOrderItemUpdate) =>
       run(() => serviceOrders.updateItem(id, itemId, changes), 'Ítem actualizado.'),
     removeItem: (itemId: string) =>

@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { buildDiagnosisApplication, MAX_DIAGNOSIS_LENGTH } from '../diagnosis-suggestion';
+import {
+  buildDiagnosisApplication,
+  MAX_DIAGNOSIS_LENGTH,
+  type DiagnosisProposal,
+} from '../diagnosis-suggestion';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { getErrorMessage } from '@/shared';
-import type {
-  DiagnosisSuggestedItem,
-  DiagnosisSuggestion,
-  ServiceOrderItemCreate,
-} from '@/types/entities';
+import type { ServiceOrderItemCreate } from '@/types/entities';
 
 interface UseDiagnosisAssistantOptions {
   orderId: string;
@@ -27,16 +27,6 @@ interface UseDiagnosisAssistantOptions {
   applyDiagnosis: (diagnosis: string) => Promise<boolean>;
   /** Adds one item to the order; says whether it went through. */
   addItem: (item: ServiceOrderItemCreate) => Promise<boolean>;
-}
-
-/** What the assistant proposed, as the person is editing it before accepting. */
-interface DiagnosisProposal {
-  suggestion: DiagnosisSuggestion;
-  diagnosis: string;
-  includeFindings: boolean;
-  items: DiagnosisSuggestedItem[];
-  /** Positions of the checked items. */
-  selected: number[];
 }
 
 const itemCount = (count: number) =>

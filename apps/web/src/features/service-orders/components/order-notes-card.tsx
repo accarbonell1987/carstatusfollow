@@ -8,16 +8,29 @@ import {
   CardTitle,
   Field,
   FieldLabel,
+  Spinner,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from '@core/ui';
+import { SparklesIcon } from 'lucide-react';
 
+import { MAX_DIAGNOSIS_LENGTH } from '../diagnosis-suggestion';
 import type { OrderDetailsFormData } from '../order-details';
 
-import { describeAutosaveStatus, type AutosaveStatus } from '@/shared';
+import { describeAutosaveStatus, type AutosaveStatus, type DictationProfileId } from '@/shared';
 import { DictatedTextarea, NumberInput } from '@/shared/components';
+
+/** "Completar con IA" in the Diagnóstico tab. */
+interface DiagnosisAssistantProps {
+  /** There is a diagnosis to complete and nothing is running. */
+  canRun: boolean;
+  isRunning: boolean;
+  /** The diagnosis is longer than what the assistant takes. */
+  isTooLong: boolean;
+  onComplete: () => void;
+}
 
 interface OrderNotesCardProps {
   form: OrderDetailsFormData;
@@ -28,11 +41,18 @@ interface OrderNotesCardProps {
   /** Saves what is waiting now: the person left the field or the tab. */
   onFlush: () => void;
   onRetry: () => void;
+  /** Present only where the shop has the assistant and the person may change the order. */
+  diagnosisAssistant?: DiagnosisAssistantProps | undefined;
 }
 
-const fields: { key: 'complaint' | 'diagnosis' | 'notes'; label: string }[] = [
+const fields: {
+  key: 'complaint' | 'diagnosis' | 'notes';
+  label: string;
+  /** The view the dictation is read for, so the transcriber hears its words in context. */
+  profile?: DictationProfileId;
+}[] = [
   { key: 'complaint', label: 'Qué pide el cliente' },
-  { key: 'diagnosis', label: 'Diagnóstico' },
+  { key: 'diagnosis', label: 'Diagnóstico', profile: 'diagnosis' },
   { key: 'notes', label: 'Notas internas' },
 ];
 
@@ -44,6 +64,7 @@ export function OrderNotesCard({
   onChange,
   onFlush,
   onRetry,
+  diagnosisAssistant,
 }: OrderNotesCardProps) {
   const statusText = isOdometerValid
     ? describeAutosaveStatus(status)
@@ -98,6 +119,7 @@ export function OrderNotesCard({
               <DictatedTextarea
                 id={`order-detail-${field.key}`}
                 aria-label={field.label}
+                {...(field.profile ? { profile: field.profile } : {})}
                 rows={5}
                 value={form[field.key]}
                 readOnly={!onChange}
@@ -106,6 +128,24 @@ export function OrderNotesCard({
                 }}
                 onBlur={onFlush}
               />
+              {field.key === 'diagnosis' && diagnosisAssistant ? (
+                <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                  {diagnosisAssistant.isTooLong ? (
+                    <p className="text-muted-foreground mr-auto text-xs">
+                      Es muy largo para completarlo con IA (máximo {String(MAX_DIAGNOSIS_LENGTH)}{' '}
+                      caracteres).
+                    </p>
+                  ) : null}
+                  <Button
+                    type="button"
+                    disabled={!diagnosisAssistant.canRun}
+                    onClick={diagnosisAssistant.onComplete}
+                  >
+                    {diagnosisAssistant.isRunning ? <Spinner /> : <SparklesIcon />}
+                    {diagnosisAssistant.isRunning ? 'Pensando…' : 'Completar con IA'}
+                  </Button>
+                </div>
+              ) : null}
             </TabsContent>
           ))}
         </Tabs>

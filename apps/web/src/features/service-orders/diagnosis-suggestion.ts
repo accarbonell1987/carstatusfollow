@@ -46,6 +46,16 @@ export function toSuggestedItemCreate(item: DiagnosisSuggestedItem): ServiceOrde
   };
 }
 
+/** What the assistant proposed, as the person is editing it before accepting. */
+export interface DiagnosisProposal {
+  suggestion: DiagnosisSuggestion;
+  diagnosis: string;
+  includeFindings: boolean;
+  items: DiagnosisSuggestedItem[];
+  /** Positions of the checked items. */
+  selected: number[];
+}
+
 interface DiagnosisChoice {
   /** The proposed text, as the person left it in the preview. */
   diagnosis: string;
