@@ -260,6 +260,16 @@ describe('intake draft routes', () => {
     expect(body.error?.code).toBe('AI_KEY_REJECTED');
   });
 
+  it('answers AI_DRAFT_FAILED when the model cannot give a usable answer', async () => {
+    await loadKey();
+    testApp.intakeModel.unusableAnswer = 'Claude declined the request';
+
+    const { status, body } = await draftAs('desk@shop-1.test', { text: 'Service' });
+
+    expect(status).toBe(502);
+    expect(body.error?.code).toBe('AI_DRAFT_FAILED');
+  });
+
   it('refuses an answer that is not a draft', async () => {
     await loadKey();
     testApp.intakeModel.answer = { hello: 'world' };

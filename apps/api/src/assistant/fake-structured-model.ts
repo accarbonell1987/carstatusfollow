@@ -1,4 +1,8 @@
-import type { IntakeModel, IntakeModelRequest, IntakeModelResult } from './intake-model.js';
+import type {
+  StructuredModel,
+  StructuredModelRequest,
+  StructuredModelResult,
+} from './structured-model.js';
 
 export interface FakeToolCall {
   name: string;
@@ -7,20 +11,25 @@ export interface FakeToolCall {
 
 /**
  * Answers with what the test set, after making the tool calls it was told to, so tests drive
- * the draft service end to end without reaching Claude.
+ * a view's service end to end without reaching Claude.
  */
-export class FakeIntakeModel implements IntakeModel {
-  readonly requests: IntakeModelRequest[] = [];
+export class FakeStructuredModel implements StructuredModel {
+  readonly requests: StructuredModelRequest[] = [];
   readonly toolResults: string[] = [];
   answer: unknown = null;
   toolCalls: FakeToolCall[] = [];
   /** Thrown instead of answering, to test how failures reach the shop. */
   failure: Error | null = null;
+  /** Fails the way Claude does when it cannot answer, through the caller's own `failure`. */
+  unusableAnswer: string | null = null;
 
-  async draft(request: IntakeModelRequest): Promise<IntakeModelResult> {
+  async generate(request: StructuredModelRequest): Promise<StructuredModelResult> {
     this.requests.push(request);
     if (this.failure) {
       throw this.failure;
+    }
+    if (this.unusableAnswer !== null) {
+      throw request.failure(this.unusableAnswer);
     }
     for (const call of this.toolCalls) {
       this.toolResults.push(await request.runTool(call.name, call.input));

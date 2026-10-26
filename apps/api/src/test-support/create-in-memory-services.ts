@@ -1,4 +1,4 @@
-import { FakeIntakeModel, FakeSummaryModel } from '../assistant/index.js';
+import { FakeStructuredModel, FakeSummaryModel } from '../assistant/index.js';
 import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
 import { roundMoney } from '../domain/service-order.js';
 import { createShopLogoLinker } from '../domain/shop.js';
@@ -329,7 +329,7 @@ export function createInMemoryServices({
     assistantSettingsRepository,
     createSecretBox('a test secret that is long enough to use')
   );
-  const intakeModel = new FakeIntakeModel();
+  const intakeModel = new FakeStructuredModel();
   const transcriber = new FakeTranscriber();
   const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
     orders: serviceOrderRepository,

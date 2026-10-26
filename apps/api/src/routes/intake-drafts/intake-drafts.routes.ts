@@ -1,6 +1,6 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
 
-import type { IntakeImage } from '../../assistant/index.js';
+import type { ModelImage } from '../../assistant/index.js';
 import { MAX_INTAKE_PHOTOS } from '../../domain/intake-draft.js';
 import { photoExtensions } from '../../domain/photo.js';
 import { MAX_INTAKE_AUDIO_BYTES } from '../../domain/transcription.js';
@@ -88,7 +88,7 @@ export function createIntakeDraftRoutes(
   return routes;
 }
 
-async function toIntakeImage(file: File): Promise<IntakeImage> {
+async function toIntakeImage(file: File): Promise<ModelImage> {
   if (!(file.type in photoExtensions)) {
     throw new PhotoTypeNotAllowedError(file.type);
   }

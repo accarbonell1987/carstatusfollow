@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { IntakeImage, IntakeModel } from '../assistant/index.js';
+import type { ModelImage, StructuredModel } from '../assistant/index.js';
 import type { AuthContext } from '../domain/auth.js';
 import type { Part, ServiceType } from '../domain/catalog.js';
 import {
@@ -56,7 +56,7 @@ export interface IntakeDraftRequest {
   text: string;
   /** The vehicle the person already picked, if any. */
   vehicleId: string | null;
-  photos: IntakeImage[];
+  photos: ModelImage[];
   /** A voice note, transcribed by the shop's provider before Claude reads it. */
   audio: IntakeVoiceNote | null;
 }
@@ -69,7 +69,7 @@ export interface IntakeVoiceNote {
 
 interface IntakeDraftDependencies {
   settings: Pick<AssistantSettingsService, 'forReception' | 'forTranscription'>;
-  model: IntakeModel;
+  model: StructuredModel;
   transcribers: Transcribers;
   storage: Pick<PhotoStorage, 'put' | 'remove'>;
   shops: Pick<ShopRepository, 'findProfile'>;
@@ -220,7 +220,7 @@ export class IntakeDraftService {
       throw new NotFoundError('Shop', shopId);
     }
 
-    const result = await model.draft({
+    const result = await model.generate({
       apiKey: reception.apiKey,
       system: {
         base: INTAKE_BASE_PROMPT,
@@ -248,6 +248,7 @@ export class IntakeDraftService {
         images: request.photos,
       },
       runTool: (name, input) => this.runTool(auth, name, input),
+      failure: (reason) => new AiDraftFailedError(reason),
     });
 
     const parsed = AgentDraftSchema.safeParse(result.output);

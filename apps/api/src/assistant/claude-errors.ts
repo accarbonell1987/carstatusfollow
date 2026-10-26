@@ -36,7 +36,7 @@ export function toClaudeError(error: unknown): AppError {
 /** The structured output, as the one text block Claude answers with. */
 export function parseJsonAnswer(
   content: Anthropic.Beta.BetaContentBlock[],
-  failed: () => AppError
+  failed: () => Error
 ): unknown {
   const text = content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('');
   try {

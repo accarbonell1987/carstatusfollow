@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 
 import { createApp } from './app.js';
-import { ClaudeIntakeModel, ClaudeSummaryModel } from './assistant/index.js';
+import { ClaudeStructuredModel, ClaudeSummaryModel } from './assistant/index.js';
 import { config } from './config.js';
 import { ASSISTANT_MODEL } from './domain/assistant.js';
 import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
@@ -281,7 +281,7 @@ const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
 });
 const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   settings: assistantSettingsService,
-  model: new ClaudeIntakeModel({ model: ASSISTANT_MODEL }),
+  model: new ClaudeStructuredModel({ model: ASSISTANT_MODEL }),
   transcribers: createTranscribers(),
   storage: photoStorage,
   shops: shopRepository,

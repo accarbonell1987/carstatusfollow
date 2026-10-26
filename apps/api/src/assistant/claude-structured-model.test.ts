@@ -1,8 +1,10 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it } from 'vitest';
 
-import { ClaudeIntakeModel } from './claude-intake-model.js';
-import type { IntakeModelRequest } from './intake-model.js';
+import { ClaudeStructuredModel } from './claude-structured-model.js';
+import type { StructuredModelRequest } from './structured-model.js';
+
+class ProfileFailed extends Error {}
 
 type Response = Partial<Anthropic.Beta.BetaMessage>;
 type Call = Record<string, unknown> & {
@@ -34,7 +36,7 @@ function scriptedClient(responses: Response[]) {
   return { client: client as unknown as Anthropic, calls };
 }
 
-const request = (runTool: IntakeModelRequest['runTool']): IntakeModelRequest => ({
+const request = (runTool: StructuredModelRequest['runTool']): StructuredModelRequest => ({
   apiKey: 'sk-ant-test',
   system: { base: 'BASE', shop: 'SHOP', examples: 'EXAMPLES' },
   tools: [
@@ -53,9 +55,10 @@ const request = (runTool: IntakeModelRequest['runTool']): IntakeModelRequest => 
     ],
   },
   runTool,
+  failure: (reason) => new ProfileFailed(reason),
 });
 
-describe('ClaudeIntakeModel', () => {
+describe('ClaudeStructuredModel', () => {
   it('runs the lookups Claude asks for, then reads its structured answer', async () => {
     const { client, calls } = scriptedClient([
       {
@@ -72,9 +75,12 @@ describe('ClaudeIntakeModel', () => {
         ] as Anthropic.Beta.BetaContentBlock[],
       },
     ]);
-    const model = new ClaudeIntakeModel({ model: 'claude-opus-5-5', createClient: () => client });
+    const model = new ClaudeStructuredModel({
+      model: 'claude-opus-5-5',
+      createClient: () => client,
+    });
 
-    const result = await model.draft(
+    const result = await model.generate(
       request((_name, input) =>
         (input as { query: string }).query === 'roto'
           ? Promise.reject(new Error('Lookup failed'))
@@ -116,7 +122,7 @@ describe('ClaudeIntakeModel', () => {
     });
   });
 
-  it('fails the draft when Claude declines or the answer is not JSON', async () => {
+  it('fails with the error the caller built when Claude declines or the answer is not JSON', async () => {
     const declined = scriptedClient([{ stop_reason: 'refusal', content: [] }]);
     const garbled = scriptedClient([
       {
@@ -126,14 +132,14 @@ describe('ClaudeIntakeModel', () => {
     ]);
 
     await expect(
-      new ClaudeIntakeModel({ model: 'm', createClient: () => declined.client }).draft(
+      new ClaudeStructuredModel({ model: 'm', createClient: () => declined.client }).generate(
         request(() => Promise.resolve(''))
       )
-    ).rejects.toMatchObject({ code: 'AI_DRAFT_FAILED' });
+    ).rejects.toThrow(new ProfileFailed('Claude declined the request'));
     await expect(
-      new ClaudeIntakeModel({ model: 'm', createClient: () => garbled.client }).draft(
+      new ClaudeStructuredModel({ model: 'm', createClient: () => garbled.client }).generate(
         request(() => Promise.resolve(''))
       )
-    ).rejects.toMatchObject({ code: 'AI_DRAFT_FAILED' });
+    ).rejects.toThrow(new ProfileFailed('the answer did not follow the schema'));
   });
 });

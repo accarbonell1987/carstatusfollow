@@ -14,7 +14,7 @@ import 'dotenv/config';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
-import { ClaudeIntakeModel } from '../assistant/index.js';
+import { ClaudeStructuredModel } from '../assistant/index.js';
 import { ASSISTANT_MODEL } from '../domain/assistant.js';
 import { AGENT_DRAFT_JSON_SCHEMA, AgentDraftSchema } from '../domain/intake-draft.js';
 import {
@@ -25,11 +25,12 @@ import {
   type EvalResult,
 } from '../domain/intake-eval.js';
 import { INTAKE_BASE_PROMPT, INTAKE_TOOLS, renderShopPrompt } from '../domain/intake-prompt.js';
+import { AiDraftFailedError } from '../errors.js';
 
-async function runCase(model: ClaudeIntakeModel, apiKey: string, evalCase: EvalCase) {
+async function runCase(model: ClaudeStructuredModel, apiKey: string, evalCase: EvalCase) {
   const empty = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0 };
   try {
-    const result = await model.draft({
+    const result = await model.generate({
       apiKey,
       system: {
         base: INTAKE_BASE_PROMPT,
@@ -56,6 +57,7 @@ async function runCase(model: ClaudeIntakeModel, apiKey: string, evalCase: EvalC
         images: [],
       },
       runTool: (name, input) => Promise.resolve(runEvalTool(evalCase, name, input)),
+      failure: (reason) => new AiDraftFailedError(reason),
     });
     const { model: _model, ...tokens } = result.usage;
     const parsed = AgentDraftSchema.safeParse(result.output);
@@ -87,7 +89,7 @@ async function evaluate(): Promise<void> {
     .split('\n')
     .filter((line) => line.trim() !== '')
     .map((line) => JSON.parse(line) as EvalCase);
-  const model = new ClaudeIntakeModel({ model: values.model });
+  const model = new ClaudeStructuredModel({ model: values.model });
 
   const results: EvalResult[] = [];
   for (const evalCase of cases) {
