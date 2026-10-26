@@ -16,7 +16,13 @@ import type { DictationProfile } from './profile.js';
 /** The order's own limit for its diagnosis (routes/service-orders). */
 export const MAX_DIAGNOSIS_LENGTH = 4000;
 export const MAX_FINDINGS = 20;
+/** What the response carries: the first items that survive resolveDiagnosis. */
 export const MAX_SUGGESTED_ITEMS = 20;
+/**
+ * What an answer may hold before resolving. Looser than MAX_SUGGESTED_ITEMS so the unknown ids
+ * that Claude puts first do not use up the room of the valid ones; it only bounds the lookups.
+ */
+export const MAX_RAW_SUGGESTED_ITEMS = 100;
 export const MAX_REASON_LENGTH = 300;
 
 export const DIAGNOSIS_FINDING_SEVERITIES = ['urgent', 'soon', 'monitor'] as const;
@@ -63,7 +69,7 @@ export const DiagnosisDraftSchema = z.object({
         reason: z.string().max(MAX_REASON_LENGTH),
       })
     )
-    .max(MAX_SUGGESTED_ITEMS),
+    .max(MAX_RAW_SUGGESTED_ITEMS),
 });
 
 export type DiagnosisDraft = z.infer<typeof DiagnosisDraftSchema>;
@@ -125,7 +131,7 @@ const cutFields = (entry: unknown, fields: Record<string, number>) =>
 /**
  * Claude's structured output cannot carry length or count limits, so an answer can go over the
  * ones DiagnosisDraftSchema checks. This trims it: strings cut to their limit and lists to their
- * first entries. Anything that is not the shape passes through unchanged, so the schema still
+ * first entries (suggested items to the looser raw bound; resolveDiagnosis applies the real cap). Anything that is not the shape passes through unchanged, so the schema still
  * rejects it.
  */
 export function clampDiagnosisDraft(raw: unknown): unknown {
@@ -138,7 +144,7 @@ export function clampDiagnosisDraft(raw: unknown): unknown {
     findings: cutList(raw['findings'], MAX_FINDINGS, (entry) =>
       cutFields(entry, { description: MAX_REASON_LENGTH })
     ),
-    suggestedItems: cutList(raw['suggestedItems'], MAX_SUGGESTED_ITEMS, (entry) =>
+    suggestedItems: cutList(raw['suggestedItems'], MAX_RAW_SUGGESTED_ITEMS, (entry) =>
       cutFields(entry, { reason: MAX_REASON_LENGTH })
     ),
   };
@@ -231,7 +237,8 @@ export interface DiagnosisLookups {
 
 /**
  * Turns Claude's answer into a suggestion the shop can trust: an id that is not the shop's is
- * dropped, names and prices come from the catalog and never from the model.
+ * dropped, names and prices come from the catalog and never from the model. The first
+ * MAX_SUGGESTED_ITEMS that survive are kept, in the order Claude sent them.
  */
 export function resolveDiagnosis(
   draft: DiagnosisDraft,
@@ -260,7 +267,8 @@ export function resolveDiagnosis(
       const description = finding.description.trim();
       return description === '' ? [] : [{ description, severity: finding.severity }];
     }),
-    suggestedItems,
+    // The cap counts what reaches the response: the unknown ids above are already gone.
+    suggestedItems: suggestedItems.slice(0, MAX_SUGGESTED_ITEMS),
   };
 }
 

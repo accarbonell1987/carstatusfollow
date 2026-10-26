@@ -272,6 +272,35 @@ describe('POST /api/assistant/dictation/diagnosis', () => {
     expect(status).toBe(500);
   });
 
+  it('caps the suggested items after dropping the ids that are not the shops', async () => {
+    const extra = await Promise.all(
+      Array.from({ length: 19 }, (_, index) =>
+        owner('POST', '/api/service-types', {
+          name: `Servicio ${String(index)}`,
+          defaultLaborPrice: 1000,
+        })
+      )
+    );
+    const validIds = [serviceId, ...extra.map((response) => idOf(response.body))];
+    testApp.dictationModel.answer = answer({
+      suggestedItems: [
+        ...Array.from({ length: 5 }, (_, index) => ({
+          kind: 'labor' as const,
+          id: `ghost-${String(index)}`,
+          quantity: 1,
+          reason: 'x',
+        })),
+        ...validIds.map((id) => ({ kind: 'labor' as const, id, quantity: 1, reason: id })),
+      ],
+    });
+
+    const { status, body } = await diagnose('Pastillas al ras');
+
+    const data = body.data as { suggestedItems: { serviceTypeId: string }[] };
+    expect(status).toBe(200);
+    expect(data.suggestedItems.map((item) => item.serviceTypeId)).toEqual(validIds);
+  });
+
   it('lets what Claude says about the key through, as the reception does', async () => {
     testApp.dictationModel.failure = new AiKeyRejectedError();
 

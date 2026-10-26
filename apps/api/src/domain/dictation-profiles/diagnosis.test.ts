@@ -250,6 +250,36 @@ describe('resolveDiagnosis', () => {
     expect(result.suggestedItems.map((item) => item.reason)).toEqual(['Primero']);
   });
 
+  it('caps the items after dropping the unknown ones, in the order Claude sent them', () => {
+    const services = Array.from({ length: MAX_SUGGESTED_ITEMS + 5 }, (_, index) => ({
+      ...brakeService,
+      id: `svc-${String(index)}`,
+      name: `Servicio ${String(index)}`,
+    }));
+    const wide = {
+      serviceTypes: new Map(services.map((service) => [service.id, service])),
+      parts: new Map<string, Part>(),
+    };
+    const unknown = Array.from({ length: 5 }, (_, index) => ({
+      kind: 'labor' as const,
+      id: `ghost-${String(index)}`,
+      quantity: 1,
+      reason: 'x',
+    }));
+    const valid = services.map((service) => ({
+      kind: 'labor' as const,
+      id: service.id,
+      quantity: 1,
+      reason: service.id,
+    }));
+
+    const result = resolveDiagnosis(draft({ suggestedItems: [...unknown, ...valid] }), wide);
+
+    expect(result.suggestedItems.map((entry) => entry.reason)).toEqual(
+      valid.slice(0, MAX_SUGGESTED_ITEMS).map((entry) => entry.id)
+    );
+  });
+
   it('cleans the texts and falls back to one unit when the quantity makes no sense', () => {
     const result = resolveDiagnosis(
       draft({
@@ -320,8 +350,17 @@ describe('clampDiagnosisDraft', () => {
     expect(parsed.findings).toHaveLength(MAX_FINDINGS);
     expect(parsed.findings[0]?.description).toHaveLength(MAX_REASON_LENGTH);
     expect(parsed.findings[1]?.description.startsWith('1x')).toBe(true);
-    expect(parsed.suggestedItems).toHaveLength(MAX_SUGGESTED_ITEMS);
+    // Items are not cut here: the cap counts the ones that survive resolveDiagnosis.
+    expect(parsed.suggestedItems).toHaveLength(MAX_SUGGESTED_ITEMS + 3);
     expect(parsed.suggestedItems[0]?.reason).toHaveLength(MAX_REASON_LENGTH);
+  });
+
+  it('does not reject an answer for holding more than the item cap', () => {
+    const many = draft({
+      suggestedItems: Array.from({ length: MAX_SUGGESTED_ITEMS * 2 }, () => item('x') as never),
+    });
+
+    expect(DiagnosisDraftSchema.safeParse(clampDiagnosisDraft(many)).success).toBe(true);
   });
 
   it('leaves an answer inside the caps as it is, and does not touch its input', () => {
