@@ -71,7 +71,7 @@ export const faqTopic: HelpTopic = {
             {
               term: 'No aparece "Completar con IA" en el diagnóstico, o no pudo completarlo',
               description:
-                'El botón aparece cuando el dueño cargó la clave de Claude del taller y podés editar la orden. Si el asistente falla, probá de nuevo o completá el diagnóstico a mano.',
+                'El botón aparece cuando el dueño cargó la clave de Claude del taller y podés editar la orden. Si el asistente falla, probá de nuevo o completá el diagnóstico a mano. Si el aviso dice que la clave no es de un workspace, el dueño crea una clave dentro de un workspace en console.anthropic.com y la carga de nuevo en **Taller → Asistente de recepción**. Si dice que la clave tiene caracteres que no puede tener, la copia de nuevo desde la consola y la pega sin tocar nada más.',
             },
             {
               term: 'El asistente no pudo armar la recepción',
