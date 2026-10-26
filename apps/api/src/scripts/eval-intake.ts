@@ -6,52 +6,48 @@
  *   ANTHROPIC_API_KEY=sk-ant-... pnpm --filter @app/api eval:intake --cases intake-cases.jsonl \
  *     [--model claude-opus-5-5] [--out intake-report.json]
  *
- * It uses the prompt in the code (layers 1 to 3, without learned examples, so runs compare
- * prompts and models, not luck). Every case is a paid call on that key.
+ * It sends what the reception sends, taken from the `intake` dictation profile (layers 1 to 3,
+ * without learned examples, so runs compare prompts and models, not luck). Every case is a paid
+ * call on that key.
  */
 import 'dotenv/config';
 
-import { readFile, writeFile } from 'node:fs/promises';
-import { parseArgs } from 'node:util';
-
 import { ClaudeStructuredModel } from '../assistant/index.js';
-import { ASSISTANT_MODEL } from '../domain/assistant.js';
-import { AGENT_DRAFT_JSON_SCHEMA, AgentDraftSchema } from '../domain/intake-draft.js';
+import { DICTATION_PROFILES } from '../domain/dictation-profiles/index.js';
+import { AgentDraftSchema } from '../domain/intake-draft.js';
 import {
+  evalServiceType,
   runEvalTool,
   scoreCase,
   summarizeEval,
   type EvalCase,
   type EvalResult,
 } from '../domain/intake-eval.js';
-import { INTAKE_BASE_PROMPT, INTAKE_TOOLS, renderShopPrompt } from '../domain/intake-prompt.js';
+import { renderShopPrompt } from '../domain/intake-prompt.js';
 import { AiDraftFailedError } from '../errors.js';
 
+import { evalOptions, readCases, requireApiKey, writeReport } from './eval-support.js';
+
 async function runCase(model: ClaudeStructuredModel, apiKey: string, evalCase: EvalCase) {
+  const profile = DICTATION_PROFILES.intake;
   const empty = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0 };
   try {
     const result = await model.generate({
       apiKey,
       system: {
-        base: INTAKE_BASE_PROMPT,
+        base: profile.instructions,
         shop: renderShopPrompt({
           shopName: 'El taller',
           currency: evalCase.shop.currency,
-          serviceTypes: evalCase.shop.services.map((service) => ({
-            ...service,
-            description: null,
-            defaultLaborPrice: 0,
-            createdAt: new Date(0),
-            updatedAt: new Date(0),
-          })),
+          serviceTypes: evalCase.shop.services.map(evalServiceType),
           templates: [],
           instructions: evalCase.shop.instructions,
           vocabulary: evalCase.shop.vocabulary,
         }),
         examples: null,
       },
-      tools: INTAKE_TOOLS,
-      outputSchema: AGENT_DRAFT_JSON_SCHEMA,
+      tools: profile.tools,
+      outputSchema: profile.outputSchema,
       message: {
         text: `The front desk wrote or dictated:\n${evalCase.said || '(nothing; only photos)'}`,
         images: [],
@@ -74,22 +70,10 @@ async function runCase(model: ClaudeStructuredModel, apiKey: string, evalCase: E
 }
 
 async function evaluate(): Promise<void> {
-  const { values } = parseArgs({
-    options: {
-      cases: { type: 'string', default: 'intake-cases.jsonl' },
-      model: { type: 'string', default: ASSISTANT_MODEL },
-      out: { type: 'string', default: 'intake-report.json' },
-    },
-  });
-  const apiKey = process.env['ANTHROPIC_API_KEY'];
-  if (!apiKey) {
-    throw new Error('Set ANTHROPIC_API_KEY: every case is a call to Claude');
-  }
-  const cases = (await readFile(values.cases, 'utf8'))
-    .split('\n')
-    .filter((line) => line.trim() !== '')
-    .map((line) => JSON.parse(line) as EvalCase);
-  const model = new ClaudeStructuredModel({ model: values.model });
+  const options = evalOptions({ cases: 'intake-cases.jsonl', out: 'intake-report.json' });
+  const apiKey = requireApiKey();
+  const cases = await readCases(options.cases, (value) => value as EvalCase);
+  const model = new ClaudeStructuredModel({ model: options.model });
 
   const results: EvalResult[] = [];
   for (const evalCase of cases) {
@@ -106,16 +90,16 @@ async function evaluate(): Promise<void> {
     );
   }
 
-  const report = summarizeEval(values.model, results);
-  await writeFile(values.out, JSON.stringify({ report, results }, null, 2) + '\n');
+  const report = summarizeEval(options.model, results);
+  await writeReport(options.out, { report, results });
   console.log(
-    `\n${values.model}: ${String(report.unchanged)} of ${String(report.cases - report.failed)} unchanged, ${String(report.failed)} failed`
+    `\n${options.model}: ${String(report.unchanged)} of ${String(report.cases - report.failed)} unchanged, ${String(report.failed)} failed`
   );
   report.fields.forEach(({ field, wrong }) => {
     console.log(`  ${field}: wrong in ${String(wrong)}`);
   });
   console.log(
-    `Tokens: ${String(report.tokens.input)} in, ${String(report.tokens.cacheRead)} from cache, ${String(report.tokens.output)} out. Report in ${values.out}`
+    `Tokens: ${String(report.tokens.input)} in, ${String(report.tokens.cacheRead)} from cache, ${String(report.tokens.output)} out. Report in ${options.out}`
   );
 }
 
