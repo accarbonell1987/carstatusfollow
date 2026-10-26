@@ -8,6 +8,11 @@ import {
   DIAGNOSIS_JSON_SCHEMA,
   DIAGNOSIS_PROFILE,
   DiagnosisDraftSchema,
+  MAX_DIAGNOSIS_LENGTH,
+  MAX_FINDINGS,
+  MAX_REASON_LENGTH,
+  MAX_SUGGESTED_ITEMS,
+  clampDiagnosisDraft,
   renderDiagnosisMessage,
   renderDiagnosisShopPrompt,
   resolveDiagnosis,
@@ -261,5 +266,88 @@ describe('resolveDiagnosis', () => {
     expect(result.diagnosis).toBe('Pastillas gastadas.');
     expect(result.findings).toEqual([{ description: 'Pastillas al límite', severity: 'urgent' }]);
     expect(result.suggestedItems[0]).toMatchObject({ quantity: 1, reason: 'Gastadas' });
+  });
+});
+
+describe('the diagnosis JSON schema', () => {
+  interface Property {
+    description?: string;
+    items?: { properties: Record<string, Property> };
+  }
+  const properties = DIAGNOSIS_JSON_SCHEMA.properties as Record<string, Property>;
+
+  it('states every cap the server checks in its descriptions, without keywords Claude does not support', () => {
+    expect(properties['diagnosis']?.description).toContain(
+      `at most ${String(MAX_DIAGNOSIS_LENGTH)} characters`
+    );
+    expect(properties['findings']?.description).toContain(
+      `at most ${String(MAX_FINDINGS)} findings`
+    );
+    expect(properties['findings']?.items?.properties['description']?.description).toContain(
+      `at most ${String(MAX_REASON_LENGTH)} characters`
+    );
+    expect(properties['suggestedItems']?.description).toContain(
+      `at most ${String(MAX_SUGGESTED_ITEMS)} items`
+    );
+    expect(properties['suggestedItems']?.items?.properties['reason']?.description).toContain(
+      `at most ${String(MAX_REASON_LENGTH)} characters`
+    );
+    expect(JSON.stringify(DIAGNOSIS_JSON_SCHEMA)).not.toMatch(
+      /maxLength|minLength|maxItems|minItems/
+    );
+  });
+});
+
+describe('clampDiagnosisDraft', () => {
+  const item = (reason: string) => ({ kind: 'labor', id: 's1', quantity: 1, reason });
+
+  it('cuts strings to their limit and arrays to their first entries, so the draft then parses', () => {
+    const raw = {
+      diagnosis: 'd'.repeat(MAX_DIAGNOSIS_LENGTH + 50),
+      findings: Array.from({ length: MAX_FINDINGS + 3 }, (_, index) => ({
+        description: String(index).padEnd(MAX_REASON_LENGTH + 10, 'x'),
+        severity: 'soon',
+      })),
+      suggestedItems: Array.from({ length: MAX_SUGGESTED_ITEMS + 3 }, (_, index) =>
+        item(String(index).padEnd(MAX_REASON_LENGTH + 10, 'y'))
+      ),
+    };
+
+    const clamped = clampDiagnosisDraft(raw);
+    const parsed = DiagnosisDraftSchema.parse(clamped);
+
+    expect(parsed.diagnosis).toHaveLength(MAX_DIAGNOSIS_LENGTH);
+    expect(parsed.findings).toHaveLength(MAX_FINDINGS);
+    expect(parsed.findings[0]?.description).toHaveLength(MAX_REASON_LENGTH);
+    expect(parsed.findings[1]?.description.startsWith('1x')).toBe(true);
+    expect(parsed.suggestedItems).toHaveLength(MAX_SUGGESTED_ITEMS);
+    expect(parsed.suggestedItems[0]?.reason).toHaveLength(MAX_REASON_LENGTH);
+  });
+
+  it('leaves an answer inside the caps as it is, and does not touch its input', () => {
+    const raw = draft();
+    const copy = structuredClone(raw);
+
+    expect(clampDiagnosisDraft(raw)).toEqual(copy);
+    expect(raw).toEqual(copy);
+  });
+
+  it('passes anything that is not the shape through unchanged, so zod still rejects it', () => {
+    const odd = [
+      null,
+      undefined,
+      42,
+      'text',
+      [1, 2],
+      { diagnosis: 42 },
+      { diagnosis: 'x', findings: 'no' },
+    ];
+
+    for (const value of odd) {
+      expect(clampDiagnosisDraft(value)).toEqual(value);
+    }
+    expect(DiagnosisDraftSchema.safeParse(clampDiagnosisDraft({ diagnosis: 42 })).success).toBe(
+      false
+    );
   });
 });

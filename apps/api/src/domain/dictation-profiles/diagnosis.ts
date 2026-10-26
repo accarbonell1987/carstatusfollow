@@ -14,10 +14,10 @@ import type { ServiceOrderItemKind } from '../service-order.js';
 import type { DictationProfile } from './profile.js';
 
 /** The order's own limit for its diagnosis (routes/service-orders). */
-const MAX_DIAGNOSIS_LENGTH = 4000;
-const MAX_FINDINGS = 20;
-const MAX_SUGGESTED_ITEMS = 20;
-const MAX_REASON_LENGTH = 300;
+export const MAX_DIAGNOSIS_LENGTH = 4000;
+export const MAX_FINDINGS = 20;
+export const MAX_SUGGESTED_ITEMS = 20;
+export const MAX_REASON_LENGTH = 300;
 
 export const DIAGNOSIS_FINDING_SEVERITIES = ['urgent', 'soon', 'monitor'] as const;
 
@@ -72,17 +72,22 @@ export type DiagnosisDraft = z.infer<typeof DiagnosisDraftSchema>;
 export const DIAGNOSIS_JSON_SCHEMA = jsonObject({
   diagnosis: {
     type: 'string',
-    description: "The text for the order's Diagnóstico field, in the mechanic's language",
+    description: `The text for the order's Diagnóstico field, in the mechanic's language, at most ${String(MAX_DIAGNOSIS_LENGTH)} characters`,
   },
   findings: {
     type: 'array',
+    description: `A list of at most ${String(MAX_FINDINGS)} findings`,
     items: jsonObject({
-      description: { type: 'string' },
+      description: {
+        type: 'string',
+        description: `Holds at most ${String(MAX_REASON_LENGTH)} characters`,
+      },
       severity: { type: 'string', enum: [...DIAGNOSIS_FINDING_SEVERITIES] },
     }),
   },
   suggestedItems: {
     type: 'array',
+    description: `A list of at most ${String(MAX_SUGGESTED_ITEMS)} items`,
     items: jsonObject({
       kind: { type: 'string', enum: ['labor', 'part'] },
       id: {
@@ -90,10 +95,54 @@ export const DIAGNOSIS_JSON_SCHEMA = jsonObject({
         description: 'The service id from the catalog, or the part id search_parts returned',
       },
       quantity: { type: 'number' },
-      reason: { type: 'string', description: 'Which finding this item fixes' },
+      reason: {
+        type: 'string',
+        description: `Which finding this item fixes, at most ${String(MAX_REASON_LENGTH)} characters`,
+      },
     }),
   },
 });
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const cutText = (value: unknown, max: number) =>
+  typeof value === 'string' ? value.slice(0, max) : value;
+
+const cutList = (value: unknown, max: number, cutEntry: (entry: unknown) => unknown) =>
+  Array.isArray(value) ? value.slice(0, max).map(cutEntry) : value;
+
+const cutFields = (entry: unknown, fields: Record<string, number>) =>
+  isRecord(entry)
+    ? {
+        ...entry,
+        ...Object.fromEntries(
+          Object.entries(fields).map(([key, max]) => [key, cutText(entry[key], max)])
+        ),
+      }
+    : entry;
+
+/**
+ * Claude's structured output cannot carry length or count limits, so an answer can go over the
+ * ones DiagnosisDraftSchema checks. This trims it: strings cut to their limit and lists to their
+ * first entries. Anything that is not the shape passes through unchanged, so the schema still
+ * rejects it.
+ */
+export function clampDiagnosisDraft(raw: unknown): unknown {
+  if (!isRecord(raw)) {
+    return raw;
+  }
+  return {
+    ...raw,
+    diagnosis: cutText(raw['diagnosis'], MAX_DIAGNOSIS_LENGTH),
+    findings: cutList(raw['findings'], MAX_FINDINGS, (entry) =>
+      cutFields(entry, { description: MAX_REASON_LENGTH })
+    ),
+    suggestedItems: cutList(raw['suggestedItems'], MAX_SUGGESTED_ITEMS, (entry) =>
+      cutFields(entry, { reason: MAX_REASON_LENGTH })
+    ),
+  };
+}
 
 /** Layers 2 and 3 of the prompt for this view: the shop's services and what its owner wrote. */
 export function renderDiagnosisShopPrompt(

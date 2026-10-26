@@ -23,6 +23,7 @@ export {
   DIAGNOSIS_FINDING_SEVERITIES,
   DIAGNOSIS_JSON_SCHEMA,
   DiagnosisDraftSchema,
+  clampDiagnosisDraft,
   renderDiagnosisMessage,
   renderDiagnosisShopPrompt,
   resolveDiagnosis,

@@ -4,6 +4,7 @@ import type { Part, ServiceType } from '../domain/catalog.js';
 import {
   DICTATION_PROFILES,
   DiagnosisDraftSchema,
+  clampDiagnosisDraft,
   renderDiagnosisMessage,
   renderDiagnosisShopPrompt,
   resolveDiagnosis,
@@ -125,7 +126,7 @@ export class DictationService {
       failure: (reason) => new AiDictationFailedError(reason),
     });
 
-    const parsed = DiagnosisDraftSchema.safeParse(result.output);
+    const parsed = DiagnosisDraftSchema.safeParse(clampDiagnosisDraft(result.output));
     if (!parsed.success) {
       console.error('The assistant answered outside the diagnosis schema:', parsed.error.issues);
       throw new AiDictationFailedError('the answer was not a diagnosis');

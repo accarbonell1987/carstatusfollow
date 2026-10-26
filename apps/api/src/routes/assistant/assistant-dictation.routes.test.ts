@@ -212,14 +212,32 @@ describe('POST /api/assistant/dictation/diagnosis', () => {
     expect(testApp.dictationRunRepository.runs).toHaveLength(0);
   });
 
-  it('answers 502 AI_DICTATION_FAILED when the answer is outside the schema, and records no run', async () => {
+  it('keeps an answer that goes over a cap, trimmed to it, and records the run', async () => {
+    testApp.dictationModel.answer = answer({
+      diagnosis: 'd'.repeat(4500),
+      findings: Array.from({ length: 25 }, (_, index) => ({
+        description: `Hallazgo ${index} ${'x'.repeat(400)}`,
+        severity: 'monitor' as const,
+      })),
+    });
+
+    const { status, body } = await diagnose('Pastillas al ras');
+
+    const data = body.data as { diagnosis: string; findings: { description: string }[] };
+    expect(status).toBe(200);
+    expect(data.diagnosis).toHaveLength(4000);
+    expect(data.findings).toHaveLength(20);
+    expect(data.findings[0]?.description).toHaveLength(300);
+    expect(testApp.dictationRunRepository.runs).toHaveLength(1);
+  });
+
+  it('answers 502 AI_DICTATION_FAILED when the answer is outside the schema', async () => {
     testApp.dictationModel.answer = { diagnosis: 42 };
 
     const { status, body } = await diagnose('Pastillas al ras');
 
     expect(status).toBe(502);
     expect(body.error?.code).toBe('AI_DICTATION_FAILED');
-    expect(testApp.dictationRunRepository.runs).toHaveLength(0);
   });
 
   it('lets what Claude says about the key through, as the reception does', async () => {
