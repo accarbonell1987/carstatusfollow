@@ -28,6 +28,22 @@ describe('toClaudeError', () => {
     expect(error).toMatchObject({ code: 'AI_KEY_NO_CREDIT', statusCode: 422 });
   });
 
+  it('tells the shop its key is not scoped to a workspace, and still logs why', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const error = toClaudeError(
+      apiError(
+        400,
+        'This API key is not scoped to a workspace, so this request must include the anthropic-workspace-id header with the ID of the workspace to use.'
+      )
+    );
+
+    expect(error).toMatchObject({ code: 'AI_KEY_NOT_IN_WORKSPACE', statusCode: 422 });
+    const logged = log.mock.calls.flat().map(String).join(' ');
+    expect(logged).toContain('not scoped to a workspace');
+    expect(logged).toContain('req_test_1');
+  });
+
   it('blames the request, not the wording, for any other rejection', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 

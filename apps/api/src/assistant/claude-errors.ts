@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 
 import {
   AiKeyNoCreditError,
+  AiKeyNotInWorkspaceError,
   AiKeyRejectedError,
   AiRequestInvalidError,
   AiUnavailableError,
@@ -24,10 +25,15 @@ export function toClaudeError(error: unknown): AppError {
       `Claude rejected the request (request id ${error.requestID ?? 'none'}):`,
       error.message
     );
-    // Anthropic answers a key without credit with a 400 too, and only says so in the message.
-    return /credit balance/i.test(error.message)
-      ? new AiKeyNoCreditError()
-      : new AiRequestInvalidError();
+    // Anthropic answers a key without credit or outside a workspace with a 400 too, and only
+    // says so in the message.
+    if (/credit balance/i.test(error.message)) {
+      return new AiKeyNoCreditError();
+    }
+    if (/not scoped to a workspace|anthropic-workspace-id/i.test(error.message)) {
+      return new AiKeyNotInWorkspaceError();
+    }
+    return new AiRequestInvalidError();
   }
   console.error('Claude request failed:', error);
   return new AiUnavailableError();

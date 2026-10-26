@@ -401,6 +401,20 @@ export class AiKeyNoCreditError extends AppError {
   }
 }
 
+// Anthropic needs a workspace behind the key; the owner loads one that belongs to a workspace.
+export class AiKeyNotInWorkspaceError extends AppError {
+  constructor() {
+    super(422, 'AI_KEY_NOT_IN_WORKSPACE', 'The shop key does not belong to an Anthropic workspace');
+  }
+}
+
+// The key holds characters no key has, so it was pasted wrong; nothing was stored.
+export class AiKeyMalformedError extends AppError {
+  constructor(details?: unknown) {
+    super(400, 'AI_KEY_MALFORMED', 'The key has characters a key cannot have', details);
+  }
+}
+
 // Claude turned down a request this server built; rewording the dictation does not help.
 export class AiRequestInvalidError extends AppError {
   constructor() {
