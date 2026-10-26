@@ -253,6 +253,25 @@ describe('POST /api/assistant/dictation/diagnosis', () => {
     expect(usage.body.data).toMatchObject({ tokens: { input: 100, output: 50, cacheRead: 0 } });
   });
 
+  it('still answers 502 AI_DICTATION_FAILED when recording that failed run fails too', async () => {
+    testApp.dictationModel.answer = { diagnosis: 42 };
+    testApp.dictationRunRepository.failure = new Error('database is down');
+
+    const { status, body } = await diagnose('Pastillas al ras');
+
+    expect(status).toBe(502);
+    expect(body.error?.code).toBe('AI_DICTATION_FAILED');
+  });
+
+  it('surfaces the error when recording a successful run fails', async () => {
+    testApp.dictationModel.answer = answer();
+    testApp.dictationRunRepository.failure = new Error('database is down');
+
+    const { status } = await diagnose('Pastillas al ras');
+
+    expect(status).toBe(500);
+  });
+
   it('lets what Claude says about the key through, as the reception does', async () => {
     testApp.dictationModel.failure = new AiKeyRejectedError();
 

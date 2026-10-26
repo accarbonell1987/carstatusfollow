@@ -130,8 +130,11 @@ export class DictationService {
     const parsed = DiagnosisDraftSchema.safeParse(clampDiagnosisDraft(result.output));
     if (!parsed.success) {
       console.error('The assistant answered outside the diagnosis schema:', parsed.error.issues);
-      // The tokens were spent even though the answer is unusable, so the usage counts them.
-      await this.repository.create(shopId, run);
+      // The tokens were spent even though the answer is unusable, so the usage counts them. The
+      // answer's error is the one the shop needs: a failed write is logged, never what they get.
+      await this.repository.create(shopId, run).catch((error: unknown) => {
+        console.warn('Recording the failed dictation run failed', error);
+      });
       throw new AiDictationFailedError('the answer was not a diagnosis');
     }
     const suggestion = resolveDiagnosis(parsed.data, {
