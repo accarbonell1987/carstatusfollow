@@ -338,6 +338,7 @@ describe('intake draft routes', () => {
       model: 'nova-3',
       contentType: 'audio/mp4',
       terms: ['Service 10.000'],
+      context: 'Recepción de un vehículo en un taller mecánico.',
     });
     expect(testApp.intakeModel.requests[0]?.message.text).toContain(
       'Hilux de Ana, service de los diez mil\n\nTanque a la mitad'

@@ -5,6 +5,7 @@ import {
   MAX_ASSISTANT_VOCABULARY_LENGTH,
   type AssistantSettings,
 } from '../../domain/assistant.js';
+import { DICTATION_PROFILE_IDS } from '../../domain/dictation-profiles/index.js';
 import { MAX_INTAKE_TEXT_LENGTH } from '../../domain/intake-draft.js';
 import { CORRECTABLE_FIELDS, type AssistantUsage } from '../../domain/intake-learning.js';
 import { MAX_SPEECH_TEXT_LENGTH, SPEECH_PROVIDERS } from '../../domain/speech.js';
@@ -73,6 +74,12 @@ export const UpdateAssistantSettingsSchema = z
   .openapi('UpdateAssistantSettings');
 
 export const TryTranscriptionSchema = z.object({ audio: AudioFileSchema });
+
+export const TranscribeSchema = TryTranscriptionSchema.extend({
+  profile: z.enum(DICTATION_PROFILE_IDS).optional().openapi({
+    description: 'The view that is dictating, so the provider hears its words in context',
+  }),
+});
 
 export const TryTranscriptionResponseSchema = z.object({
   success: z.literal(true),

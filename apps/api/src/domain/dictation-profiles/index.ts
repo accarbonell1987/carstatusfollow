@@ -1,5 +1,9 @@
 import { INTAKE_PROFILE } from './intake.js';
-import type { DictationProfile, DictationProfileId } from './profile.js';
+import {
+  GENERIC_TRANSCRIPTION_CONTEXT,
+  type DictationProfile,
+  type DictationProfileId,
+} from './profile.js';
 
 export {
   DICTATION_PROFILE_IDS,
@@ -13,3 +17,8 @@ export {
 export const DICTATION_PROFILES: Record<DictationProfileId, DictationProfile> = {
   intake: INTAKE_PROFILE,
 };
+
+/** What the transcriber is told about a dictation: its view's sentence, or the generic one. */
+export function transcriptionContextOf(profile: DictationProfileId | null): string {
+  return profile ? DICTATION_PROFILES[profile].transcriptionContext : GENERIC_TRANSCRIPTION_CONTEXT;
+}

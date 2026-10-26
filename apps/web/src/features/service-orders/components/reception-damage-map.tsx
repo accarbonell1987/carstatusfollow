@@ -96,6 +96,7 @@ export function ReceptionDamageMap({
                   </label>
                   <DictatedInput
                     id={`${idPrefix}-note-${mark.zone}`}
+                    profile="intake"
                     value={mark.note}
                     maxLength={MAX_DAMAGE_NOTE_LENGTH}
                     placeholder="Qué se ve: raspón, abolladura…"

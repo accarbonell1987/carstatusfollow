@@ -1,0 +1,33 @@
+import type { HttpHelpers } from '@core/core/services';
+import { describe, expect, it, vi } from 'vitest';
+
+import { createAssistantExtensions } from './assistant.extensions';
+
+const audio = new Blob([new Uint8Array(8)], { type: 'audio/webm;codecs=opus' });
+
+function setUp() {
+  const postForm = vi.fn().mockResolvedValue({ text: 'cambio de aceite' });
+  const extensions = createAssistantExtensions(postForm)({} as HttpHelpers, '/assistant');
+  const sentForm = () => postForm.mock.calls[0]?.[1] as FormData;
+  return { extensions, postForm, sentForm };
+}
+
+describe('assistant extensions: transcribe', () => {
+  it('names the view that is dictating, so the provider hears its words in context', async () => {
+    const { extensions, postForm, sentForm } = setUp();
+
+    await expect(extensions.transcribe(audio, 'intake')).resolves.toBe('cambio de aceite');
+
+    expect(postForm.mock.calls[0]?.[0]).toBe('/assistant/transcribe');
+    expect(sentForm().get('profile')).toBe('intake');
+    expect((sentForm().get('audio') as File).name).toBe('voice-note.webm');
+  });
+
+  it('sends no profile for a box that belongs to no view', async () => {
+    const { extensions, sentForm } = setUp();
+
+    await extensions.transcribe(audio);
+
+    expect(sentForm().has('profile')).toBe(false);
+  });
+});

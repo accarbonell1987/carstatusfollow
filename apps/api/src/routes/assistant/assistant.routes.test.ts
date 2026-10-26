@@ -175,12 +175,46 @@ describe('assistant routes', () => {
   const voiceNote = (type = 'audio/webm;codecs=opus') =>
     new File([new Uint8Array(2048)], 'voice-note', { type });
 
+  const dictateAs = (email: string, profile?: string) => {
+    const form = new FormData();
+    form.append('audio', voiceNote());
+    if (profile !== undefined) {
+      form.append('profile', profile);
+    }
+    return testApp.uploadAs(email, '/api/assistant/transcribe', form);
+  };
+  const useOpenAi = () =>
+    owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'openai',
+      transcriptionKey: 'sk-openai-1234',
+    });
+
+  it('tells the transcriber which view is dictating, or that it is any shop view', async () => {
+    await useOpenAi();
+
+    const named = await dictateAs('desk@shop-1.test', 'intake');
+    const unnamed = await dictateAs('desk@shop-1.test');
+
+    expect(named.status).toBe(200);
+    expect(unnamed.status).toBe(200);
+    expect(testApp.transcriber.requests.map((request) => request.context)).toEqual([
+      'Recepción de un vehículo en un taller mecánico.',
+      'Dictado en un taller mecánico.',
+    ]);
+  });
+
+  it('rejects a profile it does not have, before it reaches the provider', async () => {
+    await useOpenAi();
+
+    const { status, body } = await dictateAs('desk@shop-1.test', 'astrology');
+
+    expect(status).toBe(400);
+    expect(body.error?.code).toBe('VALIDATION_ERROR');
+    expect(testApp.transcriber.requests).toHaveLength(0);
+  });
+
   it("lets any staff member dictate with the shop's provider", async () => {
-    const dictate = (email: string) => {
-      const form = new FormData();
-      form.append('audio', voiceNote());
-      return testApp.uploadAs(email, '/api/assistant/transcribe', form);
-    };
+    const dictate = (email: string) => dictateAs(email);
     const before = await dictate('desk@shop-1.test');
     await owner('PUT', '/api/assistant/settings', {
       transcriptionProvider: 'openai',
@@ -223,6 +257,8 @@ describe('assistant routes', () => {
       contentType: 'audio/webm',
     });
     expect(request?.terms).toEqual(['chapería', 'carrocería', 'tren delantero']);
+    // The owner's try belongs to no view.
+    expect(request?.context).toBe('Dictado en un taller mecánico.');
   });
 
   it('says when the provider turns the key down', async () => {

@@ -3,7 +3,11 @@ import { z } from 'zod';
 import type { ModelImage, StructuredModel } from '../assistant/index.js';
 import type { AuthContext } from '../domain/auth.js';
 import type { Part, ServiceType } from '../domain/catalog.js';
-import { DICTATION_PROFILES } from '../domain/dictation-profiles/index.js';
+import {
+  DICTATION_PROFILES,
+  transcriptionContextOf,
+  type DictationProfileId,
+} from '../domain/dictation-profiles/index.js';
 import {
   AgentDraftSchema,
   MAX_INTAKE_PHOTOS,
@@ -105,7 +109,7 @@ export class IntakeDraftService {
     // The Claude key first: without it, transcribing would be paid for nothing.
     const reception = await this.dependencies.settings.forReception(auth.shopId);
     const transcript = request.audio
-      ? blankToNull(await this.transcribe(auth.shopId, request.audio))
+      ? blankToNull(await this.transcribe(auth.shopId, request.audio, 'intake'))
       : null;
     if (request.audio && transcript === null && text === '' && request.photos.length === 0) {
       throw new TranscriptionFailedError('nothing was heard in the voice note');
@@ -128,9 +132,13 @@ export class IntakeDraftService {
     return draft;
   }
 
-  /** The owner's try of the transcription provider: what it heard, not kept. */
-  async transcribeSample(auth: AuthContext, audio: IntakeVoiceNote): Promise<string> {
-    return this.transcribe(auth.shopId, audio);
+  /** What a dictation says, not kept; the profile tells the provider which view is talking. */
+  async transcribeSample(
+    auth: AuthContext,
+    audio: IntakeVoiceNote,
+    profile: DictationProfileId | null = null
+  ): Promise<string> {
+    return this.transcribe(auth.shopId, audio, profile);
   }
 
   /** Removes voice notes older than the retention, files first; the transcripts stay. */
@@ -163,7 +171,11 @@ export class IntakeDraftService {
     return proposal;
   }
 
-  private async transcribe(shopId: string, audio: IntakeVoiceNote): Promise<string> {
+  private async transcribe(
+    shopId: string,
+    audio: IntakeVoiceNote,
+    profile: DictationProfileId | null
+  ): Promise<string> {
     const { settings, transcribers, serviceTypes, parts } = this.dependencies;
     const access = await settings.forTranscription(shopId);
     const [servicePage, partPage] = await Promise.all([
@@ -175,6 +187,7 @@ export class IntakeDraftService {
       model: access.model,
       audio: audio.data,
       contentType: audio.contentType,
+      context: transcriptionContextOf(profile),
       terms: transcriptionTerms({
         vocabulary: access.vocabulary,
         catalog: [

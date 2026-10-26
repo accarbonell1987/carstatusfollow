@@ -22,6 +22,7 @@ import {
   TryAssistantResponseSchema,
   TryAssistantSchema,
   TrySpeechResponseSchema,
+  TranscribeSchema,
   TrySpeechSchema,
   TryTranscriptionResponseSchema,
   TryTranscriptionSchema,
@@ -132,7 +133,7 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
       "browser's own dictation fails inside the hub's frame on some browsers.",
     request: {
       body: {
-        content: { 'multipart/form-data': { schema: TryTranscriptionSchema } },
+        content: { 'multipart/form-data': { schema: TranscribeSchema } },
         required: true,
       },
     },
@@ -141,6 +142,7 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
         content: { 'application/json': { schema: TryTranscriptionResponseSchema } },
         description: 'What the provider heard',
       },
+      400: errorResponse('The profile is not one of the dictation profiles'),
       409: errorResponse('No provider or key (TRANSCRIPTION_NOT_CONFIGURED)'),
       415: errorResponse('Not audio the providers read'),
       422: errorResponse('The provider rejected the shop key'),
@@ -229,6 +231,7 @@ export function createAssistantRoutes(
     return c.json({ success: true as const, data: toIntakeProposalDto(proposal) }, 200);
   });
 
+  // A sample of the provider belongs to no view, so it gets the generic context.
   routes.openapi(tryTranscription, async (c) => {
     const audio = await toVoiceNote(c.req.valid('form').audio);
     const text = await drafts.transcribeSample(c.get('auth'), audio);
@@ -236,8 +239,9 @@ export function createAssistantRoutes(
   });
 
   routes.openapi(transcribe, async (c) => {
-    const audio = await toVoiceNote(c.req.valid('form').audio);
-    const text = await drafts.transcribeSample(c.get('auth'), audio);
+    const form = c.req.valid('form');
+    const audio = await toVoiceNote(form.audio);
+    const text = await drafts.transcribeSample(c.get('auth'), audio, form.profile ?? null);
     return c.json({ success: true as const, data: { text } }, 200);
   });
 

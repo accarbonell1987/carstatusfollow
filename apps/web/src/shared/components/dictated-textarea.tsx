@@ -8,6 +8,7 @@ import { appendDictation } from '../assistant';
 import { DictationIcon, dictationLabel } from './dictation-icon';
 
 import { useDictation } from '@/hooks/use-dictation';
+import type { DictationProfileId } from '@/shared';
 
 export interface DictatedTextareaProps extends Omit<
   ComponentProps<'textarea'>,
@@ -16,6 +17,8 @@ export interface DictatedTextareaProps extends Omit<
   value: string;
   /** The whole text after typing or after each dictated phrase is appended. */
   onChange: (value: string) => void;
+  /** The view that is dictating, so the shop's provider hears its words in context. */
+  profile?: DictationProfileId;
 }
 
 /**
@@ -31,6 +34,7 @@ export function DictatedTextarea({
   readOnly,
   disabled,
   className,
+  profile,
   ...textareaProps
 }: DictatedTextareaProps) {
   // Two phrases can land before the next render: each appends to the text the last one left.
@@ -39,7 +43,7 @@ export function DictatedTextarea({
   const dictation = useDictation((phrase) => {
     latestRef.current = appendDictation(latestRef.current, phrase);
     onChange(latestRef.current);
-  });
+  }, profile);
   const hasMicrophone = dictation.isSupported && readOnly !== true && disabled !== true;
 
   return (

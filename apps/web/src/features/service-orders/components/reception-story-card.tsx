@@ -72,6 +72,7 @@ export function ReceptionStoryCard({
         ) : null}
         <DictatedTextarea
           id="reception-story"
+          profile="intake"
           aria-label="Qué pasa con el vehículo"
           rows={4}
           maxLength={MAX_INTAKE_TEXT_LENGTH}

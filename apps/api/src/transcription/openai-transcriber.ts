@@ -11,8 +11,8 @@ const ENDPOINT = 'https://api.openai.com/v1/audio/transcriptions';
 const ResponseSchema = z.object({ text: z.string() });
 
 /**
- * OpenAI's transcription models. The prompt carries the shop's words, which is how they learn
- * that "pastillas" is a part and not a typo.
+ * OpenAI's transcription models. The prompt names the view being dictated and carries the
+ * shop's words, which is how they learn that "pastillas" is a part and not a typo.
  */
 export class OpenAiTranscriber implements Transcriber {
   constructor(private readonly fetchFn: Fetch = fetch) {}
@@ -28,12 +28,13 @@ export class OpenAiTranscriber implements Transcriber {
     form.append('model', request.model);
     form.append('language', 'es');
     form.append('response_format', 'json');
-    if (request.terms.length > 0) {
-      form.append(
-        'prompt',
-        `Recepción de un vehículo en un taller mecánico. Palabras que pueden aparecer: ${request.terms.join(', ')}.`
-      );
-    }
+    // The context goes alone when the shop has no words yet: it still tells what is dictated.
+    form.append(
+      'prompt',
+      request.terms.length > 0
+        ? `${request.context} Palabras que pueden aparecer: ${request.terms.join(', ')}.`
+        : request.context
+    );
     const body = await sendTranscription(
       this.fetchFn,
       'OpenAI',

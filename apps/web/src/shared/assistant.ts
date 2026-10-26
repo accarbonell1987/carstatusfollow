@@ -11,6 +11,9 @@ export const MAX_INTAKE_TEXT_LENGTH = 4000;
 /** Voice notes stop recording here; a reception rarely takes two minutes. */
 export const MAX_VOICE_NOTE_SECONDS = 180;
 
+/** The views the API knows how to read a dictation for (its DICTATION_PROFILE_IDS). */
+export type DictationProfileId = 'intake';
+
 /** Adds a dictated phrase after what is already written, within what the API takes. */
 export function appendDictation(text: string, phrase: string): string {
   const said = phrase.trim();
