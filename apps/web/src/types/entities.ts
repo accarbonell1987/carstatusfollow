@@ -1061,6 +1061,23 @@ export interface IntakeProposal {
   inferredFields: InferableField[];
 }
 
+/**
+ * What the person already typed in the reception form, as the API takes it with a draft: the
+ * names and shapes of the draft's own answer, with only the fields that are filled.
+ */
+export interface IntakeFormState {
+  complaint?: string;
+  odometer?: number;
+  intake?: {
+    fuelLevel?: FuelLevel;
+    warningLights?: WarningLight[];
+    damageZones?: DamageMark[];
+    priorDamage?: string;
+    belongings?: string;
+    observations?: string;
+  };
+}
+
 export interface IntakeDraft {
   id: string;
   /** What the person typed. */

@@ -14,6 +14,12 @@ export {
   type DictationTool,
 } from './profile.js';
 
+export {
+  IntakeFormStateSchema,
+  renderFormState,
+  type IntakeFormState,
+} from './intake-form-state.js';
+
 export const DICTATION_PROFILES: Record<DictationProfileId, DictationProfile> = {
   intake: INTAKE_PROFILE,
 };

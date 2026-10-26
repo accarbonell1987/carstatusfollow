@@ -8,6 +8,7 @@ import type {
   AssistantSettingsUpdate,
   AssistantUsage,
   IntakeDraft,
+  IntakeFormState,
   IntakeProposal,
 } from '@/types/entities';
 
@@ -18,6 +19,8 @@ export interface IntakeDraftRequest {
   audio: Blob | null;
   /** The vehicle already picked on screen, so the assistant reads its history. */
   vehicleId?: string | null | undefined;
+  /** What the person already typed in the form, so the draft builds on it. */
+  formState?: IntakeFormState | null | undefined;
 }
 
 // `type`, not `interface`: ServiceExtender requires it (.atl/webapp-architecture.md §4).
@@ -74,11 +77,14 @@ export function createAssistantExtensions(postForm: FormPoster) {
       const { text } = await postForm<{ text: string }>(`${basePath}/transcribe`, form);
       return text;
     },
-    createDraft: ({ text, photos, audio, vehicleId }) => {
+    createDraft: ({ text, photos, audio, vehicleId, formState }) => {
       const form = new FormData();
       form.append('text', text);
       if (vehicleId) {
         form.append('vehicleId', vehicleId);
+      }
+      if (formState) {
+        form.append('formState', JSON.stringify(formState));
       }
       photos.forEach(({ photo }, index) => {
         form.append('photos', photo, `photo-${String(index + 1)}.jpg`);

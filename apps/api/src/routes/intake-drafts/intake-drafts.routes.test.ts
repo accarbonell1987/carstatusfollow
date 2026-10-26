@@ -76,6 +76,71 @@ describe('intake draft routes', () => {
     expect(testApp.intakeModel.requests).toHaveLength(0);
   });
 
+  describe('what the person already typed', () => {
+    const draftWith = (formState?: string) =>
+      draftAs('desk@shop-1.test', {
+        text: 'Cambio de aceite',
+        ...(formState === undefined ? {} : { formState }),
+      });
+
+    it('reaches the model before the dictation, outside the cached system prompt', async () => {
+      await loadKey();
+      testApp.intakeModel.answer = answer();
+
+      const { status } = await draftWith(
+        JSON.stringify({
+          complaint: 'Ruido al frenar',
+          odometer: 84300,
+          intake: { fuelLevel: 'half', warningLights: ['oil'], observations: '' },
+        })
+      );
+
+      expect(status).toBe(201);
+      const [request] = testApp.intakeModel.requests;
+      const message = request?.message.text ?? '';
+      expect(message).toContain('<form_state>');
+      expect(message).toContain('"complaint": "Ruido al frenar"');
+      expect(message).toContain('"odometer": 84300');
+      expect(message).toContain('"warningLights": [');
+      expect(message).not.toContain('observations');
+      expect(message.indexOf('<form_state>')).toBeLessThan(message.indexOf('Cambio de aceite'));
+      expect(request?.system.base).not.toContain('Ruido al frenar');
+      expect(request?.system.shop).not.toContain('Ruido al frenar');
+    });
+
+    it('adds no block when nothing was typed', async () => {
+      await loadKey();
+      testApp.intakeModel.answer = answer();
+
+      await draftWith();
+      await draftWith('{}');
+      await draftWith(JSON.stringify({ complaint: ' ', intake: { warningLights: [] } }));
+
+      expect(testApp.intakeModel.requests).toHaveLength(3);
+      testApp.intakeModel.requests.forEach((request) => {
+        expect(request.message.text).not.toContain('form_state');
+      });
+    });
+
+    it('turns down a form state that is not what the form can hold, before calling the model', async () => {
+      await loadKey();
+
+      const results = await Promise.all([
+        draftWith('not json'),
+        draftWith('[]'),
+        draftWith(JSON.stringify({ odometer: 'lots' })),
+        draftWith(JSON.stringify({ complaint: 'x'.repeat(2001) })),
+        draftWith(JSON.stringify({ intake: { damageZones: [{ zone: 'moon', note: '' }] } })),
+      ]);
+
+      results.forEach(({ status, body }) => {
+        expect(status).toBe(400);
+        expect(body.error?.code).toBe('VALIDATION_ERROR');
+      });
+      expect(testApp.intakeModel.requests).toHaveLength(0);
+    });
+  });
+
   it('needs something to work from', async () => {
     await loadKey();
 

@@ -31,3 +31,27 @@ describe('assistant extensions: transcribe', () => {
     expect(sentForm().has('profile')).toBe(false);
   });
 });
+
+describe('assistant extensions: createDraft', () => {
+  const request = { text: 'Cambio de aceite', photos: [], audio: null };
+
+  it('sends what the person already typed as JSON, for the API to check', async () => {
+    const { extensions, sentForm } = setUp();
+    const formState = {
+      complaint: 'Ruido al frenar',
+      odometer: 84300,
+      intake: { fuelLevel: 'half' as const },
+    };
+
+    await extensions.createDraft({ ...request, formState });
+
+    expect(JSON.parse(sentForm().get('formState') as string)).toEqual(formState);
+  });
+
+  it('sends no form state when there is none', async () => {
+    const { extensions, sentForm } = setUp();
+
+    await extensions.createDraft({ ...request, formState: null });
+    expect(sentForm().has('formState')).toBe(false);
+  });
+});

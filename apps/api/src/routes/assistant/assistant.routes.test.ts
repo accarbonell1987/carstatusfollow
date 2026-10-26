@@ -128,6 +128,8 @@ describe('assistant routes', () => {
     const [request] = testApp.intakeModel.requests;
     expect(request?.apiKey).toBe('sk-ant-api03-secretAbCd');
     expect(request?.system.shop).toContain('no les cobramos diagnóstico');
+    // A sample has no form behind it.
+    expect(request?.message.text).not.toContain('form_state');
     expect(testApp.intakeDraftRepository.drafts).toHaveLength(0);
   });
 

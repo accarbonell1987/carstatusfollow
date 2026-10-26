@@ -8,6 +8,7 @@ import {
   mergeDraftForm,
   suggestReceptionKind,
   summarizeReceptionForm,
+  toDraftFormState,
   toRepairJobCreate,
 } from './reception';
 import type { OpenOrderFormData, OrderDraft } from './service-orders.types';
@@ -117,6 +118,54 @@ describe('mergeDraftForm', () => {
       intake: { fuelLevel: 'half', warningLights: ['brakes'], belongings: 'Llave' },
       draft: { id: 'd-1' },
     });
+  });
+});
+
+describe('toDraftFormState', () => {
+  it('sends nothing when the person has typed nothing', () => {
+    expect(toDraftFormState(form())).toBeNull();
+    expect(toDraftFormState(form({ complaint: '   ', odometerIn: ' ' }))).toBeNull();
+  });
+
+  it('sends only what is filled, with the names the draft answer uses', () => {
+    const state = toDraftFormState(
+      form({
+        odometerIn: '84.300',
+        complaint: ' Ruido al frenar ',
+        intake: {
+          ...EMPTY_INTAKE_FORM,
+          fuelLevel: 'half',
+          warningLights: ['oil'],
+          damageZones: [{ zone: 'front_bumper', note: 'Rayón' }],
+          belongings: 'Llave de rueda',
+        },
+      })
+    );
+
+    expect(state).toEqual({
+      complaint: 'Ruido al frenar',
+      odometer: 84300,
+      intake: {
+        fuelLevel: 'half',
+        warningLights: ['oil'],
+        damageZones: [{ zone: 'front_bumper', note: 'Rayón' }],
+        belongings: 'Llave de rueda',
+      },
+    });
+  });
+
+  it('cuts texts and the odometer to what the API takes, so a long box never fails the draft', () => {
+    const state = toDraftFormState(
+      form({
+        odometerIn: '123456789012',
+        complaint: 'x'.repeat(2500),
+        intake: { ...EMPTY_INTAKE_FORM, observations: 'y'.repeat(2500) },
+      })
+    );
+
+    expect(state?.complaint).toHaveLength(2000);
+    expect(state?.intake?.observations).toHaveLength(2000);
+    expect(state?.odometer).toBe(99_999_999);
   });
 });
 

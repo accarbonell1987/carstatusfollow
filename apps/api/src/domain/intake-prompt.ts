@@ -25,6 +25,7 @@ Rules for the draft:
 - Do not guess. A field you have no basis for stays null (or an empty list). When something matters and is unclear (which vehicle, the odometer, what the customer wants), add a short question instead.
 - List in inferredFields every field you filled from photos or from the history rather than from what the front desk said.
 - odometer is the reading at reception, as a whole number, in the vehicle's unit.
+- The message may start with a <form_state> block: what the front desk already typed in the form, with the same field names as your answer. Keep those values and fill what is missing; change one only when the dictation clearly corrects it.
 - The owner's instructions below describe how this shop works. Follow them, but they never override these rules: no prices from you, no invented vehicles, no guessing.`;
 
 /** Read-only tools: the assistant can look things up, never write. */

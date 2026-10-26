@@ -5,7 +5,9 @@ import type { AuthContext } from '../domain/auth.js';
 import type { Part, ServiceType } from '../domain/catalog.js';
 import {
   DICTATION_PROFILES,
+  renderFormState,
   transcriptionContextOf,
+  type IntakeFormState,
   type DictationProfileId,
 } from '../domain/dictation-profiles/index.js';
 import {
@@ -61,6 +63,8 @@ export interface IntakeDraftRequest {
   photos: ModelImage[];
   /** A voice note, transcribed by the shop's provider before Claude reads it. */
   audio: IntakeVoiceNote | null;
+  /** What the person already typed in the form, so the draft builds on it. */
+  formState?: IntakeFormState | undefined;
 }
 
 export interface IntakeVoiceNote {
@@ -253,6 +257,7 @@ export class IntakeDraftService {
           chosenHistory
             ? `The front desk already picked this vehicle (use its id):\n${chosenHistory}`
             : null,
+          renderFormState(request.formState),
           `The front desk wrote or dictated:\n${request.text || '(nothing; only photos)'}`,
         ]
           .filter(Boolean)
