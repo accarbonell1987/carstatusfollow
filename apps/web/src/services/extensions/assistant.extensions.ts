@@ -7,6 +7,7 @@ import type {
   AssistantSettings,
   AssistantSettingsUpdate,
   AssistantUsage,
+  DiagnosisSuggestion,
   IntakeDraft,
   IntakeFormState,
   IntakeProposal,
@@ -21,6 +22,18 @@ export interface IntakeDraftRequest {
   vehicleId?: string | null | undefined;
   /** What the person already typed in the form, so the draft builds on it. */
   formState?: IntakeFormState | null | undefined;
+}
+
+/** What each view that dictates to the assistant sends and gets back (POST /dictation/{profile}). */
+export interface DictationRuns {
+  diagnosis: {
+    request: {
+      text: string;
+      /** The order being diagnosed: the API reads its vehicle, history and what it already says. */
+      orderId: string;
+    };
+    result: DiagnosisSuggestion;
+  };
 }
 
 // `type`, not `interface`: ServiceExtender requires it (.atl/webapp-architecture.md §4).
@@ -41,6 +54,14 @@ export type AssistantExtensions = {
   transcribe: (audio: Blob, profile?: DictationProfileId) => Promise<string>;
   /** The owner's panel: receptions, what people corrected and tokens, over the last days. */
   getUsage: (days: number) => Promise<AssistantUsage>;
+  /**
+   * A dictation, already text, completed by the assistant for the view that dictates: it
+   * proposes and saves nothing. The reception is not here: it uses `createDraft`.
+   */
+  dictate: <P extends keyof DictationRuns>(
+    profile: P,
+    request: DictationRuns[P]['request']
+  ) => Promise<DictationRuns[P]['result']>;
   /** A reception from text, a voice note and photos; nothing is created until the order opens. */
   createDraft: (request: IntakeDraftRequest) => Promise<IntakeDraft>;
 };
@@ -77,6 +98,11 @@ export function createAssistantExtensions(postForm: FormPoster) {
       const { text } = await postForm<{ text: string }>(`${basePath}/transcribe`, form);
       return text;
     },
+    dictate: (profile, request) =>
+      http.post<DictationRuns[typeof profile]['result']>(
+        `${basePath}/dictation/${profile}`,
+        request
+      ),
     createDraft: ({ text, photos, audio, vehicleId, formState }) => {
       const form = new FormData();
       form.append('text', text);

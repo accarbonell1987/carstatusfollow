@@ -51,4 +51,15 @@ describe('getErrorMessage', () => {
       'Algo salió mal. Probá de nuevo en un momento.'
     );
   });
+
+  it('says the assistant could not complete a dictation, for any view', () => {
+    const error = createAxiosLikeError(502, {
+      success: false,
+      error: { code: 'AI_DICTATION_FAILED' },
+    });
+
+    expect(getErrorMessage(error)).toBe(
+      'El asistente no pudo completarlo con IA. Probá de nuevo o completalo a mano.'
+    );
+  });
 });

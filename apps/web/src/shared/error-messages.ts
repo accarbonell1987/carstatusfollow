@@ -44,6 +44,8 @@ const messagesByCode: Record<string, string> = {
     'El asistente falló por un problema nuestro, no por cómo lo contaste. Avisanos por Comentarios.',
   AI_UNAVAILABLE: 'Claude no respondió. Probá de nuevo en un momento.',
   AI_DRAFT_FAILED: 'El asistente no pudo armar la recepción. Probá contándolo de otra forma.',
+  AI_DICTATION_FAILED:
+    'El asistente no pudo completarlo con IA. Probá de nuevo o completalo a mano.',
   INTAKE_DRAFT_USED: 'Esa recepción ya abrió una orden. Para otra, armá una recepción nueva.',
   TRANSCRIPTION_NOT_CONFIGURED:
     'Las notas de voz no están prendidas: el dueño elige el proveedor y carga su clave en Taller → Asistente.',

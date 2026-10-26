@@ -1078,6 +1078,28 @@ export interface IntakeFormState {
   };
 }
 
+export type DiagnosisFindingSeverity = 'urgent' | 'soon' | 'monitor';
+
+/** An item the assistant suggests for a diagnosis, shaped like an order's own: ready to add. */
+export interface DiagnosisSuggestedItem {
+  kind: ServiceOrderItemKind;
+  serviceTypeId: string | null;
+  partId: string | null;
+  description: string;
+  quantity: number;
+  /** The catalog's price, never the model's. */
+  unitPrice: number;
+  /** Which finding it fixes. */
+  reason: string;
+}
+
+/** Mirrors the API's DiagnosisSuggestion: the text for the order and what the mechanic found. */
+export interface DiagnosisSuggestion {
+  diagnosis: string;
+  findings: { description: string; severity: DiagnosisFindingSeverity }[];
+  suggestedItems: DiagnosisSuggestedItem[];
+}
+
 export interface IntakeDraft {
   id: string;
   /** What the person typed. */

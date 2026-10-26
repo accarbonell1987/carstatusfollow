@@ -32,6 +32,39 @@ describe('assistant extensions: transcribe', () => {
   });
 });
 
+describe('assistant extensions: dictate', () => {
+  const suggestion = {
+    diagnosis: 'Pastillas gastadas.',
+    findings: [{ description: 'Pastillas al límite', severity: 'urgent' as const }],
+    suggestedItems: [],
+  };
+
+  it('asks the assistant to complete the view the order is in, naming the order and not its data', async () => {
+    const post = vi.fn().mockResolvedValue(suggestion);
+    const extensions = createAssistantExtensions(vi.fn())(
+      { post } as unknown as HttpHelpers,
+      '/assistant'
+    );
+
+    await expect(
+      extensions.dictate('diagnosis', { text: 'Pastillas al ras', orderId: 'order-1' })
+    ).resolves.toEqual(suggestion);
+
+    expect(post).toHaveBeenCalledWith('/assistant/dictation/diagnosis', {
+      text: 'Pastillas al ras',
+      orderId: 'order-1',
+    });
+  });
+
+  it('can dictate a diagnosis to the transcriber too', async () => {
+    const { extensions, sentForm } = setUp();
+
+    await extensions.transcribe(audio, 'diagnosis');
+
+    expect(sentForm().get('profile')).toBe('diagnosis');
+  });
+});
+
 describe('assistant extensions: createDraft', () => {
   const request = { text: 'Cambio de aceite', photos: [], audio: null };
 
