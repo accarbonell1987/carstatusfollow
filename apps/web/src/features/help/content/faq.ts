@@ -56,12 +56,12 @@ export const faqTopic: HelpTopic = {
             {
               term: 'El dictado del navegador necesita internet o no pudo usar el micrófono',
               description:
-                'El dictado gratis depende del servicio del navegador y en algunas computadoras y celulares no conecta. El dueño puede elegir **OpenAI** o **Deepgram** en **Taller** → **Asistente de recepción** → **Notas de voz**: desde ahí todos los micrófonos graban y el proveedor lo pasa a texto.',
+                'El dictado gratis depende del servicio del navegador y en algunas computadoras y celulares no conecta. No anda en Brave ni Dia. El dueño puede elegir **OpenAI** en **Taller** → **Asistente** → **Dictado**: desde ahí todos los micrófonos graban y OpenAI lo pasa a texto, en cualquier navegador.',
             },
             {
               term: 'Las notas de voz no están prendidas',
               description:
-                'El dueño elige **OpenAI** o **Deepgram** en **Taller** → **Asistente de recepción** → **Notas de voz** y carga su clave. Mientras tanto, escribilo o tocá **Dictar**.',
+                'El dueño elige **OpenAI** en **Taller** → **Asistente** → **Dictado** y carga su clave. Mientras tanto, escribilo o tocá **Dictar**.',
             },
             {
               term: 'El proveedor de notas de voz rechazó la clave o no pudo pasarla a texto',

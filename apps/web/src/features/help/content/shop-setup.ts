@@ -95,7 +95,7 @@ export const shopSetupTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo. Funciona con Claude, la inteligencia artificial de Anthropic, usando una clave del taller: el uso lo paga el taller en su propia cuenta de Anthropic. Viene en todos los planes.',
+          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo. Funciona con dos cuentas del taller, cada una con su clave y su cobro: **Claude** (de Anthropic) entiende lo que se escribe o se dicta y completa la orden, y **OpenAI** pasa la voz a texto y lee los resúmenes en voz alta. Arriba de la pestaña ves si cada una está **Conectada** o **Sin clave**; tocala para ir a su sección. Viene en todos los planes.',
         },
         {
           kind: 'steps',
@@ -105,30 +105,30 @@ export const shopSetupTopic: HelpTopic = {
             'Pegá la clave en **Clave de Claude**. Se guarda cifrada: después solo vas a ver cómo termina.',
             'En **Instrucciones del taller** contale cómo trabajan, por ejemplo "si piden service, sumá revisión de frenos".',
             'En **Palabras del taller** anotá las palabras propias y qué significan, por ejemplo "chapería = carrocería". Los servicios, repuestos y plantillas del taller los conoce solo.',
-            'Tocá **Guardar asistente**.',
+            'Tocá **Guardar Claude**.',
             'Escribí una recepción de ejemplo en **Probar con una recepción de ejemplo** y tocá **Probar** para ver qué propondría, sin abrir nada.',
           ],
         },
         {
           kind: 'tip',
-          text: 'Para apagarlo, tocá **Quitar clave**. Para cambiar de clave, pegá la nueva y guardá: dejar el campo vacío mantiene la actual.',
+          text: 'Para apagarlo, tocá **Quitar clave**. Para cambiar de clave, pegá la nueva y guardá: dejar el campo vacío mantiene la actual. Cada sección tiene su propio botón de guardar y guarda solo lo suyo.',
         },
         {
           kind: 'paragraph',
-          text: 'En **Notas de voz** elegís cómo se dicta. Con **El celular (gratis)** el asesor dicta con el micrófono del teléfono o con el botón **Dictar**, y no se guarda audio; depende del navegador y en algunos equipos no conecta. Con **OpenAI** o **Deepgram** todos los micrófonos del sistema graban y el proveedor pasa a texto lo dicho, y en la recepción el asesor además graba una nota de voz, el proveedor la pasa a texto usando las **Palabras del taller** y los nombres del catálogo, y el audio queda 90 días en la orden para volver a escucharlo. Con **OpenAI**, cada micrófono además le avisa en qué pantalla estás (la recepción o el diagnóstico), para que entienda mejor las palabras del taller. Ese uso lo paga el taller en su cuenta del proveedor (unos centavos de dólar por recepción).',
+          text: 'En **OpenAI · la voz**, en **Dictado**, elegís quién pasa la voz a texto. Con **OpenAI** (recomendado) todos los micrófonos del sistema graban y OpenAI escribe lo dicho mientras hablás, en cualquier navegador (también Brave y Dia) y celular; en la recepción el asesor además graba una nota de voz, que se pasa a texto usando las **Palabras del taller** y los nombres del catálogo y queda 90 días en la orden para volver a escucharla. Usa el modelo **gpt-4o-mini-transcribe**, el más barato: alrededor de US$ 0,003 por minuto, un centavo de dólar por recepción, que paga el taller en su cuenta de OpenAI. Con **El navegador (gratis)** se dicta con el reconocimiento del navegador, solo en Chrome, Edge y Safari: no anda en Brave ni Dia, en algunas computadoras falla y no se guarda audio.',
         },
         {
           kind: 'steps',
           items: [
-            'En **Notas de voz** elegí **OpenAI** o **Deepgram**.',
-            'Pegá la clave del proveedor (de platform.openai.com o console.deepgram.com). **Modelo** es opcional: vacío usa el recomendado.',
-            'Tocá **Guardar asistente**.',
+            'Creá una cuenta en platform.openai.com, cargale saldo y generá una clave en **API keys**.',
+            'En **Dictado** elegí **OpenAI** y pegá la clave en **Clave de OpenAI**. Es una sola clave para el dictado y para la voz.',
+            'Tocá **Guardar voz**.',
             'En **Probar el dictado** tocá **Grabar una frase**, decí algo con las palabras del taller, tocá **Detener** y después **Pasar a texto** para ver cómo lo escribe.',
           ],
         },
         {
           kind: 'paragraph',
-          text: 'En **Voz para escuchar resúmenes** elegís quién lee el resumen del historial. **El celular (gratis)** usa la voz del teléfono. **OpenAI** usa una voz natural, igual en todos los teléfonos: elegí la **Voz** y pegá la clave; si las notas de voz ya usan OpenAI, podés dejarla vacía y usa esa. Guardá y tocá **Probar la voz** para escucharla.',
+          text: 'En **Voz para escuchar resúmenes** elegís quién lee el resumen del historial. **La voz del celular (gratis)** usa la voz del teléfono. **OpenAI** usa una voz natural, igual en todos los teléfonos, con la misma **Clave de OpenAI**: elegí la **Voz**, tocá **Guardar voz** y después **Probar la voz** para escucharla. Un taller que ya dictaba con Deepgram lo sigue viendo en **Dictado** con su clave; para los demás ya no se ofrece.',
         },
         {
           kind: 'paragraph',

@@ -20,14 +20,13 @@ import { PlayIcon, SaveIcon } from 'lucide-react';
 
 import type { AssistantFormData } from '../shop-settings.types';
 
-import { SpeechFields } from './speech-fields';
-import { TranscriptionFields } from './transcription-fields';
+import { AssistantUses } from './assistant-uses';
 
-import { MAX_INTAKE_TEXT_LENGTH, type VoiceRecorderControls } from '@/shared';
+import { MAX_INTAKE_TEXT_LENGTH } from '@/shared';
 import { FormActions, ProposalItems } from '@/shared/components';
 import type { AssistantSettings, IntakeProposal } from '@/types/entities';
 
-interface AssistantCardProps {
+interface ClaudeAssistantCardProps {
   settings: AssistantSettings;
   formData: AssistantFormData;
   isDirty: boolean;
@@ -42,20 +41,20 @@ interface AssistantCardProps {
   trial: IntakeProposal | null;
   isTrying: boolean;
   onTry: () => void;
-  voiceSample: VoiceRecorderControls;
-  heard: string | null;
-  isTranscribing: boolean;
-  onTryTranscription: () => void;
-  canTrySpeech: boolean;
-  isLoadingVoice: boolean;
-  onTrySpeech: () => void;
 }
 
+const CLAUDE_USES = [
+  'Completar con IA en la recepción',
+  'Completar con IA en el diagnóstico',
+  'Resumir el historial',
+  'Preguntale al historial',
+];
+
 /**
- * The reception assistant: the shop's own Claude key, what the owner tells it about how the
- * shop works, and a try with a sample reception before anyone uses it at the counter.
+ * Claude, the AI that understands: the shop's own Claude key, what the owner tells it about
+ * how the shop works, and a try with a sample reception before anyone uses it at the counter.
  */
-export function AssistantCard({
+export function ClaudeAssistantCard({
   settings,
   formData,
   isDirty,
@@ -69,24 +68,18 @@ export function AssistantCard({
   trial,
   isTrying,
   onTry,
-  voiceSample,
-  heard,
-  isTranscribing,
-  onTryTranscription,
-  canTrySpeech,
-  isLoadingVoice,
-  onTrySpeech,
-}: AssistantCardProps) {
+}: ClaudeAssistantCardProps) {
   const isOwner = Boolean(onFormChange);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Asistente de recepción</CardTitle>
+    <Card id="assistant-claude">
+      <CardHeader className="gap-2">
+        <CardTitle>Claude · la IA que entiende</CardTitle>
         <CardDescription>
-          Arma la orden con lo que escribís o dictás y las fotos del vehículo. Usa Claude con la
-          clave del taller, así que el uso lo paga el taller en su cuenta de Anthropic.
+          Lee lo que se escribe o se dicta, las fotos y el historial del vehículo, y propone. Usa
+          la clave del taller, así que el uso lo paga el taller en su cuenta de Anthropic.
         </CardDescription>
+        <AssistantUses uses={CLAUDE_USES} />
       </CardHeader>
       <CardContent>
         <FieldGroup>
@@ -153,40 +146,13 @@ export function AssistantCard({
                 />
                 <FieldDescription>
                   Los servicios, repuestos y plantillas del taller los conoce solo. Estas palabras
-                  también ayudan a pasar las notas de voz a texto.
+                  las usan las dos: Claude para entender y OpenAI para escribirlas bien al dictar.
                 </FieldDescription>
               </Field>
-              <TranscriptionFields
-                settings={settings.transcription}
-                formData={formData}
-                isSaving={isSaving}
-                onFormChange={(next) => {
-                  onFormChange?.(next);
-                }}
-                voiceSample={voiceSample}
-                heard={heard}
-                isTranscribing={isTranscribing}
-                onTryTranscription={onTryTranscription}
-              />
-              <SpeechFields
-                settings={settings.speech}
-                hasOpenAiTranscriptionKey={
-                  settings.transcription.provider === 'openai' &&
-                  settings.transcription.isConfigured
-                }
-                formData={formData}
-                isSaving={isSaving}
-                onFormChange={(next) => {
-                  onFormChange?.(next);
-                }}
-                canTry={canTrySpeech}
-                isLoadingVoice={isLoadingVoice}
-                onTry={onTrySpeech}
-              />
               <FormActions>
                 <Button onClick={onSave} disabled={!isDirty || isSaving}>
                   <SaveIcon />
-                  {isSaving ? 'Guardando…' : 'Guardar asistente'}
+                  {isSaving ? 'Guardando…' : 'Guardar Claude'}
                 </Button>
               </FormActions>
             </>

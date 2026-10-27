@@ -5,11 +5,13 @@ import { StoreIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import {
-  AssistantCard,
+  AssistantStatusCard,
   AssistantUsageCard,
+  ClaudeAssistantCard,
   CustomerNoticesCard,
   ShopLogoCard,
   ShopProfileForm,
+  VoiceAssistantCard,
 } from './components';
 import {
   useAssistantSettings,
@@ -123,16 +125,17 @@ export function ShopSettingsPage() {
         </TabsContent>
 
         <TabsContent value="assistant" className="flex flex-col gap-6">
+          {assistant.saved ? <AssistantStatusCard settings={assistant.saved} /> : null}
           {assistant.saved && assistant.formData ? (
-            <AssistantCard
+            <ClaudeAssistantCard
               settings={assistant.saved}
               formData={assistant.formData}
-              isDirty={assistant.isDirty}
+              isDirty={assistant.isClaudeDirty}
               isSaving={assistant.isSaving}
               currency={settings.formData.currency}
               onFormChange={canConfigureShop ? assistant.setFormData : undefined}
               onSave={() => {
-                void assistant.save();
+                void assistant.saveClaude();
               }}
               onRemoveKey={() => {
                 void assistant.removeKey();
@@ -143,6 +146,19 @@ export function ShopSettingsPage() {
               isTrying={assistant.isTrying}
               onTry={() => {
                 void assistant.tryOut();
+              }}
+            />
+          ) : null}
+          {canConfigureShop && assistant.saved && assistant.formData ? (
+            <VoiceAssistantCard
+              settings={assistant.saved}
+              formData={assistant.formData}
+              isDirty={assistant.isVoiceDirty}
+              isSaving={assistant.isSaving}
+              missingKey={assistant.missingVoiceKey}
+              onFormChange={assistant.setFormData}
+              onSave={() => {
+                void assistant.saveVoice();
               }}
               voiceSample={assistant.voiceSample}
               heard={assistant.heard}
