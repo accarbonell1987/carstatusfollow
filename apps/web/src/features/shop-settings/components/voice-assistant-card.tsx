@@ -28,11 +28,7 @@ import { savedOpenAiKeyHint, type AssistantFormData } from '../shop-settings.typ
 
 import { AssistantUses } from './assistant-uses';
 
-import {
-  OPENAI_VOICES,
-  transcriptionProviderOptions,
-  type VoiceRecorderControls,
-} from '@/shared';
+import { OPENAI_VOICES, transcriptionProviderOptions, type VoiceRecorderControls } from '@/shared';
 import { FormActions, VoiceNoteRecorder } from '@/shared/components';
 import type { AssistantSettings, SpeechProvider, TranscriptionProvider } from '@/types/entities';
 
@@ -187,8 +183,8 @@ export function VoiceAssistantCard({
         <CardTitle>OpenAI · la voz</CardTitle>
         <CardDescription>
           Pasa a texto todo lo que se dicta en el taller, en cualquier navegador y celular, y lee
-          los resúmenes en voz alta. Una sola clave para las dos cosas; el uso lo paga el taller
-          en su cuenta de OpenAI.
+          los resúmenes en voz alta. Una sola clave para las dos cosas; el uso lo paga el taller en
+          su cuenta de OpenAI.
         </CardDescription>
         <AssistantUses uses={VOICE_USES} />
       </CardHeader>

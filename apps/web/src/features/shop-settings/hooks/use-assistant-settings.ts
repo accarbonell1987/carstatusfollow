@@ -102,11 +102,7 @@ export function useAssistantSettings() {
 
   const saveVoice = () =>
     formData
-      ? store(
-          () => assistant.updateSettings(toVoiceUpdate(formData)),
-          'Voz guardada.',
-          keepClaude
-        )
+      ? store(() => assistant.updateSettings(toVoiceUpdate(formData)), 'Voz guardada.', keepClaude)
       : Promise.resolve();
 
   const removeKey = () =>

@@ -76,8 +76,8 @@ export function ClaudeAssistantCard({
       <CardHeader className="gap-2">
         <CardTitle>Claude · la IA que entiende</CardTitle>
         <CardDescription>
-          Lee lo que se escribe o se dicta, las fotos y el historial del vehículo, y propone. Usa
-          la clave del taller, así que el uso lo paga el taller en su cuenta de Anthropic.
+          Lee lo que se escribe o se dicta, las fotos y el historial del vehículo, y propone. Usa la
+          clave del taller, así que el uso lo paga el taller en su cuenta de Anthropic.
         </CardDescription>
         <AssistantUses uses={CLAUDE_USES} />
       </CardHeader>

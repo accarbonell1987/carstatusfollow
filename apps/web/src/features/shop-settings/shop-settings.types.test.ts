@@ -108,7 +108,12 @@ describe('assistant form', () => {
   };
   const withOpenAi = {
     ...saved,
-    transcription: { provider: 'openai' as const, isConfigured: true, keyHint: '1234', model: null },
+    transcription: {
+      provider: 'openai' as const,
+      isConfigured: true,
+      keyHint: '1234',
+      model: null,
+    },
     speech: {
       provider: 'openai' as const,
       isConfigured: true,
