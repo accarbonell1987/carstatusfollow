@@ -16,6 +16,8 @@ const PREFERRED_TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'];
 /** Below this loudness (RMS of the samples) the person is not talking. */
 const SILENCE_LEVEL = 0.015;
 const LEVEL_CHECK_MS = 200;
+/** The first preview goes out with the first second of audio, so the text shows while they talk. */
+const FIRST_PREVIEW_MS = 1000;
 
 type Transcribe = (audio: Blob) => Promise<string>;
 
@@ -40,6 +42,8 @@ interface LiveSegment {
   hasSound: boolean;
   sentChunks: number;
   isPreviewing: boolean;
+  /** When the last preview went out; null until the first. */
+  previewedAt: number | null;
 }
 
 function pickAudioType(): string | undefined {
@@ -142,6 +146,7 @@ export function useLiveTranscription(transcribe: Transcribe, onText: (text: stri
       hasSound: false,
       sentChunks: 0,
       isPreviewing: false,
+      previewedAt: null,
     };
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) {
@@ -196,10 +201,15 @@ export function useLiveTranscription(transcribe: Transcribe, onText: (text: stri
     ) {
       return;
     }
+    const now = Date.now();
     // Only while the person is talking: a pause is about to close the piece anyway.
-    if (Date.now() - segment.lastSoundAt > LIVE_DICTATION_PREVIEW_MS) {
+    if (now - segment.lastSoundAt > LIVE_DICTATION_PREVIEW_MS) {
       return;
     }
+    if (segment.previewedAt !== null && now - segment.previewedAt < LIVE_DICTATION_PREVIEW_MS) {
+      return;
+    }
+    segment.previewedAt = now;
     segment.isPreviewing = true;
     segment.sentChunks = segment.chunks.length;
     const audio = new Blob(segment.chunks, { type: segment.recorder.mimeType });
@@ -227,6 +237,9 @@ export function useLiveTranscription(transcribe: Transcribe, onText: (text: stri
       return;
     }
     const context = new AudioContext();
+    // Created after awaiting the microphone, the context can start suspended (Safari, or a
+    // browser that no longer counts the tap): suspended, the meter hears only silence.
+    void context.resume().catch(() => undefined);
     const analyser = context.createAnalyser();
     analyser.fftSize = 1024;
     context.createMediaStreamSource(stream).connect(analyser);
@@ -252,7 +265,8 @@ export function useLiveTranscription(transcribe: Transcribe, onText: (text: stri
           return;
         }
         const now = Date.now();
-        if (loudness(analyser, samples) > SILENCE_LEVEL) {
+        // A context that is not running cannot measure: count it as talking, not as silence.
+        if (context.state !== 'running' || loudness(analyser, samples) > SILENCE_LEVEL) {
           segment.lastSoundAt = now;
           segment.hasSound = true;
         }
@@ -264,7 +278,7 @@ export function useLiveTranscription(transcribe: Transcribe, onText: (text: stri
           closeSegment(openSegment);
         }
       }, LEVEL_CHECK_MS),
-      setInterval(preview, LIVE_DICTATION_PREVIEW_MS)
+      setInterval(preview, FIRST_PREVIEW_MS)
     );
   };
 
