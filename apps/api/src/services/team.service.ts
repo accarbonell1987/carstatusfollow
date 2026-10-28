@@ -11,6 +11,7 @@ import {
   TeamRoleMissingError,
 } from '../errors.js';
 import type { TeamDirectory } from '../lib/iam-team-client.js';
+import type { AuthRepository } from '../repositories/auth/index.js';
 
 /**
  * The organization's people and their CarStatus role. Inviting and removing people stays in
@@ -18,11 +19,22 @@ import type { TeamDirectory } from '../lib/iam-team-client.js';
  * the person opens CarStatus, when the hub hands them a fresh token.
  */
 export class TeamService {
-  constructor(private readonly directory: TeamDirectory) {}
+  constructor(
+    private readonly directory: TeamDirectory,
+    private readonly seats?: Pick<AuthRepository, 'removeMembersExcept'> | undefined
+  ) {}
 
-  async list(accessToken: string): Promise<TeamMember[]> {
-    const members = await this.directory.listMembers(accessToken);
-    return members.map(toTeamMember);
+  /**
+   * Also frees the plan seats of people who left the organization or were suspended in
+   * Corehub: the IAM tells nobody when that happens, and this is the list it answers with.
+   */
+  async list(accessToken: string, shopId: string): Promise<TeamMember[]> {
+    const members = (await this.directory.listMembers(accessToken)).map(toTeamMember);
+    await this.seats?.removeMembersExcept(
+      shopId,
+      members.filter((member) => member.status !== 'suspended').map((member) => member.id)
+    );
+    return members;
   }
 
   /** Null takes the CarStatus role away, which signs the person in as front desk. */

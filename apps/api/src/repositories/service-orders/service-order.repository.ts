@@ -32,6 +32,8 @@ export interface ServiceOrderRepository {
    * writes the first history entry (null -> received) in it too.
    */
   create(shopId: string, input: NewServiceOrder): Promise<ServiceOrder>;
+  /** Orders created from this instant on, cancelled ones included: what the plan's cap counts. */
+  countCreatedSince(shopId: string, since: Date): Promise<number>;
   /**
    * With `statusChange`, the history entry (from `statusChange.from` to `changes.status`) is
    * written in the same transaction as the update.

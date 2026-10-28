@@ -21,6 +21,7 @@ import {
   createRepairJobExtensions,
   createServiceOrderExtensions,
   createSessionExtensions,
+  createPlanExtensions,
   createTeamExtensions,
   createNomenclatorExtensions,
   createVehicleCatalogExtensions,
@@ -38,6 +39,7 @@ import {
   type RepairJobExtensions,
   type ServiceOrderExtensions,
   type SessionExtensions,
+  type PlanExtensions,
   type TeamExtensions,
   type NomenclatorExtensions,
   type VehicleCatalogExtensions,
@@ -77,6 +79,7 @@ import type {
   ServiceTypeUpdate,
   Session,
   ShopResource,
+  PlanResource,
   TeamResource,
   Vehicle,
   NomenclatorResource,
@@ -111,6 +114,10 @@ export function getDomainServices(): DomainServices {
       shop: createService<ShopResource, never, never, ShopExtensions>(
         '/shop',
         createShopExtensions(postForm)
+      ),
+      plan: createService<PlanResource, never, never, PlanExtensions>(
+        '/plan',
+        createPlanExtensions
       ),
       team: createService<TeamResource, never, never, TeamExtensions>(
         '/team',

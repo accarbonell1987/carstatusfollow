@@ -1,6 +1,6 @@
 import { createApp } from '../app.js';
 import type { MembershipRole } from '../domain/auth.js';
-import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
+import { PLAN_MODULES, type PlanLimits, type PlanModule } from '../domain/plan.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
 import { AuthService } from '../services/auth.service.js';
 
@@ -18,12 +18,17 @@ const STAFF: { email: string; shopId: string; role: MembershipRole }[] = [
  * in `shop-2`, so tests can drive HTTP end to end and check shop isolation. Each shop is a
  * core-platform tenant and each user signs in with a token from a test IAM, which goes
  * through the same verifier production uses. Both tenants' plan holds `modules`, all of
- * them unless a test says otherwise.
+ * them unless a test says otherwise, and caps what `planLimits` says (nothing by default).
  */
 export async function createTestApp({
   now,
   modules = PLAN_MODULES,
-}: { now?: (() => Date) | undefined; modules?: readonly PlanModule[] | undefined } = {}) {
+  planLimits,
+}: {
+  now?: (() => Date) | undefined;
+  modules?: readonly PlanModule[] | undefined;
+  planLimits?: PlanLimits | undefined;
+} = {}) {
   const iam = await createTestIam();
   const authRepository = new AuthInMemoryRepository();
   authRepository.shops.push(
@@ -40,6 +45,7 @@ export async function createTestApp({
     now,
     modules,
     staff: authRepository,
+    planLimits,
   });
   const authService = new AuthService(authRepository, {
     verifyAccessToken: iam.verifyAccessToken,

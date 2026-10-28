@@ -87,4 +87,5 @@ export {
   toFeedbackForm,
   type FeedbackExtensions,
 } from './feedback.extensions';
+export { createPlanExtensions, type PlanExtensions } from './plan.extensions';
 export { createTeamExtensions, type TeamExtensions } from './team.extensions';

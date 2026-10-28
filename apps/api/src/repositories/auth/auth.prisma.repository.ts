@@ -49,6 +49,19 @@ export class AuthPrismaRepository implements AuthRepository {
     });
   }
 
+  countMembers(tenantId: string): Promise<number> {
+    return this.database.membership.count({ where: { shop: { tenantId } } });
+  }
+
+  async removeMembersExcept(shopId: string, iamUserIds: readonly string[]): Promise<void> {
+    await this.database.membership.deleteMany({
+      where: {
+        shopId,
+        user: { OR: [{ iamUserId: null }, { iamUserId: { notIn: [...iamUserIds] } }] },
+      },
+    });
+  }
+
   async setRole(userId: string, shopId: string, role: MembershipRole): Promise<void> {
     await this.database.membership.update({
       where: { userId_shopId: { userId, shopId } },

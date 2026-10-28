@@ -200,3 +200,27 @@ describe('service order routes', () => {
     expect(customer.status).toBe(409);
   });
 });
+
+describe('service order routes under a monthly order cap', () => {
+  it('counts the month in /api/plan/usage and refuses the order past the cap', async () => {
+    const testApp = await createTestApp({ planLimits: { orders: 2 } });
+    const owner = await testApp.signInAs('owner@shop-1.test');
+    const customer = await owner('POST', '/api/customers', { name: 'Ana' });
+    const vehicle = await testApp.registerVehicleAs('owner@shop-1.test', {
+      customerId: (customer.body.data as { id: string }).id,
+      make: 'Fiat',
+      model: 'Cronos',
+    });
+    const open = () =>
+      owner('POST', '/api/service-orders', { vehicleId: (vehicle.body.data as { id: string }).id });
+
+    expect((await open()).status).toBe(201);
+    expect((await open()).status).toBe(201);
+    const refused = await open();
+    const usage = await owner('GET', '/api/plan/usage');
+
+    expect(refused.status).toBe(403);
+    expect(refused.body.error?.code).toBe('PLAN_ORDER_LIMIT');
+    expect(usage.body.data).toMatchObject({ orders: { used: 2, limit: 2 } });
+  });
+});

@@ -35,6 +35,7 @@ import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
 import type { CustomerNotificationService } from './customer-notification.service.js';
 import type { MaintenanceDueService } from './maintenance-due.service.js';
+import type { PlanUsageService } from './plan-usage.service.js';
 import type { IntakeInput, ServiceOrderIntakeService } from './service-order-intake.service.js';
 import type { ServiceOrderPhotoService } from './service-order-photo.service.js';
 
@@ -79,6 +80,8 @@ interface ServiceOrderDependencies {
   notifications: Pick<CustomerNotificationService, 'orderStatusChanged' | 'settings'>;
   intakes: Pick<ServiceOrderIntakeService, 'saveForOrder'>;
   drafts: Pick<IntakeDraftRepository, 'findById' | 'markUsed'>;
+  /** The plan caps the orders opened each month. */
+  planUsage: Pick<PlanUsageService, 'assertCanOpenOrder'>;
 }
 
 export class ServiceOrderService {
@@ -105,6 +108,7 @@ export class ServiceOrderService {
     if (!vehicle) {
       throw new NotFoundError('Vehicle', input.vehicleId);
     }
+    await this.dependencies.planUsage.assertCanOpenOrder(shopId);
     const draft = input.intakeDraftId ? await this.unusedDraft(shopId, input.intakeDraftId) : null;
     const notifyCustomer =
       input.notifyCustomer ??

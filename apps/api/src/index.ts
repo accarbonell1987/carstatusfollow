@@ -13,6 +13,7 @@ import {
   createRemoteKeySet,
 } from './lib/iam-client.js';
 import { createIamTeamDirectory } from './lib/iam-team-client.js';
+import { createPlanLimitsReader } from './lib/plan-limits.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { registerProduct } from './lib/product-registration.js';
 import { createSecretBox } from './lib/secret-box.js';
@@ -62,6 +63,7 @@ import { MaintenanceDueService } from './services/maintenance-due.service.js';
 import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { NomenclatorService } from './services/nomenclator.service.js';
 import { PartService } from './services/part.service.js';
+import { PlanUsageService } from './services/plan-usage.service.js';
 import { PortalAccessService } from './services/portal-access.service.js';
 import { PortalService } from './services/portal.service.js';
 import { RepairJobService } from './services/repair-job.service.js';
@@ -99,6 +101,10 @@ const entitlements = createEntitlementChecker({
   iamUrl: config.IAM_URL,
   productId: CARSTATUS_PRODUCT_ID,
 });
+const planLimits = createPlanLimitsReader({
+  iamUrl: config.IAM_URL,
+  productId: CARSTATUS_PRODUCT_ID,
+});
 const authRepository = new AuthPrismaRepository(prisma, logoUrl);
 const authService = new AuthService(authRepository, {
   verifyAccessToken: createAccessTokenVerifier({
@@ -110,6 +116,7 @@ const authService = new AuthService(authRepository, {
   // seeded one does.
   onShopCreated: (shopId) => starterCatalogService.apply(shopId),
   getModules: (tenantId) => entitlements.getModules(tenantId),
+  getUserLimit: async (tenantId) => (await planLimits.getLimits(tenantId)).users,
   onAuthenticated: ({ shopId, userId }) => {
     usageService.trackActivity(shopId, 'staff', userId);
   },
@@ -129,6 +136,14 @@ const serviceOrderIntakeService = new ServiceOrderIntakeService(
   { voiceNotes: intakeDraftRepository, storage: photoStorage }
 );
 const shopRepository = new ShopPrismaRepository(prisma, logoUrl);
+const planUsageService = new PlanUsageService({
+  limits: async (shopId) => {
+    const tenantId = await shopRepository.findTenantId(shopId);
+    return tenantId ? planLimits.getLimits(tenantId) : {};
+  },
+  orders: serviceOrderRepository,
+  shops: shopRepository,
+});
 
 function createPhotoStorage(): PhotoStorage {
   const { STORAGE_BUCKET, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY } = config;
@@ -190,14 +205,11 @@ const customerNotificationService = new CustomerNotificationService({
 
 const maintenanceRuleRepository = new MaintenanceRulePrismaRepository(prisma);
 const maintenanceDueRepository = new MaintenanceDuePrismaRepository(prisma);
-const maintenanceDueService = new MaintenanceDueService(
-  maintenanceDueRepository,
-  {
-    rules: maintenanceRuleRepository,
-    settings: new MaintenanceSettingsPrismaRepository(prisma),
-    vehicles: vehicleRepository,
-  }
-);
+const maintenanceDueService = new MaintenanceDueService(maintenanceDueRepository, {
+  rules: maintenanceRuleRepository,
+  settings: new MaintenanceSettingsPrismaRepository(prisma),
+  vehicles: vehicleRepository,
+});
 
 const serviceOrderPhotoService = new ServiceOrderPhotoService(
   new ServiceOrderPhotoPrismaRepository(prisma),
@@ -255,6 +267,7 @@ const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
   notifications: customerNotificationService,
   intakes: serviceOrderIntakeService,
   drafts: intakeDraftRepository,
+  planUsage: planUsageService,
 });
 
 const repairTemplateRepository = new RepairTemplatePrismaRepository(prisma);
@@ -354,6 +367,7 @@ const app = createApp({
   partService: new PartService(partRepository),
   starterCatalogService,
   entitlements,
+  planLimits,
   usageService,
   serviceOrderService,
   serviceOrderPhotoService,
@@ -410,7 +424,8 @@ const app = createApp({
   intakeDraftService,
   intakeLearningService,
   dictationService,
-  teamService: new TeamService(createIamTeamDirectory(config.IAM_URL)),
+  planUsageService,
+  teamService: new TeamService(createIamTeamDirectory(config.IAM_URL), authRepository),
   shopResetService: config.SHOP_RESET_ENABLED
     ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)
     : undefined,

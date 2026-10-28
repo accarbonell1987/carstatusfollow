@@ -160,6 +160,10 @@ export class ServiceOrderPrismaRepository implements ServiceOrderRepository {
     }));
   }
 
+  countCreatedSince(shopId: string, since: Date): Promise<number> {
+    return this.database.serviceOrder.count({ where: { shopId, createdAt: { gte: since } } });
+  }
+
   async delete(shopId: string, id: string): Promise<boolean> {
     const { count } = await this.database.serviceOrder.deleteMany({ where: { id, shopId } });
     return count > 0;
