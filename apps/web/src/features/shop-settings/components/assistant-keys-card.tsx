@@ -1,6 +1,8 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@core/ui';
+import { Badge, Button, CardContent } from '@core/ui';
 
 import type { AssistantKeyRow, AssistantPanel } from '../assistant-overview';
+
+import { CollapsibleCard } from '@/shared/components';
 
 interface AssistantKeysCardProps {
   rows: readonly AssistantKeyRow[];
@@ -10,14 +12,11 @@ interface AssistantKeysCardProps {
 /** The shop's accounts: each key loaded once, and the tasks that use it. */
 export function AssistantKeysCard({ rows, onEdit }: AssistantKeysCardProps) {
   return (
-    <Card>
-      <CardHeader className="gap-2">
-        <CardTitle>Claves del taller</CardTitle>
-        <CardDescription>
-          Cada IA cobra en la cuenta del taller. La clave se carga una vez, se guarda cifrada y la
-          usan todas sus tareas.
-        </CardDescription>
-      </CardHeader>
+    <CollapsibleCard
+      title="Claves del taller"
+      description="Cada IA cobra en la cuenta del taller. La clave se carga una vez, se guarda cifrada y la usan todas sus tareas."
+      summary={`${String(rows.filter((row) => row.hint !== null).length)} de ${String(rows.length)} claves cargadas`}
+    >
       <CardContent className="flex flex-col divide-y p-0">
         {rows.map((row) => (
           <div key={row.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-3">
@@ -27,23 +26,25 @@ export function AssistantKeysCard({ rows, onEdit }: AssistantKeysCardProps) {
                 {row.usedBy.length > 0 ? row.usedBy.join(' · ') : 'Ninguna tarea la usa'}
               </span>
             </div>
-            {row.hint === null ? (
-              <Badge variant="outline">Sin clave</Badge>
-            ) : (
-              <Badge variant="secondary">{`Termina en ${row.hint}`}</Badge>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                onEdit(row.panel);
-              }}
-            >
-              {row.hint === null ? 'Agregar' : 'Editar'}
-            </Button>
+            <div className="ml-auto flex shrink-0 items-center gap-3">
+              {row.hint === null ? (
+                <Badge variant="outline">Sin clave</Badge>
+              ) : (
+                <Badge variant="secondary">{`Termina en ${row.hint}`}</Badge>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  onEdit(row.panel);
+                }}
+              >
+                {row.hint === null ? 'Agregar' : 'Editar'}
+              </Button>
+            </div>
           </div>
         ))}
       </CardContent>
-    </Card>
+    </CollapsibleCard>
   );
 }

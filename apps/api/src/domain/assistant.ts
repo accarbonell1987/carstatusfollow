@@ -14,7 +14,7 @@ export const ASSISTANT_MODEL = 'claude-opus-5-5';
 export const MAX_ASSISTANT_INSTRUCTIONS_LENGTH = 4000;
 export const MAX_ASSISTANT_VOCABULARY_LENGTH = 2000;
 
-/** What the owner sees and edits in Taller → Asistente. */
+/** What the owner sees and edits in Configuración → Asistente. */
 export interface AssistantSettings {
   isConfigured: boolean;
   /** The key's last characters, so the owner can tell which one is loaded. */

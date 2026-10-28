@@ -5,6 +5,7 @@
  * only decide where it is shown.
  */
 import {
+  BellIcon,
   CalendarCheckIcon,
   CalendarCogIcon,
   CalendarClockIcon,
@@ -16,6 +17,7 @@ import {
   KanbanIcon,
   LayoutTemplateIcon,
   PackageIcon,
+  SparklesIcon,
   StoreIcon,
   UsersIcon,
   UsersRoundIcon,
@@ -66,6 +68,13 @@ export const navigationGroups: NavigationGroup[] = [
     label: 'Configuración',
     items: [
       { href: routes.shopSettings, label: 'Taller', icon: StoreIcon },
+      {
+        href: routes.customerNoticeSettings,
+        label: 'Avisos',
+        icon: BellIcon,
+        module: 'portal',
+      },
+      { href: routes.assistantSettings, label: 'Asistente', icon: SparklesIcon },
       { href: routes.serviceTypes, label: 'Servicios', icon: WrenchIcon },
       { href: routes.parts, label: 'Repuestos', icon: PackageIcon },
       {

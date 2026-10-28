@@ -13,3 +13,4 @@ export { ShopKnowledgeFields } from './shop-knowledge-fields';
 export { TryReceptionFields } from './try-reception-fields';
 export { VoiceSettingsFields } from './voice-settings-fields';
 export { AssistantUsageCard } from './assistant-usage-card';
+export { SettingsPageHeader } from './settings-page-header';

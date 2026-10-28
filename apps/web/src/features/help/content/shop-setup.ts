@@ -19,12 +19,12 @@ export const shopSetupTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: '**Taller** tiene tres pestañas: **Datos**, **Avisos** (con los planes Taller y Pro) y **Asistente**. Lo que cargues en **Datos** aparece en el portal de clientes, en los emails que reciben tus clientes y en el historial en PDF de cada vehículo. El resto del equipo lo ve, pero no lo puede cambiar.',
+          text: 'En el menú **Configuración** hay tres entradas para el taller: **Taller** (sus datos), **Avisos** (con los planes Taller y Pro) y **Asistente**. En la computadora quedan también en la columna de la izquierda. Cada tarjeta se pliega tocando su título, y plegada muestra un resumen de lo que tiene. Lo que cargues en **Taller** aparece en el portal de clientes, en los emails que reciben tus clientes y en el historial en PDF de cada vehículo. El resto del equipo lo ve, pero no lo puede cambiar.',
         },
         {
           kind: 'steps',
           items: [
-            'Entrá a **Taller**, pestaña **Datos**.',
+            'Entrá a **Configuración** → **Taller**.',
             'Completá **Slogan** (una frase corta, por ejemplo "Todo en un solo lugar"), **Dirección**, **Teléfono**, **Email de contacto** y **Sitio web**. Los que dejes vacíos no se muestran. El nombre del taller es el de tu organización: lo cambia el administrador en Corehub, en **Organización**, y se actualiza acá la próxima vez que abrís CarStatus.',
             'Para el mapa: abrí Google Maps en la compu, hacé clic derecho sobre el taller y tocá los números que aparecen arriba de todo (por ejemplo -34.6037, -58.3816). Se copian solos.',
             'Pegalos en **Ubicación en el mapa**. Si están bien, abajo aparece el mapa con el punto.',
@@ -51,7 +51,7 @@ export const shopSetupTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'Entrá a **Taller**, pestaña **Datos**.',
+            'Entrá a **Configuración** → **Taller**.',
             'En **Logo**, tocá **Subir logo** y elegí la imagen. Se guarda al toque, sin tocar **Guardar**.',
             'Para cambiarlo, tocá **Cambiar logo**. Para sacarlo, **Quitar** y confirmá.',
           ],
@@ -75,7 +75,7 @@ export const shopSetupTopic: HelpTopic = {
         {
           kind: 'steps',
           items: [
-            'Entrá a **Taller** y abrí la pestaña **Avisos**.',
+            'Entrá a **Configuración** → **Avisos**.',
             'Con **Avisar automáticamente en órdenes nuevas** prendido, cada orden nueva arranca avisando. Apagado, arrancan sin avisar y se prende orden por orden.',
             'En **Avisar cuando la orden pasa a** marcá los estados que mandan mail: **Recibida**, **En trabajo**, **Esperando repuestos** y **Terminada**.',
             'Tocá **Guardar avisos**.',
@@ -86,7 +86,7 @@ export const shopSetupTopic: HelpTopic = {
           text: 'Aunque apagues todo, desde cada orden se puede tocar **Avisar ahora** cuando el cliente lo pide.',
         },
       ],
-      links: [{ href: routes.shopSettingsSection('notices'), label: 'Ir a Avisos' }],
+      links: [{ href: routes.customerNoticeSettings, label: 'Ir a Avisos' }],
     },
     {
       id: 'assistant',
@@ -95,13 +95,13 @@ export const shopSetupTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo, resume el historial de cada vehículo y lo lee en voz alta. Funciona con cuentas del taller, cada una con su clave y su cobro. Viene en todos los planes. La pestaña **Asistente** de **Taller** es una sola pantalla: arriba ves si está **Prendido**, después **Qué hace cada tarea**, **Claves del taller**, **Cómo trabaja el taller** y **Uso del asistente**. Cada cosa se cambia en un panel que se abre a la derecha: **Guardar** lo guarda y lo cierra, **Cancelar** lo cierra sin cambiar nada.',
+          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo, resume el historial de cada vehículo y lo lee en voz alta. Funciona con cuentas del taller, cada una con su clave y su cobro. Viene en todos los planes. **Configuración** → **Asistente** es una sola pantalla: arriba ves si está **Prendido**, después **Qué hace cada tarea**, **Claves del taller**, **Cómo trabaja el taller** y **Uso del asistente**. Cada cosa se cambia en un panel que se abre a la derecha: **Guardar** lo guarda y lo cierra, **Cancelar** lo cierra sin cambiar nada.',
         },
         {
           kind: 'steps',
           items: [
             'Creá una cuenta en console.anthropic.com, cargale saldo y generá una clave en **API Keys**.',
-            'Entrá a **Taller** y abrí la pestaña **Asistente**.',
+            'Entrá a **Configuración** → **Asistente**.',
             'En **Claves del taller**, en **Claude**, tocá **Agregar**, pegá la clave y tocá **Guardar**. Se guarda cifrada: después solo vas a ver cómo termina.',
             'En **Cómo trabaja el taller**, en **Instrucciones del taller**, tocá **Editar** y contale cómo trabajan, por ejemplo "si piden service, sumá revisión de frenos". En **Palabras del taller** anotá las palabras propias y qué significan, por ejemplo "chapería = carrocería". Los servicios, repuestos y plantillas del taller los conoce solo. Tocá **Guardar**.',
             'En **Probar con un relato** tocá **Probar**, escribí una recepción de ejemplo y tocá **Probar** para ver qué propondría, sin abrir nada.',
@@ -147,7 +147,7 @@ export const shopSetupTopic: HelpTopic = {
         },
       ],
       links: [
-        { href: routes.shopSettingsSection('assistant'), label: 'Ir a Asistente' },
+        { href: routes.assistantSettings, label: 'Ir a Asistente' },
         { href: routes.helpTopic('service-orders'), label: 'Cómo se usa en la recepción' },
       ],
     },

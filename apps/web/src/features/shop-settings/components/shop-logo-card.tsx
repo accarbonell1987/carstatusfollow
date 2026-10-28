@@ -1,6 +1,8 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@core/ui';
+import { Button, CardContent } from '@core/ui';
 import { ImageIcon, Trash2Icon, UploadIcon } from 'lucide-react';
 import { useRef } from 'react';
+
+import { CollapsibleCard } from '@/shared/components';
 
 interface ShopLogoCardProps {
   shopName: string;
@@ -25,14 +27,11 @@ export function ShopLogoCard({
   const isBusy = isUploading || isRemoving;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Logo</CardTitle>
-        <CardDescription>
-          Va arriba de los emails a tus clientes, en el portal y en el encabezado. Sin logo se
-          muestra el nombre del taller.
-        </CardDescription>
-      </CardHeader>
+    <CollapsibleCard
+      title="Logo"
+      description="Va arriba de los emails a tus clientes, en el portal y en el encabezado. Sin logo se muestra el nombre del taller."
+      summary={logoUrl ? 'Con logo' : 'Sin logo: se muestra el nombre del taller'}
+    >
       <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="bg-muted/40 flex h-24 w-full items-center justify-center rounded-md border p-3 sm:w-48">
           {logoUrl ? (
@@ -89,6 +88,6 @@ export function ShopLogoCard({
           </div>
         ) : null}
       </CardContent>
-    </Card>
+    </CollapsibleCard>
   );
 }

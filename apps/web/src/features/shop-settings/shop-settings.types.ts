@@ -1,5 +1,3 @@
-import type { SettingsSection } from './shop-settings.constants';
-
 import type {
   AssistantSettings,
   AssistantSettingsUpdate,
@@ -273,15 +271,4 @@ export function savedOpenAiKeyHint(saved: AssistantSettings): string | null {
     return saved.speech.keyHint;
   }
   return null;
-}
-
-/**
- * The section a `?section=` link asks for, when the shop has it; otherwise the shop's data,
- * which every plan has. A link to the notices on a plan without the portal lands there too.
- */
-export function toSettingsSection(
-  requested: string | null,
-  available: readonly SettingsSection[]
-): SettingsSection {
-  return available.find((section) => section === requested) ?? 'profile';
 }

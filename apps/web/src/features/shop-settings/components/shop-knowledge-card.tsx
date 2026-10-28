@@ -1,6 +1,8 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@core/ui';
+import { Button, CardContent } from '@core/ui';
 
 import type { AssistantPanel } from '../assistant-overview';
+
+import { CollapsibleCard } from '@/shared/components';
 
 interface ShopKnowledgeCardProps {
   instructions: string | null;
@@ -46,11 +48,11 @@ export function ShopKnowledgeCard({
   ];
 
   return (
-    <Card>
-      <CardHeader className="gap-2">
-        <CardTitle>Cómo trabaja el taller</CardTitle>
-        <CardDescription>Lo leen todas las IAs, elijas la que elijas.</CardDescription>
-      </CardHeader>
+    <CollapsibleCard
+      title="Cómo trabaja el taller"
+      description="Lo leen todas las IAs, elijas la que elijas."
+      summary={instructions === null ? 'Sin instrucciones todavía' : 'Con instrucciones del taller'}
+    >
       <CardContent className="flex flex-col divide-y p-0">
         {rows.map((row) => (
           <div key={row.id} className="flex items-center gap-4 px-6 py-3">
@@ -70,6 +72,6 @@ export function ShopKnowledgeCard({
           </div>
         ))}
       </CardContent>
-    </Card>
+    </CollapsibleCard>
   );
 }

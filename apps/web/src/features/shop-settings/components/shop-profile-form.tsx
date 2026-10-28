@@ -1,10 +1,6 @@
 import {
   Button,
-  Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   FieldDescription,
   FieldLabel,
@@ -22,7 +18,7 @@ import { currencyOptions, timezoneOptions, withCurrent } from '../shop-settings.
 import { isValidEmail, type ShopFormData } from '../shop-settings.types';
 
 import { LocationMap } from '@/components';
-import { FormActions } from '@/shared/components';
+import { FormActions, CollapsibleCard } from '@/shared/components';
 import type { ShopLocation } from '@/types/entities';
 
 interface ShopProfileFormProps {
@@ -85,14 +81,15 @@ export function ShopProfileForm({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Lo que ven tus clientes</CardTitle>
-        <CardDescription>
-          Aparece en el portal de clientes, al pie de los emails y en el historial en PDF. El nombre
-          del taller es el de tu organización: se cambia en Corehub, en Organización.
-        </CardDescription>
-      </CardHeader>
+    <CollapsibleCard
+      title="Lo que ven tus clientes"
+      description="Aparece en el portal de clientes, al pie de los emails y en el historial en PDF. El nombre del taller es el de tu organización: se cambia en Corehub, en Organización."
+      summary={
+        [formData.address, formData.phone, formData.email]
+          .filter((part) => part.trim() !== '')
+          .join(' · ') || 'Sin datos de contacto todavía'
+      }
+    >
       <CardContent>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {fields.map(({ key, label, placeholder, type }) => (
@@ -170,6 +167,6 @@ export function ShopProfileForm({
           )}
         </form>
       </CardContent>
-    </Card>
+    </CollapsibleCard>
   );
 }

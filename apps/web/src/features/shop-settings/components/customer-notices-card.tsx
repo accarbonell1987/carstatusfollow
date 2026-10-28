@@ -2,11 +2,7 @@
 
 import {
   Button,
-  Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Checkbox,
   Field,
   FieldGroup,
@@ -18,7 +14,7 @@ import {
 import { SaveIcon } from 'lucide-react';
 
 import { noticeStatuses, noticeStatusLabels } from '@/shared';
-import { FormActions } from '@/shared/components';
+import { FormActions, CollapsibleCard } from '@/shared/components';
 import type { CustomerNoticeSettings, NoticeStatus } from '@/types/entities';
 
 interface CustomerNoticesCardProps {
@@ -48,14 +44,15 @@ export function CustomerNoticesCard({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Avisos al cliente</CardTitle>
-        <CardDescription>
-          Mails que recibe el cliente cuando su orden cambia de estado. Cada orden puede apagarlos o
-          prenderlos, y desde la orden siempre podés mandar un aviso a pedido.
-        </CardDescription>
-      </CardHeader>
+    <CollapsibleCard
+      title="Avisos al cliente"
+      description="Mails que recibe el cliente cuando su orden cambia de estado. Cada orden puede apagarlos o prenderlos, y desde la orden siempre podés mandar un aviso a pedido."
+      summary={
+        formData.statuses.length === 0
+          ? 'Ningún cambio de estado manda mail'
+          : `Mandan mail: ${formData.statuses.map((status) => noticeStatusLabels[status]).join(', ')}`
+      }
+    >
       <CardContent>
         <FieldGroup>
           <Field orientation="horizontal">
@@ -99,6 +96,6 @@ export function CustomerNoticesCard({
           )}
         </FieldGroup>
       </CardContent>
-    </Card>
+    </CollapsibleCard>
   );
 }
