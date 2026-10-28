@@ -1,4 +1,4 @@
-import { MAX_VEHICLE_PHOTOS, MIN_VEHICLE_PHOTOS } from './vehicles.constants';
+import { EMPTY_VEHICLE_FORM, MAX_VEHICLE_PHOTOS, MIN_VEHICLE_PHOTOS } from './vehicles.constants';
 
 import { parseOdometer } from '@/shared';
 import type {
@@ -48,6 +48,11 @@ export function toVehicleFormData(vehicle: Vehicle): VehicleFormData {
     notes: vehicle.notes ?? '',
     photos: [],
   };
+}
+
+/** A blank vehicle that already belongs to the customer, for adding one from their record. */
+export function newVehicleFormFor(owner: VehicleOwnerOption): VehicleFormData {
+  return { ...EMPTY_VEHICLE_FORM, owner: { ...owner }, photos: [] };
 }
 
 /** Blank inputs go as null; the API normalizes plate and VIN. */

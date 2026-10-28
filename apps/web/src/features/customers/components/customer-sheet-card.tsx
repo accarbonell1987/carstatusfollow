@@ -54,6 +54,8 @@ interface CustomerSheetCardProps {
   onSaveNotes: (notes: string) => void;
   onEdit: () => void;
   onSharePortal: () => void;
+  /** Opens the vehicle form already owned by this customer; absent when they cannot write. */
+  onAddVehicle?: (() => void) | undefined;
   /** Delete, and whatever else does not fit the bottom row. */
   menuActions: DataTableRowAction[];
   onClose: () => void;
@@ -92,6 +94,7 @@ export function CustomerSheetCard({
   onSaveNotes,
   onEdit,
   onSharePortal,
+  onAddVehicle,
   menuActions,
   onClose,
 }: CustomerSheetCardProps) {
@@ -147,7 +150,15 @@ export function CustomerSheetCard({
         </div>
 
         <section className="flex flex-col gap-2">
-          <SectionTitle>Vehículos</SectionTitle>
+          <div className="flex items-center justify-between gap-2">
+            <SectionTitle>Vehículos</SectionTitle>
+            {onAddVehicle ? (
+              <Button type="button" variant="ghost" size="sm" onClick={onAddVehicle}>
+                <PlusIcon />
+                Nuevo vehículo
+              </Button>
+            ) : null}
+          </div>
           {vehicles.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               {isLoading ? 'Cargando…' : 'Todavía no tiene vehículos cargados.'}

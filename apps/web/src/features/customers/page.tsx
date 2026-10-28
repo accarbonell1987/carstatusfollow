@@ -1,7 +1,7 @@
 'use client';
 
-import { Sheet, SheetContent, SheetTitle } from '@core/ui';
-import { ClipboardListIcon, PencilIcon, Trash2Icon, UsersIcon } from 'lucide-react';
+import { Input, Sheet, SheetContent, SheetTitle } from '@core/ui';
+import { CarIcon, ClipboardListIcon, PencilIcon, Trash2Icon, UsersIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -19,8 +19,14 @@ import {
   type CustomerListFilters,
 } from './customer-list';
 import type { Customer } from './customers.types';
-import { useCustomers, useCustomerSheet, useCustomerSummary } from './hooks';
+import {
+  useCustomers,
+  useCustomerSheet,
+  useCustomerSummary,
+  useCustomerVehicleForm,
+} from './hooks';
 
+import { useVehicleSuggestions, VehicleFormDialog } from '@/features/vehicles';
 import { usePermissions } from '@/hooks/use-permissions';
 import { usePlan } from '@/hooks/use-plan';
 import { usePortalLink } from '@/hooks/use-portal-link';
@@ -60,6 +66,17 @@ export function CustomersPage() {
   });
   const covers = useVehicleCovers(sheet.vehicles.map((vehicle) => vehicle.id));
   const summary = useCustomerSummary(state.total);
+  // A vehicle added here shows up in the panel and in the customer's vehicle count.
+  const vehicleForm = useCustomerVehicleForm(() => {
+    sheet.reload();
+    void actions.refresh();
+  });
+  const { makeSuggestions, modelSuggestions } = useVehicleSuggestions({
+    type: vehicleForm.formData?.type ?? 'car',
+    make: vehicleForm.formData?.make ?? '',
+    model: vehicleForm.formData?.model ?? '',
+    isEnabled: vehicleForm.formData !== null,
+  });
 
   const handleSave = () => {
     void save();
@@ -87,6 +104,16 @@ export function CustomersPage() {
           router.push(routes.customerHistory(customer.id));
         },
       },
+      canWriteRecords
+        ? {
+            key: 'new-vehicle',
+            label: 'Nuevo veh\u00edculo',
+            icon: CarIcon,
+            onSelect: () => {
+              vehicleForm.openFor(customer);
+            },
+          }
+        : null,
       canWriteRecords
         ? {
             key: 'edit',
@@ -142,6 +169,13 @@ export function CustomersPage() {
       onSharePortal={() => {
         sharePortal(selected);
       }}
+      onAddVehicle={
+        canWriteRecords
+          ? () => {
+              vehicleForm.openFor(selected);
+            }
+          : undefined
+      }
       menuActions={pickRowActions(
         canDeleteRecords
           ? {
@@ -246,6 +280,30 @@ export function CustomersPage() {
         onSubmit={handleSave}
         onClose={actions.closeDialogs}
       />
+
+      {vehicleForm.formData ? (
+        <VehicleFormDialog
+          open
+          isEditing={false}
+          formData={vehicleForm.formData}
+          makeSuggestions={makeSuggestions}
+          modelSuggestions={modelSuggestions}
+          isSaving={vehicleForm.isSaving}
+          onFormChange={vehicleForm.setFormData}
+          onSubmit={() => {
+            void vehicleForm.save();
+          }}
+          onClose={vehicleForm.close}
+          ownerPicker={
+            <Input
+              id="vehicle-owner"
+              value={vehicleForm.formData.owner?.name ?? ''}
+              readOnly
+              disabled
+            />
+          }
+        />
+      ) : null}
 
       <PortalLinkDialog
         customer={portalLink.target}
