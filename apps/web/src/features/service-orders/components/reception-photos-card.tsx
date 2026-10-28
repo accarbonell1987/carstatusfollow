@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, FieldDescription } from '@core/ui';
 import { XIcon } from 'lucide-react';
 
 import type { ReceptionPhoto } from '../reception';
@@ -64,10 +64,11 @@ export function ReceptionPhotosCard({
             ))}
           </ul>
         ) : null}
-        <p className="text-muted-foreground text-xs">
-          Hasta {maxPhotos}, opcionales: frente, golpes, tablero. Al sumarlas podés marcar qué parte
-          del vehículo muestra cada una. La IA mira las primeras 10.
-        </p>
+        <FieldDescription>
+          Máximo {maxPhotos} fotos ({photos.length}/{maxPhotos}). Opcionales: frente, golpes,
+          tablero. Al sumarlas podés marcar qué parte del vehículo muestra cada una. La IA mira las
+          primeras 10.
+        </FieldDescription>
       </CardContent>
     </Card>
   );

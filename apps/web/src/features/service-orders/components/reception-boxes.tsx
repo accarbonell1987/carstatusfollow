@@ -7,6 +7,7 @@ import {
   CardTitle,
   Field,
   FieldDescription,
+  FieldError,
   FieldLabel,
 } from '@core/ui';
 
@@ -22,6 +23,7 @@ import type { VehicleType } from '@/types/entities';
 
 interface ReceptionBoxesProps {
   form: OpenOrderFormData;
+  odometerError?: string | undefined;
   /** The odometer the vehicle had last time, to catch a typo; null without a vehicle. */
   lastOdometer: number | null;
   /** Draws the damage map's silhouette; a car until a vehicle is picked. */
@@ -38,6 +40,7 @@ const kmFormat = new Intl.NumberFormat('es-AR');
  */
 export function ReceptionBoxes({
   form,
+  odometerError,
   lastOdometer,
   vehicleType,
   isDisabled,
@@ -68,9 +71,12 @@ export function ReceptionBoxes({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="reception-odometer">Kilometraje</FieldLabel>
+            <FieldLabel htmlFor="reception-odometer" required>
+              Kilometraje
+            </FieldLabel>
             <NumberInput
               id="reception-odometer"
+              aria-invalid={!!odometerError}
               value={form.odometerIn}
               suffix="km"
               disabled={isDisabled}
@@ -78,6 +84,8 @@ export function ReceptionBoxes({
                 onChange({ ...form, odometerIn });
               }}
             />
+            <FieldDescription>Máximo 99.999.999 km.</FieldDescription>
+            <FieldError>{odometerError}</FieldError>
             {lastOdometer === null ? null : (
               <FieldDescription>
                 Último registrado: {kmFormat.format(lastOdometer)} km

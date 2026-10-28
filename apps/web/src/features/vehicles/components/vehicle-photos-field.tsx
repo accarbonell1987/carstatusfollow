@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, cn, FieldDescription, FieldLabel } from '@core/ui';
+import { Badge, Button, cn, FieldDescription, FieldError, FieldLabel } from '@core/ui';
 import { StarIcon, XIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -8,6 +8,7 @@ import { PhotoPickerButton } from '@/shared/components';
 
 interface VehiclePhotosFieldProps {
   files: File[];
+  error?: string | undefined;
   maxFiles: number;
   isDisabled: boolean;
   onChange: (files: File[]) => void;
@@ -34,6 +35,7 @@ function usePreviewUrls(files: File[]): string[] {
  */
 export function VehiclePhotosField({
   files,
+  error,
   maxFiles,
   isDisabled,
   onChange,
@@ -42,9 +44,14 @@ export function VehiclePhotosField({
   const isFull = files.length >= maxFiles;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div
+      id="vehicle-photos"
+      tabIndex={-1}
+      aria-invalid={!!error}
+      className={cn('flex flex-col gap-2 rounded-md', error && 'border-destructive border p-2')}
+    >
       <div className="flex items-center justify-between gap-4">
-        <FieldLabel>Fotos</FieldLabel>
+        <FieldLabel required>Fotos</FieldLabel>
         <PhotoPickerButton
           label="Agregar fotos"
           isDisabled={isDisabled || isFull}
@@ -53,6 +60,10 @@ export function VehiclePhotosField({
           }}
         />
       </div>
+      <FieldDescription>
+        Máximo {String(maxFiles)} fotos ({String(files.length)}/{String(maxFiles)}).
+      </FieldDescription>
+      <FieldError>{error}</FieldError>
       <FieldDescription>
         {files.length === 0
           ? 'Hace falta al menos una. El frente con la patente ayuda a reconocerlo.'

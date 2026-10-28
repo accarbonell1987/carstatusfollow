@@ -11,6 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   Input,
@@ -20,19 +22,20 @@ import { CheckIcon, XIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 
 import {
+  validateConfirmationForm,
+  type ConfirmationFormData,
+} from '../appointment-form-validation';
+import {
   describeAppointmentVehicle,
   describePreferred,
   initialConfirmation,
   type Appointment,
 } from '../appointments.types';
 
+import { useSubmitAttempt } from '@/shared';
 import { DictatedTextarea } from '@/shared/components';
 
-export interface ConfirmationFormData {
-  date: string;
-  time: string;
-  message: string;
-}
+export type { ConfirmationFormData } from '../appointment-form-validation';
 
 interface ConfirmAppointmentDialogProps {
   /** null keeps the dialog closed. Mount it with a key per appointment to reset the form. */
@@ -59,10 +62,23 @@ export function ConfirmAppointmentDialog({
     message: appointment?.shopMessage ?? '',
   }));
   const isMoving = appointment?.status === 'confirmed';
+  const { errors, submit } = useSubmitAttempt(
+    appointment !== null,
+    validateConfirmationForm(form, today)
+  );
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit(form);
+    submit(
+      event.currentTarget,
+      () => {
+        onSubmit(form);
+      },
+      {
+        date: 'confirm-date',
+        time: 'confirm-time',
+      }
+    );
   };
 
   return (
@@ -75,7 +91,7 @@ export function ConfirmAppointmentDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{isMoving ? 'Cambiar la hora del turno' : 'Confirmar turno'}</DialogTitle>
             <DialogDescription>
@@ -92,9 +108,12 @@ export function ConfirmAppointmentDialog({
             ) : null}
             <div className="grid grid-cols-2 gap-3">
               <Field>
-                <FieldLabel htmlFor="confirm-date">Día</FieldLabel>
+                <FieldLabel htmlFor="confirm-date" required>
+                  Día
+                </FieldLabel>
                 <Input
                   id="confirm-date"
+                  aria-invalid={!!errors.date}
                   type="date"
                   min={today}
                   value={form.date}
@@ -103,11 +122,15 @@ export function ConfirmAppointmentDialog({
                   }}
                   required
                 />
+                <FieldError>{errors.date}</FieldError>
               </Field>
               <Field>
-                <FieldLabel htmlFor="confirm-time">Hora</FieldLabel>
+                <FieldLabel htmlFor="confirm-time" required>
+                  Hora
+                </FieldLabel>
                 <Input
                   id="confirm-time"
+                  aria-invalid={!!errors.time}
                   type="time"
                   step={900}
                   value={form.time}
@@ -116,6 +139,7 @@ export function ConfirmAppointmentDialog({
                   }}
                   required
                 />
+                <FieldError>{errors.time}</FieldError>
               </Field>
             </div>
             <Field>
@@ -130,6 +154,9 @@ export function ConfirmAppointmentDialog({
                   setForm({ ...form, message: value });
                 }}
               />
+              <FieldDescription>
+                Máximo 500 caracteres ({form.message.length}/500).
+              </FieldDescription>
             </Field>
             {appointment && !appointment.customer.email ? (
               <p className="text-muted-foreground text-sm">
@@ -142,7 +169,7 @@ export function ConfirmAppointmentDialog({
               <XIcon />
               Volver
             </Button>
-            <Button type="submit" disabled={isSubmitting || form.date < today || !form.time}>
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? <Spinner /> : <CheckIcon />}
               {isMoving ? 'Guardar hora' : 'Confirmar'}
             </Button>

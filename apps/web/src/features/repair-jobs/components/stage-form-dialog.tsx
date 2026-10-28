@@ -10,6 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   Input,
@@ -18,8 +20,9 @@ import {
 import { PlusIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
-import { isStageFormComplete, type StageFormData } from '../repair-jobs.types';
+import { validateStageForm, type StageFormData } from '../repair-jobs.types';
 
+import { useSubmitAttempt } from '@/shared';
 import { DictatedInput, DictatedTextarea, MoneyInput } from '@/shared/components';
 
 interface StageFormDialogProps {
@@ -44,9 +47,13 @@ export function StageFormDialog({
   onSubmit,
   onClose,
 }: StageFormDialogProps) {
+  const { errors, submit } = useSubmitAttempt(open, validateStageForm(formData));
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, {
+      title: 'stage-title',
+      estimatedAmount: 'stage-amount',
+    });
   };
 
   return (
@@ -59,7 +66,7 @@ export function StageFormDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Editar etapa' : 'Nueva etapa'}</DialogTitle>
             <DialogDescription>
@@ -68,9 +75,12 @@ export function StageFormDialog({
           </DialogHeader>
           <FieldGroup className="py-4">
             <Field>
-              <FieldLabel htmlFor="stage-title">Título</FieldLabel>
+              <FieldLabel htmlFor="stage-title" required>
+                Título
+              </FieldLabel>
               <DictatedInput
                 id="stage-title"
+                aria-invalid={!!errors.title}
                 value={formData.title}
                 maxLength={200}
                 placeholder="Rectificado del cigüeñal"
@@ -78,6 +88,10 @@ export function StageFormDialog({
                   onFormChange({ ...formData, title: value });
                 }}
               />
+              <FieldDescription>
+                Máximo 200 caracteres ({formData.title.length}/200).
+              </FieldDescription>
+              <FieldError>{errors.title}</FieldError>
             </Field>
             <Field>
               <FieldLabel htmlFor="stage-note">Nota para el cliente</FieldLabel>
@@ -96,12 +110,14 @@ export function StageFormDialog({
                 <FieldLabel htmlFor="stage-amount">Monto estimado</FieldLabel>
                 <MoneyInput
                   id="stage-amount"
+                  aria-invalid={!!errors.estimatedAmount}
                   currency={currency}
                   value={formData.estimatedAmount}
                   onChange={(value) => {
                     onFormChange({ ...formData, estimatedAmount: value });
                   }}
                 />
+                <FieldError>{errors.estimatedAmount}</FieldError>
               </Field>
               <Field>
                 <FieldLabel htmlFor="stage-end">Fecha estimada</FieldLabel>
@@ -133,7 +149,7 @@ export function StageFormDialog({
               <XIcon />
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSaving || !isStageFormComplete(formData)}>
+            <Button type="submit" disabled={isSaving}>
               <PlusIcon />
               {isSaving ? 'Guardando…' : isEditing ? 'Guardar etapa' : 'Agregar etapa'}
             </Button>

@@ -5,6 +5,8 @@ import {
   describeTimeInShop,
   parseOdometer,
   parseQuantity,
+  validateOpenOrderForm,
+  validateItemForm,
   toDraftItemCreates,
   toItemCreate,
   toOpenOrderForm,
@@ -18,6 +20,56 @@ describe('parseOdometer', () => {
     expect(parseOdometer('45.200')).toBe(45200);
     expect(parseOdometer(' ')).toBeNull();
     expect(parseOdometer('45,2')).toBeUndefined();
+  });
+});
+
+describe('form validation', () => {
+  it('requires a vehicle and odometer and rejects readings above the API limit', () => {
+    const form = { vehicle: null, odometerIn: '', complaint: '', intake: {} as never, draft: null };
+    expect(validateOpenOrderForm(form)).toEqual({
+      vehicle: 'Completá este campo.',
+      odometerIn: 'Completá este campo.',
+    });
+    expect(
+      validateOpenOrderForm({
+        ...form,
+        vehicle: { id: 'v', label: 'Auto' },
+        odometerIn: '100.000.000',
+      })
+    ).toHaveProperty('odometerIn');
+    expect(
+      validateOpenOrderForm({
+        ...form,
+        vehicle: { id: 'v', label: 'Auto' },
+        odometerIn: '99.999.999',
+      })
+    ).toEqual({});
+  });
+
+  it('requires description, quantity and price and enforces the description limit', () => {
+    const form = {
+      kind: 'part' as const,
+      catalogEntry: null,
+      description: '',
+      quantity: '',
+      unitPrice: '',
+    };
+    // A blank price is allowed, as before: the item is saved at 0.
+    expect(validateItemForm(form)).toEqual({
+      description: 'Completá este campo.',
+      quantity: 'Completá este campo.',
+    });
+    expect(
+      validateItemForm({ ...form, description: 'Filtro', quantity: '1', unitPrice: 'abc' })
+    ).toEqual({
+      unitPrice: 'Escribí un precio válido.',
+    });
+    expect(
+      validateItemForm({ ...form, description: 'x'.repeat(301), quantity: '1', unitPrice: '0' })
+    ).toHaveProperty('description');
+    expect(
+      validateItemForm({ ...form, description: 'x'.repeat(300), quantity: '1', unitPrice: '0' })
+    ).toEqual({});
   });
 });
 
