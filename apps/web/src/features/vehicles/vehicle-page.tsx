@@ -6,25 +6,38 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { VehicleRepairsCard, VehicleSummaryCard } from './components';
-import { useVehicle, useVehiclePhotos } from './hooks';
-import { MIN_VEHICLE_PHOTOS, RECENT_REPAIRS_SHOWN } from './vehicles.constants';
+import {
+  ExcludeServiceDialog,
+  MaintenancePlanCard,
+  VehicleRepairsCard,
+  VehicleServiceDialog,
+  VehicleSummaryCard,
+} from './components';
+import { useVehicle, useVehicleMaintenancePlan, useVehiclePhotos } from './hooks';
+import { servicesToAdd } from './maintenance-plan';
+import { describeVehicleName } from './vehicle-list';
+import {
+  MIN_VEHICLE_PHOTOS,
+  RECENT_REPAIRS_SHOWN,
+  usageUnitShortLabels,
+} from './vehicles.constants';
 
 import { usePermissions } from '@/hooks/use-permissions';
 import { usePlan } from '@/hooks/use-plan';
 import { useVehicleRepairJobs } from '@/hooks/use-repair-links';
-import { routes } from '@/shared';
+import { routes, todayCalendarDate } from '@/shared';
 import { PhotosCard, PhotoViewerDialog } from '@/shared/components';
 import type { Photo } from '@/types/entities';
 
-/** One vehicle: what it is, who owns it, its long repairs and its photos. */
+/** One vehicle: what it is, who owns it, its maintenance plan, its long repairs and its photos. */
 export function VehiclePage() {
   const { id } = useParams<{ id: string }>();
   const { vehicle, loadError } = useVehicle(id);
   const photos = useVehiclePhotos(id);
   const repairs = useVehicleRepairJobs(id, RECENT_REPAIRS_SHOWN);
   const { canWriteRecords } = usePermissions();
-  const { hasRepairs } = usePlan();
+  const { hasRepairs, hasMaintenance } = usePlan();
+  const maintenancePlan = useVehicleMaintenancePlan(hasMaintenance ? id : null);
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
 
   const backLink = (
@@ -51,6 +64,11 @@ export function VehiclePage() {
     return null;
   }
 
+  const vehicleName = vehicle.plate
+    ? `${describeVehicleName(vehicle)} · ${vehicle.plate}`
+    : describeVehicleName(vehicle);
+  const distanceUnit = usageUnitShortLabels[vehicle.usageUnit];
+
   // The API refuses to remove the last photo; the button is not offered for it either.
   const canRemovePhoto = canWriteRecords && photos.photos.length > MIN_VEHICLE_PHOTOS;
 
@@ -58,6 +76,22 @@ export function VehiclePage() {
     <div className="container mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
       {backLink}
       <VehicleSummaryCard vehicle={vehicle} historyHref={routes.vehicleHistory(vehicle.id)} />
+      {hasMaintenance ? (
+        <MaintenancePlanCard
+          plan={maintenancePlan.plan}
+          isLoading={maintenancePlan.isLoading}
+          loadError={maintenancePlan.loadError}
+          distanceUnit={distanceUnit}
+          canEdit={canWriteRecords}
+          isBusy={maintenancePlan.isSaving}
+          onAdd={maintenancePlan.openAdd}
+          onOpenRow={maintenancePlan.openRow}
+          onExclude={maintenancePlan.openExclude}
+          onRestore={(serviceTypeId) => {
+            void maintenancePlan.restore(serviceTypeId);
+          }}
+        />
+      ) : null}
       {hasRepairs ? (
         <VehicleRepairsCard
           jobs={repairs.jobs}
@@ -105,6 +139,34 @@ export function VehiclePage() {
             : undefined
         }
         isSettingCover={photos.isSettingCover}
+      />
+      <VehicleServiceDialog
+        mode={maintenancePlan.dialog?.mode ?? null}
+        item={maintenancePlan.dialog?.item ?? null}
+        vehicleName={vehicleName}
+        distanceUnit={distanceUnit}
+        serviceTypes={
+          maintenancePlan.plan
+            ? servicesToAdd(maintenancePlan.serviceTypeOptions, maintenancePlan.plan)
+            : []
+        }
+        formData={maintenancePlan.formData}
+        today={todayCalendarDate(new Date())}
+        isSaving={maintenancePlan.isSaving}
+        onFormChange={maintenancePlan.setFormData}
+        onSubmit={() => {
+          void maintenancePlan.save();
+        }}
+        onClose={maintenancePlan.closeDialogs}
+      />
+      <ExcludeServiceDialog
+        item={maintenancePlan.excluding}
+        vehicleName={vehicleName}
+        isBusy={maintenancePlan.isSaving}
+        onConfirm={() => {
+          void maintenancePlan.exclude();
+        }}
+        onClose={maintenancePlan.closeDialogs}
       />
     </div>
   );

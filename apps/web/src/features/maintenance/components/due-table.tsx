@@ -103,7 +103,8 @@ export function DueTable({
         <div className="flex flex-col">
           <span>{due.serviceType.name}</span>
           <span className="text-muted-foreground text-xs">
-            Último: {dateFormat.format(new Date(due.lastDoneAt))}
+            Último:{' '}
+            {due.lastDoneAt === null ? 'no se sabe' : dateFormat.format(new Date(due.lastDoneAt))}
             {due.lastDoneOdometer === null
               ? ''
               : ` · ${numberFormat.format(due.lastDoneOdometer)} ${usageUnitShortLabels[due.vehicle.usageUnit]}`}

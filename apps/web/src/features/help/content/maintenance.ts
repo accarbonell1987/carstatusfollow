@@ -6,7 +6,8 @@ import { routes } from '@/shared';
 
 /**
  * Plans, due dates and the call list. Mirrors the API: reminders are scheduled when an order
- * is finished, only for catalog services that have an active plan.
+ * is finished, only for catalog services that have an active plan, or by hand from the plan
+ * of one vehicle.
  */
 export const maintenanceTopic: HelpTopic = {
   slug: 'maintenance',
@@ -33,7 +34,7 @@ export const maintenanceTopic: HelpTopic = {
         },
         {
           kind: 'warning',
-          text: 'Si el trabajo se escribió a mano y no se eligió del catálogo, o el service no tiene plan, no se agenda nada. Los planes nuevos valen para las órdenes que se terminen de ahí en adelante.',
+          text: 'Si el trabajo se escribió a mano y no se eligió del catálogo, o el service no tiene plan, no se agenda nada. Los planes nuevos valen para las órdenes que se terminen de ahí en adelante; para agendar un vehículo sin esperar una orden, cargá **la última vez** en su plan (abajo, en **El plan de un vehículo**).',
         },
         {
           kind: 'paragraph',
@@ -66,6 +67,39 @@ export const maintenanceTopic: HelpTopic = {
         },
       ],
       links: [{ href: routes.maintenancePlans, label: 'Ir a Planes' }],
+    },
+    {
+      id: 'vehicle-plan',
+      title: 'El plan de un vehículo',
+      audience: 'Dueño y asesor',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'En la ficha de cada vehículo, la tarjeta **Plan de mantenimiento** muestra los services que sigue, de dónde sale cada uno (**Plan del taller** o **Solo este vehículo**) y cuándo le toca. En **Vehículos**, el panel del vehículo elegido muestra los más urgentes y **Ver plan** lleva a la ficha.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'Tocá **Agregar service**, elegí uno del catálogo y completá **Cada (km)**, **Cada (meses)** o los dos.',
+            'En **Última vez que se hizo** elegí **La sé** y cargá la fecha y el kilometraje, o **No sé**.',
+            'Tocá **Guardar**: se agenda el próximo desde esa última vez.',
+          ],
+        },
+        {
+          kind: 'list',
+          items: [
+            '**No sé**: queda **Por vencer** desde hoy y aparece en **Llamar hoy**, para que le preguntes al cliente cuándo lo hizo.',
+            'Un service que dice **Sin datos** sigue un plan del taller pero todavía no se hizo en el taller: tocá **Cargar la última vez**.',
+            'Con el botón **…** de la fila: **Cambiar intervalo** (vale solo para este vehículo; si ponés los del plan del taller, vuelve a seguir al del taller), **Cargar la última vez** o **Quitar de este vehículo**.',
+            '**Quitar de este vehículo** pide confirmación, borra el recordatorio y no lo vuelve a agendar aunque el taller tenga un plan para ese service. Abajo de la tarjeta, **Volver a agregar** lo devuelve.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Cambiar un plan del taller no recalcula los recordatorios que ya están agendados: el nuevo intervalo vale desde la próxima orden terminada o la próxima vez que cargues la última vez.',
+        },
+      ],
+      links: [{ href: routes.vehicles, label: 'Ir a Vehículos' }],
     },
     {
       id: 'when-to-call',

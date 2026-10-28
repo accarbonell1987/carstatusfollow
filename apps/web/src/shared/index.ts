@@ -1,6 +1,7 @@
 export { appVersion } from './app-version';
 export { formatMoney, getCurrencyDecimals, getCurrencySymbol, parseMoneyInput } from './money';
 export { parseOdometer } from './odometer';
+export { describeInterval, parseWholeNumber } from './maintenance';
 export { illustrations } from './illustrations';
 export { useMediaQuery } from './use-media-query';
 export type { IllustrationName } from './illustrations';

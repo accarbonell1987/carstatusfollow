@@ -28,7 +28,9 @@ export class MaintenanceRuleInMemoryRepository implements MaintenanceRuleReposit
   ) {}
 
   async list(shopId: string): Promise<MaintenanceRule[]> {
-    const rules = await this.withServiceTypes(this.rules.filter((rule) => rule.shopId === shopId));
+    const rules = await this.withServiceTypes(
+      this.rules.filter((rule) => rule.shopId === shopId && rule.vehicleId === null)
+    );
     return rules.sort(
       (first, second) =>
         first.serviceType.name.localeCompare(second.serviceType.name) ||
@@ -36,13 +38,17 @@ export class MaintenanceRuleInMemoryRepository implements MaintenanceRuleReposit
     );
   }
 
-  listForServiceTypes(
+  listForVehicle(
     shopId: string,
-    serviceTypeIds: readonly string[]
+    vehicleId: string,
+    serviceTypeIds?: readonly string[]  
   ): Promise<MaintenanceRule[]> {
     return this.withServiceTypes(
       this.rules.filter(
-        (rule) => rule.shopId === shopId && serviceTypeIds.includes(rule.serviceTypeId)
+        (rule) =>
+          rule.shopId === shopId &&
+          (rule.vehicleId === null || rule.vehicleId === vehicleId) &&
+          (!serviceTypeIds || serviceTypeIds.includes(rule.serviceTypeId))
       )
     );
   }
@@ -54,7 +60,11 @@ export class MaintenanceRuleInMemoryRepository implements MaintenanceRuleReposit
 
   isScopeTaken(
     shopId: string,
-    { serviceTypeId, vehicleType }: { serviceTypeId: string; vehicleType: VehicleType | null },
+    {
+      serviceTypeId,
+      vehicleType,
+      vehicleId,
+    }: { serviceTypeId: string; vehicleType: VehicleType | null; vehicleId: string | null },
     exceptId?: string
   ): Promise<boolean> {
     return Promise.resolve(
@@ -63,7 +73,8 @@ export class MaintenanceRuleInMemoryRepository implements MaintenanceRuleReposit
           rule.shopId === shopId &&
           rule.id !== exceptId &&
           rule.serviceTypeId === serviceTypeId &&
-          rule.vehicleType === vehicleType
+          rule.vehicleType === vehicleType &&
+          rule.vehicleId === vehicleId
       )
     );
   }

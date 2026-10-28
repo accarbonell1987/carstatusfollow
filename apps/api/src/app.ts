@@ -73,6 +73,7 @@ import type { TeamService } from './services/team.service.js';
 import type { UsageService } from './services/usage.service.js';
 import type { VehicleCatalogService } from './services/vehicle-catalog.service.js';
 import type { VehicleHistoryService } from './services/vehicle-history.service.js';
+import type { VehicleMaintenancePlanService } from './services/vehicle-maintenance-plan.service.js';
 import type { VehiclePhotoService } from './services/vehicle-photo.service.js';
 import type { VehicleStickerService } from './services/vehicle-sticker.service.js';
 import type { VehicleSummaryService } from './services/vehicle-summary.service.js';
@@ -98,6 +99,7 @@ export interface AppDependencies {
   repairTemplateService: RepairTemplateService;
   maintenanceRuleService: MaintenanceRuleService;
   maintenanceDueService: MaintenanceDueService;
+  vehicleMaintenancePlanService: VehicleMaintenancePlanService;
   vehicleHistoryService: VehicleHistoryService;
   vehicleSummaryService: VehicleSummaryService;
   vehicleStickerService: VehicleStickerService;
@@ -148,6 +150,7 @@ export function createApp({
   repairTemplateService,
   maintenanceRuleService,
   maintenanceDueService,
+  vehicleMaintenancePlanService,
   vehicleHistoryService,
   vehicleSummaryService,
   vehicleStickerService,
@@ -235,7 +238,10 @@ export function createApp({
     '/api/maintenance-rules',
     createMaintenanceRuleRoutes(maintenanceRuleService, authService)
   );
-  app.route('/api/maintenance', createMaintenanceRoutes(maintenanceDueService, authService));
+  app.route(
+    '/api/maintenance',
+    createMaintenanceRoutes(maintenanceDueService, vehicleMaintenancePlanService, authService)
+  );
   app.route(
     '/api',
     createPortalSharingRoutes(portalAccessService, vehicleStickerService, authService)

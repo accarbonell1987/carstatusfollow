@@ -1,3 +1,4 @@
+import { parseWholeNumber } from '@/shared';
 import type {
   MaintenanceDue,
   MaintenanceRule,
@@ -15,6 +16,8 @@ export type {
   ServiceType,
   VehicleType,
 } from '@/types/entities';
+
+export { describeInterval, parseWholeNumber } from '@/shared';
 
 const numberFormat = new Intl.NumberFormat('es-AR');
 
@@ -36,16 +39,6 @@ export function toRuleFormData(rule: MaintenanceRule): RuleFormData {
     everyMonths: rule.everyMonths === null ? '' : String(rule.everyMonths),
     active: rule.active,
   };
-}
-
-/** "10.000" and "10000" are the same distance; anything else that is not a whole number is blank. */
-export function parseWholeNumber(value: string): number | null {
-  const digits = value.replace(/[.\s]/g, '');
-  if (!/^\d+$/.test(digits)) {
-    return null;
-  }
-  const parsed = Number(digits);
-  return parsed > 0 ? parsed : null;
 }
 
 export function toRuleCreate(form: RuleFormData): MaintenanceRuleCreate {
@@ -70,21 +63,6 @@ export function isRuleFormComplete(form: RuleFormData): boolean {
     isValidOrBlank(form.everyDistance, distance) &&
     isValidOrBlank(form.everyMonths, months)
   );
-}
-
-/** "Cada 10.000 km o 6 meses, lo que llegue primero". */
-export function describeInterval(
-  rule: Pick<MaintenanceRule, 'everyDistance' | 'everyMonths'>,
-  distanceUnit = 'km'
-): string {
-  const parts: string[] = [];
-  if (rule.everyDistance !== null) {
-    parts.push(`${numberFormat.format(rule.everyDistance)} ${distanceUnit}`);
-  }
-  if (rule.everyMonths !== null) {
-    parts.push(rule.everyMonths === 1 ? '1 mes' : `${String(rule.everyMonths)} meses`);
-  }
-  return `Cada ${parts.join(' o ')}`;
 }
 
 /** "2027-04-15" → "15/04/2027". */

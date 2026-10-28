@@ -101,6 +101,7 @@ describe('StarterCatalogService', () => {
     await rules.create(SHOP, {
       serviceTypeId: oil.id,
       vehicleType: 'car',
+      vehicleId: null,
       everyDistance: 5_000,
       everyMonths: null,
       active: true,

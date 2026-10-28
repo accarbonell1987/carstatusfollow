@@ -9,6 +9,8 @@ export interface MaintenanceRule {
   serviceType: { id: string; name: string };
   /** null: applies to every vehicle type without a rule of its own. */
   vehicleType: VehicleType | null;
+  /** Set on a rule of one vehicle only; its vehicle type is then null. */
+  vehicleId: string | null;
   everyDistance: number | null;
   everyMonths: number | null;
   active: boolean;
@@ -19,6 +21,7 @@ export interface MaintenanceRule {
 export interface MaintenanceRuleInput {
   serviceTypeId: string;
   vehicleType: VehicleType | null;
+  vehicleId: string | null;
   everyDistance: number | null;
   everyMonths: number | null;
   active: boolean;
@@ -43,7 +46,8 @@ export interface MaintenanceDueRecord {
   customer: { id: string; name: string; phone: string | null; notifyOptIn: boolean };
   serviceType: { id: string; name: string };
   ruleId: string | null;
-  lastDoneAt: Date;
+  /** null when the service was put on the vehicle without knowing when it was last done. */
+  lastDoneAt: Date | null;
   lastDoneOdometer: number | null;
   dueOdometer: number | null;
   dueDate: CalendarDate | null;
@@ -63,7 +67,7 @@ export interface MaintenanceDueInput {
   vehicleId: string;
   serviceTypeId: string;
   ruleId: string;
-  lastDoneAt: Date;
+  lastDoneAt: Date | null;
   lastDoneOdometer: number | null;
   dueOdometer: number | null;
   dueDate: CalendarDate | null;
@@ -111,19 +115,47 @@ export function daysBetween(from: CalendarDate, to: CalendarDate): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / MS_PER_DAY);
 }
 
+/** Where a rule that governs a vehicle comes from, most specific first. */
+export type MaintenanceRuleScope = 'vehicle' | 'vehicleType' | 'shop';
+
+type RuleChoice = Pick<MaintenanceRuleInput, 'vehicleType' | 'vehicleId' | 'active'>;
+
+export function scopeOf(rule: Pick<MaintenanceRuleInput, 'vehicleType' | 'vehicleId'>) {
+  if (rule.vehicleId !== null) {
+    return 'vehicle' as const;
+  }
+  return rule.vehicleType === null ? ('shop' as const) : ('vehicleType' as const);
+}
+
 /**
- * The rule that governs a service for a vehicle: one written for its type wins over the
- * shop-wide one. Inactive rules never apply.
+ * The shop's rule for a service on a vehicle: one written for its type wins over the
+ * shop-wide one. Inactive rules never apply. Rules of single vehicles are ignored.
  */
-export function ruleFor<T extends Pick<MaintenanceRuleInput, 'vehicleType' | 'active'>>(
+export function sharedRuleFor<T extends RuleChoice>(
   rules: readonly T[],
   vehicleType: VehicleType
 ): T | undefined {
-  const active = rules.filter((rule) => rule.active);
+  const active = rules.filter((rule) => rule.active && rule.vehicleId === null);
   return (
     active.find((rule) => rule.vehicleType === vehicleType) ??
     active.find((rule) => rule.vehicleType === null)
   );
+}
+
+/**
+ * The rule that governs a service for a vehicle. The vehicle's own rule wins over the
+ * shop's; an inactive one means the shop took the service off this vehicle, so nothing
+ * applies even when the shop has a rule for it.
+ */
+export function ruleFor<T extends RuleChoice>(
+  rules: readonly T[],
+  vehicle: { id: string; type: VehicleType }
+): T | undefined {
+  const own = rules.find((rule) => rule.vehicleId === vehicle.id);
+  if (own) {
+    return own.active ? own : undefined;
+  }
+  return sharedRuleFor(rules, vehicle.type);
 }
 
 /** Where the next service falls after one done at `doneOn` with the odometer at `odometer`. */

@@ -654,7 +654,8 @@ export interface MaintenanceDue {
   customer: { id: string; name: string; phone: string | null; notifyOptIn: boolean };
   serviceType: { id: string; name: string };
   ruleId: string | null;
-  lastDoneAt: string;
+  /** null: the shop added the service to the vehicle without knowing when it was last done. */
+  lastDoneAt: string | null;
   lastDoneOdometer: number | null;
   dueOdometer: number | null;
   dueDate: string | null;
@@ -670,6 +671,41 @@ export interface MaintenanceDueQuery {
   vehicleId?: string | undefined;
   page: number;
   pageSize: number;
+}
+
+/** Where the rule a vehicle follows comes from: its own, its type's or every vehicle's. */
+export type MaintenanceRuleScope = 'vehicle' | 'vehicleType' | 'shop';
+
+/** One service a vehicle follows. Mirrors the API's VehiclePlan item. */
+export interface VehiclePlanItem {
+  serviceType: { id: string; name: string };
+  /** null for a reminder whose rule no longer applies. */
+  rule: {
+    id: string;
+    scope: MaintenanceRuleScope;
+    vehicleType: VehicleType | null;
+    everyDistance: number | null;
+    everyMonths: number | null;
+  } | null;
+  /** null until an order with the service finishes or the shop says when it was last done. */
+  due: MaintenanceDue | null;
+}
+
+/** `/maintenance/vehicles/{id}/plan`: reminders first, most urgent first. */
+export interface VehiclePlan {
+  items: VehiclePlanItem[];
+  /** Services the shop took off this vehicle, so they can be put back. */
+  excluded: { serviceType: { id: string; name: string }; ruleId: string }[];
+}
+
+/** When a service was last done, "YYYY-MM-DD"; null when the shop does not know. */
+export type LastDone = { on: string; odometer: number | null } | null;
+
+export interface VehicleServiceSave {
+  everyDistance: number | null;
+  everyMonths: number | null;
+  /** Left out: the reminder stays as it is. */
+  lastDone?: LastDone | undefined;
 }
 
 /** How close a reminder must be to count as due. */

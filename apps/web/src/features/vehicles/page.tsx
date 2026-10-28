@@ -149,7 +149,7 @@ export function VehiclesPage() {
       vehicle={selected}
       photos={sheet.photos}
       recentOrders={sheet.recentOrders}
-      nextService={sheet.nextService}
+      maintenancePlan={sheet.maintenancePlan}
       isLoading={sheet.isLoading}
       shopName={profile.shop.name}
       currency={profile.shop.currency}

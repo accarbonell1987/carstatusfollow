@@ -62,7 +62,11 @@ export class StarterCatalogInMemoryRepository implements StarterCatalogRepositor
       if (!serviceType) {
         throw new Error(`Starter catalog rule names an unknown service: ${serviceTypeName}`);
       }
-      await this.repositories.rules.create(shopId, { ...rule, serviceTypeId: serviceType.id });
+      await this.repositories.rules.create(shopId, {
+        ...rule,
+        serviceTypeId: serviceType.id,
+        vehicleId: null,
+      });
     }
   }
 }

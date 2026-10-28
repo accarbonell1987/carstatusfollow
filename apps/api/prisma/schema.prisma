@@ -194,34 +194,35 @@ model Customer {
 }
 
 model Vehicle {
-  id              String           @id @default(cuid())
-  shopId          String           @map("shop_id")
-  customerId      String           @map("customer_id")
-  type            VehicleType      @default(car)
-  make            String
-  model           String
-  year            Int?
+  id               String            @id @default(cuid())
+  shopId           String            @map("shop_id")
+  customerId       String            @map("customer_id")
+  type             VehicleType       @default(car)
+  make             String
+  model            String
+  year             Int?
   // Stored normalized (uppercase, no spaces or dashes) so "ab 123 cd" and "AB-123-CD" match.
-  plate           String?
-  vin             String?
-  color           String?
-  usageUnit       UsageUnit        @default(km) @map("usage_unit")
-  currentOdometer Int              @default(0) @map("current_odometer")
-  notes           String?
+  plate            String?
+  vin              String?
+  color            String?
+  usageUnit        UsageUnit         @default(km) @map("usage_unit")
+  currentOdometer  Int               @default(0) @map("current_odometer")
+  notes            String?
   // What the QR sticker on the vehicle points to. Assigned the first time a sticker is
   // printed; random, so stickers cannot be guessed by counting.
-  portalCode      String?          @unique @map("portal_code")
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
-  shop            Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  portalCode       String?           @unique @map("portal_code")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  shop             Shop              @relation(fields: [shopId], references: [id], onDelete: Cascade)
   // Restrict: a customer with vehicles cannot be deleted by accident and take the history along.
-  customer        Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  serviceOrders   ServiceOrder[]
-  maintenanceDues MaintenanceDue[]
-  appointments    Appointment[]
-  photos          VehiclePhoto[]
-  summary         VehicleSummary?
-  repairJobs      RepairJob[]
+  customer         Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  serviceOrders    ServiceOrder[]
+  maintenanceDues  MaintenanceDue[]
+  maintenanceRules MaintenanceRule[]
+  appointments     Appointment[]
+  photos           VehiclePhoto[]
+  summary          VehicleSummary?
+  repairJobs       RepairJob[]
 
   // Postgres treats NULLs as distinct, so vehicles without plate or VIN never collide.
   @@unique([shopId, plate])
@@ -628,6 +629,9 @@ model MaintenanceRule {
   shopId        String           @map("shop_id")
   serviceTypeId String           @map("service_type_id")
   vehicleType   VehicleType?     @map("vehicle_type")
+  /// Set for a rule of one vehicle only: it wins over the shop's rules for that service, and
+  /// an inactive one takes the service off that vehicle.
+  vehicleId     String?          @map("vehicle_id")
   // In the vehicle's own unit: km, miles or engine hours.
   everyDistance Int?             @map("every_distance")
   everyMonths   Int?             @map("every_months")
@@ -636,9 +640,11 @@ model MaintenanceRule {
   updatedAt     DateTime         @updatedAt @map("updated_at")
   shop          Shop             @relation(fields: [shopId], references: [id], onDelete: Cascade)
   serviceType   ServiceType      @relation(fields: [serviceTypeId], references: [id], onDelete: Cascade)
+  vehicle       Vehicle?         @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
   dues          MaintenanceDue[]
 
   @@index([shopId, serviceTypeId])
+  @@index([shopId, vehicleId])
   @@map("maintenance_rules")
 }
 
@@ -651,7 +657,8 @@ model MaintenanceDue {
   vehicleId        String           @map("vehicle_id")
   serviceTypeId    String           @map("service_type_id")
   ruleId           String?          @map("rule_id")
-  lastDoneAt       DateTime         @map("last_done_at")
+  /// null when the shop added the service to the vehicle without knowing when it was last done.
+  lastDoneAt       DateTime?        @map("last_done_at")
   lastDoneOdometer Int?             @map("last_done_odometer")
   dueOdometer      Int?             @map("due_odometer")
   dueDate          DateTime?        @map("due_date") @db.Date

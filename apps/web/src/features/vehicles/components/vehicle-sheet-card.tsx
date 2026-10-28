@@ -10,17 +10,12 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
+import { describePlanNext, summarizePlan } from '../maintenance-plan';
 import { describeOwnerGreeting, describeTimeAgo, describeVehicleName } from '../vehicle-list';
-import { usageUnitShortLabels, vehicleTypeLabels } from '../vehicles.constants';
+import { SHEET_PLAN_ROWS, usageUnitShortLabels, vehicleTypeLabels } from '../vehicles.constants';
 import type { Vehicle } from '../vehicles.types';
 
-import {
-  dueStatusTones,
-  formatCalendarDate,
-  formatMoney,
-  orderStatusTones,
-  routes,
-} from '@/shared';
+import { dueStatusTones, formatMoney, orderStatusTones, routes } from '@/shared';
 import {
   InitialsAvatar,
   NomenclatorText,
@@ -30,7 +25,7 @@ import {
   VehicleThumbnail,
   WhatsAppButton,
 } from '@/shared/components';
-import type { MaintenanceDue, Photo, ServiceOrderSummary } from '@/types/entities';
+import type { Photo, ServiceOrderSummary, VehiclePlan } from '@/types/entities';
 
 const numberFormat = new Intl.NumberFormat('es-AR');
 
@@ -41,7 +36,8 @@ interface VehicleSheetCardProps {
   vehicle: Vehicle;
   photos: Photo[];
   recentOrders: ServiceOrderSummary[];
-  nextService: MaintenanceDue | null;
+  /** null without maintenance in the plan: the section is left out. */
+  maintenancePlan: VehiclePlan | null;
   isLoading: boolean;
   shopName: string;
   currency: string;
@@ -62,22 +58,12 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function describeNextService(due: MaintenanceDue): string {
-  const unit = usageUnitShortLabels[due.vehicle.usageUnit];
-  const targets = [
-    due.dueOdometer === null ? null : `a los ${numberFormat.format(due.dueOdometer)} ${unit}`,
-    due.dueDate === null ? null : `el ${formatCalendarDate(due.dueDate)}`,
-  ].filter((target) => target !== null);
-  const when = targets.length === 0 ? '' : ` · ${targets.join(' o ')}`;
-  return `${due.serviceType.name}${when}`;
-}
-
 /** The picked vehicle in the side panel: photos, owner, where it stands and what to do next. */
 export function VehicleSheetCard({
   vehicle,
   photos,
   recentOrders,
-  nextService,
+  maintenancePlan,
   isLoading,
   shopName,
   currency,
@@ -179,18 +165,8 @@ export function VehicleSheetCard({
           <Fact label="VIN" value={vehicle.vin ?? 'Sin cargar'} />
         </div>
 
-        {nextService ? (
-          <section className="flex flex-col gap-2">
-            <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-              Próximo service
-            </h3>
-            <div className="flex items-center gap-2 text-sm">
-              <span className="min-w-0 flex-1">{describeNextService(nextService)}</span>
-              <StatusBadge tone={dueStatusTones[nextService.status]}>
-                <NomenclatorText group="VEN" code={nextService.status} />
-              </StatusBadge>
-            </div>
-          </section>
+        {maintenancePlan ? (
+          <PlanSection vehicleId={vehicle.id} plan={maintenancePlan} distanceUnit={unit} />
         ) : null}
 
         <section className="flex flex-col gap-2">
@@ -267,5 +243,67 @@ export function VehicleSheetCard({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+interface PlanSectionProps {
+  vehicleId: string;
+  plan: VehiclePlan;
+  distanceUnit: string;
+}
+
+/** The most urgent services of the plan; the vehicle's page has the whole plan and edits it. */
+function PlanSection({ vehicleId, plan, distanceUnit }: PlanSectionProps) {
+  const { rows, withoutData } = summarizePlan(plan, SHEET_PLAN_ROWS);
+  const hidden = plan.items.length - rows.length - withoutData;
+
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+          Plan de mantenimiento
+        </h3>
+        <Link href={routes.vehicle(vehicleId)} className="text-primary text-xs hover:underline">
+          Ver plan
+        </Link>
+      </div>
+      {rows.length > 0 ? (
+        <ul className="flex flex-col gap-1.5 text-sm">
+          {rows.map((row) => (
+            <li
+              key={row.serviceType.id}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-1"
+            >
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate">{row.serviceType.name}</span>
+                <span className="text-muted-foreground truncate text-xs">
+                  {describePlanNext(row.due, distanceUnit)}
+                </span>
+              </span>
+              <StatusBadge tone={dueStatusTones[row.due.status]}>
+                <NomenclatorText group="VEN" code={row.due.status} />
+              </StatusBadge>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {plan.items.length === 0 ? (
+        <span className="text-muted-foreground text-xs">
+          Sin services en el plan ·{' '}
+          <Link href={routes.vehicle(vehicleId)} className="text-primary hover:underline">
+            Agregar service
+          </Link>
+        </span>
+      ) : hidden > 0 || withoutData > 0 ? (
+        <span className="text-muted-foreground text-xs">
+          {[
+            hidden > 0 ? `${String(hidden)} más` : null,
+            withoutData > 0 ? `${String(withoutData)} sin la última vez` : null,
+          ]
+            .filter((part) => part !== null)
+            .join(' · ')}
+        </span>
+      ) : null}
+    </section>
   );
 }

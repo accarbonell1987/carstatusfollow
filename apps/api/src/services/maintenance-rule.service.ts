@@ -44,6 +44,7 @@ export class MaintenanceRuleService {
     const input: MaintenanceRuleInput = {
       serviceTypeId: current.serviceType.id,
       vehicleType: current.vehicleType,
+      vehicleId: current.vehicleId,
       everyDistance: current.everyDistance,
       everyMonths: current.everyMonths,
       active: current.active,

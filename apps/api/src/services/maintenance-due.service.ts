@@ -34,7 +34,7 @@ export interface FinishedService {
 }
 
 interface MaintenanceDueDependencies {
-  rules: Pick<MaintenanceRuleRepository, 'listForServiceTypes'>;
+  rules: Pick<MaintenanceRuleRepository, 'listForVehicle'>;
   settings: MaintenanceSettingsRepository;
   vehicles: Pick<VehicleRepository, 'findById'>;
   /** Injected so tests can pin "today". */
@@ -104,11 +104,11 @@ export class MaintenanceDueService {
     // An unread odometer stays at 0; it says nothing about distance.
     const odometer =
       service.odometer ?? (vehicle.currentOdometer > 0 ? vehicle.currentOdometer : null);
-    const rules = await this.dependencies.rules.listForServiceTypes(shopId, serviceTypeIds);
+    const rules = await this.dependencies.rules.listForVehicle(shopId, vehicle.id, serviceTypeIds);
     for (const serviceTypeId of serviceTypeIds) {
       const rule = ruleFor(
         rules.filter((candidate) => candidate.serviceType.id === serviceTypeId),
-        vehicle.type
+        vehicle
       );
       if (!rule) {
         continue;
@@ -160,6 +160,11 @@ export class MaintenanceDueService {
       throw new NotFoundError('Shop', shopId);
     }
     return updated;
+  }
+
+  /** Today on the shop's calendar. */
+  async todayFor(shopId: string): Promise<CalendarDate> {
+    return this.today(await this.settings(shopId));
   }
 
   private today({ timezone }: MaintenanceSettings): CalendarDate {

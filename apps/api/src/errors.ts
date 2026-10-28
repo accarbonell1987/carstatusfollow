@@ -236,6 +236,28 @@ export class MaintenanceRuleNoIntervalError extends AppError {
   }
 }
 
+export class MaintenanceNoRuleError extends AppError {
+  constructor() {
+    super(409, 'MAINTENANCE_NO_RULE', 'No maintenance rule applies to this service on this vehicle');
+  }
+}
+
+export class MaintenanceLastDoneInFutureError extends AppError {
+  constructor() {
+    super(400, 'MAINTENANCE_LAST_DONE_IN_FUTURE', 'The last service cannot be after today');
+  }
+}
+
+export class MaintenanceOdometerRequiredError extends AppError {
+  constructor() {
+    super(
+      400,
+      'MAINTENANCE_ODOMETER_REQUIRED',
+      'This service comes back by distance only, so the reading at the last service is needed'
+    );
+  }
+}
+
 // ─── Customer portal ───────────────────────────────────
 
 export class PortalLinkInvalidError extends AppError {

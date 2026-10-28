@@ -74,17 +74,34 @@ describe('nextDueOf', () => {
 });
 
 describe('ruleFor', () => {
-  const shopWide = { id: 'all', vehicleType: null, active: true };
-  const forTrucks = { id: 'trucks', vehicleType: 'truck' as const, active: true };
+  const shopWide = { id: 'all', vehicleType: null, vehicleId: null, active: true };
+  const forTrucks = { id: 'trucks', vehicleType: 'truck' as const, vehicleId: null, active: true };
+  const truck = { id: 'truck-1', type: 'truck' as const };
+  const car = { id: 'car-1', type: 'car' as const };
 
   it('prefers the rule written for the vehicle type', () => {
-    expect(ruleFor([shopWide, forTrucks], 'truck')?.id).toBe('trucks');
-    expect(ruleFor([shopWide, forTrucks], 'car')?.id).toBe('all');
+    expect(ruleFor([shopWide, forTrucks], truck)?.id).toBe('trucks');
+    expect(ruleFor([shopWide, forTrucks], car)?.id).toBe('all');
   });
 
   it('ignores inactive rules', () => {
-    expect(ruleFor([{ ...forTrucks, active: false }, shopWide], 'truck')?.id).toBe('all');
-    expect(ruleFor([{ ...shopWide, active: false }], 'car')).toBeUndefined();
+    expect(ruleFor([{ ...forTrucks, active: false }, shopWide], truck)?.id).toBe('all');
+    expect(ruleFor([{ ...shopWide, active: false }], car)).toBeUndefined();
+  });
+
+  it('prefers the rule of the vehicle itself, and only for that vehicle', () => {
+    const ownRule = { id: 'own', vehicleType: null, vehicleId: 'truck-1', active: true };
+
+    expect(ruleFor([shopWide, forTrucks, ownRule], truck)?.id).toBe('own');
+    expect(ruleFor([shopWide, forTrucks, ownRule], { id: 'truck-2', type: 'truck' })?.id).toBe(
+      'trucks'
+    );
+  });
+
+  it('applies nothing when the vehicle has the service taken off', () => {
+    const takenOff = { id: 'own', vehicleType: null, vehicleId: 'truck-1', active: false };
+
+    expect(ruleFor([shopWide, forTrucks, takenOff], truck)).toBeUndefined();
   });
 });
 
