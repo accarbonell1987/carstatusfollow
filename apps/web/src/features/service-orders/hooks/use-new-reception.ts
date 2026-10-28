@@ -32,7 +32,7 @@ import {
   preparePhoto,
   routes,
 } from '@/shared';
-import type { AssistantSettings, Customer, Vehicle } from '@/types/entities';
+import type { AssistantSettings, Customer, DamageZone, Vehicle } from '@/types/entities';
 
 const EMPTY_FORM: OpenOrderFormData = {
   vehicle: null,
@@ -83,6 +83,8 @@ export function useNewReception() {
   const [form, setForm] = useState<OpenOrderFormData>(EMPTY_FORM);
   const [story, setStory] = useState('');
   const [photos, setPhotos] = useState<ReceptionPhoto[]>([]);
+  // Just picked, waiting for the person to tag them or skip it; not part of the reception yet.
+  const [stagedPhotos, setStagedPhotos] = useState<ReceptionPhoto[]>([]);
   const [isAddingPhotos, setIsAddingPhotos] = useState(false);
   const [settings, setSettings] = useState<AssistantSettings | null>(null);
   const [isDrafting, setIsDrafting] = useState(false);
@@ -91,6 +93,8 @@ export function useNewReception() {
   const [isSaving, setIsSaving] = useState(false);
   const photosRef = useRef(photos);
   photosRef.current = photos;
+  const stagedRef = useRef(stagedPhotos);
+  stagedRef.current = stagedPhotos;
 
   const vehicleId = form.vehicle?.id ?? null;
   const vehicle = useRecord<Vehicle>(vehicleId, (id) => vehicles.getById(id));
@@ -135,7 +139,7 @@ export function useNewReception() {
   // Previews are local links: free them when the screen closes.
   useEffect(
     () => () => {
-      photosRef.current.forEach((photo) => {
+      [...photosRef.current, ...stagedRef.current].forEach((photo) => {
         URL.revokeObjectURL(photo.previewUrl);
       });
     },
@@ -150,19 +154,36 @@ export function useNewReception() {
     setIsAddingPhotos(true);
     try {
       const prepared = await Promise.all(files.slice(0, room).map((file) => preparePhoto(file)));
-      setPhotos((current) => [
-        ...current,
-        ...prepared.map((photo) => ({
+      setStagedPhotos(
+        prepared.map((photo) => ({
           id: crypto.randomUUID(),
           prepared: photo,
           previewUrl: URL.createObjectURL(photo.thumbnail ?? photo.photo),
-        })),
-      ]);
+          zone: null,
+        }))
+      );
     } catch (error) {
       toast.error(getErrorMessage(error));
     } finally {
       setIsAddingPhotos(false);
     }
+  };
+
+  /** The staged photos join the reception with the zone the person gave each (null: none). */
+  const confirmStagedPhotos = (tagged: { id: string; zone: DamageZone | null }[]) => {
+    const zones = new Map(tagged.map(({ id, zone }) => [id, zone]));
+    setPhotos((current) => [
+      ...current,
+      ...stagedRef.current.map((photo) => ({ ...photo, zone: zones.get(photo.id) ?? null })),
+    ]);
+    setStagedPhotos([]);
+  };
+
+  const cancelStagedPhotos = () => {
+    stagedRef.current.forEach((photo) => {
+      URL.revokeObjectURL(photo.previewUrl);
+    });
+    setStagedPhotos([]);
   };
 
   const removePhoto = (id: string) => {
@@ -203,7 +224,9 @@ export function useNewReception() {
       await serviceOrders.addItem(orderId, item).catch(() => (failures += 1));
     }
     for (const photo of photos) {
-      await serviceOrders.uploadPhoto(orderId, photo.prepared).catch(() => (failures += 1));
+      await serviceOrders
+        .uploadPhoto(orderId, photo.prepared, photo.zone ? { zone: photo.zone } : undefined)
+        .catch(() => (failures += 1));
     }
     return failures;
   };
@@ -270,8 +293,11 @@ export function useNewReception() {
     story,
     setStory,
     photos,
+    stagedPhotos,
     isAddingPhotos,
     addPhotos,
+    confirmStagedPhotos,
+    cancelStagedPhotos,
     removePhoto,
     /** Null while it loads. */
     isAssistantConfigured: settings?.reception.isConfigured ?? null,

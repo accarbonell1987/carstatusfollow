@@ -1,6 +1,7 @@
 import { photoSlotLabels } from './order-photos';
 import { stageLabels } from './order-stages';
 
+import { damageZoneLabels } from '@/shared';
 import type {
   CustomerNotice,
   OrderLogNote,
@@ -48,6 +49,14 @@ export function canChangeLogNote(note: OrderLogNote, viewer: LogViewer | null): 
   return Boolean(viewer?.canWrite && (viewer.isOwner || note.author?.id === viewer.userId));
 }
 
+/** "Foto agregada: Frente" for a guided shot, or the zone it was tagged with. */
+function describePhoto(photo: Photo): string {
+  if (photo.slot) {
+    return `Foto agregada: ${photoSlotLabels[photo.slot]}`;
+  }
+  return photo.zone ? `Foto agregada: ${damageZoneLabels[photo.zone]}` : 'Foto agregada';
+}
+
 function describeStatus(status: ServiceOrderStatus): string {
   return status === 'cancelled' ? 'Cancelada' : stageLabels[status];
 }
@@ -77,7 +86,7 @@ export function buildActivity({
     ...photos.map((photo): ActivityEntry => ({
       id: `photo-${photo.id}`,
       kind: 'photo',
-      text: photo.slot ? `Foto agregada: ${photoSlotLabels[photo.slot]}` : 'Foto agregada',
+      text: describePhoto(photo),
       who: null,
       at: photo.createdAt,
       note: null,

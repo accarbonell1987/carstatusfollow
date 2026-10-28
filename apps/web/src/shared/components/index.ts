@@ -29,6 +29,9 @@ export { PhotoViewerDialog } from './photo-viewer-dialog';
 
 export { PhotoPickerButton } from './photo-picker-button';
 
+export { PhotoZoneSheet } from './photo-zone-sheet';
+export type { PhotoZoneSheetPhoto, PhotoZoneSheetProps } from './photo-zone-sheet';
+
 export { PhotosCard } from './photos-card';
 
 export { PortalLinkDialog } from './portal-link-dialog';

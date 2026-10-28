@@ -6,7 +6,12 @@
 import type { OpenOrderFormData, OrderDraft } from './service-orders.types';
 
 import { fuelLevelLabels, formatMoney, type IntakeFormData, type PreparedPhoto } from '@/shared';
-import type { IntakeFormState, RepairJobCreate, RepairTemplate } from '@/types/entities';
+import type {
+  DamageZone,
+  IntakeFormState,
+  RepairJobCreate,
+  RepairTemplate,
+} from '@/types/entities';
 
 /** An order for a visit of one day; a repair for a long job split into stages. */
 export type ReceptionKind = 'order' | 'repair';
@@ -19,6 +24,8 @@ export interface ReceptionPhoto {
   id: string;
   prepared: PreparedPhoto;
   previewUrl: string;
+  /** The part of the vehicle it shows, tagged when it was picked; null when skipped. */
+  zone: DamageZone | null;
 }
 
 /** The first stage of a repair opened without a template: this visit is where it starts. */

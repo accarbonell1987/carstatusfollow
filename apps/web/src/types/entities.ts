@@ -602,6 +602,8 @@ export interface Photo {
   isCover: boolean;
   /** The suggested shot it covers; always null for vehicle photos. */
   slot: PhotoSlot | null;
+  /** The part of the vehicle it shows, tagged at upload; always null for vehicle photos. */
+  zone: DamageZone | null;
   /** Signed link that expires; reload the list to get fresh ones. */
   url: string;
   /** Signed link to the small copy grids show; null for photos uploaded before thumbnails. */

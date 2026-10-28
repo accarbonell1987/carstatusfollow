@@ -13,7 +13,7 @@ import {
 import { OrderProgress } from './order-progress';
 import { OrderStatusBadge } from './order-status-badge';
 
-import { formatMoney } from '@/shared';
+import { damageZoneLabels, formatMoney } from '@/shared';
 import { StatusBadge } from '@/shared/components';
 import type { UsageUnit } from '@/types/entities';
 
@@ -157,22 +157,28 @@ function OrderPhotos({
   return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
       {photos.photos.map((photo) => (
-        <button
-          key={photo.id}
-          type="button"
-          className="bg-muted aspect-square overflow-hidden rounded-md"
-          onClick={() => {
-            onOpenPhoto(photo);
-          }}
-          aria-label={photo.caption ?? 'Ver foto'}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- signed links from object storage, not optimizable by next/image */}
-          <img
-            src={photo.thumbnailUrl ?? photo.url}
-            alt={photo.caption ?? ''}
-            className="h-full w-full object-cover"
-          />
-        </button>
+        <div key={photo.id} className="flex flex-col gap-1">
+          <button
+            type="button"
+            className="bg-muted aspect-square overflow-hidden rounded-md"
+            onClick={() => {
+              onOpenPhoto(photo);
+            }}
+            aria-label={photo.caption ?? 'Ver foto'}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- signed links from object storage, not optimizable by next/image */}
+            <img
+              src={photo.thumbnailUrl ?? photo.url}
+              alt={photo.caption ?? ''}
+              className="h-full w-full object-cover"
+            />
+          </button>
+          {photo.zone ? (
+            <span className="text-muted-foreground text-center text-xs" data-slot="photo-zone">
+              {damageZoneLabels[photo.zone]}
+            </span>
+          ) : null}
+        </div>
       ))}
     </div>
   );

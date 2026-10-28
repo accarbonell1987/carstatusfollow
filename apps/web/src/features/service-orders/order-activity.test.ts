@@ -22,13 +22,19 @@ const change = (
   changedBy: by ? { id: 'u1', name: by } : null,
 });
 
-const photo = (id: string, slot: Photo['slot'], createdAt: string): Photo => ({
+const photo = (
+  id: string,
+  slot: Photo['slot'],
+  createdAt: string,
+  zone: Photo['zone'] = null
+): Photo => ({
   id,
   contentType: 'image/jpeg',
   sizeBytes: 1,
   caption: null,
   isCover: false,
   slot,
+  zone,
   url: 'x',
   thumbnailUrl: null,
   createdAt,
@@ -99,6 +105,26 @@ describe('buildActivity', () => {
     ]);
     expect(entries.map((entry) => entry.who)).toEqual(['Luis', 'Ana', null, 'Marta', 'Ana']);
     expect(entries[0]?.at).toBe('2026-10-22T12:00:00.000Z');
+  });
+
+  it('names the zone of a photo that has one and no slot', () => {
+    const entries = buildActivity({
+      ...none,
+      photos: [photo('p3', null, '2026-10-22T10:00:00.000Z', 'front_right_door')],
+    });
+
+    expect(entries.find((entry) => entry.kind === 'photo')?.text).toBe(
+      'Foto agregada: Puerta delantera derecha'
+    );
+  });
+
+  it('names the slot, not the zone, when a photo has both', () => {
+    const entries = buildActivity({
+      ...none,
+      photos: [photo('p4', 'front', '2026-10-22T10:00:00.000Z', 'hood')],
+    });
+
+    expect(entries.find((entry) => entry.kind === 'photo')?.text).toBe('Foto agregada: Frente');
   });
 
   it('says who sent an automatic notice and words a photo without a slot', () => {
