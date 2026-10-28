@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { PlanModule } from '../../domain/plan.js';
+import { createPlatformAi } from '../../lib/platform-ai.js';
 import { createTestApp, type ApiCaller } from '../../test-support/create-test-app.js';
 
 type TestApp = Awaited<ReturnType<typeof createTestApp>>;
@@ -49,8 +50,6 @@ describe('assistant conversation routes', () => {
     });
     return { customer: idOf(customer.body), vehicle: idOf(vehicle.body), order: idOf(order.body) };
   };
-  const loadKey = () =>
-    owner('PUT', '/api/assistant/settings', { apiKey: 'sk-ant-api03-secretAbCd' });
   const start = (caller: ApiCaller, message = '¿Qué autos hay en el taller?') =>
     caller('POST', '/api/assistant/conversations', { message });
   /** DELETE answers 204 with no body, which the JSON caller cannot read. */
@@ -74,7 +73,6 @@ describe('assistant conversation routes', () => {
       plate: 'AB123CD',
       complaint: 'Ruido al frenar',
     });
-    await loadKey();
   });
 
   describe('talking to the assistant', () => {
@@ -240,7 +238,8 @@ describe('assistant conversation routes', () => {
     });
 
     it('says the assistant is not configured, before keeping anything', async () => {
-      const bare = await createTestApp();
+      // No platform key for the summary task: CarStatus's AI is off for every shop.
+      const bare = await createTestApp({ platformAi: createPlatformAi({}) });
       const caller = await bare.signInAs('owner@shop-1.test');
 
       const { status, body } = await caller('POST', '/api/assistant/conversations', {
