@@ -82,3 +82,5 @@ export type { DictatedTextareaProps } from './dictated-textarea';
 export { DictationIcon, dictationLabel } from './dictation-icon';
 
 export { RowActionsMenu } from './data-table-row-actions';
+export { CollapsibleCard } from './collapsible-card';
+export type { CollapsibleCardProps } from './collapsible-card';

@@ -15,7 +15,6 @@ import {
   toModelsUpdate,
   toVoiceUpdate,
   toShopFormData,
-  toSettingsSection,
   toShopSettings,
 } from './shop-settings.types';
 
@@ -266,22 +265,5 @@ describe('assistant form', () => {
         deepseek: { isConfigured: true, keyHint: '9876' },
       })
     ).toBe(false);
-  });
-});
-
-describe('toSettingsSection', () => {
-  const all = ['profile', 'notices', 'assistant'] as const;
-
-  it('opens the section the link asks for', () => {
-    expect(toSettingsSection('assistant', all)).toBe('assistant');
-  });
-
-  it("falls back to the shop's data for a missing or unknown section", () => {
-    expect(toSettingsSection(null, all)).toBe('profile');
-    expect(toSettingsSection('billing', all)).toBe('profile');
-  });
-
-  it('does not open the notices on a plan without the portal', () => {
-    expect(toSettingsSection('notices', ['profile', 'assistant'])).toBe('profile');
   });
 });

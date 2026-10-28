@@ -29,10 +29,12 @@ export const routes = {
   /** How to use the system and the shop's procedures, for staff. */
   help: '/help',
   helpTopic: (slug: string) => `/help/${encodeURIComponent(slug)}`,
-  /** The shop's own settings: its data, the customer notices and the reception assistant. */
+  /** The shop's own data: logo, contact details, money and clock. */
   shopSettings: '/settings',
-  /** One tab of the settings: `notices` or `assistant` (the shop's data is the default). */
-  shopSettingsSection: (section: string) => `/settings?section=${encodeURIComponent(section)}`,
+  /** Which status changes email the customer, when the plan has the portal. */
+  customerNoticeSettings: '/settings/notices',
+  /** The reception assistant: who does each task, the shop's keys and the usage. */
+  assistantSettings: '/settings/assistant',
   /** The organization's people and their CarStatus role; inviting them is Corehub's. */
   team: '/team',
   /** Finds a vehicle by plate, owner, year or odometer to open its history. */

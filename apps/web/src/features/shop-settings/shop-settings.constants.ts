@@ -62,15 +62,6 @@ export const correctableFieldLabels: Record<CorrectableField, string> = {
   observations: 'Observaciones',
 };
 
-/** The parts of the settings page, each on its own tab; the id goes in `?section=`. */
-export const SETTINGS_SECTIONS = [
-  { id: 'profile', label: 'Datos' },
-  { id: 'notices', label: 'Avisos' },
-  { id: 'assistant', label: 'Asistente' },
-] as const;
-
-export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]['id'];
-
 export interface LanguageModelOption {
   id: string;
   /** Whether it reads the reception's photos; one that does not gets the text alone. */

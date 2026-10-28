@@ -1,6 +1,8 @@
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@core/ui';
+import { Badge, Button, CardContent } from '@core/ui';
 
 import type { AssistantPanel, AssistantTaskRow, AssistantTaskStatus } from '../assistant-overview';
+
+import { CollapsibleCard } from '@/shared/components';
 
 interface AssistantTasksCardProps {
   rows: readonly AssistantTaskRow[];
@@ -20,15 +22,15 @@ const STATUS_BADGES: Record<
 /** One row per task of the assistant: which AI does it, with which model, and whether it is ready. */
 export function AssistantTasksCard({ rows, onEdit }: AssistantTasksCardProps) {
   return (
-    <Card>
-      <CardHeader className="gap-2">
-        <CardTitle>Qué hace cada tarea</CardTitle>
-        <CardDescription>
-          {onEdit
-            ? 'Tocá Cambiar para elegir otra IA, cargar su clave o probarla.'
-            : 'El dueño elige qué IA hace cada tarea.'}
-        </CardDescription>
-      </CardHeader>
+    <CollapsibleCard
+      title="Qué hace cada tarea"
+      description={
+        onEdit
+          ? 'Tocá Cambiar para elegir otra IA, cargar su clave o probarla.'
+          : 'El dueño elige qué IA hace cada tarea.'
+      }
+      summary={`${String(rows.filter((row) => row.status !== 'missing-key').length)} de ${String(rows.length)} tareas listas`}
+    >
       <CardContent className="flex flex-col divide-y p-0">
         {rows.map((row) => {
           const badge = STATUS_BADGES[row.status];
@@ -38,28 +40,31 @@ export function AssistantTasksCard({ rows, onEdit }: AssistantTasksCardProps) {
                 <span className="text-sm font-medium">{row.title}</span>
                 <span className="text-muted-foreground text-sm">{row.uses}</span>
               </div>
-              <span className="text-sm">
+              {/* The AI may wrap; its badge and Cambiar always stay together on the right. */}
+              <span className="min-w-0 flex-1 basis-40 text-sm">
                 {row.provider}
                 {row.detail === null ? null : (
                   <span className="text-muted-foreground">{` · ${row.detail}`}</span>
                 )}
               </span>
-              <Badge variant={badge.variant}>{badge.label}</Badge>
-              {onEdit ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    onEdit(row.panel);
-                  }}
-                >
-                  Cambiar
-                </Button>
-              ) : null}
+              <div className="ml-auto flex shrink-0 items-center gap-3">
+                <Badge variant={badge.variant}>{badge.label}</Badge>
+                {onEdit ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      onEdit(row.panel);
+                    }}
+                  >
+                    Cambiar
+                  </Button>
+                ) : null}
+              </div>
             </div>
           );
         })}
       </CardContent>
-    </Card>
+    </CollapsibleCard>
   );
 }

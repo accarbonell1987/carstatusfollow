@@ -1,5 +1,6 @@
 'use client';
 
+import { SparklesIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import {
@@ -19,6 +20,7 @@ import {
   DeepSeekKeyField,
   LanguageTaskFields,
   ShopKnowledgeCard,
+  SettingsPageHeader,
   ShopKnowledgeFields,
   TryReceptionFields,
   VoiceSettingsFields,
@@ -26,6 +28,7 @@ import {
 import { useAssistantSettings, useAssistantUsage } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { useStaffSession } from '@/hooks/use-staff-session';
 
 interface PanelView {
   title: string;
@@ -37,11 +40,13 @@ interface PanelView {
 }
 
 /**
- * The assistant's tab: one short screen with who does each task, the shop's keys and what every
- * AI reads about the shop, plus the owner's usage. Each part changes in its own side panel.
+ * The assistant's page: one short screen with who does each task, the shop's keys and what every
+ * AI reads about the shop, plus the owner's usage. Each part folds, and changes in its own side
+ * panel.
  */
-export function AssistantTab({ currency }: { currency: string }) {
+export function AssistantSettingsPage() {
   const { canConfigureShop } = usePermissions();
+  const { profile } = useStaffSession();
   const assistant = useAssistantSettings();
   const { saved, formData } = assistant;
   const isOn = saved !== null && isAssistantOn(saved);
@@ -147,7 +152,7 @@ export function AssistantTab({ currency }: { currency: string }) {
       body: (
         <TryReceptionFields
           providerName={languageProviderName(saved.reception.provider)}
-          currency={currency}
+          currency={profile.shop.currency}
           sample={assistant.sample}
           onSampleChange={assistant.setSample}
           trial={assistant.trial}
@@ -162,7 +167,12 @@ export function AssistantTab({ currency }: { currency: string }) {
   const panel = assistant.panel === null ? null : panels[assistant.panel];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="container mx-auto flex flex-col gap-6 px-4 py-8">
+      <SettingsPageHeader
+        icon={SparklesIcon}
+        title="Asistente"
+        description="La IA que completa recepciones, diagnósticos y resúmenes, y la que dicta y lee en voz alta."
+      />
       <AssistantOverviewCard
         isOn={isOn}
         usage={canConfigureShop ? usage.usage : null}
@@ -174,13 +184,15 @@ export function AssistantTab({ currency }: { currency: string }) {
       />
       {canConfigureShop ? (
         <>
-          <AssistantKeysCard rows={assistantKeyRows(saved)} onEdit={assistant.openPanel} />
-          <ShopKnowledgeCard
-            instructions={saved.instructions}
-            vocabulary={saved.vocabulary}
-            canTry={saved.reception.isConfigured}
-            onEdit={assistant.openPanel}
-          />
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <AssistantKeysCard rows={assistantKeyRows(saved)} onEdit={assistant.openPanel} />
+            <ShopKnowledgeCard
+              instructions={saved.instructions}
+              vocabulary={saved.vocabulary}
+              canTry={saved.reception.isConfigured}
+              onEdit={assistant.openPanel}
+            />
+          </div>
           {isOn ? (
             <AssistantUsageCard
               usage={usage.usage}

@@ -1,11 +1,7 @@
 'use client';
 
 import {
-  Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Select,
   SelectContent,
   SelectItem,
@@ -17,6 +13,7 @@ import { languageProviderName } from '../assistant-overview';
 import { usagePeriods, type UsagePeriod } from '../hooks';
 import { assistantTaskLabels, correctableFieldLabels } from '../shop-settings.constants';
 
+import { CollapsibleCard } from '@/shared/components';
 import type { AssistantUsage } from '@/types/entities';
 
 interface AssistantUsageCardProps {
@@ -159,16 +156,17 @@ export function AssistantUsageCard({
   onDaysChange,
 }: AssistantUsageCardProps) {
   return (
-    <Card id="assistant-usage" className="scroll-mt-20">
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
-          <CardTitle>Uso del asistente</CardTitle>
-          <CardDescription>
-            Cada orden abierta desde un borrador se compara con lo que propuso el asistente, 15
-            minutos después de abrirla. Lo que se corrige le enseña al asistente cómo trabaja el
-            taller.
-          </CardDescription>
-        </div>
+    <CollapsibleCard
+      id="assistant-usage"
+      className="scroll-mt-20"
+      title="Uso del asistente"
+      description="Cuánto usó cada tarea a cada IA. Cada orden abierta desde un borrador se compara con lo que propuso el asistente, 15 minutos después de abrirla: lo que se corrige le enseña cómo trabaja el taller."
+      summary={
+        usage
+          ? `${numberFormat.format(usage.byTask.reduce((total, entry) => total + entry.runs, 0))} usos en ${String(days)} días`
+          : null
+      }
+      actions={
         <Select
           value={String(days)}
           onValueChange={(value) => {
@@ -186,7 +184,8 @@ export function AssistantUsageCard({
             ))}
           </SelectContent>
         </Select>
-      </CardHeader>
+      }
+    >
       <CardContent className="flex flex-col gap-4">
         {!usage ? (
           <p className="text-muted-foreground text-sm">{isLoading ? 'Cargando…' : '—'}</p>
@@ -204,6 +203,6 @@ export function AssistantUsageCard({
           </>
         )}
       </CardContent>
-    </Card>
+    </CollapsibleCard>
   );
 }

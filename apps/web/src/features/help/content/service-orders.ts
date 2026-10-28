@@ -37,13 +37,13 @@ export const serviceOrdersTopic: HelpTopic = {
             'Corregí las cajas: **Qué pide el cliente** y **Kilometraje** (abajo dice el último registrado), **Combustible**, **Testigos encendidos**, **Daños que ya tenía**, **Fotos de cómo entra**, **Lo que deja el cliente** y **Observaciones**.',
             'A la derecha, el **Resumen de la recepción** muestra qué falta. En **Vista previa** destildá los trabajos y repuestos que no van: los precios salen del catálogo y lo que no está aparece como **Nuevo, sin precio** (entra en 0).',
             'Elegí **Orden** o **Reparación**. La IA sugiere una reparación por etapas cuando encuentra una plantilla que encaja; vos confirmás con un toque y el botón cambia a **Generar orden** o **Generar reparación**.',
-            'Dejá prendido **Avisar al cliente por mail cuando cambie de estado** si el cliente tiene mail y acepta avisos (arranca como lo eligió el dueño en **Taller → Avisos**).',
+            'Dejá prendido **Avisar al cliente por mail cuando cambie de estado** si el cliente tiene mail y acepta avisos (arranca como lo eligió el dueño en **Configuración → Avisos**).',
             'Tocá **Generar orden** o **Generar reparación**. La orden se abre con su número, sus ítems y sus fotos. Si elegiste reparación, se abre la reparación con las etapas de la plantilla (o una primera etapa de **Diagnóstico**) y esta orden queda en la primera etapa.',
           ],
         },
         {
           kind: 'tip',
-          text: 'Las notas de voz: si el dueño eligió OpenAI para el dictado en **Taller → Asistente**, arriba aparece **Grabar nota de voz** (hasta 3 minutos) y queda en la orden para volver a escucharla durante 90 días. La nota de voz no escribe en el cuadro: la escucha la IA al tocar **Completar con IA**. Para ver el texto mientras hablás, usá el micrófono de la esquina del cuadro, que con proveedor lo va escribiendo con esa clave; sin proveedor usa el dictado del navegador (Chrome, Edge y Safari).',
+          text: 'Las notas de voz: si el dueño eligió OpenAI para el dictado en **Configuración → Asistente**, arriba aparece **Grabar nota de voz** (hasta 3 minutos) y queda en la orden para volver a escucharla durante 90 días. La nota de voz no escribe en el cuadro: la escucha la IA al tocar **Completar con IA**. Para ver el texto mientras hablás, usá el micrófono de la esquina del cuadro, que con proveedor lo va escribiendo con esa clave; sin proveedor usa el dictado del navegador (Chrome, Edge y Safari).',
         },
         {
           kind: 'paragraph',
