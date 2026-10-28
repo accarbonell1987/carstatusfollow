@@ -110,6 +110,56 @@ describe('AssistantConversationInMemoryRepository', () => {
     expect(recent.map((message) => message.content)).toEqual(['dos', 'tres']);
   });
 
+  // Same observable behavior as the Prisma repository (take: 0, parseMessageLinks, createdAt order).
+  describe('parity with the database', () => {
+    it('gives no messages for a limit of zero', async () => {
+      const conversation = await repository.create(SHOP, ANA, null);
+      await repository.addMessages(SHOP, conversation.id, [{ role: 'user', content: 'hola' }]);
+
+      expect(await repository.recentMessages(SHOP, conversation.id, 0)).toEqual([]);
+    });
+
+    it('drops stored links that are not valid', async () => {
+      const conversation = await repository.create(SHOP, ANA, null);
+      const [stored] =
+        (await repository.addMessages(SHOP, conversation.id, [
+          { role: 'assistant', content: 'Mirá la orden' },
+        ])) ?? [];
+      if (!stored) throw new Error('no message stored');
+      (stored as { links: unknown }).links = [
+        { kind: 'order', id: 'order-1', label: 'Orden #1' },
+        { kind: 'invoice', id: 'x', label: 'Factura' },
+        'garbage',
+      ];
+
+      const found = await repository.findForUser(SHOP, ANA, conversation.id);
+
+      expect(found?.messages[0]?.links).toEqual([
+        { kind: 'order', id: 'order-1', label: 'Orden #1' },
+      ]);
+    });
+
+    it('reads messages by their time, whatever order they were stored in', async () => {
+      const conversation = await repository.create(SHOP, ANA, null);
+      tick();
+      await repository.addMessages(SHOP, conversation.id, [{ role: 'user', content: 'segunda' }]);
+      const [late] = repository.messages.slice(-1);
+      if (!late) throw new Error('no message stored');
+      repository.messages.push({
+        ...late,
+        id: 'older',
+        content: 'primera',
+        createdAt: new Date('2026-10-28T09:00:00Z'),
+      });
+
+      const found = await repository.findForUser(SHOP, ANA, conversation.id);
+      const recent = await repository.recentMessages(SHOP, conversation.id, 1);
+
+      expect(found?.messages.map((message) => message.content)).toEqual(['primera', 'segunda']);
+      expect(recent.map((message) => message.content)).toEqual(['segunda']);
+    });
+  });
+
   describe('isolation', () => {
     it("does not list, find or read another person's conversation", async () => {
       const mine = await repository.create(SHOP, ANA, 'mía');

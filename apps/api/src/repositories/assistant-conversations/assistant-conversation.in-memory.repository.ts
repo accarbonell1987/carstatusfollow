@@ -1,4 +1,8 @@
-import type { Conversation, ConversationMessage } from '../../domain/assistant-conversation.js';
+import {
+  parseMessageLinks,
+  type Conversation,
+  type ConversationMessage,
+} from '../../domain/assistant-conversation.js';
 
 import type {
   AssistantConversationRepository,
@@ -97,13 +101,20 @@ export class AssistantConversationInMemoryRepository implements AssistantConvers
     conversationId: string,
     limit: number
   ): Promise<ConversationMessage[]> {
+    if (limit <= 0) {
+      return Promise.resolve([]);
+    }
     return Promise.resolve(this.messagesOf(shopId, conversationId).slice(-limit));
   }
 
-  /** Insertion order is chronological order here, as ids and timestamps only grow. */
+  /**
+   * Read like the Prisma repository does: by time (a stable sort keeps the order of messages
+   * stored together), with invalid stored links dropped.
+   */
   private messagesOf(shopId: string, conversationId: string): ConversationMessage[] {
-    return this.messages.filter(
-      (message) => message.shopId === shopId && message.conversationId === conversationId
-    );
+    return this.messages
+      .filter((message) => message.shopId === shopId && message.conversationId === conversationId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map((message) => ({ ...message, links: parseMessageLinks(message.links) }));
   }
 }
