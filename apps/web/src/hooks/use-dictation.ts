@@ -9,13 +9,20 @@ import { PortalSessionContext } from '@/providers/portal-session-provider';
 import type { DomainServices } from '@/services';
 import type { DictationControls, DictationProfileId } from '@/shared';
 
-// Whether the shop set a transcription provider, asked once per page load for every microphone.
+// Whether the shop set a transcription provider, shared by every microphone on the page and
+// asked again after a minute, so a provider chosen meanwhile reaches the open app.
+const PROVIDER_CHECK_MS = 60_000;
 let hasProvider = false;
-let checking: Promise<void> | null = null;
+let checkedAt: number | null = null;
 const listeners = new Set<() => void>();
 
-function checkOnce(assistant: DomainServices['assistant']): void {
-  checking ??= assistant
+function check(assistant: DomainServices['assistant']): void {
+  const now = Date.now();
+  if (checkedAt !== null && now - checkedAt < PROVIDER_CHECK_MS) {
+    return;
+  }
+  checkedAt = now;
+  void assistant
     .getSettings()
     .then((settings) => {
       hasProvider = settings.transcription.isConfigured;
@@ -25,7 +32,13 @@ function checkOnce(assistant: DomainServices['assistant']): void {
     })
     .catch(() => {
       // Without the answer the browser's own dictation stays.
+      checkedAt = null;
     });
+}
+
+/** After the owner saves the assistant: the next microphone asks again. */
+export function forgetDictationProvider(): void {
+  checkedAt = null;
 }
 
 const subscribe = (listener: () => void) => {
@@ -56,7 +69,7 @@ export function useDictation(
 
   useEffect(() => {
     if (!isPortal) {
-      checkOnce(assistant);
+      check(assistant);
     }
   }, [assistant, isPortal]);
 

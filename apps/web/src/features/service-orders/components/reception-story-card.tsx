@@ -4,8 +4,8 @@ import { Alert, AlertDescription, Button, Card, CardContent, Spinner } from '@co
 import { SparklesIcon } from 'lucide-react';
 import Link from 'next/link';
 
-import { MAX_INTAKE_TEXT_LENGTH, routes, type VoiceRecorderControls } from '@/shared';
-import { DictatedTextarea, PhotoPickerButton, VoiceNoteRecorder } from '@/shared/components';
+import { MAX_INTAKE_TEXT_LENGTH, routes } from '@/shared';
+import { DictatedTextarea, PhotoPickerButton } from '@/shared/components';
 
 interface ReceptionStoryCardProps {
   story: string;
@@ -13,9 +13,6 @@ interface ReceptionStoryCardProps {
   isConfigured: boolean | null;
   /** The owner loads the key; anyone else is told to ask them. */
   canConfigure: boolean;
-  /** The shop has a transcription provider: the person records a voice note. */
-  canRecord: boolean;
-  recorder: VoiceRecorderControls;
   photoCount: number;
   canAddPhotos: boolean;
   isDrafting: boolean;
@@ -33,8 +30,6 @@ export function ReceptionStoryCard({
   story,
   isConfigured,
   canConfigure,
-  canRecord,
-  recorder,
   photoCount,
   canAddPhotos,
   isDrafting,
@@ -55,21 +50,6 @@ export function ReceptionStoryCard({
             Dictá o escribí todo de una vez. La IA llena las cajas de abajo y vos corregís.
           </p>
         </div>
-        {canRecord ? (
-          <VoiceNoteRecorder
-            isSupported={recorder.isSupported}
-            state={recorder.state}
-            seconds={recorder.seconds}
-            maxSeconds={recorder.maxSeconds}
-            url={recorder.url}
-            isDisabled={isDrafting}
-            onStart={() => {
-              void recorder.start();
-            }}
-            onStop={recorder.stop}
-            onClear={recorder.clear}
-          />
-        ) : null}
         <DictatedTextarea
           id="reception-story"
           profile="intake"

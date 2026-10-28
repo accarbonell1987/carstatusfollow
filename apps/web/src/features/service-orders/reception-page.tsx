@@ -119,8 +119,6 @@ function NewReception() {
             story={reception.story}
             isConfigured={reception.isAssistantConfigured}
             canConfigure={canConfigureShop}
-            canRecord={reception.canRecord}
-            recorder={reception.recorder}
             photoCount={reception.photos.length}
             canAddPhotos={reception.photos.length < MAX_RECEPTION_PHOTOS}
             isDrafting={reception.isDrafting}
