@@ -18,6 +18,7 @@ import {
 } from '../shop-settings.types';
 
 import { useBrowserSpeech } from '@/hooks/use-browser-speech';
+import { forgetDictationProvider } from '@/hooks/use-dictation';
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
 import { getErrorMessage, SPEECH_SAMPLE } from '@/shared';
@@ -86,6 +87,7 @@ export function useAssistantSettings() {
     setIsSaving(true);
     try {
       const updated = await change();
+      forgetDictationProvider();
       setSaved(updated);
       setFormData((current) => {
         const next = toAssistantFormData(updated);

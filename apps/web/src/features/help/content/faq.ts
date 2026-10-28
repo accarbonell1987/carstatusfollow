@@ -69,14 +69,9 @@ export const faqTopic: HelpTopic = {
                 'El dictado gratis depende del servicio del navegador y en algunas computadoras y celulares no conecta. No anda en Brave ni Dia. El dueño puede elegir **OpenAI** en **Taller** → **Asistente** → **Dictado**: desde ahí todos los micrófonos graban y OpenAI lo pasa a texto, en cualquier navegador.',
             },
             {
-              term: 'Las notas de voz no están prendidas',
+              term: 'El dictado con OpenAI rechazó la clave o no pudo pasarlo a texto',
               description:
-                'El dueño elige **OpenAI** en **Taller** → **Asistente** → **Dictado** y carga su clave. Mientras tanto, escribilo o tocá **Dictar**.',
-            },
-            {
-              term: 'El proveedor de notas de voz rechazó la clave o no pudo pasarla a texto',
-              description:
-                'Si rechazó la clave, el dueño revisa que esté bien copiada y que la cuenta tenga saldo. Si no pudo pasarla a texto, grabala de nuevo más cerca del celular o escribilo.',
+                'Si rechazó la clave, el dueño revisa que esté bien copiada y que la cuenta tenga saldo. Si no pudo pasarlo a texto, dictá de nuevo más cerca del micrófono o escribilo. Si el dueño recién cambió el dictado, recargá la página.',
             },
             {
               term: 'No aparece "Completar con IA" en el diagnóstico, o no pudo completarlo',

@@ -25,7 +25,6 @@ import {
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { usePlan } from '@/hooks/use-plan';
 import { useVehicleCovers } from '@/hooks/use-vehicle-covers';
-import { useVoiceRecorder } from '@/hooks/use-voice-recorder';
 import {
   EMPTY_INTAKE_FORM,
   getErrorMessage,
@@ -81,7 +80,6 @@ export function useNewReception() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { hasRepairs } = usePlan();
-  const recorder = useVoiceRecorder();
   const [form, setForm] = useState<OpenOrderFormData>(EMPTY_FORM);
   const [story, setStory] = useState('');
   const [photos, setPhotos] = useState<ReceptionPhoto[]>([]);
@@ -177,17 +175,14 @@ export function useNewReception() {
     });
   };
 
-  const canRecord = settings?.transcription.isConfigured ?? false;
-  const hasVoiceNote = canRecord && recorder.state === 'recorded';
-
-  /** Sends the story, the voice note and the photos; the draft fills the boxes it can. */
+  /** Sends the story and the photos; the draft fills the boxes it can. */
   const completeWithAssistant = async () => {
     setIsDrafting(true);
     try {
       const draft = await assistant.createDraft({
         text: story,
         photos: photos.slice(0, MAX_INTAKE_PHOTOS).map((photo) => photo.prepared),
-        audio: hasVoiceNote ? recorder.recording : null,
+        audio: null,
         vehicleId,
         formState: toDraftFormState(form),
       });
@@ -269,8 +264,6 @@ export function useNewReception() {
     }
   };
 
-  const isListeningOrRecording = recorder.state === 'recording';
-
   return {
     form,
     setForm,
@@ -280,17 +273,13 @@ export function useNewReception() {
     isAddingPhotos,
     addPhotos,
     removePhoto,
-    recorder,
     /** Null while it loads. */
     isAssistantConfigured: settings?.reception.isConfigured ?? null,
-    /** Voice notes go to the shop's provider; without one, the browser dictates. */
-    canRecord,
     isDrafting,
     canDraft:
       settings?.reception.isConfigured === true &&
       !isDrafting &&
-      !isListeningOrRecording &&
-      (story.trim() !== '' || photos.length > 0 || hasVoiceNote),
+      (story.trim() !== '' || photos.length > 0),
     completeWithAssistant,
     vehicle,
     customer,

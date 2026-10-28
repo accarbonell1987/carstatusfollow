@@ -43,7 +43,7 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Las notas de voz: si el dueño eligió OpenAI para el dictado en **Configuración → Asistente**, arriba aparece **Grabar nota de voz** (hasta 3 minutos) y queda en la orden para volver a escucharla durante 90 días. La nota de voz no escribe en el cuadro: la escucha la IA al tocar **Completar con IA**. Para ver el texto mientras hablás, usá el micrófono de la esquina del cuadro, que con proveedor lo va escribiendo con esa clave; sin proveedor usa el dictado del navegador (Chrome, Edge y Safari).',
+          text: 'Para dictar, tocá el micrófono de la esquina del cuadro: lo que decís se va escribiendo mientras hablás y al tocarlo de nuevo queda el texto final, que después corregís si hace falta. Si el dueño eligió OpenAI para el dictado en **Configuración → Asistente**, anda en cualquier navegador; si no, usa el dictado del navegador (Chrome, Edge y Safari).',
         },
         {
           kind: 'paragraph',
