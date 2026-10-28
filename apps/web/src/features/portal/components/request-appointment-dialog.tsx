@@ -12,6 +12,8 @@ import {
   DialogTitle,
   cn,
   Field,
+  FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   Input,
@@ -21,15 +23,16 @@ import { CalendarIcon, CheckIcon, SunIcon, SunsetIcon, XIcon } from 'lucide-reac
 import { useState, type SyntheticEvent } from 'react';
 
 import { buildAppointmentDays, formatShortDay } from '../appointment-days';
+import {
+  validateAppointmentRequest,
+  type AppointmentFormData,
+} from '../appointment-form-validation';
 import type { AppointmentSlot } from '../portal.types';
 
+import { useSubmitAttempt } from '@/shared';
 import { DictatedTextarea, Scene } from '@/shared/components';
 
-export interface AppointmentFormData {
-  preferredDate: string;
-  preferredSlot: AppointmentSlot;
-  reason: string;
-}
+export type { AppointmentFormData } from '../appointment-form-validation';
 
 interface RequestAppointmentDialogProps {
   /** What the visit is for; null keeps the dialog closed. */
@@ -72,13 +75,22 @@ export function RequestAppointmentDialog({
     reason: '',
   });
   const [isOtherDateOpen, setIsOtherDateOpen] = useState(false);
-  const isDateValid = form.preferredDate >= earliestDate && form.preferredDate <= latestDate;
+  const { errors, submit } = useSubmitAttempt(
+    target !== null && !isDone,
+    validateAppointmentRequest(form, earliestDate, latestDate)
+  );
   const days = buildAppointmentDays(earliestDate, latestDate, DAY_CHIPS);
   const isChipDate = days.some((day) => day.date === form.preferredDate);
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit(form);
+    submit(
+      event.currentTarget,
+      () => {
+        onSubmit(form);
+      },
+      { preferredDate: 'appointment-date' }
+    );
   };
 
   return (
@@ -104,7 +116,7 @@ export function RequestAppointmentDialog({
             </Button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit}>
+          <form noValidate onSubmit={handleSubmit}>
             <DialogHeader>
               <DialogTitle>Pedir turno</DialogTitle>
               <DialogDescription>
@@ -121,7 +133,9 @@ export function RequestAppointmentDialog({
                 </Alert>
               ) : null}
               <Field>
-                <FieldLabel id="appointment-day-label">¿Qué día?</FieldLabel>
+                <FieldLabel id="appointment-day-label" required>
+                  ¿Qué día?
+                </FieldLabel>
                 <div
                   role="radiogroup"
                   aria-labelledby="appointment-day-label"
@@ -141,6 +155,7 @@ export function RequestAppointmentDialog({
                           setIsOtherDateOpen(false);
                         }}
                         className={cn(
+                          errors.preferredDate ? 'border-destructive' : '',
                           'focus-visible:ring-ring flex w-14 shrink-0 flex-col items-center rounded-xl border py-2 outline-none focus-visible:ring-2',
                           isPicked
                             ? 'border-primary bg-primary/10 text-primary border-2'
@@ -153,9 +168,12 @@ export function RequestAppointmentDialog({
                     );
                   })}
                 </div>
-                {isOtherDateOpen || (form.preferredDate !== '' && !isChipDate) ? (
+                {isOtherDateOpen ||
+                !!errors.preferredDate ||
+                (form.preferredDate !== '' && !isChipDate) ? (
                   <Input
                     id="appointment-date"
+                    aria-invalid={!!errors.preferredDate}
                     type="date"
                     aria-label="Otra fecha"
                     min={earliestDate}
@@ -167,6 +185,7 @@ export function RequestAppointmentDialog({
                   />
                 ) : (
                   <Button
+                    id="appointment-date"
                     type="button"
                     variant="link"
                     className="self-start px-0"
@@ -178,6 +197,7 @@ export function RequestAppointmentDialog({
                     Otra fecha (hasta el {formatShortDay(latestDate)})
                   </Button>
                 )}
+                <FieldError>{errors.preferredDate}</FieldError>
               </Field>
               <Field>
                 <FieldLabel id="appointment-slot-label">¿Mañana o tarde?</FieldLabel>
@@ -237,6 +257,9 @@ export function RequestAppointmentDialog({
                     setForm({ ...form, reason });
                   }}
                 />
+                <FieldDescription>
+                  Máximo 500 caracteres ({form.reason.length}/500).
+                </FieldDescription>
               </Field>
             </FieldGroup>
             <DialogFooter>
@@ -244,7 +267,7 @@ export function RequestAppointmentDialog({
                 <XIcon />
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isSubmitting || !isDateValid}>
+              <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? <Spinner /> : <CheckIcon />}
                 Pedir turno
               </Button>
