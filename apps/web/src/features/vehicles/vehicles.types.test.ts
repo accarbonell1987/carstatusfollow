@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY_VEHICLE_FORM, MAX_VEHICLE_PHOTOS } from './vehicles.constants';
 import {
   isVehicleFormComplete,
+  newVehicleFormFor,
   toVehicleCreate,
   validateVehicleForm,
   type VehicleFormData,
@@ -17,6 +18,24 @@ const filledForm: VehicleFormData = {
   model: 'Cronos',
   photos: [photo()],
 };
+
+describe('newVehicleFormFor', () => {
+  it('starts a blank vehicle already owned by the customer', () => {
+    const form = newVehicleFormFor({ id: 'customer-7', name: 'Ana P\u00e9rez' });
+
+    expect(form).toEqual({
+      ...EMPTY_VEHICLE_FORM,
+      owner: { id: 'customer-7', name: 'Ana P\u00e9rez' },
+    });
+    expect(toVehicleCreate(form).customerId).toBe('customer-7');
+  });
+
+  it('gives each form its own photo list', () => {
+    const form = newVehicleFormFor({ id: 'customer-7', name: 'Ana P\u00e9rez' });
+
+    expect(form.photos).not.toBe(EMPTY_VEHICLE_FORM.photos);
+  });
+});
 
 describe('isVehicleFormComplete', () => {
   it('asks a new vehicle for at least one photo', () => {
