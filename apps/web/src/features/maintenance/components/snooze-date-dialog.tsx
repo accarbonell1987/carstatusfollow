@@ -9,13 +9,21 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  FieldError,
   FieldLabel,
   Input,
 } from '@core/ui';
 import { AlarmClockIcon, XIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 
-import { addDays, describeDueVehicle, type MaintenanceDue } from '../maintenance.types';
+import {
+  addDays,
+  describeDueVehicle,
+  validateSnoozeDate,
+  type MaintenanceDue,
+} from '../maintenance.types';
+
+import { useSubmitAttempt } from '@/shared';
 
 interface SnoozeDateDialogProps {
   due: MaintenanceDue | null;
@@ -28,11 +36,18 @@ interface SnoozeDateDialogProps {
 export function SnoozeDateDialog({ due, today, onConfirm, onClose }: SnoozeDateDialogProps) {
   const tomorrow = addDays(today, 1);
   const [until, setUntil] = useState('');
+  const { errors, submit } = useSubmitAttempt(due !== null, validateSnoozeDate(until, tomorrow));
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onConfirm(until);
-    setUntil('');
+    submit(
+      event.currentTarget,
+      () => {
+        onConfirm(until);
+        setUntil('');
+      },
+      { until: 'snooze-until' }
+    );
   };
 
   return (
@@ -46,7 +61,7 @@ export function SnoozeDateDialog({ due, today, onConfirm, onClose }: SnoozeDateD
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-sm">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Posponer recordatorio</DialogTitle>
             <DialogDescription>
@@ -55,25 +70,28 @@ export function SnoozeDateDialog({ due, today, onConfirm, onClose }: SnoozeDateD
             </DialogDescription>
           </DialogHeader>
           <Field className="py-4">
-            <FieldLabel htmlFor="snooze-until">Hasta</FieldLabel>
+            <FieldLabel htmlFor="snooze-until" required>
+              Hasta
+            </FieldLabel>
             <Input
               id="snooze-until"
+              aria-invalid={!!errors.until}
               type="date"
               min={tomorrow}
               value={until}
               onChange={(event) => {
                 setUntil(event.target.value);
               }}
-              required
               autoFocus
             />
+            <FieldError>{errors.until}</FieldError>
           </Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon />
               Cancelar
             </Button>
-            <Button type="submit" disabled={until < tomorrow}>
+            <Button type="submit">
               <AlarmClockIcon />
               Posponer
             </Button>

@@ -16,7 +16,6 @@ import {
 } from '../reception';
 import {
   describeVehicle,
-  isOpenOrderFormComplete,
   toDraftItemCreates,
   toOpenOrderForm,
   toServiceOrderCreate,
@@ -323,7 +322,7 @@ export function useNewReception() {
     notifyCustomer: notifyCustomer ?? false,
     setNotifyCustomer,
     isSaving,
-    canSubmit: isOpenOrderFormComplete(form) && !isSaving && !isDrafting && !isAddingPhotos,
+    canSubmit: !isSaving && !isDrafting && !isAddingPhotos,
     submit,
   };
 }

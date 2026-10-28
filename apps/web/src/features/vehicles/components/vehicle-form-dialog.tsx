@@ -11,6 +11,7 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
+  FieldError,
   Input,
   Select,
   SelectContent,
@@ -22,12 +23,12 @@ import { SaveIcon, XIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
 
 import { MAX_VEHICLE_PHOTOS, usageUnitLabels, vehicleTypeLabels } from '../vehicles.constants';
-import { isVehicleFormComplete, type VehicleFormData } from '../vehicles.types';
+import { validateVehicleForm, type VehicleFormData } from '../vehicles.types';
 
 import { VehicleColorField } from './vehicle-color-field';
 import { VehiclePhotosField } from './vehicle-photos-field';
 
-import { usageUnitShortLabels } from '@/shared';
+import { usageUnitShortLabels, useSubmitAttempt } from '@/shared';
 import { DictatedInput, DictatedTextarea, NumberInput } from '@/shared/components';
 
 interface VehicleFormDialogProps {
@@ -57,13 +58,19 @@ export function VehicleFormDialog({
   onSubmit,
   onClose,
 }: VehicleFormDialogProps) {
+  const { errors, submit } = useSubmitAttempt(open, validateVehicleForm(formData, isEditing));
   const setField = <K extends keyof VehicleFormData>(key: K, value: VehicleFormData[K]) => {
     onFormChange({ ...formData, [key]: value });
   };
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, {
+      owner: 'vehicle-owner',
+      make: 'vehicle-make',
+      model: 'vehicle-model',
+      photos: 'vehicle-photos',
+    });
   };
 
   return (
@@ -76,7 +83,7 @@ export function VehicleFormDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Editar vehículo' : 'Nuevo vehículo'}</DialogTitle>
             <DialogDescription>
@@ -87,8 +94,16 @@ export function VehicleFormDialog({
           </DialogHeader>
           <FieldGroup className="py-4">
             <Field>
-              <FieldLabel htmlFor="vehicle-owner">Dueño</FieldLabel>
-              {ownerPicker}
+              <FieldLabel htmlFor="vehicle-owner" required>
+                Dueño
+              </FieldLabel>
+              <div
+                data-invalid={!!errors.owner}
+                className="data-[invalid=true]:[&_button]:border-destructive data-[invalid=true]:[&_input]:border-destructive"
+              >
+                {ownerPicker}
+              </div>
+              <FieldError>{errors.owner}</FieldError>
             </Field>
             <div className="grid gap-4 sm:grid-cols-3">
               <Field>
@@ -112,9 +127,12 @@ export function VehicleFormDialog({
                 </Select>
               </Field>
               <Field>
-                <FieldLabel htmlFor="vehicle-make">Marca</FieldLabel>
+                <FieldLabel htmlFor="vehicle-make" required>
+                  Marca
+                </FieldLabel>
                 <DictatedInput
                   id="vehicle-make"
+                  aria-invalid={!!errors.make}
                   list="vehicle-make-suggestions"
                   autoComplete="off"
                   value={formData.make}
@@ -124,11 +142,15 @@ export function VehicleFormDialog({
                   required
                 />
                 <SuggestionList id="vehicle-make-suggestions" names={makeSuggestions} />
+                <FieldError>{errors.make}</FieldError>
               </Field>
               <Field>
-                <FieldLabel htmlFor="vehicle-model">Modelo</FieldLabel>
+                <FieldLabel htmlFor="vehicle-model" required>
+                  Modelo
+                </FieldLabel>
                 <DictatedInput
                   id="vehicle-model"
+                  aria-invalid={!!errors.model}
                   list="vehicle-model-suggestions"
                   autoComplete="off"
                   value={formData.model}
@@ -138,6 +160,7 @@ export function VehicleFormDialog({
                   required
                 />
                 <SuggestionList id="vehicle-model-suggestions" names={modelSuggestions} />
+                <FieldError>{errors.model}</FieldError>
               </Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -218,6 +241,7 @@ export function VehicleFormDialog({
             </div>
             {isEditing ? null : (
               <VehiclePhotosField
+                error={errors.photos}
                 files={formData.photos}
                 maxFiles={MAX_VEHICLE_PHOTOS}
                 isDisabled={isSaving}
@@ -243,10 +267,7 @@ export function VehicleFormDialog({
               <XIcon />
               Cancelar
             </Button>
-            <Button
-              type="submit"
-              disabled={isSaving || !isVehicleFormComplete(formData, isEditing)}
-            >
+            <Button type="submit" disabled={isSaving}>
               <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>

@@ -1,3 +1,4 @@
+import { REQUIRED_MESSAGE, type FieldErrors } from '@/shared';
 import type { Customer, CustomerCreate, CustomerKind, CustomerUpdate } from '@/types/entities';
 
 export type { Customer, CustomerCreate, CustomerKind, CustomerUpdate } from '@/types/entities';
@@ -13,6 +14,10 @@ export interface CustomerFormData {
   notes: string;
   notifyOptIn: boolean;
   marketingOptIn: boolean;
+}
+
+export function validateCustomerForm(form: CustomerFormData): FieldErrors<CustomerFormData> {
+  return form.name.trim() ? {} : { name: REQUIRED_MESSAGE };
 }
 
 export function toCustomerFormData(customer: Customer): CustomerFormData {

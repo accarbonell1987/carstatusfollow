@@ -9,11 +9,16 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  FieldDescription,
+  FieldError,
   FieldLabel,
 } from '@core/ui';
 import { PauseIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
+import { validateHoldForm } from '../repair-jobs.types';
+
+import { useSubmitAttempt } from '@/shared';
 import { DictatedTextarea } from '@/shared/components';
 
 interface HoldDialogProps {
@@ -34,9 +39,10 @@ export function HoldDialog({
   onSubmit,
   onClose,
 }: HoldDialogProps) {
+  const { errors, submit } = useSubmitAttempt(open, validateHoldForm({ reason }));
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, { reason: 'hold-reason' });
   };
 
   return (
@@ -49,7 +55,7 @@ export function HoldDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Pausar la reparación</DialogTitle>
             <DialogDescription>
@@ -57,9 +63,12 @@ export function HoldDialog({
             </DialogDescription>
           </DialogHeader>
           <Field className="py-4">
-            <FieldLabel htmlFor="hold-reason">Motivo</FieldLabel>
+            <FieldLabel htmlFor="hold-reason" required>
+              Motivo
+            </FieldLabel>
             <DictatedTextarea
               id="hold-reason"
+              aria-invalid={!!errors.reason}
               rows={2}
               maxLength={300}
               value={reason}
@@ -68,13 +77,15 @@ export function HoldDialog({
                 onReasonChange(value);
               }}
             />
+            <FieldDescription>Máximo 300 caracteres ({reason.length}/300).</FieldDescription>
+            <FieldError>{errors.reason}</FieldError>
           </Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
               <XIcon />
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSaving || reason.trim() === ''}>
+            <Button type="submit" disabled={isSaving}>
               <PauseIcon />
               {isSaving ? 'Pausando…' : 'Pausar'}
             </Button>
