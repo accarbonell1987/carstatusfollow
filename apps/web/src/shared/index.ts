@@ -1,4 +1,4 @@
-export { REQUIRED_MESSAGE } from './form-validation';
+export { INVALID_PRICE_MESSAGE, REQUIRED_MESSAGE } from './form-validation';
 export type { FieldErrors } from './form-validation';
 export { useSubmitAttempt } from './use-submit-attempt';
 export { appVersion } from './app-version';

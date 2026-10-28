@@ -12,6 +12,7 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
+  FieldError,
   Input,
   ToggleGroup,
   ToggleGroupItem,
@@ -24,11 +25,12 @@ import type { ReactNode, SyntheticEvent } from 'react';
 
 import { itemKindLabels, newEntryLabels } from '../service-orders.constants';
 import {
-  isItemFormComplete,
+  validateItemForm,
   type ItemFormData,
   type ServiceOrderItemKind,
 } from '../service-orders.types';
 
+import { useSubmitAttempt } from '@/shared';
 import { DictatedInput, MoneyInput } from '@/shared/components';
 
 interface ItemFormDialogProps {
@@ -61,9 +63,14 @@ export function ItemFormDialog({
   onSubmit,
   onClose,
 }: ItemFormDialogProps) {
+  const { errors, submit } = useSubmitAttempt(open, validateItemForm(formData));
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, {
+      description: 'item-description',
+      quantity: 'item-quantity',
+      unitPrice: 'item-price',
+    });
   };
 
   return (
@@ -76,7 +83,7 @@ export function ItemFormDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Editar ítem' : 'Agregar ítem'}</DialogTitle>
             <DialogDescription>
@@ -125,31 +132,44 @@ export function ItemFormDialog({
               </>
             )}
             <Field>
-              <FieldLabel htmlFor="item-description">Descripción</FieldLabel>
+              <FieldLabel htmlFor="item-description" required>
+                Descripción
+              </FieldLabel>
               <DictatedInput
                 id="item-description"
+                maxLength={300}
+                aria-invalid={!!errors.description}
                 value={formData.description}
                 onChange={(value) => {
                   onFormChange({ ...formData, description: value });
                 }}
               />
+              <FieldDescription>
+                Máximo 300 caracteres ({formData.description.length}/300).
+              </FieldDescription>
+              <FieldError>{errors.description}</FieldError>
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
-                <FieldLabel htmlFor="item-quantity">Cantidad</FieldLabel>
+                <FieldLabel htmlFor="item-quantity" required>
+                  Cantidad
+                </FieldLabel>
                 <Input
                   id="item-quantity"
+                  aria-invalid={!!errors.quantity}
                   inputMode="decimal"
                   value={formData.quantity}
                   onChange={(event) => {
                     onFormChange({ ...formData, quantity: event.target.value });
                   }}
                 />
+                <FieldError>{errors.quantity}</FieldError>
               </Field>
               <Field>
                 <FieldLabel htmlFor="item-price">Precio unitario</FieldLabel>
                 <MoneyInput
                   id="item-price"
+                  aria-invalid={!!errors.unitPrice}
                   currency={currency}
                   value={formData.unitPrice}
                   placeholder="0"
@@ -157,6 +177,7 @@ export function ItemFormDialog({
                     onFormChange({ ...formData, unitPrice: value });
                   }}
                 />
+                <FieldError>{errors.unitPrice}</FieldError>
               </Field>
             </div>
           </FieldGroup>
@@ -165,7 +186,7 @@ export function ItemFormDialog({
               <XIcon />
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSaving || !isItemFormComplete(formData)}>
+            <Button type="submit" disabled={isSaving}>
               <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>
