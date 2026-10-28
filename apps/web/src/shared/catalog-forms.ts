@@ -2,6 +2,7 @@
  * The catalog's create and edit forms (parts and labor services). They live here, not in their
  * features, because the order screen also creates catalog entries without leaving the order.
  */
+import { INVALID_PRICE_MESSAGE, REQUIRED_MESSAGE, type FieldErrors } from './form-validation';
 import { parseMoneyInput } from './money';
 
 import type {
@@ -50,7 +51,14 @@ export function toPartCreate(form: PartFormData): PartCreate {
 export const toPartUpdate: (form: PartFormData) => PartUpdate = toPartCreate;
 
 export function isPartFormComplete(form: PartFormData): boolean {
-  return form.name.trim() !== '' && parseMoneyInput(form.unitPrice) !== null;
+  return Object.keys(validatePartForm(form)).length === 0;
+}
+
+export function validatePartForm(form: PartFormData): FieldErrors<PartFormData> {
+  return {
+    ...(!form.name.trim() ? { name: REQUIRED_MESSAGE } : {}),
+    ...(parseMoneyInput(form.unitPrice) === null ? { unitPrice: INVALID_PRICE_MESSAGE } : {}),
+  };
 }
 
 /** What the labor service form edits: plain strings, so every input stays controlled. */
@@ -87,5 +95,16 @@ export const toServiceTypeUpdate: (form: ServiceTypeFormData) => ServiceTypeUpda
   toServiceTypeCreate;
 
 export function isServiceTypeFormComplete(form: ServiceTypeFormData): boolean {
-  return form.name.trim() !== '' && parseMoneyInput(form.defaultLaborPrice) !== null;
+  return Object.keys(validateServiceTypeForm(form)).length === 0;
+}
+
+export function validateServiceTypeForm(
+  form: ServiceTypeFormData
+): FieldErrors<ServiceTypeFormData> {
+  return {
+    ...(!form.name.trim() ? { name: REQUIRED_MESSAGE } : {}),
+    ...(parseMoneyInput(form.defaultLaborPrice) === null
+      ? { defaultLaborPrice: INVALID_PRICE_MESSAGE }
+      : {}),
+  };
 }

@@ -141,7 +141,6 @@ function ServiceOrdersList() {
         open={quickOrder.isOpen}
         form={quickOrder.form}
         isSaving={quickOrder.isSaving}
-        isComplete={quickOrder.isComplete}
         onFormChange={quickOrder.setForm}
         onSubmit={() => {
           void quickOrder.submit();

@@ -11,15 +11,18 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
+  FieldError,
 } from '@core/ui';
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
-import { isServiceTypeFormComplete, type ServiceTypeFormData } from '../catalog-forms';
+import { validateServiceTypeForm, type ServiceTypeFormData } from '../catalog-forms';
 
 import { DictatedInput } from './dictated-input';
 import { DictatedTextarea } from './dictated-textarea';
 import { MoneyInput } from './number-input';
+
+import { useSubmitAttempt } from '@/shared';
 
 interface ServiceTypeFormDialogProps {
   open: boolean;
@@ -43,13 +46,17 @@ export function ServiceTypeFormDialog({
   onSubmit,
   onClose,
 }: ServiceTypeFormDialogProps) {
+  const { errors, submit } = useSubmitAttempt(open, validateServiceTypeForm(formData));
   const setField = <K extends keyof ServiceTypeFormData>(key: K, value: ServiceTypeFormData[K]) => {
     onFormChange({ ...formData, [key]: value });
   };
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, {
+      name: 'service-type-name',
+      defaultLaborPrice: 'service-type-price',
+    });
   };
 
   return (
@@ -62,7 +69,7 @@ export function ServiceTypeFormDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Editar servicio' : 'Nuevo servicio'}</DialogTitle>
             <DialogDescription>
@@ -71,9 +78,12 @@ export function ServiceTypeFormDialog({
           </DialogHeader>
           <FieldGroup className="py-4">
             <Field>
-              <FieldLabel htmlFor="service-type-name">Nombre</FieldLabel>
+              <FieldLabel htmlFor="service-type-name" required>
+                Nombre
+              </FieldLabel>
               <DictatedInput
                 id="service-type-name"
+                aria-invalid={!!errors.name}
                 value={formData.name}
                 onChange={(value) => {
                   setField('name', value);
@@ -82,11 +92,13 @@ export function ServiceTypeFormDialog({
                 required
                 autoFocus
               />
+              <FieldError>{errors.name}</FieldError>
             </Field>
             <Field>
               <FieldLabel htmlFor="service-type-price">Mano de obra</FieldLabel>
               <MoneyInput
                 id="service-type-price"
+                aria-invalid={!!errors.defaultLaborPrice}
                 currency={currency}
                 value={formData.defaultLaborPrice}
                 onChange={(value) => {
@@ -94,6 +106,7 @@ export function ServiceTypeFormDialog({
                 }}
                 placeholder="0"
               />
+              <FieldError>{errors.defaultLaborPrice}</FieldError>
             </Field>
             <Field>
               <FieldLabel htmlFor="service-type-description">Descripción</FieldLabel>
@@ -112,7 +125,7 @@ export function ServiceTypeFormDialog({
               <XIcon />
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSaving || !isServiceTypeFormComplete(formData)}>
+            <Button type="submit" disabled={isSaving}>
               <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>

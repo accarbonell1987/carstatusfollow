@@ -11,6 +11,7 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
+  FieldError,
   Input,
   Select,
   SelectContent,
@@ -23,8 +24,9 @@ import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { customerKindLabels } from '../customers.constants';
-import type { CustomerFormData } from '../customers.types';
+import { validateCustomerForm, type CustomerFormData } from '../customers.types';
 
+import { useSubmitAttempt } from '@/shared';
 import { DictatedInput, DictatedTextarea } from '@/shared/components';
 
 interface CustomerFormDialogProps {
@@ -46,13 +48,14 @@ export function CustomerFormDialog({
   onSubmit,
   onClose,
 }: CustomerFormDialogProps) {
+  const { errors, submit } = useSubmitAttempt(open, validateCustomerForm(formData));
   const setField = <K extends keyof CustomerFormData>(key: K, value: CustomerFormData[K]) => {
     onFormChange({ ...formData, [key]: value });
   };
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, { name: 'customer-name' });
   };
 
   return (
@@ -65,7 +68,7 @@ export function CustomerFormDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Editar cliente' : 'Nuevo cliente'}</DialogTitle>
             <DialogDescription>Solo el nombre es obligatorio.</DialogDescription>
@@ -73,9 +76,12 @@ export function CustomerFormDialog({
           <FieldGroup className="py-4">
             <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">
               <Field>
-                <FieldLabel htmlFor="customer-name">Nombre</FieldLabel>
+                <FieldLabel htmlFor="customer-name" required>
+                  Nombre
+                </FieldLabel>
                 <DictatedInput
                   id="customer-name"
+                  aria-invalid={!!errors.name}
                   value={formData.name}
                   onChange={(value) => {
                     setField('name', value);
@@ -83,6 +89,7 @@ export function CustomerFormDialog({
                   required
                   autoFocus
                 />
+                <FieldError>{errors.name}</FieldError>
               </Field>
               <Field>
                 <FieldLabel htmlFor="customer-kind">Tipo</FieldLabel>
@@ -185,7 +192,7 @@ export function CustomerFormDialog({
               <XIcon />
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSaving || formData.name.trim() === ''}>
+            <Button type="submit" disabled={isSaving}>
               <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>

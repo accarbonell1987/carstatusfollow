@@ -1,5 +1,8 @@
 import {
   formatMoney,
+  INVALID_PRICE_MESSAGE,
+  REQUIRED_MESSAGE,
+  type FieldErrors,
   isIntakeFormEmpty,
   parseMoneyInput,
   parseOdometer,
@@ -85,7 +88,19 @@ export function toDraftItemCreates(draft: OrderDraft): ServiceOrderItemCreate[] 
 }
 
 export function isOpenOrderFormComplete(form: OpenOrderFormData): boolean {
-  return form.vehicle !== null && parseOdometer(form.odometerIn) !== undefined;
+  return Object.keys(validateOpenOrderForm(form)).length === 0;
+}
+
+export function validateOpenOrderForm(form: OpenOrderFormData): FieldErrors<OpenOrderFormData> {
+  const odometer = parseOdometer(form.odometerIn);
+  return {
+    ...(form.vehicle === null ? { vehicle: REQUIRED_MESSAGE } : {}),
+    ...(odometer === null || odometer === undefined
+      ? { odometerIn: REQUIRED_MESSAGE }
+      : odometer > 99999999
+        ? { odometerIn: 'Máximo 99.999.999 km.' }
+        : {}),
+  };
 }
 
 export function toServiceOrderCreate(form: OpenOrderFormData): ServiceOrderCreate {
@@ -109,11 +124,19 @@ export interface ItemFormData {
 }
 
 export function isItemFormComplete(form: ItemFormData): boolean {
-  return (
-    form.description.trim() !== '' &&
-    parseQuantity(form.quantity) !== null &&
-    parseMoneyInput(form.unitPrice) !== null
-  );
+  return Object.keys(validateItemForm(form)).length === 0;
+}
+
+export function validateItemForm(form: ItemFormData): FieldErrors<ItemFormData> {
+  return {
+    ...(!form.description.trim()
+      ? { description: REQUIRED_MESSAGE }
+      : form.description.length > 300
+        ? { description: 'Máximo 300 caracteres.' }
+        : {}),
+    ...(parseQuantity(form.quantity) === null ? { quantity: REQUIRED_MESSAGE } : {}),
+    ...(parseMoneyInput(form.unitPrice) === null ? { unitPrice: INVALID_PRICE_MESSAGE } : {}),
+  };
 }
 
 export function toItemCreate(form: ItemFormData): ServiceOrderItemCreate {

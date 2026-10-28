@@ -6,13 +6,16 @@ import {
   CardHeader,
   CardTitle,
   Field,
+  FieldError,
   FieldLabel,
   Input,
 } from '@core/ui';
 import type { SyntheticEvent } from 'react';
 
 import type { SettingsFormData } from '../hooks';
+import { validateReminderSettings } from '../maintenance.types';
 
+import { useSubmitAttempt } from '@/shared';
 import { NumberInput } from '@/shared/components';
 
 interface ReminderSettingsCardProps {
@@ -26,16 +29,19 @@ interface ReminderSettingsCardProps {
 
 export function ReminderSettingsCard({
   formData,
-  isValid,
   isSaving,
   onFormChange,
   onSubmit,
 }: ReminderSettingsCardProps) {
   const isReadOnly = !onFormChange;
+  const { errors, submit } = useSubmitAttempt(!isReadOnly, validateReminderSettings(formData));
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, {
+      reminderDistanceWindow: 'settings-distance',
+      reminderDaysWindow: 'settings-days',
+    });
   };
 
   return (
@@ -47,22 +53,29 @@ export function ReminderSettingsCard({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-4">
+        <form noValidate onSubmit={handleSubmit} className="flex flex-wrap items-end gap-4">
           <Field className="w-36">
-            <FieldLabel htmlFor="settings-distance">Km antes</FieldLabel>
+            <FieldLabel htmlFor="settings-distance" required>
+              Km antes
+            </FieldLabel>
             <NumberInput
               id="settings-distance"
+              aria-invalid={!!errors.reminderDistanceWindow}
               value={formData.reminderDistanceWindow}
               disabled={isReadOnly}
               onChange={(value) => {
                 onFormChange?.({ ...formData, reminderDistanceWindow: value });
               }}
             />
+            <FieldError>{errors.reminderDistanceWindow}</FieldError>
           </Field>
           <Field className="w-36">
-            <FieldLabel htmlFor="settings-days">Días antes</FieldLabel>
+            <FieldLabel htmlFor="settings-days" required>
+              Días antes
+            </FieldLabel>
             <Input
               id="settings-days"
+              aria-invalid={!!errors.reminderDaysWindow}
               inputMode="numeric"
               value={formData.reminderDaysWindow}
               disabled={isReadOnly}
@@ -70,9 +83,10 @@ export function ReminderSettingsCard({
                 onFormChange?.({ ...formData, reminderDaysWindow: event.target.value });
               }}
             />
+            <FieldError>{errors.reminderDaysWindow}</FieldError>
           </Field>
           {isReadOnly ? null : (
-            <Button type="submit" variant="outline" disabled={isSaving || !isValid}>
+            <Button type="submit" variant="outline" disabled={isSaving}>
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>
           )}
