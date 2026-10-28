@@ -6,6 +6,9 @@ import {
   describeDueForCustomer,
   describeInterval,
   isRuleFormComplete,
+  validateRuleForm,
+  validateSnoozeDate,
+  validateReminderSettings,
   parseWholeNumber,
   toRuleCreate,
 } from './maintenance.types';
@@ -64,6 +67,23 @@ describe('plan form', () => {
     expect(isRuleFormComplete({ ...form, serviceTypeId: '' })).toBe(false);
   });
 
+  it('marks only the missing service and both absent intervals', () => {
+    expect(validateRuleForm({ ...form, serviceTypeId: '', everyDistance: '' })).toEqual({
+      serviceTypeId: 'Completá este campo.',
+      everyDistance: 'Completá al menos un intervalo.',
+      everyMonths: 'Completá al menos un intervalo.',
+    });
+  });
+
+  it('accepts a previously valid single interval and checks API limits', () => {
+    expect(validateRuleForm(form)).toEqual({});
+    expect(validateRuleForm({ ...form, everyDistance: '', everyMonths: '6' })).toEqual({});
+    expect(validateRuleForm({ ...form, everyDistance: '1.000.001', everyMonths: '121' })).toEqual({
+      everyDistance: 'Máximo 1.000.000 km.',
+      everyMonths: 'Máximo 120 meses.',
+    });
+  });
+
   it('sends "all vehicle types" as null and blank intervals as null', () => {
     expect(toRuleCreate(form)).toEqual({
       serviceTypeId: 'oil',
@@ -79,6 +99,28 @@ describe('plan form', () => {
       'Cada 10.000 km o 6 meses'
     );
     expect(describeInterval({ everyDistance: null, everyMonths: 1 })).toBe('Cada 1 mes');
+  });
+});
+
+describe('maintenance dates and thresholds', () => {
+  it('accepts tomorrow and later, not today or blank', () => {
+    expect(validateSnoozeDate('2026-10-29', '2026-10-29')).toEqual({});
+    expect(validateSnoozeDate('', '2026-10-29')).toEqual({ until: 'Completá este campo.' });
+    expect(validateSnoozeDate('2026-10-28', '2026-10-29')).toEqual({
+      until: 'Elegí una fecha desde mañana.',
+    });
+  });
+
+  it('accepts both positive thresholds and marks invalid ones', () => {
+    expect(
+      validateReminderSettings({ reminderDistanceWindow: '100', reminderDaysWindow: '5' })
+    ).toEqual({});
+    expect(
+      validateReminderSettings({ reminderDistanceWindow: '', reminderDaysWindow: '0' })
+    ).toEqual({
+      reminderDistanceWindow: 'Completá este campo.',
+      reminderDaysWindow: 'Ingresá un número mayor a cero.',
+    });
   });
 });
 

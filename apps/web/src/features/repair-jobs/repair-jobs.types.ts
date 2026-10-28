@@ -1,4 +1,4 @@
-import { parseMoneyInput } from '@/shared';
+import { parseMoneyInput, REQUIRED_MESSAGE, type FieldErrors } from '@/shared';
 import type { SearchOption } from '@/shared/components';
 import type {
   RepairJob,
@@ -56,17 +56,51 @@ export interface RepairDetailsFormData {
   areCostsVisible: boolean;
 }
 
+export function validateRepairDetailsForm(
+  form: RepairDetailsFormData
+): FieldErrors<RepairDetailsFormData> {
+  return form.title.trim() === '' ? { title: REQUIRED_MESSAGE } : {};
+}
+
+export function validateSaveTemplateForm(form: {
+  name: string;
+  stageCount: number;
+}): FieldErrors<{ name: string; stageCount: number }> {
+  return {
+    ...(form.name.trim() === '' ? { name: REQUIRED_MESSAGE } : {}),
+    ...(form.stageCount === 0 ? { stageCount: 'Agregá al menos una etapa.' } : {}),
+  };
+}
+
+export function validateHoldForm(form: { reason: string }): FieldErrors<{ reason: string }> {
+  return form.reason.trim() === '' ? { reason: REQUIRED_MESSAGE } : {};
+}
+
+export function validateStageForm(form: StageFormData): FieldErrors<StageFormData> {
+  return {
+    ...(form.title.trim() === '' ? { title: REQUIRED_MESSAGE } : {}),
+    ...(parseMoneyInput(form.estimatedAmount) === null
+      ? { estimatedAmount: 'Ingresá un monto válido.' }
+      : {}),
+  };
+}
+
 export function isStageFormComplete(form: StageFormData): boolean {
-  return form.title.trim() !== '' && parseMoneyInput(form.estimatedAmount) !== null;
+  return Object.keys(validateStageForm(form)).length === 0;
+}
+
+export function validateRepairJobForm(form: RepairJobFormData): FieldErrors<RepairJobFormData> {
+  return {
+    ...(form.vehicle === null ? { vehicle: REQUIRED_MESSAGE } : {}),
+    ...(form.title.trim() === '' ? { title: REQUIRED_MESSAGE } : {}),
+    ...(form.stages.length === 0 || form.stages.some((stage) => !isStageFormComplete(stage))
+      ? { stages: form.stages.length === 0 ? 'Agregá al menos una etapa.' : 'Completá las etapas.' }
+      : {}),
+  };
 }
 
 export function isRepairJobFormComplete(form: RepairJobFormData): boolean {
-  return (
-    form.vehicle !== null &&
-    form.title.trim() !== '' &&
-    form.stages.length > 0 &&
-    form.stages.every(isStageFormComplete)
-  );
+  return Object.keys(validateRepairJobForm(form)).length === 0;
 }
 
 export function toStageCreate(form: StageFormData): RepairStageCreate {
@@ -135,10 +169,19 @@ export const EMPTY_TEMPLATE_FORM: RepairTemplateFormData = {
   stages: [EMPTY_STAGE_FORM],
 };
 
+export function validateTemplateForm(
+  form: RepairTemplateFormData
+): FieldErrors<RepairTemplateFormData> {
+  return {
+    ...(form.name.trim() === '' ? { name: REQUIRED_MESSAGE } : {}),
+    ...(form.stages.length === 0 || form.stages.some((stage) => !isStageFormComplete(stage))
+      ? { stages: form.stages.length === 0 ? 'Agregá al menos una etapa.' : 'Completá las etapas.' }
+      : {}),
+  };
+}
+
 export function isTemplateFormComplete(form: RepairTemplateFormData): boolean {
-  return (
-    form.name.trim() !== '' && form.stages.length > 0 && form.stages.every(isStageFormComplete)
-  );
+  return Object.keys(validateTemplateForm(form)).length === 0;
 }
 
 function toTemplateStageForm(stage: RepairTemplateStage): StageFormData {

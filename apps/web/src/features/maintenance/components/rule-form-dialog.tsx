@@ -10,6 +10,7 @@ import {
   DialogTitle,
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   Input,
@@ -23,9 +24,9 @@ import {
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
-import { isRuleFormComplete, type RuleFormData, type ServiceType } from '../maintenance.types';
+import { validateRuleForm, type RuleFormData, type ServiceType } from '../maintenance.types';
 
-import { vehicleTypeLabels } from '@/shared';
+import { useSubmitAttempt, vehicleTypeLabels } from '@/shared';
 import { NumberInput } from '@/shared/components';
 
 interface RuleFormDialogProps {
@@ -49,13 +50,18 @@ export function RuleFormDialog({
   onSubmit,
   onClose,
 }: RuleFormDialogProps) {
+  const { errors, submit } = useSubmitAttempt(open, validateRuleForm(formData));
   const setField = <K extends keyof RuleFormData>(key: K, value: RuleFormData[K]) => {
     onFormChange({ ...formData, [key]: value });
   };
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, {
+      serviceTypeId: 'rule-service',
+      everyDistance: 'rule-distance',
+      everyMonths: 'rule-months',
+    });
   };
 
   return (
@@ -68,7 +74,7 @@ export function RuleFormDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Editar plan' : 'Nuevo plan'}</DialogTitle>
             <DialogDescription>
@@ -78,14 +84,16 @@ export function RuleFormDialog({
           </DialogHeader>
           <FieldGroup className="py-4">
             <Field>
-              <FieldLabel htmlFor="rule-service">Service</FieldLabel>
+              <FieldLabel htmlFor="rule-service" required>
+                Service
+              </FieldLabel>
               <Select
                 value={formData.serviceTypeId}
                 onValueChange={(value) => {
                   setField('serviceTypeId', value);
                 }}
               >
-                <SelectTrigger id="rule-service">
+                <SelectTrigger id="rule-service" aria-invalid={!!errors.serviceTypeId}>
                   <SelectValue placeholder="Elegí un service del catálogo" />
                 </SelectTrigger>
                 <SelectContent>
@@ -96,6 +104,7 @@ export function RuleFormDialog({
                   ))}
                 </SelectContent>
               </Select>
+              <FieldError>{errors.serviceTypeId}</FieldError>
               {serviceTypes.length === 0 ? (
                 <FieldDescription>
                   No hay servicios en el catálogo. Cargalos primero en Servicios.
@@ -131,17 +140,21 @@ export function RuleFormDialog({
                 <FieldLabel htmlFor="rule-distance">Cada (km)</FieldLabel>
                 <NumberInput
                   id="rule-distance"
+                  aria-invalid={!!errors.everyDistance}
                   value={formData.everyDistance}
                   onChange={(value) => {
                     setField('everyDistance', value);
                   }}
                   placeholder="10.000"
                 />
+                <FieldDescription>Máximo 1.000.000 km.</FieldDescription>
+                <FieldError>{errors.everyDistance}</FieldError>
               </Field>
               <Field>
                 <FieldLabel htmlFor="rule-months">Cada (meses)</FieldLabel>
                 <Input
                   id="rule-months"
+                  aria-invalid={!!errors.everyMonths}
                   inputMode="numeric"
                   value={formData.everyMonths}
                   onChange={(event) => {
@@ -149,6 +162,8 @@ export function RuleFormDialog({
                   }}
                   placeholder="6"
                 />
+                <FieldDescription>Máximo 120 meses.</FieldDescription>
+                <FieldError>{errors.everyMonths}</FieldError>
               </Field>
             </div>
             <FieldDescription>
@@ -170,7 +185,7 @@ export function RuleFormDialog({
               <XIcon />
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSaving || !isRuleFormComplete(formData)}>
+            <Button type="submit" disabled={isSaving}>
               <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar'}
             </Button>

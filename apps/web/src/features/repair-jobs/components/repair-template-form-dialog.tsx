@@ -9,16 +9,19 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from '@core/ui';
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
-import { isTemplateFormComplete, type RepairTemplateFormData } from '../repair-jobs.types';
+import { validateTemplateForm, type RepairTemplateFormData } from '../repair-jobs.types';
 
 import { StageListEditor } from './stage-list-editor';
 
+import { useSubmitAttempt } from '@/shared';
 import { DictatedInput, DictatedTextarea } from '@/shared/components';
 
 interface RepairTemplateFormDialogProps {
@@ -44,9 +47,10 @@ export function RepairTemplateFormDialog({
   onSubmit,
   onClose,
 }: RepairTemplateFormDialogProps) {
+  const { errors, submit } = useSubmitAttempt(open, validateTemplateForm(formData));
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, { name: 'template-name', stages: 'template-stages' });
   };
 
   return (
@@ -59,7 +63,7 @@ export function RepairTemplateFormDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Editar plantilla' : 'Nueva plantilla'}</DialogTitle>
             <DialogDescription>
@@ -69,9 +73,12 @@ export function RepairTemplateFormDialog({
           </DialogHeader>
           <FieldGroup className="py-4">
             <Field>
-              <FieldLabel htmlFor="template-name">Nombre</FieldLabel>
+              <FieldLabel htmlFor="template-name" required>
+                Nombre
+              </FieldLabel>
               <DictatedInput
                 id="template-name"
+                aria-invalid={!!errors.name}
                 value={formData.name}
                 maxLength={200}
                 placeholder="Cigüeñal fundido"
@@ -79,6 +86,10 @@ export function RepairTemplateFormDialog({
                   onFormChange({ ...formData, name: value });
                 }}
               />
+              <FieldDescription>
+                Máximo 200 caracteres ({formData.name.length}/200).
+              </FieldDescription>
+              <FieldError>{errors.name}</FieldError>
             </Field>
             <Field>
               <FieldLabel htmlFor="template-summary">Explicación para el cliente</FieldLabel>
@@ -92,20 +103,23 @@ export function RepairTemplateFormDialog({
                 }}
               />
             </Field>
-            <StageListEditor
-              stages={formData.stages}
-              currency={currency}
-              onChange={(stages) => {
-                onFormChange({ ...formData, stages });
-              }}
-            />
+            <div id="template-stages" tabIndex={-1} aria-invalid={!!errors.stages}>
+              <StageListEditor
+                stages={formData.stages}
+                currency={currency}
+                onChange={(stages) => {
+                  onFormChange({ ...formData, stages });
+                }}
+              />
+              <FieldError>{errors.stages}</FieldError>
+            </div>
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
               <XIcon />
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSaving || !isTemplateFormComplete(formData)}>
+            <Button type="submit" disabled={isSaving}>
               <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar plantilla'}
             </Button>

@@ -9,11 +9,16 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  FieldDescription,
+  FieldError,
   FieldLabel,
 } from '@core/ui';
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
+import { validateSaveTemplateForm } from '../repair-jobs.types';
+
+import { useSubmitAttempt } from '@/shared';
 import { DictatedInput } from '@/shared/components';
 
 interface SaveTemplateDialogProps {
@@ -37,9 +42,13 @@ export function SaveTemplateDialog({
   onSubmit,
   onClose,
 }: SaveTemplateDialogProps) {
+  const { errors, submit } = useSubmitAttempt(open, validateSaveTemplateForm({ name, stageCount }));
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, {
+      name: 'template-from-repair-name',
+      stageCount: 'template-from-repair-stages',
+    });
   };
 
   return (
@@ -52,7 +61,7 @@ export function SaveTemplateDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Guardar como plantilla</DialogTitle>
             <DialogDescription>
@@ -61,22 +70,30 @@ export function SaveTemplateDialog({
             </DialogDescription>
           </DialogHeader>
           <Field className="py-4">
-            <FieldLabel htmlFor="template-from-repair-name">Nombre de la plantilla</FieldLabel>
+            <FieldLabel htmlFor="template-from-repair-name" required>
+              Nombre de la plantilla
+            </FieldLabel>
             <DictatedInput
               id="template-from-repair-name"
+              aria-invalid={!!errors.name}
               value={name}
               maxLength={200}
               onChange={(value) => {
                 onNameChange(value);
               }}
             />
+            <FieldDescription>Máximo 200 caracteres ({name.length}/200).</FieldDescription>
+            <FieldError>{errors.name}</FieldError>
           </Field>
+          <div id="template-from-repair-stages" tabIndex={-1} aria-invalid={!!errors.stageCount}>
+            <FieldError>{errors.stageCount}</FieldError>
+          </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
               <XIcon />
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSaving || name.trim() === '' || stageCount === 0}>
+            <Button type="submit" disabled={isSaving}>
               <SaveIcon />
               {isSaving ? 'Guardando…' : 'Guardar plantilla'}
             </Button>

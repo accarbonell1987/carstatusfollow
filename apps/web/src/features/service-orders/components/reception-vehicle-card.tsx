@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@core/ui';
+import { Button, Card, CardContent, CardHeader, CardTitle, FieldError, FieldLabel } from '@core/ui';
 import { HistoryIcon, RefreshCwIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -15,6 +15,7 @@ interface ReceptionVehicleCardProps {
   picker: ReactNode;
   isPicked: boolean;
   isDisabled: boolean;
+  error?: string | undefined;
   onChange: () => void;
 }
 
@@ -27,13 +28,16 @@ export function ReceptionVehicleCard({
   picker,
   isPicked,
   isDisabled,
+  error,
   onChange,
 }: ReceptionVehicleCardProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-3">
         <CardTitle className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
-          Vehículo
+          <FieldLabel htmlFor="reception-vehicle" required>
+            Vehículo
+          </FieldLabel>
         </CardTitle>
         {vehicle ? (
           <div className="flex gap-1">
@@ -79,7 +83,12 @@ export function ReceptionVehicleCard({
           <p className="text-muted-foreground text-sm">Cargando…</p>
         ) : (
           <div className="flex flex-col gap-2">
-            {picker}
+            <div
+              className={error ? '[&_button]:border-destructive [&_input]:border-destructive' : ''}
+            >
+              {picker}
+            </div>
+            <FieldError>{error}</FieldError>
             <p className="text-muted-foreground text-xs">
               Si no está cargado, tocá{' '}
               <Link href={routes.vehicles} className="underline">

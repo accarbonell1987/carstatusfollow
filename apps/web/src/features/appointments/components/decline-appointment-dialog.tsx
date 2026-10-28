@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  FieldDescription,
   FieldLabel,
   Spinner,
 } from '@core/ui';
@@ -84,6 +85,7 @@ export function DeclineAppointmentDialog({
                 setMessage(value);
               }}
             />
+            <FieldDescription>Máximo 500 caracteres ({message.length}/500).</FieldDescription>
           </Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
