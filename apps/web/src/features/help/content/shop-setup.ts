@@ -95,56 +95,47 @@ export const shopSetupTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo. Funciona con cuentas del taller, cada una con su clave y su cobro: **Claude** (de Anthropic) entiende lo que se escribe o se dicta y completa la orden, y **OpenAI** pasa la voz a texto y lee los resúmenes en voz alta. La recepción y los resúmenes también pueden pasar a **OpenAI** o **DeepSeek** (más abajo, en **Qué IA hace cada tarea**). Arriba de la pestaña ves si cada una está **Conectada** o **Sin clave**; tocala para ir a su sección. Viene en todos los planes.',
+          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo, resume el historial de cada vehículo y lo lee en voz alta. Funciona con cuentas del taller, cada una con su clave y su cobro. Viene en todos los planes. La pestaña **Asistente** de **Taller** es una sola pantalla: arriba ves si está **Prendido**, después **Qué hace cada tarea**, **Claves del taller**, **Cómo trabaja el taller** y **Uso del asistente**. Cada cosa se cambia en un panel que se abre a la derecha: **Guardar** lo guarda y lo cierra, **Cancelar** lo cierra sin cambiar nada.',
         },
         {
           kind: 'steps',
           items: [
             'Creá una cuenta en console.anthropic.com, cargale saldo y generá una clave en **API Keys**.',
             'Entrá a **Taller** y abrí la pestaña **Asistente**.',
-            'Pegá la clave en **Clave de Claude**. Se guarda cifrada: después solo vas a ver cómo termina.',
-            'En **Instrucciones del taller** contale cómo trabajan, por ejemplo "si piden service, sumá revisión de frenos".',
-            'En **Palabras del taller** anotá las palabras propias y qué significan, por ejemplo "chapería = carrocería". Los servicios, repuestos y plantillas del taller los conoce solo.',
-            'Tocá **Guardar Claude**.',
-            'Escribí una recepción de ejemplo en **Probar con una recepción de ejemplo** y tocá **Probar** para ver qué propondría, sin abrir nada.',
+            'En **Claves del taller**, en **Claude**, tocá **Agregar**, pegá la clave y tocá **Guardar**. Se guarda cifrada: después solo vas a ver cómo termina.',
+            'En **Cómo trabaja el taller**, en **Instrucciones del taller**, tocá **Editar** y contale cómo trabajan, por ejemplo "si piden service, sumá revisión de frenos". En **Palabras del taller** anotá las palabras propias y qué significan, por ejemplo "chapería = carrocería". Los servicios, repuestos y plantillas del taller los conoce solo. Tocá **Guardar**.',
+            'En **Probar con un relato** tocá **Probar**, escribí una recepción de ejemplo y tocá **Probar** para ver qué propondría, sin abrir nada.',
           ],
         },
         {
           kind: 'tip',
-          text: 'Para apagarlo, tocá **Quitar clave**. Para cambiar de clave, pegá la nueva y guardá: dejar el campo vacío mantiene la actual. Cada sección tiene su propio botón de guardar y guarda solo lo suyo.',
+          text: 'Para apagar Claude, abrí su clave y tocá **Quitar clave**. Para cambiar una clave, pegá la nueva y guardá: dejar el campo vacío mantiene la actual.',
         },
         {
           kind: 'paragraph',
-          text: 'En **OpenAI · la voz**, en **Dictado**, elegís quién pasa la voz a texto. Con **OpenAI** (recomendado) todos los micrófonos del sistema graban y OpenAI escribe lo dicho mientras hablás, en cualquier navegador (también Brave y Dia) y celular; en la recepción el asesor además graba una nota de voz, que se pasa a texto usando las **Palabras del taller** y los nombres del catálogo y queda 90 días en la orden para volver a escucharla. Usa el modelo **gpt-4o-mini-transcribe**, el más barato: alrededor de US$ 0,003 por minuto, un centavo de dólar por recepción, que paga el taller en su cuenta de OpenAI. Con **El navegador (gratis)** se dicta con el reconocimiento del navegador, solo en Chrome, Edge y Safari: no anda en Brave ni Dia, en algunas computadoras falla y no se guarda audio.',
+          text: '**Qué hace cada tarea** tiene una fila por tarea, con la IA que la hace, el modelo y si está **Lista**, si le **Falta la clave** o si es **Gratis**. Tocá **Cambiar** para elegir otra. **Recepción y diagnóstico** (Completar con IA en la recepción y en el diagnóstico) y **Resúmenes del historial** (Resumir y Preguntale al historial) pueden ir a **Claude**; a **OpenAI**, más barato, que usa la misma clave que el dictado y la voz; o a **DeepSeek**, que pide su propia clave (la sacás de platform.deepseek.com, en API keys, con saldo cargado). En **Modelo** elegís el modelo; el marcado **recomendado** es el de siempre. **Guardar** no se activa mientras falte la clave de la IA elegida: abajo del modelo dice cuál falta. Las **Instrucciones del taller** y las **Palabras del taller** las usa la IA que elijas.',
+        },
+        {
+          kind: 'warning',
+          text: 'DeepSeek procesa en servidores de China todo lo que le llega: lo que se escribe o se dicta, las fotos de la recepción y los datos del vehículo y de su dueño. Si un modelo no lee fotos, el panel lo avisa: en la recepción le llega solo el texto y las fotos quedan en la orden sin que la IA las vea.',
+        },
+        {
+          kind: 'paragraph',
+          text: '**Dictado** y **Voz para escuchar resúmenes** se cambian en el mismo panel, **Dictado y voz**. En **Dictado** elegís quién pasa la voz a texto. Con **OpenAI** (recomendado) todos los micrófonos del sistema graban y OpenAI escribe lo dicho mientras hablás, en cualquier navegador (también Brave y Dia) y celular; en la recepción el asesor además graba una nota de voz, que se pasa a texto usando las **Palabras del taller** y los nombres del catálogo y queda 90 días en la orden para volver a escucharla. Usa el modelo **gpt-4o-mini-transcribe**, el más barato: alrededor de US$ 0,003 por minuto, un centavo de dólar por recepción, que paga el taller en su cuenta de OpenAI. Con **El navegador (gratis)** se dicta con el reconocimiento del navegador, solo en Chrome, Edge y Safari: no anda en Brave ni Dia, en algunas computadoras falla y no se guarda audio.',
         },
         {
           kind: 'steps',
           items: [
             'Creá una cuenta en platform.openai.com, cargale saldo y generá una clave en **API keys**.',
-            'En **Dictado** elegí **OpenAI** y pegá la clave en **Clave de OpenAI**. Es una sola clave para el dictado y para la voz.',
-            'Tocá **Guardar voz**.',
-            'En **Probar el dictado** tocá **Grabar una frase**, decí algo con las palabras del taller, tocá **Detener** y después **Pasar a texto** para ver cómo lo escribe.',
+            'En **Claves del taller**, en **OpenAI**, tocá **Agregar** (o **Cambiar** en la fila **Dictado**).',
+            'En **Dictado** elegí **OpenAI** y pegá la clave en **Clave de OpenAI**. Es una sola clave para el dictado, la voz y las tareas que hace OpenAI.',
+            'Tocá **Guardar**.',
+            'Para probar, volvé a abrir el panel: en **Probar el dictado** tocá **Grabar una frase**, decí algo con las palabras del taller, tocá **Detener** y después **Pasar a texto** para ver cómo lo escribe.',
           ],
         },
         {
           kind: 'paragraph',
-          text: 'En **Voz para escuchar resúmenes** elegís quién lee el resumen del historial. **La voz del celular (gratis)** usa la voz del teléfono. **OpenAI** usa una voz natural, igual en todos los teléfonos, con la misma **Clave de OpenAI**: elegí la **Voz**, tocá **Guardar voz** y después **Probar la voz** para escucharla. Un taller que ya dictaba con Deepgram lo sigue viendo en **Dictado** con su clave; para los demás ya no se ofrece.',
-        },
-        {
-          kind: 'paragraph',
-          text: 'En **Qué IA hace cada tarea** elegís quién hace cada cosa, por separado: **Recepción y diagnóstico** (Completar con IA en la recepción y en el diagnóstico) y **Resúmenes del historial** (Resumir y Preguntale al historial). Podés elegir **Claude**, que usa la clave de la sección Claude; **OpenAI**, más barato, que usa la **Clave de OpenAI** de la sección de voz; o **DeepSeek**, que pide su propia **Clave de DeepSeek** (la sacás de platform.deepseek.com, en API keys, con saldo cargado). En **Modelo** elegís el modelo; el marcado **recomendado** es el de siempre. Las **Instrucciones del taller** y las **Palabras del taller** de la sección Claude las usa la IA que elijas.',
-        },
-        {
-          kind: 'steps',
-          items: [
-            'En **Recepción y diagnóstico** y en **Resúmenes del historial** elegí **Claude**, **OpenAI** o **DeepSeek**, y el **Modelo**.',
-            'Si elegiste DeepSeek, pegá la clave en **Clave de DeepSeek**.',
-            'Tocá **Guardar modelos**. El botón no se activa mientras falte la clave de algún proveedor elegido: abajo de cada **Modelo** dice cuál falta y dónde se carga.',
-          ],
-        },
-        {
-          kind: 'warning',
-          text: 'DeepSeek procesa en servidores de China todo lo que le llega: lo que se escribe o se dicta, las fotos de la recepción y los datos del vehículo y de su dueño. Si un modelo no lee fotos, la tarjeta lo avisa: en la recepción le llega solo el texto y las fotos quedan en la orden sin que la IA las vea.',
+          text: 'En **Voz para escuchar resúmenes** elegís quién lee el resumen del historial. **La voz del celular (gratis)** usa la voz del teléfono. **OpenAI** usa una voz natural, igual en todos los teléfonos, con la misma **Clave de OpenAI**: elegí la **Voz**, tocá **Guardar** y después, en el mismo panel, **Probar la voz** para escucharla. Un taller que ya dictaba con Deepgram lo sigue viendo en **Dictado** y en **Claves del taller** con su clave; para los demás ya no se ofrece.',
         },
         {
           kind: 'paragraph',
@@ -152,7 +143,7 @@ export const shopSetupTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Con la clave cargada aparece la tarjeta **Uso del asistente**. Elegís **7**, **30** o **90 días** y ves cuántas recepciones se hicieron con IA, cuántas terminaron en orden, cuántas se abrieron **Sin cambios**, cuánto se tardó **Hasta abrir la orden**, **Lo que más se corrige** y los tokens de la IA que se cobran en la cuenta del taller, también los de **Completar con IA** en el diagnóstico de una orden.',
+          text: 'Con el asistente prendido aparece **Uso del asistente** (arriba, **Ver uso** lleva ahí). Elegís **7**, **30** o **90 días**. **Por tarea y modelo** muestra cuántas veces se usó la IA en la **Recepción**, el **Diagnóstico**, los **Resúmenes** y las **Preguntas al historial**, con qué IA y modelo, y cuántos tokens gastó cada uno. En **Recepciones** ves cuántas se hicieron con IA, cuántas terminaron en orden, cuántas se abrieron **Sin cambios**, cuánto se tardó **Hasta abrir la orden** y lo que más se corrige. Los tokens los cobra cada IA en la cuenta del taller; el dictado y la voz no cuentan ahí, porque OpenAI los cobra por minuto o por texto.',
         },
       ],
       links: [

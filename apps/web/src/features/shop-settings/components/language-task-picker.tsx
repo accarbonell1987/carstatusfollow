@@ -13,7 +13,6 @@ import {
 
 import { languageProviderOptions } from '../shop-settings.constants';
 
-import { AssistantUses } from './assistant-uses';
 import { ChoiceGroup } from './choice-group';
 
 import type { LanguageProvider } from '@/types/entities';
@@ -21,7 +20,6 @@ import type { LanguageProvider } from '@/types/entities';
 interface LanguageTaskPickerProps {
   id: string;
   title: string;
-  uses: readonly string[];
   provider: LanguageProvider;
   /** Blank uses the provider's default. */
   model: string;
@@ -35,7 +33,6 @@ interface LanguageTaskPickerProps {
 export function LanguageTaskPicker({
   id,
   title,
-  uses,
   provider,
   model,
   keyStatus,
@@ -47,10 +44,7 @@ export function LanguageTaskPicker({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">{title}</h3>
-        <AssistantUses uses={uses} />
-      </div>
+      <h3 className="text-sm font-medium">{title}</h3>
       <ChoiceGroup
         id={`${id}-provider`}
         label={title}

@@ -56,7 +56,7 @@ export const faqTopic: HelpTopic = {
             {
               term: 'Falta la clave de la IA elegida (OpenAI o DeepSeek)',
               description:
-                'El dueño eligió OpenAI o DeepSeek en **Taller** → **Asistente** → **Qué IA hace cada tarea** y falta su clave: la de OpenAI se carga en la sección de voz y la de DeepSeek en la misma tarjeta.',
+                'El dueño eligió OpenAI o DeepSeek en **Taller** → **Asistente** → **Qué hace cada tarea** y falta su clave: la fila dice **Falta la clave**, y se carga en **Claves del taller**.',
             },
             {
               term: 'OpenAI o DeepSeek no aceptó la clave del taller',

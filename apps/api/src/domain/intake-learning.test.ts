@@ -148,6 +148,7 @@ describe('summarizeUsage', () => {
     photoCount: 0,
     settled: true,
     corrections: [],
+    model: 'claude-opus-5-5',
     inputTokens: 1000,
     outputTokens: 200,
     cacheReadTokens: 800,
@@ -161,7 +162,7 @@ describe('summarizeUsage', () => {
         row({ corrections: ['items', 'odometer'], hasVoice: true }),
         row({ corrections: ['items'], photoCount: 3 }),
         row({ usedAt: new Date('2026-10-20T10:06:00Z') }),
-        row({ usedAt: null, settled: false }),
+        row({ usedAt: null, settled: false, model: 'gpt-5.6-luna-2026-09-01' }),
       ],
       since
     );
@@ -179,6 +180,22 @@ describe('summarizeUsage', () => {
         { field: 'odometer', count: 1 },
       ],
       medianSecondsToOrder: 120,
+      byTask: [
+        {
+          task: 'reception',
+          provider: 'claude',
+          model: 'claude-opus-5-5',
+          runs: 3,
+          tokens: { input: 3000, output: 600, cacheRead: 2400 },
+        },
+        {
+          task: 'reception',
+          provider: 'openai',
+          model: 'gpt-5.6-luna-2026-09-01',
+          runs: 1,
+          tokens: { input: 1000, output: 200, cacheRead: 800 },
+        },
+      ],
       tokens: { input: 4000, output: 800, cacheRead: 3200 },
     });
   });

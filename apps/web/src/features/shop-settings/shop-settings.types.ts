@@ -217,8 +217,8 @@ export function missingVoiceKey(
 
 /**
  * The models section: who completes the reception and who writes the summaries, each with its
- * model, and DeepSeek's own key (blank keeps the saved one). OpenAI reuses the voice section's
- * key, so it sends none.
+ * model, and DeepSeek's own key (blank keeps the saved one), which the owner can load before
+ * any task uses it. OpenAI reuses the voice section's key, so it sends none.
  */
 export function toModelsUpdate(form: AssistantFormData): AssistantSettingsUpdate {
   const deepseekKey = form.deepseekKey.trim();
@@ -227,7 +227,7 @@ export function toModelsUpdate(form: AssistantFormData): AssistantSettingsUpdate
     receptionModel: form.receptionModel.trim() || null,
     summaryProvider: form.summaryProvider,
     summaryModel: form.summaryModel.trim() || null,
-    ...(usesDeepSeek(form) && deepseekKey !== '' ? { deepseekKey } : {}),
+    ...(deepseekKey === '' ? {} : { deepseekKey }),
   };
 }
 

@@ -1,3 +1,4 @@
+import { sumTokens, taskUsage } from '../domain/assistant-usage.js';
 import {
   compareReception,
   MAX_LEARNED_EXAMPLES,
@@ -7,6 +8,7 @@ import {
   type ConfirmedReception,
   type LearnedReception,
 } from '../domain/intake-learning.js';
+import type { AssistantRunRepository } from '../repositories/assistant-runs/index.js';
 import type { DictationRunRepository } from '../repositories/dictation-runs/index.js';
 import type { IntakeDraftRepository, UnsettledDraft } from '../repositories/intake-drafts/index.js';
 import type { ServiceOrderIntakeRepository } from '../repositories/service-order-intakes/index.js';
@@ -19,8 +21,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 interface IntakeLearningDependencies {
   orders: Pick<ServiceOrderRepository, 'findReception'>;
   intakes: Pick<ServiceOrderIntakeRepository, 'find'>;
-  /** Their tokens count in the usage too. */
-  dictationRuns?: Pick<DictationRunRepository, 'totalsSince'> | undefined;
+  /** The diagnosis, the summaries and the questions count in the usage too. */
+  dictationRuns?: Pick<DictationRunRepository, 'totalsByModelSince'> | undefined;
+  assistantRuns?: Pick<AssistantRunRepository, 'totalsSince'> | undefined;
   now?: (() => Date) | undefined;
 }
 
@@ -40,23 +43,30 @@ export class IntakeLearningService {
     return this.repository.listLearned(shopId, MAX_LEARNED_EXAMPLES);
   }
 
-  /** What the assistant did for the shop in the last days. */
+  /** What the assistant did for the shop in the last days, per task and model. */
   async usage(shopId: string, days: number): Promise<AssistantUsage> {
     await this.settle(shopId);
     const since = new Date(this.now().getTime() - days * DAY_MS);
-    const usage = summarizeUsage(await this.repository.listUsage(shopId, since), since);
-    const dictation = await this.dependencies.dictationRuns?.totalsSince(shopId, since);
-    if (!dictation) {
-      return usage;
-    }
-    return {
-      ...usage,
-      tokens: {
-        input: usage.tokens.input + dictation.inputTokens,
-        output: usage.tokens.output + dictation.outputTokens,
-        cacheRead: usage.tokens.cacheRead + dictation.cacheReadTokens,
-      },
-    };
+    const { dictationRuns, assistantRuns } = this.dependencies;
+    const [drafts, diagnosis, history] = await Promise.all([
+      this.repository.listUsage(shopId, since),
+      dictationRuns?.totalsByModelSince(shopId, since) ?? [],
+      assistantRuns?.totalsSince(shopId, since) ?? [],
+    ]);
+    const usage = summarizeUsage(drafts, since);
+    const byTask = [
+      ...usage.byTask,
+      ...taskUsage('diagnosis', diagnosis),
+      ...taskUsage(
+        'summary',
+        history.filter((total) => total.task === 'summary')
+      ),
+      ...taskUsage(
+        'question',
+        history.filter((total) => total.task === 'question')
+      ),
+    ];
+    return { ...usage, byTask, tokens: sumTokens(byTask) };
   }
 
   /** Compares the drafts whose reception ended since the last look. */

@@ -1,4 +1,4 @@
-import type { CorrectableField, LanguageProvider } from '@/types/entities';
+import type { AssistantTask, CorrectableField, LanguageProvider } from '@/types/entities';
 
 export interface SelectOption {
   value: string;
@@ -42,6 +42,14 @@ export function withCurrent(options: readonly SelectOption[], current: string): 
 }
 
 /** The draft fields the usage panel counts, as the person sees them in Nueva recepción. */
+/** The assistant's tasks as the usage names them. */
+export const assistantTaskLabels: Record<AssistantTask, string> = {
+  reception: 'Recepción',
+  diagnosis: 'Diagnóstico',
+  summary: 'Resúmenes',
+  question: 'Preguntas al historial',
+};
+
 export const correctableFieldLabels: Record<CorrectableField, string> = {
   vehicle: 'Vehículo',
   odometer: 'Kilometraje',
@@ -82,13 +90,13 @@ export const languageProviderOptions: readonly LanguageProviderOption[] = [
   {
     value: 'claude',
     title: 'Claude',
-    description: 'Usa la clave de la sección Claude.',
+    description: 'Usa la clave de Claude.',
     models: [{ id: 'claude-opus-5-5', readsImages: true }],
   },
   {
     value: 'openai',
     title: 'OpenAI',
-    description: 'Más barato que Claude. Usa la clave de OpenAI de la sección de voz.',
+    description: 'Más barato que Claude. Usa la misma clave que el dictado y la voz.',
     models: [
       { id: 'gpt-5.6-luna', readsImages: true },
       { id: 'gpt-5.6-terra', readsImages: true },
@@ -101,10 +109,3 @@ export const languageProviderOptions: readonly LanguageProviderOption[] = [
     models: [{ id: 'deepseek-flash', readsImages: true }],
   },
 ];
-
-/** What each of the assistant's text tasks powers, as tags under the section that does it. */
-export const RECEPTION_USES = [
-  'Completar con IA en la recepción',
-  'Completar con IA en el diagnóstico',
-] as const;
-export const SUMMARY_USES = ['Resumir el historial', 'Preguntale al historial'] as const;

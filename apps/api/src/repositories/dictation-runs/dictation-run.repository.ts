@@ -1,3 +1,4 @@
+import type { ModelTotals } from '../../domain/assistant-usage.js';
 import type { DictationProfileId } from '../../domain/dictation-profiles/index.js';
 import type { IntakeUsage } from '../../domain/intake-draft.js';
 
@@ -13,17 +14,9 @@ export interface DictationRun extends NewDictationRun {
   createdAt: Date;
 }
 
-/** The runs of a period, added up. */
-export interface DictationRunTotals {
-  runs: number;
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-}
-
 /** Every method takes the shop first. */
 export interface DictationRunRepository {
   create(shopId: string, input: NewDictationRun): Promise<DictationRun>;
-  /** What the shop's runs since this date cost in tokens. */
-  totalsSince(shopId: string, since: Date): Promise<DictationRunTotals>;
+  /** What the shop's runs since this date cost, one total per model. */
+  totalsByModelSince(shopId: string, since: Date): Promise<ModelTotals[]>;
 }

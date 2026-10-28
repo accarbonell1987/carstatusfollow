@@ -1,3 +1,10 @@
+import {
+  sumTokens,
+  taskUsage,
+  totalsByModel,
+  type TaskModelUsage,
+  type TokenTotals,
+} from './assistant-usage.js';
 import type { InferableField, IntakeProposal } from './intake-draft.js';
 import type { FuelLevel, WarningLight } from './service-order-intake.js';
 import type { ServiceOrderItemKind } from './service-order.js';
@@ -192,7 +199,10 @@ export interface AssistantUsage {
   corrections: { field: CorrectableField; count: number }[];
   /** Median time from asking the assistant to opening the order, in seconds. */
   medianSecondsToOrder: number | null;
-  tokens: { input: number; output: number; cacheRead: number };
+  /** Every task's calls, one entry per task and model. */
+  byTask: TaskModelUsage[];
+  /** All of them added up. */
+  tokens: TokenTotals;
 }
 
 /** A draft as the panel counts it. */
@@ -203,12 +213,14 @@ export interface DraftUsageRow {
   photoCount: number;
   settled: boolean;
   corrections: readonly string[];
+  model: string;
   inputTokens: number;
   outputTokens: number;
   cacheReadTokens: number;
 }
 
 export function summarizeUsage(rows: readonly DraftUsageRow[], since: Date): AssistantUsage {
+  const byTask = taskUsage('reception', totalsByModel(rows));
   const opened = rows.filter((row) => row.usedAt !== null);
   const reviewed = opened.filter((row) => row.settled);
   const corrections = CORRECTABLE_FIELDS.map((field) => ({
@@ -231,11 +243,8 @@ export function summarizeUsage(rows: readonly DraftUsageRow[], since: Date): Ass
     unchanged: reviewed.filter((row) => row.corrections.length === 0).length,
     corrections,
     medianSecondsToOrder: median(seconds),
-    tokens: {
-      input: sum(rows, (row) => row.inputTokens),
-      output: sum(rows, (row) => row.outputTokens),
-      cacheRead: sum(rows, (row) => row.cacheReadTokens),
-    },
+    byTask,
+    tokens: sumTokens(byTask),
   };
 }
 
@@ -249,8 +258,4 @@ function median(sorted: readonly number[]): number | null {
       ? ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2
       : (sorted[middle] ?? 0);
   return Math.round(value);
-}
-
-function sum<T>(rows: readonly T[], pick: (row: T) => number): number {
-  return rows.reduce((total, row) => total + pick(row), 0);
 }

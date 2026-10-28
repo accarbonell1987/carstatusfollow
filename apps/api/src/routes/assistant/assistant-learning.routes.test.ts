@@ -99,6 +99,7 @@ describe('what the assistant learns from its receptions', () => {
         { field: 'odometer', count: 1 },
         { field: 'items', count: 1 },
       ],
+      byTask: [{ task: 'reception', runs: 1 }],
       tokens: { input: 100, output: 50, cacheRead: 0 },
     });
   });

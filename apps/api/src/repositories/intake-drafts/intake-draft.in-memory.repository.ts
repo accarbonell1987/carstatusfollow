@@ -157,6 +157,7 @@ export class IntakeDraftInMemoryRepository implements IntakeDraftRepository {
           photoCount: draft.photoCount,
           settled: draft.settledAt !== null,
           corrections: draft.corrections,
+          model: draft.model,
           inputTokens: draft.inputTokens,
           outputTokens: draft.outputTokens,
           cacheReadTokens: draft.cacheReadTokens,

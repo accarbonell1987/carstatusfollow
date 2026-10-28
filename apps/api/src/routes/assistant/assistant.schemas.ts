@@ -1,5 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
+import { ASSISTANT_TASKS } from '../../domain/assistant-usage.js';
 import {
   MAX_ASSISTANT_INSTRUCTIONS_LENGTH,
   MAX_ASSISTANT_VOCABULARY_LENGTH,
@@ -203,6 +204,12 @@ export const AssistantUsageQuerySchema = z.object({
   }),
 });
 
+const TokenTotalsSchema = z.object({
+  input: z.number().int(),
+  output: z.number().int(),
+  cacheRead: z.number().int(),
+});
+
 const AssistantUsageSchema = z
   .object({
     since: z.string(),
@@ -216,11 +223,18 @@ const AssistantUsageSchema = z
     unchanged: z.number().int(),
     corrections: z.array(z.object({ field: z.enum(CORRECTABLE_FIELDS), count: z.number().int() })),
     medianSecondsToOrder: z.number().int().nullable(),
-    tokens: z.object({
-      input: z.number().int(),
-      output: z.number().int(),
-      cacheRead: z.number().int(),
-    }),
+    byTask: z
+      .array(
+        z.object({
+          task: z.enum(ASSISTANT_TASKS),
+          provider: z.enum(LANGUAGE_PROVIDERS).nullable(),
+          model: z.string(),
+          runs: z.number().int(),
+          tokens: TokenTotalsSchema,
+        })
+      )
+      .openapi({ description: "Each task's calls, one entry per task and model" }),
+    tokens: TokenTotalsSchema.openapi({ description: 'Every task added up' }),
   })
   .openapi('AssistantUsage');
 

@@ -4,23 +4,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@core/ui';
 import { StoreIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import {
-  AssistantStatusCard,
-  AssistantUsageCard,
-  ClaudeAssistantCard,
-  CustomerNoticesCard,
-  ShopLogoCard,
-  ShopProfileForm,
-  LanguageModelsCard,
-  VoiceAssistantCard,
-} from './components';
-import {
-  useAssistantSettings,
-  useAssistantUsage,
-  useCustomerNoticeSettings,
-  useSettingsSection,
-  useShopSettings,
-} from './hooks';
+import { AssistantTab } from './assistant-tab';
+import { CustomerNoticesCard, ShopLogoCard, ShopProfileForm } from './components';
+import { useCustomerNoticeSettings, useSettingsSection, useShopSettings } from './hooks';
 import { SETTINGS_SECTIONS, type SettingsSection } from './shop-settings.constants';
 
 import { usePermissions } from '@/hooks/use-permissions';
@@ -36,8 +22,6 @@ export function ShopSettingsPage() {
   const { canConfigureShop } = usePermissions();
   const { hasPortal } = usePlan();
   const notices = useCustomerNoticeSettings(hasPortal);
-  const assistant = useAssistantSettings();
-  const usage = useAssistantUsage(canConfigureShop && assistant.saved?.isConfigured === true);
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
   const available = SETTINGS_SECTIONS.filter(({ id }) => id !== 'notices' || hasPortal);
   const { section, setSection } = useSettingsSection(available.map(({ id }) => id));
@@ -125,76 +109,8 @@ export function ShopSettingsPage() {
           ) : null}
         </TabsContent>
 
-        <TabsContent value="assistant" className="flex flex-col gap-6">
-          {assistant.saved ? <AssistantStatusCard settings={assistant.saved} /> : null}
-          {assistant.saved && assistant.formData ? (
-            <ClaudeAssistantCard
-              settings={assistant.saved}
-              formData={assistant.formData}
-              isDirty={assistant.isClaudeDirty}
-              isSaving={assistant.isSaving}
-              currency={settings.formData.currency}
-              onFormChange={canConfigureShop ? assistant.setFormData : undefined}
-              onSave={() => {
-                void assistant.saveClaude();
-              }}
-              onRemoveKey={() => {
-                void assistant.removeKey();
-              }}
-              sample={assistant.sample}
-              onSampleChange={assistant.setSample}
-              trial={assistant.trial}
-              isTrying={assistant.isTrying}
-              onTry={() => {
-                void assistant.tryOut();
-              }}
-            />
-          ) : null}
-          {canConfigureShop && assistant.saved && assistant.formData ? (
-            <VoiceAssistantCard
-              settings={assistant.saved}
-              formData={assistant.formData}
-              isDirty={assistant.isVoiceDirty}
-              isSaving={assistant.isSaving}
-              missingKey={assistant.missingVoiceKey}
-              onFormChange={assistant.setFormData}
-              onSave={() => {
-                void assistant.saveVoice();
-              }}
-              voiceSample={assistant.voiceSample}
-              heard={assistant.heard}
-              isTranscribing={assistant.isTranscribing}
-              onTryTranscription={() => {
-                void assistant.tryTranscription();
-              }}
-              canTrySpeech={assistant.canTrySpeech}
-              isLoadingVoice={assistant.isLoadingVoice}
-              onTrySpeech={() => {
-                void assistant.trySpeech();
-              }}
-            />
-          ) : null}
-          {canConfigureShop && assistant.saved && assistant.formData ? (
-            <LanguageModelsCard
-              settings={assistant.saved}
-              formData={assistant.formData}
-              isDirty={assistant.isModelsDirty}
-              isSaving={assistant.isSaving}
-              isKeyMissing={assistant.isKeyMissing}
-              onFormChange={assistant.setFormData}
-              onSave={() => {
-                void assistant.saveModels();
-              }}
-            />
-          ) : null}
-          {canConfigureShop && assistant.saved?.isConfigured ? (
-            <AssistantUsageCard
-              usage={usage.usage}
-              days={usage.days}
-              isLoading={usage.isLoading}
-              onDaysChange={usage.setDays}
-            />
-          ) : null}
+        <TabsContent value="assistant">
+          <AssistantTab currency={settings.formData.currency} />
         </TabsContent>
       </Tabs>
 
