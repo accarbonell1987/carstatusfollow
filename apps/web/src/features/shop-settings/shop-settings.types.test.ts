@@ -228,15 +228,19 @@ describe('assistant form', () => {
     expect(missingVoiceKey(form, saved)).toBe('deepgram');
   });
 
-  it('sends who does each task, and the DeepSeek key only when one of them uses it', () => {
+  it('sends who does each task, and the DeepSeek key once it is typed', () => {
     const form = toAssistantFormData(saved);
 
     expect(isModelsFormDirty(form, saved)).toBe(false);
-    expect(toModelsUpdate({ ...form, summaryProvider: 'openai', deepseekKey: 'sk-ds' })).toEqual({
+    expect(toModelsUpdate({ ...form, summaryProvider: 'openai' })).toEqual({
       receptionProvider: 'claude',
       receptionModel: null,
       summaryProvider: 'openai',
       summaryModel: null,
+    });
+    // Loaded ahead from the keys list, before any task uses it.
+    expect(toModelsUpdate({ ...form, deepseekKey: 'sk-ds' })).toMatchObject({
+      deepseekKey: 'sk-ds',
     });
     const onDeepSeek = { ...form, receptionProvider: 'deepseek' as const, deepseekKey: ' sk-ds ' };
     expect(isModelsFormDirty(onDeepSeek, saved)).toBe(true);

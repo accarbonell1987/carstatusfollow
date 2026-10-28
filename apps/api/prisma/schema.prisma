@@ -78,6 +78,7 @@ model Shop {
   aiSettings               ShopAiSettings?
   intakeDrafts             IntakeDraft[]
   dictationRuns            DictationRun[]
+  assistantRuns            AssistantRun[]
   vehicleSummaries         VehicleSummary[]
 
   @@map("shops")
@@ -105,6 +106,7 @@ model User {
   orderIntakes  ServiceOrderIntake[]
   intakeDrafts  IntakeDraft[]
   dictationRuns DictationRun[]
+  assistantRuns AssistantRun[]
 
   @@index([email])
   @@map("users")
@@ -548,6 +550,26 @@ model DictationRun {
 
   @@index([shopId, createdAt])
   @@map("dictation_runs")
+}
+
+// One call to the history's AI (a summary or a question), kept for its cost: the owner's
+// usage panel counts them per task and model. The answer itself is not kept here.
+model AssistantRun {
+  id              String   @id @default(cuid())
+  shopId          String   @map("shop_id")
+  createdById     String?  @map("created_by_id")
+  // What it was for (domain/assistant-usage), e.g. summary.
+  task            String
+  model           String
+  inputTokens     Int      @default(0) @map("input_tokens")
+  outputTokens    Int      @default(0) @map("output_tokens")
+  cacheReadTokens Int      @default(0) @map("cache_read_tokens")
+  createdAt       DateTime @default(now()) @map("created_at")
+  shop            Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  createdBy       User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([shopId, createdAt])
+  @@map("assistant_runs")
 }
 
 /// A picture attached to an order: how the vehicle came in, a broken part, the finished job.

@@ -5,6 +5,7 @@ import { createShopLogoLinker } from '../domain/shop.js';
 import { createSecretBox } from '../lib/secret-box.js';
 import { InMemoryMailer } from '../mail/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
+import { AssistantRunInMemoryRepository } from '../repositories/assistant-runs/index.js';
 import { AssistantSettingsInMemoryRepository } from '../repositories/assistant-settings/index.js';
 import type { AuthRepository } from '../repositories/auth/index.js';
 import { CustomerNoticeInMemoryRepository } from '../repositories/customer-notices/index.js';
@@ -333,11 +334,13 @@ export function createInMemoryServices({
   );
   const intakeModel = new FakeStructuredModel();
   const transcriber = new FakeTranscriber();
+  const assistantRunRepository = new AssistantRunInMemoryRepository();
   const dictationRunRepository = new DictationRunInMemoryRepository();
   const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
     orders: serviceOrderRepository,
     intakes: serviceOrderIntakeRepository,
     dictationRuns: dictationRunRepository,
+    assistantRuns: assistantRunRepository,
     now,
   });
   const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
@@ -380,6 +383,7 @@ export function createInMemoryServices({
     storage: photoStorage,
     vehicles: vehicleRepository,
     history: vehicleHistoryService,
+    runs: assistantRunRepository,
     now,
   });
 
@@ -476,6 +480,7 @@ export function createInMemoryServices({
       assistantSettingsRepository,
       intakeDraftRepository,
       dictationRunRepository,
+      assistantRunRepository,
       intakeModel,
       dictationModel,
       transcriber,

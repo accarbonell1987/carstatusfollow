@@ -1,9 +1,10 @@
+import type { ModelTotals } from '../../domain/assistant-usage.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
+import { toModelTotals } from '../assistant-runs/index.js';
 
 import type {
   DictationRun,
   DictationRunRepository,
-  DictationRunTotals,
   NewDictationRun,
 } from './dictation-run.repository.js';
 
@@ -15,17 +16,13 @@ export class DictationRunPrismaRepository implements DictationRunRepository {
     return { ...row, profile: input.profile, createdById: input.createdById };
   }
 
-  async totalsSince(shopId: string, since: Date): Promise<DictationRunTotals> {
-    const { _count, _sum } = await this.database.dictationRun.aggregate({
+  async totalsByModelSince(shopId: string, since: Date): Promise<ModelTotals[]> {
+    const groups = await this.database.dictationRun.groupBy({
+      by: ['model'],
       where: { shopId, createdAt: { gte: since } },
       _count: { _all: true },
       _sum: { inputTokens: true, outputTokens: true, cacheReadTokens: true },
     });
-    return {
-      runs: _count._all,
-      inputTokens: _sum.inputTokens ?? 0,
-      outputTokens: _sum.outputTokens ?? 0,
-      cacheReadTokens: _sum.cacheReadTokens ?? 0,
-    };
+    return groups.map(toModelTotals);
   }
 }

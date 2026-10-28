@@ -239,6 +239,26 @@ describe('vehicle summary routes', () => {
     expect(status).toBe(422);
     expect(body.error?.code).toBe('SPEECH_KEY_REJECTED');
   });
+  it("counts each summary and question in the owner's usage, even one it could not use", async () => {
+    await loadKey();
+    await visit('Cambio de pastillas delanteras');
+    testApp.summaryModel.answer = { summary: 'Frenos al día.', alerts: [] };
+    await desk('POST', `/api/vehicles/${vehicleId}/summary`);
+    testApp.summaryModel.answer = { answer: 'Sí.', orderNumbers: [] };
+    await desk('POST', `/api/vehicles/${vehicleId}/questions`, { question: '¿Frenos?' });
+    testApp.summaryModel.answer = { nothing: true };
+    await desk('POST', `/api/vehicles/${vehicleId}/questions`, { question: '¿Aceite?' });
+
+    const { body } = await owner('GET', '/api/assistant/usage');
+
+    const tokens = (runs: number) => ({ input: 80 * runs, output: 40 * runs, cacheRead: 0 });
+    expect((body.data as { byTask: unknown[] }).byTask).toEqual([
+      { task: 'summary', provider: null, model: 'fake-model', runs: 1, tokens: tokens(1) },
+      { task: 'question', provider: null, model: 'fake-model', runs: 2, tokens: tokens(2) },
+    ]);
+    expect(body.data).toMatchObject({ drafts: 0, tokens: tokens(3) });
+  });
+
   describe('questions about the history', () => {
     const ask = (question: string) =>
       desk('POST', `/api/vehicles/${vehicleId}/questions`, { question });

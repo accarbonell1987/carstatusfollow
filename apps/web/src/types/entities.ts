@@ -1019,7 +1019,28 @@ export interface AssistantUsage {
   /** Most changed first. */
   corrections: { field: CorrectableField; count: number }[];
   medianSecondsToOrder: number | null;
-  tokens: { input: number; output: number; cacheRead: number };
+  /** Each task's calls, one entry per task and model, the most used first. */
+  byTask: TaskModelUsage[];
+  /** Every task added up. */
+  tokens: TokenTotals;
+}
+
+/** The assistant's tasks that call a language model. */
+export type AssistantTask = 'reception' | 'diagnosis' | 'summary' | 'question';
+
+export interface TokenTotals {
+  input: number;
+  output: number;
+  cacheRead: number;
+}
+
+export interface TaskModelUsage {
+  task: AssistantTask;
+  /** Null for a model id none of the listed providers uses. */
+  provider: LanguageProvider | null;
+  model: string;
+  runs: number;
+  tokens: TokenTotals;
 }
 
 /** A field left out stays as it was, so each section sends only its own; null removes a key. */

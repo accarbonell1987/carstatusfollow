@@ -18,6 +18,7 @@ import { registerProduct } from './lib/product-registration.js';
 import { createSecretBox } from './lib/secret-box.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
+import { AssistantRunPrismaRepository } from './repositories/assistant-runs/index.js';
 import { AssistantSettingsPrismaRepository } from './repositories/assistant-settings/index.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
 import { CustomerNoticePrismaRepository } from './repositories/customer-notices/index.js';
@@ -276,11 +277,13 @@ const assistantSettingsService = new AssistantSettingsService(
   new AssistantSettingsPrismaRepository(prisma),
   config.AI_KEYS_SECRET ? createSecretBox(config.AI_KEYS_SECRET) : null
 );
+const assistantRunRepository = new AssistantRunPrismaRepository(prisma);
 const dictationRunRepository = new DictationRunPrismaRepository(prisma);
 const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
   orders: serviceOrderRepository,
   intakes: serviceOrderIntakeRepository,
   dictationRuns: dictationRunRepository,
+  assistantRuns: assistantRunRepository,
 });
 const structuredModels = createStructuredModels();
 const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
@@ -317,6 +320,7 @@ const vehicleSummaryService = new VehicleSummaryService(
     storage: photoStorage,
     vehicles: vehicleRepository,
     history: vehicleHistoryService,
+    runs: assistantRunRepository,
   }
 );
 

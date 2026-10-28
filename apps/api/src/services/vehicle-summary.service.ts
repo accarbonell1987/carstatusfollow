@@ -1,5 +1,7 @@
 import type { SummaryModels } from '../assistant/index.js';
+import type { HistoryTask } from '../domain/assistant-usage.js';
 import type { AuthContext } from '../domain/auth.js';
+import type { IntakeUsage } from '../domain/intake-draft.js';
 import { summaryAudioKey } from '../domain/speech.js';
 import {
   citedOrders,
@@ -25,6 +27,7 @@ import {
   ValidationError,
 } from '../errors.js';
 import { blankToNull } from '../lib/text.js';
+import type { AssistantRunRepository } from '../repositories/assistant-runs/index.js';
 import type {
   StoredVehicleSummary,
   VehicleSummaryRepository,
@@ -44,6 +47,8 @@ interface VehicleSummaryDependencies {
   storage: Pick<PhotoStorage, 'put' | 'remove' | 'urlFor'>;
   vehicles: Pick<VehicleRepository, 'findById'>;
   history: Pick<VehicleHistoryService, 'timeline'>;
+  /** Each call's cost, for the owner's usage panel. */
+  runs?: Pick<AssistantRunRepository, 'create'> | undefined;
   now?: (() => Date) | undefined;
 }
 
@@ -116,6 +121,7 @@ export class VehicleSummaryService {
       question: asked,
       outputSchema: QUESTION_ANSWER_JSON_SCHEMA,
     });
+    await this.record(auth, 'question', result.usage);
     const parsed = QuestionAnswerSchema.safeParse(result.output);
     if (!parsed.success) {
       console.error('The assistant answered outside the question schema:', parsed.error.issues);
@@ -139,6 +145,18 @@ export class VehicleSummaryService {
     });
   }
 
+  /**
+   * Keeps what a call cost, even when its answer turns out unusable: the tokens were spent. A
+   * failed write is logged, never what the person gets.
+   */
+  private async record(auth: AuthContext, task: HistoryTask, usage: IntakeUsage): Promise<void> {
+    await this.dependencies.runs
+      ?.create(auth.shopId, { ...usage, task, createdById: auth.userId })
+      .catch((error: unknown) => {
+        console.warn(`Recording the ${task} run failed`, error);
+      });
+  }
+
   private async currentStored(auth: AuthContext, vehicleId: string): Promise<StoredVehicleSummary> {
     const { settings, models, storage } = this.dependencies;
     const [stored, { rendered, fingerprint, hasVisits }] = await Promise.all([
@@ -159,6 +177,7 @@ export class VehicleSummaryService {
       history: rendered,
       outputSchema: SUMMARY_ANSWER_JSON_SCHEMA,
     });
+    await this.record(auth, 'summary', result.usage);
     const parsed = SummaryAnswerSchema.safeParse(result.output);
     if (!parsed.success) {
       console.error('The assistant answered outside the summary schema:', parsed.error.issues);

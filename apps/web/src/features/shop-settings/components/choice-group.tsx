@@ -1,4 +1,4 @@
-import { cn, RadioGroup, RadioGroupItem } from '@core/ui';
+import { RadioGroup, RadioGroupItem } from '@core/ui';
 
 /**
  * A choice between providers in the assistant's sections: each option a radio and its
@@ -36,8 +36,8 @@ export function ChoiceGroup<T extends string>({
       onValueChange={(next) => {
         onChange(next as T);
       }}
-      // Three options side by side read as one row; two, as a pair.
-      className={cn('grid gap-3', options.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}
+      // One under the other: the side panels are too narrow for their explanations side by side.
+      className="grid gap-3"
     >
       {options.map((option) => (
         <label

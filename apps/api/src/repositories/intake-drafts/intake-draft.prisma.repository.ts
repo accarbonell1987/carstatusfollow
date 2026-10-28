@@ -148,6 +148,7 @@ export class IntakeDraftPrismaRepository implements IntakeDraftRepository {
         photoCount: true,
         settledAt: true,
         corrections: true,
+        model: true,
         inputTokens: true,
         outputTokens: true,
         cacheReadTokens: true,

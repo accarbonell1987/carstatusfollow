@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
+import { PANEL_SECTION, type AssistantPanel, type AssistantSection } from '../assistant-overview';
 import {
   isClaudeFormDirty,
   isLanguageKeyMissing,
@@ -30,9 +31,7 @@ const SECTION_FIELDS = {
   claude: ['apiKey', 'instructions', 'vocabulary'],
   voice: ['transcriptionProvider', 'openAiKey', 'deepgramKey', 'speechProvider', 'speechVoice'],
   models: ['receptionProvider', 'receptionModel', 'summaryProvider', 'summaryModel', 'deepseekKey'],
-} as const satisfies Record<string, readonly (keyof AssistantFormData)[]>;
-
-type AssistantSection = keyof typeof SECTION_FIELDS;
+} as const satisfies Record<AssistantSection, readonly (keyof AssistantFormData)[]>;
 
 /** What is typed in the other sections stays; the saved one shows what the API kept. */
 function afterSaving(
@@ -48,7 +47,8 @@ function afterSaving(
  * The shop's assistant in three sections saved apart: Claude (its key, the owner's instructions
  * and words), the voice (who dictates and who reads aloud, with one OpenAI key) and the models
  * (which AI completes the reception and which writes the summaries), and a try of each before
- * anyone uses it at the counter.
+ * anyone uses it at the counter. Each is edited in a side panel: closing it drops what was typed
+ * there, and saving closes it.
  */
 export function useAssistantSettings() {
   const { assistant } = useDomainServices();
@@ -63,6 +63,7 @@ export function useAssistantSettings() {
   const [isTranscribing, setIsTranscribing] = useState(false);
   const phoneVoice = useBrowserSpeech();
   const [isLoadingVoice, setIsLoadingVoice] = useState(false);
+  const [panel, setPanel] = useState<AssistantPanel | null>(null);
 
   useEffect(() => {
     assistant
@@ -91,6 +92,7 @@ export function useAssistantSettings() {
         return current ? afterSaving(current, next, section) : next;
       });
       toast.success(message);
+      setPanel(null);
     } catch (error) {
       toast.error(getErrorMessage(error));
     } finally {
@@ -102,7 +104,7 @@ export function useAssistantSettings() {
     formData
       ? store(
           () => assistant.updateSettings(toClaudeUpdate(formData)),
-          'Claude guardado.',
+          'Cambios guardados.',
           'claude'
         )
       : Promise.resolve();
@@ -129,6 +131,17 @@ export function useAssistantSettings() {
           'claude'
         )
       : Promise.resolve();
+
+  /** Closing a panel puts back what its section had saved. */
+  const closePanel = () => {
+    const section = panel === null ? null : PANEL_SECTION[panel];
+    if (section !== null && saved) {
+      setFormData((current) =>
+        current ? afterSaving(current, toAssistantFormData(saved), section) : current
+      );
+    }
+    setPanel(null);
+  };
 
   const tryOut = async () => {
     setIsTrying(true);
@@ -176,6 +189,9 @@ export function useAssistantSettings() {
   return {
     saved,
     formData,
+    panel,
+    openPanel: setPanel,
+    closePanel,
     isClaudeDirty: saved !== null && formData !== null && isClaudeFormDirty(formData, saved),
     isVoiceDirty: saved !== null && formData !== null && isVoiceFormDirty(formData, saved),
     isModelsDirty: saved !== null && formData !== null && isModelsFormDirty(formData, saved),

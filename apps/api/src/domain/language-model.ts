@@ -47,3 +47,17 @@ export function languageModelOf(provider: LanguageProvider, picked: string | nul
   const models = LANGUAGE_MODELS[provider];
   return models.find((model) => model.id === picked) ?? models[0];
 }
+
+/**
+ * Who answered, from the model id the provider gave back ("claude-opus-5-5-…", "gpt-5.6-luna-…",
+ * "deepseek-flash"); null for an id none of them uses.
+ */
+export function providerOfModel(model: string): LanguageProvider | null {
+  if (model.startsWith('claude')) {
+    return 'claude';
+  }
+  if (model.startsWith('gpt') || /^o\d/.test(model)) {
+    return 'openai';
+  }
+  return model.startsWith('deepseek') ? 'deepseek' : null;
+}

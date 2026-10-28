@@ -1,7 +1,8 @@
+import { totalsByModel, type ModelTotals } from '../../domain/assistant-usage.js';
+
 import type {
   DictationRun,
   DictationRunRepository,
-  DictationRunTotals,
   NewDictationRun,
 } from './dictation-run.repository.js';
 
@@ -25,15 +26,9 @@ export class DictationRunInMemoryRepository implements DictationRunRepository {
     return Promise.resolve(run);
   }
 
-  totalsSince(shopId: string, since: Date): Promise<DictationRunTotals> {
-    const runs = this.runs.filter((run) => run.shopId === shopId && run.createdAt >= since);
-    const sum = (tokens: (run: DictationRun) => number) =>
-      runs.reduce((total, run) => total + tokens(run), 0);
-    return Promise.resolve({
-      runs: runs.length,
-      inputTokens: sum((run) => run.inputTokens),
-      outputTokens: sum((run) => run.outputTokens),
-      cacheReadTokens: sum((run) => run.cacheReadTokens),
-    });
+  totalsByModelSince(shopId: string, since: Date): Promise<ModelTotals[]> {
+    return Promise.resolve(
+      totalsByModel(this.runs.filter((run) => run.shopId === shopId && run.createdAt >= since))
+    );
   }
 }
