@@ -172,6 +172,10 @@ export const shopSetupTopic: HelpTopic = {
           kind: 'tip',
           text: 'El administrador de la organización entra siempre como dueño y su rol no se cambia desde acá. Quien queda **Sin rol** entra como **Asesor**. Un cambio de rol vale desde la próxima vez que la persona abre CarStatus.',
         },
+        {
+          kind: 'tip',
+          text: 'Cada plan tiene un tope de personas (3 en Básico, 8 en Taller y 20 en Pro). Cuenta a quienes ya entraron a CarStatus; con el tope lleno, alguien nuevo ve un aviso y no puede entrar. Para liberar un lugar, sacá a la persona de la organización en Corehub y abrí **Equipo** en CarStatus: al abrirlo se libera. El administrador de la organización entra siempre.',
+        },
       ],
       links: [{ href: routes.team, label: 'Ir a Equipo' }],
     },

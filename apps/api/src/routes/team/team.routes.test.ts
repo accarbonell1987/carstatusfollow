@@ -79,6 +79,34 @@ describe('team routes', () => {
     ]);
   });
 
+  it('frees the plan seat of someone who left the organization or was suspended', async () => {
+    testApp.teamDirectory.members.push(
+      {
+        id: 'iam-user-1',
+        email: 'owner@shop-1.test',
+        fullName: null,
+        tenantRole: 'TenantAdmin',
+        status: 'active',
+        productRoles: [],
+      },
+      {
+        id: 'iam-user-2',
+        email: 'desk@shop-1.test',
+        fullName: null,
+        tenantRole: 'User',
+        status: 'suspended',
+        productRoles: [],
+      }
+    );
+
+    await call(adminToken, 'GET', '/api/team');
+
+    expect(testApp.authRepository.memberships.map((membership) => membership.userId)).toEqual([
+      'user-1',
+      'user-3',
+    ]);
+  });
+
   it("changes only the CarStatus role and keeps the member's other products", async () => {
     const { status, body } = await call(adminToken, 'PUT', '/api/team/m-desk/role', {
       role: 'owner',

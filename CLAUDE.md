@@ -33,7 +33,7 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   Cada request exige que el tenant tenga CarStatus (plan, trial o grant) según el IAM
   (`lib/entitlements.ts`, caché de 60 s, falla cerrado → 403 `ENTITLEMENT_REQUIRED`). El
   IAM purga esa caché en `POST /api/internal/entitlements/purge` con `INTERNAL_API_TOKEN`.
-- **Planes.** Tres planes en Corehub, por funciones y no por cantidades: **Básico**
+- **Planes.** Tres planes a la venta en Corehub (más Piloto y Enterprise, a mano), por funciones y topes: **Básico**
   (`carstatus-basic`), **Taller** (`carstatus-shop`, el de por defecto) y **Pro**
   (`carstatus-pro`). CarStatus se registra solo en el IAM al arrancar: manda su manifiesto
   (`domain/product-manifest.ts`: módulos, roles, ícono y planes iniciales) a
@@ -46,8 +46,22 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   `/auth/me`) y `requireModule` responde 403 `MODULE_NOT_IN_PLAN`; el portal y los mails,
   que no traen token del personal, preguntan con `ShopPlanService`. Un portal fuera del plan
   rechaza la sesión sin borrarla. En la web, `usePlan` y el `module` de cada sección del menú
-  esconden lo que no entra y `PlanUpgradeNotice` ocupa la pantalla. `maxUsers` todavía no se
-  hace cumplir. Un trial de producto abre todos los módulos.
+  esconden lo que no entra y `PlanUpgradeNotice` ocupa la pantalla. Los **topes** son
+  recursos del manifiesto (`PLAN_RESOURCES` en `domain/plan.ts`: `carstatus_users` y `carstatus_orders`) con una
+  cuota por plan en el IAM; un plan sin cuota no tiene tope (Enterprise). `lib/plan-limits.ts`
+  los lee (`/internal/tenants/{id}?productId=` y `/plans/{planId}/quotas`, caché de 60 s,
+  purga en `POST /api/internal/quotas/purge`) y **falla abierto**: sin IAM no se frena a nadie.
+  Personas: la primera vez que alguien entra ocupa un lugar; pasado el tope, `AuthService`
+  responde 403 `PLAN_USER_LIMIT` y no crea la membresía. Los administradores de la organización
+  entran siempre y nadie que ya entró pierde el lugar. Abrir **Equipo** (`GET /api/team`) borra
+  las membresías de quienes ya no están o están suspendidos en el IAM, y así libera lugares.
+  **Órdenes por mes** (100/300/800; Piloto 800): `PlanUsageService` cuenta las creadas desde el 1 del
+  mes en la zona del taller, canceladas incluidas; `ServiceOrderService.open` responde 403 `PLAN_ORDER_LIMIT`
+  pasado el tope (también las de una etapa) y `GET /api/plan/usage` da `{ orders: { used, limit, resetsOn } }`.
+  En la web, `usePlanUsage` y `PlanUsageBanner` avisan arriba de cada pantalla desde el 80 % (`allowanceStateOf`).
+  `maxUsers` del IAM queda solo como texto. Los planes ya creados en Corehub no reciben cuotas
+  nuevas del manifiesto: se cargan en el backoffice. **Enterprise** (`carstatus-enterprise`) va
+  inactivo y a mano, como Piloto. Un trial de producto abre todos los módulos.
 - **Base propia de la app.** `apps/api` tiene su `prisma/schema.prisma`, igual que
   `@core/payments`, para no tocar `packages/` ni mezclar historiales de migración
   con `@core/database`.

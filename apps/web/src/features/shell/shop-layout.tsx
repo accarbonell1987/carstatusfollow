@@ -7,6 +7,7 @@ import {
   ConfigurationFrame,
   GlobalSearchDialog,
   PlanUpgradeNotice,
+  PlanUsageBanner,
   ShopHeader,
 } from './components';
 import { navigationGroups } from './shell.constants';
@@ -18,6 +19,7 @@ import { useFeedbackDialog } from '@/hooks/use-feedback-dialog';
 import { useGlobalSearch } from '@/hooks/use-global-search';
 import { usePendingAppointments } from '@/hooks/use-pending-appointments';
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePlanUsage } from '@/hooks/use-plan-usage';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { analytics } from '@/lib/analytics';
 import { HUB_ORIGIN } from '@/lib/api';
@@ -50,6 +52,8 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   const feedbackDialog = useFeedbackDialog(feedback.send);
   const globalSearch = useGlobalSearch(isSearchOpen);
   const pendingAppointments = usePendingAppointments();
+  const orderAllowance = usePlanUsage();
+  const changePlanHref = profile.role === 'owner' ? `${HUB_ORIGIN}/settings/billing` : undefined;
   const groups = getVisibleGroups(navigationGroups, {
     badges: { [routes.appointments]: pendingAppointments.count },
     modules: profile.modules,
@@ -116,6 +120,9 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
           feedbackDialog.openDialog();
         }}
       />
+      {orderAllowance ? (
+        <PlanUsageBanner orders={orderAllowance} changePlanHref={changePlanHref} />
+      ) : null}
       {canWriteRecords ? (
         <AssistantChatPanel open={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
       ) : null}
@@ -141,10 +148,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
       {/* The main area grows, so the footer sits at the bottom even on a short screen. */}
       <main className="flex-1">
         {missingModule ? (
-          <PlanUpgradeNotice
-            module={missingModule}
-            changePlanHref={profile.role === 'owner' ? `${HUB_ORIGIN}/settings/billing` : undefined}
-          />
+          <PlanUpgradeNotice module={missingModule} changePlanHref={changePlanHref} />
         ) : configurationGroup ? (
           <ConfigurationFrame group={configurationGroup} activeHref={activeHref}>
             {children}

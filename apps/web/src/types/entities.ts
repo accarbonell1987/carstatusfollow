@@ -78,6 +78,23 @@ export interface TeamResource {
   id: string;
 }
 
+/** The resource behind `/plan`. Like Session, it has no CRUD; every call is an extension. */
+export interface PlanResource {
+  id: string;
+}
+
+/** How much of a monthly cap the shop used (`GET /plan/usage`); `limit` null means uncapped. */
+export interface PlanAllowance {
+  used: number;
+  limit: number | null;
+  /** The first day of next month (YYYY-MM-DD), when the count starts over. */
+  resetsOn: string;
+}
+
+export interface PlanUsage {
+  orders: PlanAllowance;
+}
+
 /**
  * One person of the organization, as `GET /team` lists them. People are invited in Corehub;
  * CarStatus only picks their role here.

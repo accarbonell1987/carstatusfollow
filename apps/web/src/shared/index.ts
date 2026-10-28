@@ -23,7 +23,12 @@ export {
   type FeedbackFormData,
 } from './feedback';
 export { roleDescriptions, roleLabels, staffRoles } from './roles';
-export { planModuleLabels, planModuleRequiredPlans } from './plans';
+export {
+  allowanceStateOf,
+  planModuleLabels,
+  planModuleRequiredPlans,
+  type AllowanceState,
+} from './plans';
 export { isPasswordLongEnough, looksLikeEmail, MIN_PASSWORD_LENGTH } from './credentials';
 export { getSectionText, splitEmphasis } from './help';
 export type { HelpBlock, HelpLink, HelpSection } from './help';

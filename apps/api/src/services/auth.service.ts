@@ -1,7 +1,7 @@
 import type { AuthContext, IamClaims, IamIdentity, Profile } from '../domain/auth.js';
-import { getRoleFromClaims } from '../domain/auth.js';
+import { getRoleFromClaims, isOrganizationAdmin } from '../domain/auth.js';
 import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
-import { EntitlementRequiredError, UnauthorizedError } from '../errors.js';
+import { EntitlementRequiredError, PlanUserLimitError, UnauthorizedError } from '../errors.js';
 import type { AuthRepository } from '../repositories/auth/index.js';
 
 export interface AuthServiceOptions {
@@ -14,6 +14,11 @@ export interface AuthServiceOptions {
    * Omitted: no check, every module.
    */
   getModules?: ((tenantId: string) => Promise<PlanModule[]>) | undefined;
+  /**
+   * How many people the tenant's plan lets into CarStatus; undefined caps nothing. Omitted:
+   * no cap.
+   */
+  getUserLimit?: ((tenantId: string) => Promise<number | undefined>) | undefined;
   /** Runs for every request that resolves to a caller: usage metrics count active people. */
   onAuthenticated?: ((context: AuthContext) => void) | undefined;
 }
@@ -65,6 +70,7 @@ export class AuthService {
         modules,
       };
     }
+    await this.checkUserLimit(claims);
     const identity = await this.options.getIdentity(accessToken);
     if (!identity) {
       return null;
@@ -88,6 +94,24 @@ export class AuthService {
       role,
       modules,
     };
+  }
+
+  /**
+   * A new person takes a seat of the plan the first time they open CarStatus; past the cap
+   * they are turned away and nobody already working is. The organization's admins always get
+   * in, so a shop over its cap (after moving down a plan) can still be run and fixed.
+   */
+  private async checkUserLimit(claims: IamClaims): Promise<void> {
+    if (isOrganizationAdmin(claims.tenantRole)) {
+      return;
+    }
+    const limit = await this.options.getUserLimit?.(claims.tenantId);
+    if (limit === undefined) {
+      return;
+    }
+    if ((await this.repository.countMembers(claims.tenantId)) >= limit) {
+      throw new PlanUserLimitError(limit);
+    }
   }
 
   /**
