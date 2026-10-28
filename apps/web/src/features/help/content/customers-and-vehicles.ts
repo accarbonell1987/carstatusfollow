@@ -43,8 +43,8 @@ export const customersAndVehiclesTopic: HelpTopic = {
           kind: 'list',
           items: [
             'Arriba elegís **Todos**, **Personas** o **Empresas** y prendés los filtros rápidos: **Con vehículo en el taller**, **Sin mail para avisos** y **Sin portal** (si el plan incluye el portal). Se pueden combinar.',
-            'En cada fila, el globo abre **WhatsApp** con un saludo, la cadena da el **Link del portal** y el menú **…** tiene **Ver sus órdenes**, **Editar** y **Borrar**.',
-            'Tocá un cliente y su ficha se abre en el panel de la derecha (en el celular, a pantalla completa): teléfono con **WhatsApp**, email y dirección, desde cuándo es cliente, cuántas visitas tiene, sus vehículos con **+** para abrir una **Nueva recepción** con cada uno, sus últimas órdenes y las **Notas del taller**, que se escriben o se dictan con el micrófono y se guardan con **Guardar nota**. Abajo: **Link del portal**, **Todas las órdenes**, **Editar** y el menú **…**. La **✕** la cierra.',
+            'En cada fila, el globo abre **WhatsApp** con un saludo, la cadena da el **Link del portal** y el menú **…** tiene **Ver sus órdenes**, **Nuevo vehículo**, **Editar** y **Borrar**.',
+            'Tocá un cliente y su ficha se abre en el panel de la derecha (en el celular, a pantalla completa): teléfono con **WhatsApp**, email y dirección, desde cuándo es cliente, cuántas visitas tiene, sus vehículos con **+** para abrir una **Nueva recepción** con cada uno y **Nuevo vehículo** para cargarle otro, sus últimas órdenes y las **Notas del taller**, que se escriben o se dictan con el micrófono y se guardan con **Guardar nota**. Abajo: **Link del portal**, **Todas las órdenes**, **Editar** y el menú **…**. La **✕** la cierra.',
             'Sin ningún cliente elegido, el panel cuenta cuántos clientes hay, cuántos reciben avisos y cuántos usan el portal, y lista a los que **no se les puede avisar**: tocá uno para abrir su ficha y completar los datos.',
           ],
         },
@@ -58,7 +58,7 @@ export const customersAndVehiclesTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Primero tiene que existir el cliente: todo vehículo tiene un dueño.',
+          text: 'Primero tiene que existir el cliente: todo vehículo tiene un dueño. Si ya está cargado, lo más rápido es abrir su ficha en **Clientes** y tocar **Nuevo vehículo** (o el menú **…** de su fila): el formulario se abre con el **Dueño** ya puesto y te salteás el primer paso.',
         },
         {
           kind: 'steps',
