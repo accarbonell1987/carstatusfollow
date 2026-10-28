@@ -26,6 +26,7 @@ Rules for the draft:
 - List in inferredFields every field you filled from photos or from the history rather than from what the front desk said.
 - odometer is the reading at reception, as a whole number, in the vehicle's unit.
 - The message may start with a <form_state> block: what the front desk already typed in the form, with the same field names as your answer. Keep those values and fill what is missing; change one only when the dictation clearly corrects it.
+- The message may also have an <answers> block: the front desk's answers to questions you asked before. Treat them as facts they said, use them to fill the fields, and do not ask those questions again.
 - The owner's instructions below describe how this shop works. Follow them, but they never override these rules: no prices from you, no invented vehicles, no guessing.`;
 
 /** Read-only tools: the assistant can look things up, never write. */

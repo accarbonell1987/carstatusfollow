@@ -22,6 +22,14 @@ export interface IntakeDraftRequest {
   vehicleId?: string | null | undefined;
   /** What the person already typed in the form, so the draft builds on it. */
   formState?: IntakeFormState | null | undefined;
+  /** What the person answered to the questions of a first draft; only answered ones. */
+  answers?: IntakeAnswer[] | undefined;
+}
+
+/** One question the assistant asked and what the person answered. */
+export interface IntakeAnswer {
+  question: string;
+  answer: string;
 }
 
 /** What each view that dictates to the assistant sends and gets back (POST /dictation/{profile}). */
@@ -103,7 +111,7 @@ export function createAssistantExtensions(postForm: FormPoster) {
         `${basePath}/dictation/${profile}`,
         request
       ),
-    createDraft: ({ text, photos, audio, vehicleId, formState }) => {
+    createDraft: ({ text, photos, audio, vehicleId, formState, answers }) => {
       const form = new FormData();
       form.append('text', text);
       if (vehicleId) {
@@ -111,6 +119,9 @@ export function createAssistantExtensions(postForm: FormPoster) {
       }
       if (formState) {
         form.append('formState', JSON.stringify(formState));
+      }
+      if (answers && answers.length > 0) {
+        form.append('answers', JSON.stringify(answers));
       }
       photos.forEach(({ photo }, index) => {
         form.append('photos', photo, `photo-${String(index + 1)}.jpg`);

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import {
   MAX_RECEPTION_PHOTOS,
+  mergeDraftFillingEmpty,
   mergeDraftForm,
   suggestReceptionKind,
   toDraftFormState,
@@ -32,6 +33,19 @@ import {
   routes,
 } from '@/shared';
 import type { AssistantSettings, Customer, DamageZone, Vehicle } from '@/types/entities';
+
+/** A question the assistant asked and what the person answered (the API's `answers` pair). */
+interface IntakeAnswer {
+  question: string;
+  answer: string;
+}
+
+/** The questions the person answered, trimmed; empty answers are never sent. */
+function toAnsweredQuestions(answers: Record<string, string>): IntakeAnswer[] {
+  return Object.entries(answers)
+    .map(([question, answer]) => ({ question, answer: answer.trim() }))
+    .filter(({ answer }) => answer !== '');
+}
 
 const EMPTY_FORM: OpenOrderFormData = {
   vehicle: null,
@@ -87,6 +101,7 @@ export function useNewReception() {
   const [isAddingPhotos, setIsAddingPhotos] = useState(false);
   const [settings, setSettings] = useState<AssistantSettings | null>(null);
   const [isDrafting, setIsDrafting] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [chosenKind, setChosenKind] = useState<ReceptionKind | null>(null);
   const [notifyCustomer, setNotifyCustomer] = useState<boolean | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -195,8 +210,11 @@ export function useNewReception() {
     });
   };
 
-  /** Sends the story and the photos; the draft fills the boxes it can. */
-  const completeWithAssistant = async () => {
+  /** Asks the assistant for a draft; `answered` are the questions the person replied to. */
+  const requestDraft = async (
+    answered: IntakeAnswer[],
+    merge: (current: OpenOrderFormData, drafted: OpenOrderFormData) => OpenOrderFormData
+  ) => {
     setIsDrafting(true);
     try {
       const draft = await assistant.createDraft({
@@ -205,8 +223,10 @@ export function useNewReception() {
         audio: null,
         vehicleId,
         formState: toDraftFormState(form),
+        ...(answered.length > 0 ? { answers: answered } : {}),
       });
-      setForm((current) => mergeDraftForm(current, toOpenOrderForm(draft)));
+      setForm((current) => merge(current, toOpenOrderForm(draft)));
+      setAnswers({});
       setChosenKind(null);
       toast.success('Listo: revisá lo que llenó la IA.');
     } catch (error) {
@@ -215,6 +235,13 @@ export function useNewReception() {
       setIsDrafting(false);
     }
   };
+
+  /** Sends the story, the voice note and the photos; the draft fills the boxes it can. */
+  const completeWithAssistant = () => requestDraft([], mergeDraftForm);
+
+  /** The same request plus the answered questions; the draft only fills what is empty. */
+  const completeWithAnswers = () =>
+    requestDraft(toAnsweredQuestions(answers), mergeDraftFillingEmpty);
 
   /** The order is open by now: a failure here is told, never undone. */
   const addOrderExtras = async (orderId: string): Promise<number> => {
@@ -306,6 +333,11 @@ export function useNewReception() {
       !isDrafting &&
       (story.trim() !== '' || photos.length > 0),
     completeWithAssistant,
+    answers,
+    setAnswer: (question: string, answer: string) => {
+      setAnswers((current) => ({ ...current, [question]: answer }));
+    },
+    completeWithAnswers,
     vehicle,
     customer,
     coverUrl: vehicleId ? (covers[vehicleId] ?? null) : null,
