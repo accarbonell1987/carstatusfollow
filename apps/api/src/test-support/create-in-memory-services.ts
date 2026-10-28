@@ -64,6 +64,7 @@ import { TeamService } from '../services/team.service.js';
 import { UsageService } from '../services/usage.service.js';
 import { VehicleCatalogService } from '../services/vehicle-catalog.service.js';
 import { VehicleHistoryService } from '../services/vehicle-history.service.js';
+import { VehicleMaintenancePlanService } from '../services/vehicle-maintenance-plan.service.js';
 import { VehiclePhotoService } from '../services/vehicle-photo.service.js';
 import { VehicleStickerService } from '../services/vehicle-sticker.service.js';
 import { VehicleSummaryService } from '../services/vehicle-summary.service.js';
@@ -439,6 +440,13 @@ export function createInMemoryServices({
       serviceTypes: serviceTypeRepository,
     }),
     maintenanceDueService,
+    vehicleMaintenancePlanService: new VehicleMaintenancePlanService({
+      rules: maintenanceRuleRepository,
+      dues: maintenanceDueRepository,
+      maintenance: maintenanceDueService,
+      vehicles: vehicleRepository,
+      serviceTypes: serviceTypeRepository,
+    }),
     vehicleHistoryService,
     vehicleSummaryService,
     vehicleStickerService: new VehicleStickerService({

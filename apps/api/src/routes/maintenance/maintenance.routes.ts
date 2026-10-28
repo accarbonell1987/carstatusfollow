@@ -10,22 +10,29 @@ import {
 } from '../../middleware/require-auth.js';
 import type { AuthService } from '../../services/auth.service.js';
 import type { MaintenanceDueService } from '../../services/maintenance-due.service.js';
+import type { VehicleMaintenancePlanService } from '../../services/vehicle-maintenance-plan.service.js';
 
 import {
   MaintenanceDuePageResponseSchema,
   MaintenanceDueQuerySchema,
   MaintenanceDueResponseSchema,
   MaintenanceSettingsResponseSchema,
+  RecordLastDoneSchema,
+  SaveVehicleServiceSchema,
   SnoozeMaintenanceDueSchema,
   toMaintenanceDueDto,
   toMaintenanceSettingsDto,
+  toVehiclePlanDto,
   UpdateMaintenanceSettingsSchema,
+  VehicleParamSchema,
+  VehiclePlanResponseSchema,
+  VehicleServiceParamSchema,
 } from './maintenance.schemas.js';
 
 const security = [{ bearerAuth: [] }];
 const tags = ['Maintenance'];
 
-// Front desk works the call list; the thresholds are the owner's.
+// Front desk works the call list and each vehicle's plan; the thresholds are the owner's.
 const canFollowUp = requireRole('front_desk');
 const canConfigure = requireRole('owner');
 
@@ -125,8 +132,103 @@ const updateSettings = createRoute({
   },
 });
 
+const planResponse = {
+  content: { 'application/json': { schema: VehiclePlanResponseSchema } },
+  description: "The vehicle's plan",
+};
+
+const getVehiclePlan = createRoute({
+  method: 'get',
+  path: '/vehicles/{vehicleId}/plan',
+  tags,
+  security,
+  summary: 'The services one vehicle follows, where each rule comes from and its reminder',
+  request: { params: VehicleParamSchema },
+  responses: {
+    200: planResponse,
+    403: errorResponse('Role not allowed'),
+    404: errorResponse('Vehicle or service not found'),
+  },
+});
+
+const saveVehicleService = createRoute({
+  method: 'put',
+  path: '/vehicles/{vehicleId}/plan/{serviceTypeId}',
+  tags,
+  security,
+  middleware: [canFollowUp] as const,
+  summary: "Put a service on a vehicle or change how often it comes back for it",
+  request: {
+    params: VehicleServiceParamSchema,
+    body: {
+      content: { 'application/json': { schema: SaveVehicleServiceSchema } },
+      required: true,
+    },
+  },
+  responses: {
+    200: planResponse,
+    400: errorResponse('No interval, or a bad last service'),
+    403: errorResponse('Role not allowed'),
+    404: errorResponse('Vehicle or service not found'),
+  },
+});
+
+const recordLastDone = createRoute({
+  method: 'put',
+  path: '/vehicles/{vehicleId}/plan/{serviceTypeId}/last-done',
+  tags,
+  security,
+  middleware: [canFollowUp] as const,
+  summary: 'Say when a service was last done on a vehicle, and schedule the next one',
+  request: {
+    params: VehicleServiceParamSchema,
+    body: {
+      content: { 'application/json': { schema: RecordLastDoneSchema } },
+      required: true,
+    },
+  },
+  responses: {
+    200: planResponse,
+    400: errorResponse('A bad last service'),
+    403: errorResponse('Role not allowed'),
+    404: errorResponse('Vehicle or service not found'),
+    409: errorResponse('No rule applies to this service on this vehicle'),
+  },
+});
+
+const excludeVehicleService = createRoute({
+  method: 'delete',
+  path: '/vehicles/{vehicleId}/plan/{serviceTypeId}',
+  tags,
+  security,
+  middleware: [canFollowUp] as const,
+  summary: 'Take a service off a vehicle, even when the shop has a rule for it',
+  request: { params: VehicleServiceParamSchema },
+  responses: {
+    200: planResponse,
+    403: errorResponse('Role not allowed'),
+    404: errorResponse('Vehicle or service not found'),
+  },
+});
+
+const restoreVehicleService = createRoute({
+  method: 'post',
+  path: '/vehicles/{vehicleId}/plan/{serviceTypeId}/restore',
+  tags,
+  security,
+  middleware: [canFollowUp] as const,
+  summary: 'Put back a service taken off a vehicle',
+  request: { params: VehicleServiceParamSchema },
+  responses: {
+    200: planResponse,
+    403: errorResponse('Role not allowed'),
+    404: errorResponse('Vehicle or service not found'),
+  },
+});
+
 export function createMaintenanceRoutes(
   dueService: MaintenanceDueService,
+  planService: VehicleMaintenancePlanService,
   authService: AuthService
 ): OpenAPIHono<AuthEnv> {
   const routes = createApiRouter<AuthEnv>();
@@ -164,6 +266,45 @@ export function createMaintenanceRoutes(
   routes.openapi(updateSettings, async (c) => {
     const settings = await dueService.updateWindows(c.get('auth').shopId, c.req.valid('json'));
     return c.json({ success: true as const, data: toMaintenanceSettingsDto(settings) }, 200);
+  });
+
+  routes.openapi(getVehiclePlan, async (c) => {
+    const plan = await planService.get(c.get('auth').shopId, c.req.valid('param').vehicleId);
+    return c.json({ success: true as const, data: toVehiclePlanDto(plan) }, 200);
+  });
+
+  routes.openapi(saveVehicleService, async (c) => {
+    const { vehicleId, serviceTypeId } = c.req.valid('param');
+    const plan = await planService.saveService(
+      c.get('auth').shopId,
+      vehicleId,
+      serviceTypeId,
+      c.req.valid('json')
+    );
+    return c.json({ success: true as const, data: toVehiclePlanDto(plan) }, 200);
+  });
+
+  routes.openapi(recordLastDone, async (c) => {
+    const { vehicleId, serviceTypeId } = c.req.valid('param');
+    const plan = await planService.recordLastDone(
+      c.get('auth').shopId,
+      vehicleId,
+      serviceTypeId,
+      c.req.valid('json').lastDone
+    );
+    return c.json({ success: true as const, data: toVehiclePlanDto(plan) }, 200);
+  });
+
+  routes.openapi(excludeVehicleService, async (c) => {
+    const { vehicleId, serviceTypeId } = c.req.valid('param');
+    const plan = await planService.excludeService(c.get('auth').shopId, vehicleId, serviceTypeId);
+    return c.json({ success: true as const, data: toVehiclePlanDto(plan) }, 200);
+  });
+
+  routes.openapi(restoreVehicleService, async (c) => {
+    const { vehicleId, serviceTypeId } = c.req.valid('param');
+    const plan = await planService.restoreService(c.get('auth').shopId, vehicleId, serviceTypeId);
+    return c.json({ success: true as const, data: toVehiclePlanDto(plan) }, 200);
   });
 
   return routes;

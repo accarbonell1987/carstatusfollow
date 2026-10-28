@@ -13,8 +13,9 @@ export class StarterCatalogPrismaRepository implements StarterCatalogRepository 
     const [serviceTypes, parts, ruleScopes, repairTemplates] = await this.database.$transaction([
       this.database.serviceType.findMany({ where: { shopId }, select: { id: true, name: true } }),
       this.database.part.findMany({ where: { shopId }, select: { name: true } }),
+      // Rules of single vehicles do not count: the starter plans are shop-wide.
       this.database.maintenanceRule.findMany({
-        where: { shopId },
+        where: { shopId, vehicleId: null },
         select: { serviceTypeId: true, vehicleType: true },
       }),
       this.database.repairTemplate.findMany({ where: { shopId }, select: { name: true } }),

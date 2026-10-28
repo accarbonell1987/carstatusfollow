@@ -12,7 +12,7 @@ export interface ExistingCatalog {
 }
 
 /** A rule that names its service, because the service may be created in the same load. */
-export type StarterRuleInput = Omit<MaintenanceRuleInput, 'serviceTypeId'> & {
+export type StarterRuleInput = Omit<MaintenanceRuleInput, 'serviceTypeId' | 'vehicleId'> & {
   serviceTypeName: string;
 };
 

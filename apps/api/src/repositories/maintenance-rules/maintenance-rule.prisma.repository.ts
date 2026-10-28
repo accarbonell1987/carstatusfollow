@@ -18,19 +18,24 @@ export class MaintenanceRulePrismaRepository implements MaintenanceRuleRepositor
 
   async list(shopId: string): Promise<MaintenanceRule[]> {
     const rows = await this.database.maintenanceRule.findMany({
-      where: { shopId },
+      where: { shopId, vehicleId: null },
       include,
       orderBy,
     });
     return rows.map(toMaintenanceRule);
   }
 
-  async listForServiceTypes(
+  async listForVehicle(
     shopId: string,
-    serviceTypeIds: readonly string[]
+    vehicleId: string,
+    serviceTypeIds?: readonly string[]  
   ): Promise<MaintenanceRule[]> {
     const rows = await this.database.maintenanceRule.findMany({
-      where: { shopId, serviceTypeId: { in: [...serviceTypeIds] } },
+      where: {
+        shopId,
+        OR: [{ vehicleId: null }, { vehicleId }],
+        ...(serviceTypeIds ? { serviceTypeId: { in: [...serviceTypeIds] } } : {}),
+      },
       include,
       orderBy,
     });
@@ -44,7 +49,11 @@ export class MaintenanceRulePrismaRepository implements MaintenanceRuleRepositor
 
   async isScopeTaken(
     shopId: string,
-    { serviceTypeId, vehicleType }: { serviceTypeId: string; vehicleType: VehicleType | null },
+    {
+      serviceTypeId,
+      vehicleType,
+      vehicleId,
+    }: { serviceTypeId: string; vehicleType: VehicleType | null; vehicleId: string | null },
     exceptId?: string
   ): Promise<boolean> {
     const count = await this.database.maintenanceRule.count({
@@ -52,6 +61,7 @@ export class MaintenanceRulePrismaRepository implements MaintenanceRuleRepositor
         shopId,
         serviceTypeId,
         vehicleType,
+        vehicleId,
         ...(exceptId ? { id: { not: exceptId } } : {}),
       },
     });

@@ -61,7 +61,7 @@ export function toMaintenanceRuleDto(rule: MaintenanceRule): z.infer<typeof Main
 export function toMaintenanceRuleInput(
   body: z.infer<typeof CreateMaintenanceRuleSchema>
 ): MaintenanceRuleInput {
-  return body;
+  return { ...body, vehicleId: null };
 }
 
 export function toMaintenanceRuleChanges(
