@@ -1,9 +1,11 @@
 'use client';
 
-import { cn, Field, FieldDescription, FieldLabel, Input } from '@core/ui';
+import { cn, Field, FieldDescription, FieldLabel } from '@core/ui';
 import { CheckIcon, PipetteIcon } from 'lucide-react';
 
 import { findNearestVehicleColor, getVehicleColorHex, vehicleColors } from '../vehicle-colors';
+
+import { DictatedInput } from '@/shared/components';
 
 interface VehicleColorFieldProps {
   value: string;
@@ -73,12 +75,12 @@ export function VehicleColorField({ value, onChange }: VehicleColorFieldProps) {
           )}
           style={selectedHex ? { backgroundColor: selectedHex } : undefined}
         />
-        <Input
+        <DictatedInput
           id="vehicle-color"
           placeholder="O escribilo"
           value={value}
-          onChange={(event) => {
-            onChange(event.target.value);
+          onChange={(value) => {
+            onChange(value);
           }}
         />
       </div>

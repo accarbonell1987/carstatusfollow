@@ -18,7 +18,7 @@ export function HelpTopicPage() {
   const topic = findHelpTopic(helpTopics, slug);
 
   const backLink = (
-    <Button variant="ghost" size="sm" asChild className="self-start">
+    <Button variant="ghost" asChild className="self-start">
       <Link href={routes.help}>
         <ArrowLeftIcon />
         Ayuda

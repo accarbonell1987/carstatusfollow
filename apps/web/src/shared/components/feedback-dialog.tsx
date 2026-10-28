@@ -14,7 +14,6 @@ import {
   FieldGroup,
   FieldLabel,
   Spinner,
-  Textarea,
   ToggleGroup,
   ToggleGroupItem,
 } from '@core/ui';
@@ -28,6 +27,7 @@ import {
   type FeedbackFormData,
 } from '../feedback';
 
+import { DictatedTextarea } from './dictated-textarea';
 import { PhotoPickerButton } from './photo-picker-button';
 import { Scene } from './scene';
 
@@ -135,14 +135,14 @@ export function FeedbackDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor="feedback-message">Tu comentario</FieldLabel>
-                <Textarea
+                <DictatedTextarea
                   id="feedback-message"
                   rows={5}
                   maxLength={MAX_FEEDBACK_LENGTH}
                   placeholder={placeholders[form.kind]}
                   value={form.message}
-                  onChange={(event) => {
-                    setForm({ ...form, message: event.target.value });
+                  onChange={(value) => {
+                    setForm({ ...form, message: value });
                   }}
                   required
                 />

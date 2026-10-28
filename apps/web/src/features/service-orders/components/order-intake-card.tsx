@@ -10,7 +10,6 @@ import {
   CardTitle,
   Field,
   FieldLabel,
-  Textarea,
 } from '@core/ui';
 import { CheckIcon, PencilIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -24,6 +23,7 @@ import { ReceptionSummary } from './reception-summary';
 import { ReceptionWarningLights } from './reception-warning-lights';
 
 import { describeAutosaveStatus, type AutosaveStatus, type IntakeFormData } from '@/shared';
+import { DictatedTextarea } from '@/shared/components';
 import type { ServiceOrderIntake, VehicleType, VoiceNote } from '@/types/entities';
 
 interface OrderIntakeCardProps {
@@ -93,7 +93,7 @@ export function OrderIntakeCard({
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
           {onChange ? (
-            <Button variant="outline" size="sm" onClick={handleToggleEditing}>
+            <Button variant="outline" onClick={handleToggleEditing}>
               {isEditing ? <CheckIcon /> : <PencilIcon />}
               {isEditing ? 'Listo' : 'Editar'}
             </Button>
@@ -109,7 +109,7 @@ export function OrderIntakeCard({
             >
               {statusText}
               {status === 'error' ? (
-                <Button variant="ghost" size="sm" onClick={onRetry}>
+                <Button variant="ghost" onClick={onRetry}>
                   Reintentar
                 </Button>
               ) : null}
@@ -161,24 +161,24 @@ export function OrderIntakeCard({
             <div className="grid gap-4 md:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="order-intake-belongings">Lo que deja el cliente</FieldLabel>
-                <Textarea
+                <DictatedTextarea
                   id="order-intake-belongings"
                   rows={3}
                   value={form.belongings}
                   placeholder="Llave de rueda, silla de bebé…"
-                  onChange={(event) => {
-                    onChange({ ...form, belongings: event.target.value });
+                  onChange={(value) => {
+                    onChange({ ...form, belongings: value });
                   }}
                 />
               </Field>
               <Field>
                 <FieldLabel htmlFor="order-intake-observations">Observaciones</FieldLabel>
-                <Textarea
+                <DictatedTextarea
                   id="order-intake-observations"
                   rows={3}
                   value={form.observations}
-                  onChange={(event) => {
-                    onChange({ ...form, observations: event.target.value });
+                  onChange={(value) => {
+                    onChange({ ...form, observations: value });
                   }}
                 />
               </Field>

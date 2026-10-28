@@ -27,7 +27,7 @@ export const gettingStartedTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'En los cuadros de texto largos (la recepción de la orden, las notas, el diagnóstico) hay un micrófono en la esquina: tocalo y dictá; lo que decís se suma a lo escrito. Si el dueño eligió **OpenAI** en **Configuración → Asistente → Dictado**, lo que decís se va escribiendo en el cuadro mientras hablás (con un par de segundos de demora) y al tocar de nuevo queda el texto final, en cualquier navegador. Si no, usa el dictado del navegador (Chrome, Edge, Safari), que a veces falla en algunas computadoras y celulares.',
+          text: 'Todos los cuadros de texto (nombres, títulos, descripciones, notas, la recepción, el diagnóstico y los buscadores) tienen un micrófono a la derecha: tocalo y dictá; lo que decís se suma a lo escrito. Los campos de email, teléfono, fechas, números, patente y VIN se escriben a mano. Si el dueño eligió **OpenAI** en **Configuración → Asistente → Dictado**, lo que decís se va escribiendo en el cuadro mientras hablás (con un par de segundos de demora) y al tocar de nuevo queda el texto final, en cualquier navegador. Si no, usa el dictado del navegador (Chrome, Edge, Safari), que a veces falla en algunas computadoras y celulares.',
         },
         {
           kind: 'tip',

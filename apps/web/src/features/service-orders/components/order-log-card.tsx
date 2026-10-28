@@ -138,7 +138,7 @@ export function OrderLogCard({
               </div>
             </Field>
             {onSend ? (
-              <Button size="sm" variant="outline" onClick={onSend} disabled={isSending}>
+              <Button variant="outline" onClick={onSend} disabled={isSending}>
                 <SendIcon />
                 {isSending ? 'Enviando…' : 'Avisar ahora'}
               </Button>
@@ -309,15 +309,11 @@ function LogEntry({
               rows={3}
             />
             <div className="flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={onCancelEdit}>
+              <Button variant="outline" onClick={onCancelEdit}>
                 <XIcon />
                 Cancelar
               </Button>
-              <Button
-                size="sm"
-                onClick={onSaveEdit}
-                disabled={isSaving || editing.text.trim() === ''}
-              >
+              <Button onClick={onSaveEdit} disabled={isSaving || editing.text.trim() === ''}>
                 <SaveIcon />
                 Guardar
               </Button>

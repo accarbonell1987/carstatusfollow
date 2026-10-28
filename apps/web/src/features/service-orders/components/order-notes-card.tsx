@@ -85,7 +85,7 @@ export function OrderNotesCard({
           >
             {statusText}
             {status === 'error' && isOdometerValid ? (
-              <Button variant="ghost" size="sm" onClick={onRetry}>
+              <Button variant="ghost" onClick={onRetry}>
                 Reintentar
               </Button>
             ) : null}

@@ -11,8 +11,6 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
-  Input,
-  Textarea,
 } from '@core/ui';
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
@@ -20,6 +18,8 @@ import type { SyntheticEvent } from 'react';
 import { isTemplateFormComplete, type RepairTemplateFormData } from '../repair-jobs.types';
 
 import { StageListEditor } from './stage-list-editor';
+
+import { DictatedInput, DictatedTextarea } from '@/shared/components';
 
 interface RepairTemplateFormDialogProps {
   open: boolean;
@@ -70,25 +70,25 @@ export function RepairTemplateFormDialog({
           <FieldGroup className="py-4">
             <Field>
               <FieldLabel htmlFor="template-name">Nombre</FieldLabel>
-              <Input
+              <DictatedInput
                 id="template-name"
                 value={formData.name}
                 maxLength={200}
                 placeholder="Cigüeñal fundido"
-                onChange={(event) => {
-                  onFormChange({ ...formData, name: event.target.value });
+                onChange={(value) => {
+                  onFormChange({ ...formData, name: value });
                 }}
               />
             </Field>
             <Field>
               <FieldLabel htmlFor="template-summary">Explicación para el cliente</FieldLabel>
-              <Textarea
+              <DictatedTextarea
                 id="template-summary"
                 rows={2}
                 value={formData.summary}
                 placeholder="Hay que desarmar el motor, rectificar el cigüeñal y volver a armarlo."
-                onChange={(event) => {
-                  onFormChange({ ...formData, summary: event.target.value });
+                onChange={(value) => {
+                  onFormChange({ ...formData, summary: value });
                 }}
               />
             </Field>

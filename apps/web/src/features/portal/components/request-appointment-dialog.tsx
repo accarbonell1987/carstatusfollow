@@ -169,7 +169,6 @@ export function RequestAppointmentDialog({
                   <Button
                     type="button"
                     variant="link"
-                    size="sm"
                     className="self-start px-0"
                     onClick={() => {
                       setIsOtherDateOpen(true);

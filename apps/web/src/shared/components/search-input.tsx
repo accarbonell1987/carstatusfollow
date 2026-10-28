@@ -1,8 +1,8 @@
 'use client';
 
-import { Input } from '@core/ui';
 import { SearchIcon } from 'lucide-react';
-import type { ChangeEvent } from 'react';
+
+import { DictatedInput } from './dictated-input';
 
 export interface SearchInputProps {
   /** Current search value */
@@ -24,21 +24,17 @@ export function SearchInput({
   className = '',
   label = 'Buscar',
 }: SearchInputProps) {
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    onChange(event.target.value);
-  };
-
   return (
     <div className={`relative max-w-sm flex-1 ${className}`}>
       <SearchIcon
         className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
         aria-hidden="true"
       />
-      <Input
+      <DictatedInput
         type="search"
         placeholder={placeholder}
         value={value}
-        onChange={handleChange}
+        onChange={onChange}
         className="pl-9"
         aria-label={label}
       />

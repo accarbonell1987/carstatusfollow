@@ -17,7 +17,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Textarea,
 } from '@core/ui';
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
@@ -29,7 +28,7 @@ import { VehicleColorField } from './vehicle-color-field';
 import { VehiclePhotosField } from './vehicle-photos-field';
 
 import { usageUnitShortLabels } from '@/shared';
-import { NumberInput } from '@/shared/components';
+import { DictatedInput, DictatedTextarea, NumberInput } from '@/shared/components';
 
 interface VehicleFormDialogProps {
   open: boolean;
@@ -114,13 +113,13 @@ export function VehicleFormDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor="vehicle-make">Marca</FieldLabel>
-                <Input
+                <DictatedInput
                   id="vehicle-make"
                   list="vehicle-make-suggestions"
                   autoComplete="off"
                   value={formData.make}
-                  onChange={(event) => {
-                    setField('make', event.target.value);
+                  onChange={(value) => {
+                    setField('make', value);
                   }}
                   required
                 />
@@ -128,13 +127,13 @@ export function VehicleFormDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor="vehicle-model">Modelo</FieldLabel>
-                <Input
+                <DictatedInput
                   id="vehicle-model"
                   list="vehicle-model-suggestions"
                   autoComplete="off"
                   value={formData.model}
-                  onChange={(event) => {
-                    setField('model', event.target.value);
+                  onChange={(value) => {
+                    setField('model', value);
                   }}
                   required
                 />
@@ -229,12 +228,12 @@ export function VehicleFormDialog({
             )}
             <Field>
               <FieldLabel htmlFor="vehicle-notes">Notas</FieldLabel>
-              <Textarea
+              <DictatedTextarea
                 id="vehicle-notes"
                 rows={3}
                 value={formData.notes}
-                onChange={(event) => {
-                  setField('notes', event.target.value);
+                onChange={(value) => {
+                  setField('notes', value);
                 }}
               />
             </Field>

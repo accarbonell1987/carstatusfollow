@@ -15,7 +15,6 @@ import {
   FieldLabel,
   Input,
   Spinner,
-  Textarea,
 } from '@core/ui';
 import { CheckIcon, XIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
@@ -26,6 +25,8 @@ import {
   initialConfirmation,
   type Appointment,
 } from '../appointments.types';
+
+import { DictatedTextarea } from '@/shared/components';
 
 export interface ConfirmationFormData {
   date: string;
@@ -119,14 +120,14 @@ export function ConfirmAppointmentDialog({
             </div>
             <Field>
               <FieldLabel htmlFor="confirm-message">Mensaje para el cliente (opcional)</FieldLabel>
-              <Textarea
+              <DictatedTextarea
                 id="confirm-message"
                 rows={2}
                 maxLength={500}
                 placeholder="Ej.: traé la cédula verde"
                 value={form.message}
-                onChange={(event) => {
-                  setForm({ ...form, message: event.target.value });
+                onChange={(value) => {
+                  setForm({ ...form, message: value });
                 }}
               />
             </Field>

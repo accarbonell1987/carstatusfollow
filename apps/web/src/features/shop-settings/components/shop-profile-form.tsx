@@ -18,7 +18,7 @@ import { currencyOptions, timezoneOptions, withCurrent } from '../shop-settings.
 import { isValidEmail, type ShopFormData } from '../shop-settings.types';
 
 import { LocationMap } from '@/components';
-import { FormActions, CollapsibleCard } from '@/shared/components';
+import { CollapsibleCard, DictatedInput, FormActions } from '@/shared/components';
 import type { ShopLocation } from '@/types/entities';
 
 interface ShopProfileFormProps {
@@ -95,15 +95,15 @@ export function ShopProfileForm({
           {fields.map(({ key, label, placeholder, type }) => (
             <Field key={key}>
               <FieldLabel htmlFor={`shop-${key}`}>{label}</FieldLabel>
-              <Input
+              <DictatedInput
                 id={`shop-${key}`}
                 type={type}
                 value={formData[key]}
                 placeholder={placeholder}
                 disabled={isReadOnly}
                 aria-invalid={key === 'email' && !isValidEmail(formData.email)}
-                onChange={(event) => {
-                  onFormChange?.({ ...formData, [key]: event.target.value });
+                onChange={(value) => {
+                  onFormChange?.({ ...formData, [key]: value });
                 }}
               />
             </Field>

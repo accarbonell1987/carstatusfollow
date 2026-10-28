@@ -11,7 +11,6 @@ import {
   DialogTitle,
   Field,
   FieldLabel,
-  Textarea,
 } from '@core/ui';
 import { CheckIcon, XIcon } from 'lucide-react';
 
@@ -22,7 +21,7 @@ import {
 } from '../diagnosis-suggestion';
 
 import { formatMoney, type StatusTone } from '@/shared';
-import { StatusBadge } from '@/shared/components';
+import { DictatedTextarea, StatusBadge } from '@/shared/components';
 import type { DiagnosisFindingSeverity } from '@/types/entities';
 
 interface DiagnosisSuggestionDialogProps {
@@ -99,13 +98,13 @@ export function DiagnosisSuggestionDialog({
             )}
             <Field>
               <FieldLabel htmlFor="diagnosis-proposed">Diagnóstico propuesto</FieldLabel>
-              <Textarea
+              <DictatedTextarea
                 id="diagnosis-proposed"
                 rows={5}
                 value={proposal.diagnosis}
                 disabled={isApplying}
-                onChange={(event) => {
-                  onDiagnosisChange(event.target.value);
+                onChange={(value) => {
+                  onDiagnosisChange(value);
                 }}
               />
               {isTooLong ? (
