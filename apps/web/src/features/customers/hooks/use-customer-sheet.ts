@@ -32,6 +32,8 @@ export function useCustomerSheet(customerId: string | null, onNotesSaved: () => 
   const { customers, vehicles, serviceOrders } = useDomainServices();
   const [data, setData] = useState<CustomerSheetData>(EMPTY_SHEET);
   const [isSavingNotes, setIsSavingNotes] = useState(false);
+  // Bumped to load the panel again, e.g. after a vehicle was added from it.
+  const [loadCount, setLoadCount] = useState(0);
 
   useEffect(() => {
     if (customerId === null) {
@@ -63,7 +65,11 @@ export function useCustomerSheet(customerId: string | null, onNotesSaved: () => 
     return () => {
       isCurrent = false;
     };
-  }, [vehicles, serviceOrders, customerId]);
+  }, [vehicles, serviceOrders, customerId, loadCount]);
+
+  const reload = () => {
+    setLoadCount((count) => count + 1);
+  };
 
   const saveNotes = async (notes: string) => {
     if (customerId === null) {
@@ -81,5 +87,5 @@ export function useCustomerSheet(customerId: string | null, onNotesSaved: () => 
     }
   };
 
-  return { ...data, isSavingNotes, saveNotes };
+  return { ...data, isSavingNotes, saveNotes, reload };
 }
