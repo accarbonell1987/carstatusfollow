@@ -87,6 +87,30 @@ describe('assistant extensions: createDraft', () => {
     await extensions.createDraft({ ...request, formState: null });
     expect(sentForm().has('formState')).toBe(false);
   });
+
+  it('sends the answered questions as JSON, for the API to add to what it knows', async () => {
+    const { extensions, sentForm } = setUp();
+    const answers = [{ question: '¿Desde cuándo suena?', answer: 'Hace una semana' }];
+
+    await extensions.createDraft({ ...request, answers });
+
+    expect(JSON.parse(sentForm().get('answers') as string)).toEqual(answers);
+  });
+
+  it('sends no answers field when there are none', async () => {
+    const { extensions, sentForm } = setUp();
+
+    await extensions.createDraft({ ...request, answers: [] });
+    expect(sentForm().has('answers')).toBe(false);
+  });
+
+  it('keeps sending a request without answers as before', async () => {
+    const { extensions, sentForm } = setUp();
+
+    await extensions.createDraft(request);
+    expect(sentForm().has('answers')).toBe(false);
+    expect(sentForm().get('text')).toBe('Cambio de aceite');
+  });
 });
 
 describe('assistant extensions: chat conversations', () => {

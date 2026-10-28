@@ -6,6 +6,7 @@ import {
   estimateDraft,
   FIRST_REPAIR_STAGE_TITLE,
   mergeDraftForm,
+  mergeDraftFillingEmpty,
   suggestReceptionKind,
   summarizeReceptionForm,
   toDraftFormState,
@@ -118,6 +119,76 @@ describe('mergeDraftForm', () => {
       intake: { fuelLevel: 'half', warningLights: ['brakes'], belongings: 'Llave' },
       draft: { id: 'd-1' },
     });
+  });
+});
+
+describe('mergeDraftForm: first draft', () => {
+  it('lets the draft win and selects every item, as before', () => {
+    const merged = mergeDraftForm(
+      form({ complaint: 'Ruido', draft: draft({ selectedItems: [0] }) }),
+      form({ complaint: 'Ruido al frenar', draft: draft() })
+    );
+
+    expect(merged.complaint).toBe('Ruido al frenar');
+    expect(merged.draft?.selectedItems).toEqual([0, 1, 2]);
+  });
+});
+
+describe('mergeDraftFillingEmpty', () => {
+  it('fills only the empty boxes and keeps what the person has', () => {
+    const vehicle = { id: 'v-1', label: 'Toyota Corolla · ABC 123' };
+    const merged = mergeDraftFillingEmpty(
+      form({
+        complaint: 'Lo que escribí',
+        intake: { ...EMPTY_INTAKE_FORM, belongings: 'Llave', warningLights: ['oil'] },
+        draft: draft(),
+      }),
+      form({
+        vehicle,
+        odometerIn: '84300',
+        complaint: 'Lo que dice la IA',
+        intake: {
+          ...EMPTY_INTAKE_FORM,
+          fuelLevel: 'half',
+          belongings: 'Gato',
+          warningLights: ['brakes'],
+        },
+        draft: draft({ id: 'd-2' }),
+      })
+    );
+
+    expect(merged).toMatchObject({
+      vehicle,
+      odometerIn: '84300',
+      complaint: 'Lo que escribí',
+      intake: { fuelLevel: 'half', belongings: 'Llave', warningLights: ['oil'] },
+      draft: { id: 'd-2' },
+    });
+  });
+
+  it('keeps unchecked the items that come back and selects the new ones', () => {
+    const extra = {
+      kind: 'labor' as const,
+      serviceTypeId: 's-9',
+      partId: null,
+      description: 'Alineación',
+      quantity: 1,
+      unitPrice: null,
+    };
+    const merged = mergeDraftFillingEmpty(
+      form({ draft: draft({ selectedItems: [1] }) }),
+      form({
+        draft: draft({
+          id: 'd-2',
+          proposal: { ...proposal, items: [extra, ...proposal.items] },
+          selectedItems: [0, 1, 2, 3],
+        }),
+      })
+    );
+
+    // Alineación is new; the pads labor (s-1) was unchecked; the pads part (p-1) was kept;
+    // the brake fluid has no catalog id and matches by description.
+    expect(merged.draft?.selectedItems).toEqual([0, 2]);
   });
 });
 

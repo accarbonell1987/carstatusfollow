@@ -33,6 +33,11 @@ describe('the reception prompt', () => {
     expect(INTAKE_BASE_PROMPT).toContain('clearly corrects');
   });
 
+  it('tells the model to treat the answers as facts and not ask again', () => {
+    expect(INTAKE_BASE_PROMPT).toContain('<answers>');
+    expect(INTAKE_BASE_PROMPT).toContain('do not ask those questions again');
+  });
+
   it("adds the owner's instructions and vocabulary only when there are some", () => {
     const base = {
       shopName: 'Taller Uno',

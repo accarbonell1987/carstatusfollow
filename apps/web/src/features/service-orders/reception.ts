@@ -6,7 +6,12 @@
 import type { OpenOrderFormData, OrderDraft } from './service-orders.types';
 
 import { fuelLevelLabels, formatMoney, type IntakeFormData, type PreparedPhoto } from '@/shared';
-import type { IntakeFormState, RepairJobCreate, RepairTemplate } from '@/types/entities';
+import type {
+  IntakeFormState,
+  IntakeProposalItem,
+  RepairJobCreate,
+  RepairTemplate,
+} from '@/types/entities';
 
 /** An order for a visit of one day; a repair for a long job split into stages. */
 export type ReceptionKind = 'order' | 'repair';
@@ -75,6 +80,51 @@ export function mergeDraftForm(
     complaint: drafted.complaint || current.complaint,
     intake: mergeIntake(current.intake, drafted.intake),
     draft: drafted.draft,
+  };
+}
+
+/** What the person already has wins; the draft only fills what is empty. */
+function fillEmptyIntake(current: IntakeFormData, drafted: IntakeFormData): IntakeFormData {
+  return {
+    fuelLevel: current.fuelLevel ?? drafted.fuelLevel,
+    warningLights: current.warningLights.length > 0 ? current.warningLights : drafted.warningLights,
+    damageZones: current.damageZones.length > 0 ? current.damageZones : drafted.damageZones,
+    priorDamage: current.priorDamage || drafted.priorDamage,
+    belongings: current.belongings || drafted.belongings,
+    observations: current.observations || drafted.observations,
+  };
+}
+
+/** The same suggestion in two drafts: the same catalog entry, or the same words. */
+function isSameItem(a: IntakeProposalItem, b: IntakeProposalItem): boolean {
+  const catalogId = (item: IntakeProposalItem) => item.serviceTypeId ?? item.partId;
+  const id = catalogId(a);
+  return id === null
+    ? catalogId(b) === null &&
+        a.description.trim().toLowerCase() === b.description.trim().toLowerCase()
+    : id === catalogId(b);
+}
+
+/**
+ * The second pass, after the person answered the assistant's questions: the draft fills only
+ * the EMPTY boxes, items the person unchecked stay unchecked when they come back, and new
+ * items come selected. The first pass keeps using `mergeDraftForm`.
+ */
+export function mergeDraftFillingEmpty(
+  current: OpenOrderFormData,
+  drafted: OpenOrderFormData
+): OpenOrderFormData {
+  const before = current.draft;
+  const selectedItems = (drafted.draft?.proposal.items ?? []).flatMap((item, index) => {
+    const known = before?.proposal.items.findIndex((old) => isSameItem(old, item)) ?? -1;
+    return known < 0 || before?.selectedItems.includes(known) ? [index] : [];
+  });
+  return {
+    vehicle: current.vehicle ?? drafted.vehicle,
+    odometerIn: current.odometerIn || drafted.odometerIn,
+    complaint: current.complaint || drafted.complaint,
+    intake: fillEmptyIntake(current.intake, drafted.intake),
+    draft: drafted.draft ? { ...drafted.draft, selectedItems } : null,
   };
 }
 

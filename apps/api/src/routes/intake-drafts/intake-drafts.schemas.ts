@@ -1,6 +1,9 @@
 import { z } from '@hono/zod-openapi';
 
-import { IntakeFormStateSchema } from '../../domain/dictation-profiles/index.js';
+import {
+  IntakeAnswersSchema,
+  IntakeFormStateSchema,
+} from '../../domain/dictation-profiles/index.js';
 import {
   INFERABLE_FIELDS,
   MAX_INTAKE_TEXT_LENGTH,
@@ -44,6 +47,33 @@ const FormStateFieldSchema = z
   })
   .optional();
 
+/** Same transport as the form state: JSON in a text field, checked here. */
+const AnswersFieldSchema = z
+  .string()
+  .max(MAX_FORM_STATE_LENGTH)
+  .openapi({
+    description:
+      "JSON of [{ question, answer }]: the front desk's answers to questions a previous draft asked, 1 to 20 pairs (question up to 300 characters, answer up to 1000)",
+  })
+  .transform((raw, ctx) => {
+    let json: unknown;
+    try {
+      json = JSON.parse(raw);
+    } catch {
+      ctx.addIssue({ code: 'custom', message: 'The answers are not valid JSON' });
+      return z.NEVER;
+    }
+    const parsed = IntakeAnswersSchema.safeParse(json);
+    if (!parsed.success) {
+      parsed.error.issues.forEach((issue) => {
+        ctx.addIssue({ ...issue, message: `Answers: ${issue.message}` });
+      });
+      return z.NEVER;
+    }
+    return parsed.data;
+  })
+  .optional();
+
 /** Multipart, so the photos travel with the text. */
 export const CreateIntakeDraftSchema = z.object({
   text: z.string().max(MAX_INTAKE_TEXT_LENGTH).optional().openapi({
@@ -60,6 +90,7 @@ export const CreateIntakeDraftSchema = z.object({
     description: "A voice note of up to 3 minutes, transcribed by the shop's provider",
   }),
   formState: FormStateFieldSchema,
+  answers: AnswersFieldSchema,
 });
 
 export const IntakeProposalSchema = z
