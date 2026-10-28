@@ -13,6 +13,7 @@ import type {
   CustomerNoticeExtensions,
   DashboardExtensions,
   FeedbackExtensions,
+  PlanExtensions,
   TeamExtensions,
   MaintenanceExtensions,
   PortalExtensions,
@@ -34,6 +35,7 @@ import type {
   CustomerNoticeResource,
   CustomerUpdate,
   FeedbackResource,
+  PlanResource,
   TeamResource,
   MaintenanceDue,
   MaintenanceRule,
@@ -77,6 +79,7 @@ export interface DomainServices {
   session: CrudService<Session, never, never> & SessionExtensions;
   shop: CrudService<ShopResource, never, never> & ShopExtensions;
   /** Comments about CarStatus for the people who build it; anyone on the staff sends them. */
+  plan: CrudService<PlanResource, never, never> & PlanExtensions;
   team: CrudService<TeamResource, never, never> & TeamExtensions;
   feedback: CrudService<FeedbackResource, never, never> & FeedbackExtensions;
   customers: CrudService<Customer, CustomerCreate, CustomerUpdate> & CustomerExtensions;

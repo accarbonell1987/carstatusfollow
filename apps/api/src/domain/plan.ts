@@ -1,3 +1,5 @@
+import { addMonths, type CalendarDate } from './maintenance.js';
+
 /**
  * What a CarStatus plan includes. Each part is a module of the `carstatus` product in the
  * core-platform IAM (`carstatus-{part}`); the plan, a trial or an admin grant hands them
@@ -22,6 +24,8 @@ export function getPlanModules(iamModuleIds: readonly string[]): PlanModule[] {
 export const PLAN_RESOURCES = {
   /** People who may use CarStatus in the shop; never resets. */
   users: 'carstatus_users',
+  /** Orders opened in a calendar month of the shop's timezone. */
+  orders: 'carstatus_orders',
 } as const;
 
 export type PlanResource = keyof typeof PLAN_RESOURCES;
@@ -41,4 +45,18 @@ export function toPlanLimits(
     }
   }
   return limits;
+}
+
+/** How much of a monthly cap the shop used; `limit` null when the plan does not cap it. */
+export interface PlanAllowance {
+  used: number;
+  limit: number | null;
+  /** The first day of the next month, when the count starts over. */
+  resetsOn: CalendarDate;
+}
+
+/** The calendar month `today` falls in: its first day and the next month's first day. */
+export function monthOf(today: CalendarDate): { start: CalendarDate; next: CalendarDate } {
+  const start = `${today.slice(0, 7)}-01`;
+  return { start, next: addMonths(start, 1) };
 }

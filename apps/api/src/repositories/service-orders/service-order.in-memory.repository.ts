@@ -206,6 +206,12 @@ export class ServiceOrderInMemoryRepository implements ServiceOrderRepository {
     return Promise.resolve(found !== undefined);
   }
 
+  countCreatedSince(shopId: string, since: Date): Promise<number> {
+    return Promise.resolve(
+      this.orders.filter((order) => order.shopId === shopId && order.createdAt >= since).length
+    );
+  }
+
   deleteItem(shopId: string, orderId: string, itemId: string): Promise<boolean> {
     const order = this.find(shopId, orderId);
     const before = order?.items.length ?? 0;

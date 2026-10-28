@@ -101,28 +101,28 @@ export const faqTopic: HelpTopic = {
             {
               term: 'Básico',
               description:
-                'Clientes, vehículos con fotos, órdenes, tablero, historial en PDF y el resumen del inicio. Hasta 3 personas.',
+                'Clientes, vehículos con fotos, órdenes, tablero, historial en PDF y el resumen del inicio. Hasta 3 personas y 100 órdenes por mes.',
             },
             {
               term: 'Taller',
               description:
-                'Todo lo del Básico, más el portal del cliente con la etiqueta QR y los mails de estado, los turnos y el mantenimiento con avisos por WhatsApp con un toque. Hasta 8 personas.',
+                'Todo lo del Básico, más el portal del cliente con la etiqueta QR y los mails de estado, los turnos y el mantenimiento con avisos por WhatsApp con un toque. Hasta 8 personas y 300 órdenes por mes.',
             },
             {
               term: 'Pro',
               description:
-                'Todo lo del Taller, más las reparaciones por etapas y sus plantillas. Hasta 20 personas.',
+                'Todo lo del Taller, más las reparaciones por etapas y sus plantillas. Hasta 20 personas y 800 órdenes por mes.',
             },
             {
               term: 'Enterprise',
               description:
-                'Todo lo del Pro, sin tope de personas. Se contrata aparte, para empresas con mucho volumen.',
+                'Todo lo del Pro, sin tope de personas ni de órdenes. Se contrata aparte, para empresas con mucho volumen.',
             },
           ],
         },
         {
           kind: 'paragraph',
-          text: 'Si entrás a una sección que tu plan no incluye, CarStatus te dice con qué plan viene. Lo que ya cargaste no se borra: vuelve a aparecer al cambiar de plan. El tope de personas cuenta a quienes ya entraron a CarStatus: si se llena, alguien nuevo no puede entrar, pero nadie que ya trabaja pierde el lugar. El plan lo cambia el administrador de tu organización desde Corehub.',
+          text: 'Si entrás a una sección que tu plan no incluye, CarStatus te dice con qué plan viene. Lo que ya cargaste no se borra: vuelve a aparecer al cambiar de plan. El tope de personas cuenta a quienes ya entraron a CarStatus: si se llena, alguien nuevo no puede entrar, pero nadie que ya trabaja pierde el lugar. Las órdenes se cuentan por mes, canceladas incluidas: al llegar al 80 % aparece un aviso arriba de cada pantalla y, al llegar al tope, no se pueden abrir órdenes nuevas hasta el día 1 (las abiertas siguen igual). El plan lo cambia el administrador de tu organización desde Corehub.',
         },
       ],
     },

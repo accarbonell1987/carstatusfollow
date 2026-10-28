@@ -1,5 +1,5 @@
 import { FakeStructuredModel, FakeSummaryModel } from '../assistant/index.js';
-import { PLAN_MODULES, type PlanModule } from '../domain/plan.js';
+import { PLAN_MODULES, type PlanLimits, type PlanModule } from '../domain/plan.js';
 import { roundMoney } from '../domain/service-order.js';
 import { createShopLogoLinker } from '../domain/shop.js';
 import { createSecretBox } from '../lib/secret-box.js';
@@ -47,6 +47,7 @@ import { MaintenanceDueService } from '../services/maintenance-due.service.js';
 import { MaintenanceRuleService } from '../services/maintenance-rule.service.js';
 import { NomenclatorService } from '../services/nomenclator.service.js';
 import { PartService } from '../services/part.service.js';
+import { PlanUsageService } from '../services/plan-usage.service.js';
 import { PortalAccessService } from '../services/portal-access.service.js';
 import { PortalService } from '../services/portal.service.js';
 import { RepairJobService } from '../services/repair-job.service.js';
@@ -90,9 +91,12 @@ export function createInMemoryServices({
     listOwners: () => Promise.resolve([]),
     removeMembersExcept: () => Promise.resolve(),
   },
+  planLimits = {},
 }: {
   now?: (() => Date) | undefined;
   modules?: readonly PlanModule[] | undefined;
+  /** The caps of every shop's plan; none by default. */
+  planLimits?: PlanLimits | undefined;
   staff?: Pick<AuthRepository, 'getProfile' | 'listOwners' | 'removeMembersExcept'> | undefined;
 } = {}) {
   const customerRepository = new CustomerInMemoryRepository();
@@ -306,6 +310,13 @@ export function createInMemoryServices({
     { voiceNotes: intakeDraftRepository, storage: photoStorage }
   );
 
+  const planUsageService = new PlanUsageService({
+    limits: () => Promise.resolve(planLimits),
+    orders: serviceOrderRepository,
+    shops: shopRepository,
+    now,
+  });
+
   const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
     vehicles: vehicleRepository,
     serviceTypes: serviceTypeRepository,
@@ -315,6 +326,7 @@ export function createInMemoryServices({
     notifications: customerNotificationService,
     intakes: serviceOrderIntakeService,
     drafts: intakeDraftRepository,
+    planUsage: planUsageService,
   });
 
   const repairJobService = new RepairJobService(repairJobRepository, {
@@ -488,6 +500,7 @@ export function createInMemoryServices({
     dictationService,
     usageService,
     teamService: new TeamService(teamDirectory, staff),
+    planUsageService,
     repositories: {
       assistantSettingsRepository,
       intakeDraftRepository,

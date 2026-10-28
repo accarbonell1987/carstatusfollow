@@ -63,6 +63,7 @@ import { MaintenanceDueService } from './services/maintenance-due.service.js';
 import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { NomenclatorService } from './services/nomenclator.service.js';
 import { PartService } from './services/part.service.js';
+import { PlanUsageService } from './services/plan-usage.service.js';
 import { PortalAccessService } from './services/portal-access.service.js';
 import { PortalService } from './services/portal.service.js';
 import { RepairJobService } from './services/repair-job.service.js';
@@ -135,6 +136,14 @@ const serviceOrderIntakeService = new ServiceOrderIntakeService(
   { voiceNotes: intakeDraftRepository, storage: photoStorage }
 );
 const shopRepository = new ShopPrismaRepository(prisma, logoUrl);
+const planUsageService = new PlanUsageService({
+  limits: async (shopId) => {
+    const tenantId = await shopRepository.findTenantId(shopId);
+    return tenantId ? planLimits.getLimits(tenantId) : {};
+  },
+  orders: serviceOrderRepository,
+  shops: shopRepository,
+});
 
 function createPhotoStorage(): PhotoStorage {
   const { STORAGE_BUCKET, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY } = config;
@@ -196,14 +205,11 @@ const customerNotificationService = new CustomerNotificationService({
 
 const maintenanceRuleRepository = new MaintenanceRulePrismaRepository(prisma);
 const maintenanceDueRepository = new MaintenanceDuePrismaRepository(prisma);
-const maintenanceDueService = new MaintenanceDueService(
-  maintenanceDueRepository,
-  {
-    rules: maintenanceRuleRepository,
-    settings: new MaintenanceSettingsPrismaRepository(prisma),
-    vehicles: vehicleRepository,
-  }
-);
+const maintenanceDueService = new MaintenanceDueService(maintenanceDueRepository, {
+  rules: maintenanceRuleRepository,
+  settings: new MaintenanceSettingsPrismaRepository(prisma),
+  vehicles: vehicleRepository,
+});
 
 const serviceOrderPhotoService = new ServiceOrderPhotoService(
   new ServiceOrderPhotoPrismaRepository(prisma),
@@ -261,6 +267,7 @@ const serviceOrderService = new ServiceOrderService(serviceOrderRepository, {
   notifications: customerNotificationService,
   intakes: serviceOrderIntakeService,
   drafts: intakeDraftRepository,
+  planUsage: planUsageService,
 });
 
 const repairTemplateRepository = new RepairTemplatePrismaRepository(prisma);
@@ -417,6 +424,7 @@ const app = createApp({
   intakeDraftService,
   intakeLearningService,
   dictationService,
+  planUsageService,
   teamService: new TeamService(createIamTeamDirectory(config.IAM_URL), authRepository),
   shopResetService: config.SHOP_RESET_ENABLED
     ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)

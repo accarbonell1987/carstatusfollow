@@ -77,6 +77,17 @@ export class PlanUserLimitError extends AppError {
   }
 }
 
+// The plan caps the orders a shop opens each month and this one would go past it. The count
+// starts over on the first of the month; until then the owner can move up a plan.
+export class PlanOrderLimitError extends AppError {
+  constructor(limit: number, resetsOn: string) {
+    super(403, 'PLAN_ORDER_LIMIT', `The CarStatus plan allows ${String(limit)} orders a month`, {
+      limit,
+      resetsOn,
+    });
+  }
+}
+
 // ─── Team (the organization's people, kept in the IAM) ──
 
 // The IAM only lets the organization's admin see and change product roles.
@@ -246,7 +257,11 @@ export class MaintenanceRuleNoIntervalError extends AppError {
 
 export class MaintenanceNoRuleError extends AppError {
   constructor() {
-    super(409, 'MAINTENANCE_NO_RULE', 'No maintenance rule applies to this service on this vehicle');
+    super(
+      409,
+      'MAINTENANCE_NO_RULE',
+      'No maintenance rule applies to this service on this vehicle'
+    );
   }
 }
 

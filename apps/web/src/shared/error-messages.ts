@@ -11,6 +11,8 @@ const messagesByCode: Record<string, string> = {
     'Tu organización no tiene CarStatus activo. Revisá el plan o el período de prueba en Corehub.',
   PLAN_USER_LIMIT:
     'El plan del taller ya tiene todos sus lugares ocupados. Pedile al dueño que pase a un plan más grande, o que saque a alguien de la organización en Corehub y abra Equipo en CarStatus.',
+  PLAN_ORDER_LIMIT:
+    'El taller ya abrió todas las órdenes de este mes que incluye su plan. Las órdenes abiertas siguen igual; para abrir más, el dueño puede pasar a un plan más grande en Corehub.',
   FORBIDDEN: 'Tu rol no permite hacer esto. Pedíselo al dueño del taller.',
   TEAM_ADMIN_ONLY:
     'Solo el administrador de la organización en Corehub puede ver y cambiar los roles del equipo.',

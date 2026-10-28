@@ -59,6 +59,12 @@ export const CARSTATUS_MANIFEST = {
       description:
         'Cuántas personas usan CarStatus en el taller; quien ya entró nunca pierde el lugar',
     },
+    {
+      key: PLAN_RESOURCES.orders,
+      label: 'Órdenes por mes',
+      description:
+        'Órdenes que el taller abre en el mes, canceladas incluidas; vuelve a cero el día 1',
+    },
   ],
   // The roles CarStatus reads from the token's product_roles. Each opens every module: what
   // a role may do inside them is CarStatus's own check, and a role with no modules would
@@ -77,6 +83,7 @@ export const CARSTATUS_MANIFEST = {
       maxUsers: 3,
       features: [
         'Hasta 3 usuarios',
+        'Hasta 100 órdenes por mes',
         'Clientes y vehículos con fotos',
         'Órdenes, tablero e historial en PDF',
         'Soporte por mail',
@@ -84,7 +91,10 @@ export const CARSTATUS_MANIFEST = {
       active: true,
       order: 0,
       modules: ['carstatus-workshop'],
-      quotas: [{ resource: PLAN_RESOURCES.users, limit: 3, period: 'unlimited' }],
+      quotas: [
+        { resource: PLAN_RESOURCES.users, limit: 3, period: 'unlimited' },
+        { resource: PLAN_RESOURCES.orders, limit: 100, period: 'month' },
+      ],
     },
     {
       id: 'carstatus-shop',
@@ -95,6 +105,7 @@ export const CARSTATUS_MANIFEST = {
       maxUsers: 8,
       features: [
         'Hasta 8 usuarios',
+        'Hasta 300 órdenes por mes',
         'Todo lo del plan Básico',
         'Portal del cliente, QR y mails de estado',
         'Turnos online',
@@ -106,7 +117,10 @@ export const CARSTATUS_MANIFEST = {
       isDefault: true,
       order: 1,
       modules: ['carstatus-workshop', 'carstatus-portal', 'carstatus-maintenance'],
-      quotas: [{ resource: PLAN_RESOURCES.users, limit: 8, period: 'unlimited' }],
+      quotas: [
+        { resource: PLAN_RESOURCES.users, limit: 8, period: 'unlimited' },
+        { resource: PLAN_RESOURCES.orders, limit: 300, period: 'month' },
+      ],
     },
     {
       id: 'carstatus-pro',
@@ -117,6 +131,7 @@ export const CARSTATUS_MANIFEST = {
       maxUsers: 20,
       features: [
         'Hasta 20 usuarios',
+        'Hasta 800 órdenes por mes',
         'Todo lo del plan Taller',
         'Reparaciones por etapas y plantillas',
         'Soporte prioritario',
@@ -124,7 +139,10 @@ export const CARSTATUS_MANIFEST = {
       active: true,
       order: 2,
       modules: ALL_MODULES,
-      quotas: [{ resource: PLAN_RESOURCES.users, limit: 20, period: 'unlimited' }],
+      quotas: [
+        { resource: PLAN_RESOURCES.users, limit: 20, period: 'unlimited' },
+        { resource: PLAN_RESOURCES.orders, limit: 800, period: 'month' },
+      ],
     },
     {
       id: 'carstatus-pilot',
@@ -138,7 +156,10 @@ export const CARSTATUS_MANIFEST = {
       active: false,
       order: 3,
       modules: ALL_MODULES,
-      quotas: [{ resource: PLAN_RESOURCES.users, limit: 20, period: 'unlimited' }],
+      quotas: [
+        { resource: PLAN_RESOURCES.users, limit: 20, period: 'unlimited' },
+        { resource: PLAN_RESOURCES.orders, limit: 800, period: 'month' },
+      ],
     },
     {
       id: 'carstatus-enterprise',
@@ -146,11 +167,11 @@ export const CARSTATUS_MANIFEST = {
       description: 'Para empresas con mucho volumen: sin topes, con la IA facturada a fin de mes.',
       price: 990000,
       currency: 'PYG',
-      // The IAM wants a number; with no quota on people, CarStatus caps nobody.
+      // The IAM wants a number; with no quotas, CarStatus caps neither people nor orders.
       maxUsers: 1000,
       features: [
         'Todo lo del plan Pro',
-        'Sin tope de personas',
+        'Sin tope de personas ni de órdenes',
         'Asistente con IA sin tope, facturado a fin de mes',
         'Soporte prioritario con un contacto asignado',
       ],

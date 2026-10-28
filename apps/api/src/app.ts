@@ -24,6 +24,7 @@ import { createMaintenanceRoutes } from './routes/maintenance/maintenance.routes
 import { createMaintenanceRuleRoutes } from './routes/maintenance-rules/maintenance-rules.routes.js';
 import { createNomenclatorRoutes } from './routes/nomenclators/nomenclators.routes.js';
 import { createPartRoutes } from './routes/parts/parts.routes.js';
+import { createPlanRoutes } from './routes/plan/plan.routes.js';
 import { createPortalRoutes } from './routes/portal/portal.routes.js';
 import { createPortalAppointmentRoutes } from './routes/portal-appointments/portal-appointments.routes.js';
 import { createPortalSharingRoutes } from './routes/portal-sharing/portal-sharing.routes.js';
@@ -58,6 +59,7 @@ import type { MaintenanceDueService } from './services/maintenance-due.service.j
 import type { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import type { NomenclatorService } from './services/nomenclator.service.js';
 import type { PartService } from './services/part.service.js';
+import type { PlanUsageService } from './services/plan-usage.service.js';
 import type { PortalAccessService } from './services/portal-access.service.js';
 import type { PortalService } from './services/portal.service.js';
 import type { RepairJobService } from './services/repair-job.service.js';
@@ -114,6 +116,7 @@ export interface AppDependencies {
   intakeLearningService: IntakeLearningService;
   dictationService: DictationService;
   teamService: TeamService;
+  planUsageService: PlanUsageService;
   /** The IAM entitlement cache; the IAM purges it through /api/internal. Omitted in tests. */
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
   planLimits?: Pick<PlanLimitsReader, 'purge'> | undefined;
@@ -166,6 +169,7 @@ export function createApp({
   intakeLearningService,
   dictationService,
   teamService,
+  planUsageService,
   entitlements,
   planLimits,
   usageService,
@@ -191,6 +195,7 @@ export function createApp({
   app.route('/api/shop', createShopRoutes(shopService, authService));
   app.route('/api/shop-logos', createShopLogoRoutes(shopService));
   app.route('/api/team', createTeamRoutes(teamService, authService));
+  app.route('/api/plan', createPlanRoutes(planUsageService, authService));
   app.route('/api/feedback', createFeedbackRoutes(feedbackService, authService));
   app.route('/api/customers', createCustomerRoutes(customerService, authService));
   app.route('/api/vehicles', createVehicleRoutes(vehicleService, authService));

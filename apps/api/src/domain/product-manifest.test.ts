@@ -42,10 +42,13 @@ describe('CARSTATUS_MANIFEST', () => {
     expect(quoted.filter((key) => !keys.includes(key))).toEqual([]);
   });
 
-  it('keeps people uncapped only in Enterprise', () => {
-    const uncapped = plans.filter(
-      (plan) => !(plan.quotas ?? []).some((quota) => quota.resource === PLAN_RESOURCES.users)
-    );
-    expect(uncapped.map((plan) => plan.id)).toEqual(['carstatus-enterprise']);
-  });
+  it.each([PLAN_RESOURCES.users, PLAN_RESOURCES.orders])(
+    'keeps %s uncapped only in Enterprise',
+    (resource) => {
+      const uncapped = plans.filter(
+        (plan) => !(plan.quotas ?? []).some((quota) => quota.resource === resource)
+      );
+      expect(uncapped.map((plan) => plan.id)).toEqual(['carstatus-enterprise']);
+    }
+  );
 });
