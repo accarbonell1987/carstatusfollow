@@ -14,9 +14,9 @@ import {
 } from './lib/iam-client.js';
 import { createIamTeamDirectory } from './lib/iam-team-client.js';
 import { createPlanLimitsReader } from './lib/plan-limits.js';
+import { createPlatformAi, describePlatformAi } from './lib/platform-ai.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { registerProduct } from './lib/product-registration.js';
-import { createSecretBox } from './lib/secret-box.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
 import { AssistantRunPrismaRepository } from './repositories/assistant-runs/index.js';
@@ -285,12 +285,11 @@ const vehicleHistoryService = new VehicleHistoryService({
   repairs: repairJobService,
 });
 
-if (!config.AI_KEYS_SECRET) {
-  console.warn('The reception assistant is off: set AI_KEYS_SECRET so shops can load their key');
-}
+const platformAi = createPlatformAi(config);
+console.log(`Assistant: ${describePlatformAi(platformAi)}`);
 const assistantSettingsService = new AssistantSettingsService(
   new AssistantSettingsPrismaRepository(prisma),
-  config.AI_KEYS_SECRET ? createSecretBox(config.AI_KEYS_SECRET) : null
+  platformAi
 );
 const assistantRunRepository = new AssistantRunPrismaRepository(prisma);
 const dictationRunRepository = new DictationRunPrismaRepository(prisma);

@@ -230,7 +230,6 @@ export function createApp({
     createAssistantRoutes(
       assistantSettingsService,
       intakeDraftService,
-      vehicleSummaryService,
       intakeLearningService,
       dictationService,
       authService

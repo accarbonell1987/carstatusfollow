@@ -43,11 +43,11 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Para dictar, tocá el micrófono de la esquina del cuadro: lo que decís se va escribiendo mientras hablás y al tocarlo de nuevo queda el texto final, que después corregís si hace falta. Si el dueño eligió OpenAI para el dictado en **Configuración → Asistente**, anda en cualquier navegador; si no, usa el dictado del navegador (Chrome, Edge y Safari).',
+          text: 'Para dictar, tocá el micrófono de la esquina del cuadro: lo que decís se va escribiendo mientras hablás y al tocarlo de nuevo queda el texto final, que después corregís si hace falta. Anda en cualquier navegador y celular.',
         },
         {
           kind: 'paragraph',
-          text: 'Para que la IA llene las cajas, el dueño tiene que cargar la clave de la IA elegida (Claude, OpenAI o DeepSeek) en **Taller** → **Asistente de recepción**. Sin clave, la caja de arriba lo explica y el resto se completa a mano. El asistente nunca inventa precios ni vehículos.',
+          text: 'El asistente viene incluido en el plan. Si no está disponible, la caja de arriba lo avisa y el resto se completa a mano. El asistente nunca inventa precios ni vehículos.',
         },
       ],
       links: [
@@ -229,7 +229,7 @@ export const serviceOrdersTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'En la pestaña **Diagnóstico** de la tarjeta **Notas** contale al asistente lo que encontraste y él lo ordena: propone un diagnóstico prolijo, los hallazgos con su urgencia y trabajos o repuestos del catálogo. Para armarlo mira también lo que la orden ya dice (kilometraje, testigos, qué pidió el cliente, los ítems cargados) y el historial del vehículo. El botón aparece cuando el dueño cargó la clave de Claude del taller y podés editar la orden.',
+          text: 'En la pestaña **Diagnóstico** de la tarjeta **Notas** contale al asistente lo que encontraste y él lo ordena: propone un diagnóstico prolijo, los hallazgos con su urgencia y trabajos o repuestos del catálogo. Para armarlo mira también lo que la orden ya dice (kilometraje, testigos, qué pidió el cliente, los ítems cargados) y el historial del vehículo. El botón aparece cuando podés editar la orden y el asistente está disponible.',
         },
         {
           kind: 'steps',

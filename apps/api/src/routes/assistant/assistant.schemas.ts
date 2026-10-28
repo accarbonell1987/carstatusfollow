@@ -16,53 +16,43 @@ import {
 import { MAX_INTAKE_TEXT_LENGTH } from '../../domain/intake-draft.js';
 import { CORRECTABLE_FIELDS, type AssistantUsage } from '../../domain/intake-learning.js';
 import { LANGUAGE_PROVIDERS } from '../../domain/language-model.js';
-import { MAX_SPEECH_TEXT_LENGTH, SPEECH_PROVIDERS } from '../../domain/speech.js';
+import { SPEECH_PROVIDERS } from '../../domain/speech.js';
 import { TRANSCRIPTION_PROVIDERS } from '../../domain/transcription.js';
 import { optionalText } from '../../lib/shared-schemas.js';
 import { AudioFileSchema, IntakeProposalSchema } from '../intake-drafts/intake-drafts.schemas.js';
 
 const LanguageSettingsSchema = z.object({
   provider: z.enum(LANGUAGE_PROVIDERS),
-  model: z.string().nullable().openapi({ description: "Null uses the provider's default" }),
+  model: z.string(),
   isConfigured: z.boolean().openapi({
-    description:
-      "Whether the provider has a key: Claude's, the voice section's OpenAI key, or DeepSeek's",
+    description: "Whether the platform has the provider's key; without it the task is off",
   }),
+  readsImages: z.boolean(),
 });
 
-/** The key itself is never returned: only whether there is one and how it ends. */
+/** Which model does each task is the platform's; the shop only tells the assistant how it works. */
 export const AssistantSettingsSchema = z
   .object({
-    isConfigured: z.boolean(),
-    keyHint: z.string().nullable(),
     instructions: z.string().nullable(),
     vocabulary: z.string().nullable(),
-    transcription: z.object({
-      provider: z.enum(TRANSCRIPTION_PROVIDERS),
-      isConfigured: z.boolean().openapi({
-        description: 'Whether voice notes can be sent: a provider other than browser, with its key',
-      }),
-      keyHint: z.string().nullable(),
-      model: z.string().nullable().openapi({ description: "Null runs the provider's default" }),
-    }),
-    speech: z.object({
-      provider: z.enum(SPEECH_PROVIDERS),
-      isConfigured: z.boolean().openapi({
-        description: 'Whether summaries can be read aloud by the API: a provider with a key',
-      }),
-      keyHint: z.string().nullable(),
-      voice: z.string().nullable().openapi({ description: "Null uses the provider's default" }),
-      usesTranscriptionKey: z.boolean().openapi({
-        description: 'Same provider as voice notes and no key of its own: it uses that one',
-      }),
-    }),
     reception: LanguageSettingsSchema.openapi({
       description: 'Who completes the reception and the dictations',
     }),
     summary: LanguageSettingsSchema.openapi({
       description: 'Who summarizes histories and answers questions about them',
     }),
-    deepseek: z.object({ isConfigured: z.boolean(), keyHint: z.string().nullable() }),
+    transcription: z.object({
+      provider: z.enum(TRANSCRIPTION_PROVIDERS),
+      isConfigured: z.boolean().openapi({
+        description: "Whether the API turns speech into text; if not, the phone's dictation",
+      }),
+    }),
+    speech: z.object({
+      provider: z.enum(SPEECH_PROVIDERS),
+      isConfigured: z.boolean().openapi({
+        description: "Whether the API reads summaries aloud; if not, the phone's voice",
+      }),
+    }),
     updatedAt: z.string().datetime().nullable(),
   })
   .openapi('AssistantSettings');
@@ -74,43 +64,13 @@ export const AssistantSettingsResponseSchema = z.object({
 
 export const UpdateAssistantSettingsSchema = z
   .object({
-    apiKey: z.string().trim().max(500).nullable().optional().openapi({
-      description: "The shop's Claude key. Left out keeps the current one; null removes it",
-    }),
     instructions: optionalText(MAX_ASSISTANT_INSTRUCTIONS_LENGTH),
     vocabulary: optionalText(MAX_ASSISTANT_VOCABULARY_LENGTH),
-    transcriptionProvider: z.enum(TRANSCRIPTION_PROVIDERS).optional().openapi({
-      description: "Who turns voice notes into text; changing it drops the old provider's key",
-    }),
-    transcriptionKey: z.string().trim().max(500).nullable().optional().openapi({
-      description: "The provider's key. Left out keeps the current one; null removes it",
-    }),
-    transcriptionModel: optionalText(100),
-    speechProvider: z.enum(SPEECH_PROVIDERS).optional().openapi({
-      description: "Who reads summaries aloud; changing it drops the old provider's key",
-    }),
-    speechKey: z.string().trim().max(500).nullable().optional().openapi({
-      description:
-        "The provider's key. Left out keeps the current one; null removes it. Not needed when voice notes use the same provider",
-    }),
-    speechVoice: optionalText(50),
-    receptionProvider: z.enum(LANGUAGE_PROVIDERS).optional().openapi({
-      description: 'Who completes the reception and the dictations; changing it drops the model',
-    }),
-    receptionModel: optionalText(100),
-    summaryProvider: z.enum(LANGUAGE_PROVIDERS).optional().openapi({
-      description: 'Who summarizes histories and answers about them; changing it drops the model',
-    }),
-    summaryModel: optionalText(100),
-    deepseekKey: z.string().trim().max(500).nullable().optional().openapi({
-      description: "The shop's DeepSeek key. Left out keeps the current one; null removes it",
-    }),
   })
   .openapi('UpdateAssistantSettings');
 
-export const TryTranscriptionSchema = z.object({ audio: AudioFileSchema });
-
-export const TranscribeSchema = TryTranscriptionSchema.extend({
+export const TranscribeSchema = z.object({
+  audio: AudioFileSchema,
   profile: z.enum(DICTATION_PROFILE_IDS).optional().openapi({
     description: 'The view that is dictating, so the provider hears its words in context',
   }),
@@ -167,7 +127,7 @@ export function toDiagnosisSuggestionDto(
   return suggestion;
 }
 
-export const TryTranscriptionResponseSchema = z.object({
+export const TranscribeResponseSchema = z.object({
   success: z.literal(true),
   data: z.object({ text: z.string() }),
 });
@@ -186,17 +146,6 @@ export function toAssistantSettingsDto(
 ): z.infer<typeof AssistantSettingsSchema> {
   return { ...settings, updatedAt: settings.updatedAt?.toISOString() ?? null };
 }
-
-export const TrySpeechSchema = z
-  .object({ text: z.string().trim().min(1).max(MAX_SPEECH_TEXT_LENGTH) })
-  .openapi('TrySpeech');
-
-export const TrySpeechResponseSchema = z.object({
-  success: z.literal(true),
-  data: z.object({
-    audio: z.string().openapi({ description: 'The reading as a data: URL, ready to play' }),
-  }),
-});
 
 export const AssistantUsageQuerySchema = z.object({
   days: z.coerce.number().int().min(1).max(365).default(30).openapi({

@@ -10,7 +10,6 @@ import type { AuthService } from '../../services/auth.service.js';
 import type { DictationService } from '../../services/dictation.service.js';
 import type { IntakeDraftService } from '../../services/intake-draft.service.js';
 import type { IntakeLearningService } from '../../services/intake-learning.service.js';
-import type { VehicleSummaryService } from '../../services/vehicle-summary.service.js';
 import { toIntakeProposalDto } from '../intake-drafts/intake-drafts.schemas.js';
 import { toVoiceNote } from '../intake-drafts/voice-note.js';
 
@@ -26,11 +25,8 @@ import {
   toDiagnosisSuggestionDto,
   TryAssistantResponseSchema,
   TryAssistantSchema,
-  TrySpeechResponseSchema,
   TranscribeSchema,
-  TrySpeechSchema,
-  TryTranscriptionResponseSchema,
-  TryTranscriptionSchema,
+  TranscribeResponseSchema,
   UpdateAssistantSettingsSchema,
 } from './assistant.schemas.js';
 
@@ -102,32 +98,6 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     },
   });
 
-  const tryTranscription = createRoute({
-    method: 'post',
-    path: '/try-transcription',
-    tags,
-    security,
-    middleware: [authenticated, canConfigure, photoUploadLimit(0, MAX_INTAKE_AUDIO_BYTES)] as const,
-    summary: "Transcribe a sample voice note with the shop's provider; nothing is kept",
-    request: {
-      body: {
-        content: { 'multipart/form-data': { schema: TryTranscriptionSchema } },
-        required: true,
-      },
-    },
-    responses: {
-      200: {
-        content: { 'application/json': { schema: TryTranscriptionResponseSchema } },
-        description: 'What the provider heard',
-      },
-      403: errorResponse('Only the owner'),
-      409: errorResponse('No provider or key (TRANSCRIPTION_NOT_CONFIGURED)'),
-      415: errorResponse('Not audio the providers read'),
-      422: errorResponse('The provider rejected the shop key'),
-      502: errorResponse('The provider could not transcribe it'),
-    },
-  });
-
   const transcribe = createRoute({
     method: 'post',
     path: '/transcribe',
@@ -146,7 +116,7 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     },
     responses: {
       200: {
-        content: { 'application/json': { schema: TryTranscriptionResponseSchema } },
+        content: { 'application/json': { schema: TranscribeResponseSchema } },
         description: 'What the provider heard',
       },
       400: errorResponse('The profile is not one of the dictation profiles'),
@@ -187,26 +157,6 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     },
   });
 
-  const trySpeech = createRoute({
-    method: 'post',
-    path: '/try-speech',
-    tags,
-    security,
-    middleware: [authenticated, canConfigure] as const,
-    summary: "Read a sample aloud with the shop's voice provider; nothing is kept",
-    request: { body: jsonBody(TrySpeechSchema) },
-    responses: {
-      200: {
-        content: { 'application/json': { schema: TrySpeechResponseSchema } },
-        description: 'The reading',
-      },
-      403: errorResponse('Only the owner'),
-      409: errorResponse('No provider or key (SPEECH_NOT_CONFIGURED)'),
-      422: errorResponse('The provider rejected the shop key'),
-      502: errorResponse('The provider could not read it'),
-    },
-  });
-
   const getUsage = createRoute({
     method: 'get',
     path: '/usage',
@@ -228,10 +178,8 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     getSettings,
     updateSettings,
     tryAssistant,
-    tryTranscription,
     transcribe,
     dictate,
-    trySpeech,
     getUsage,
   };
 }
@@ -239,22 +187,14 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
 export function createAssistantRoutes(
   settings: AssistantSettingsService,
   drafts: IntakeDraftService,
-  summaries: VehicleSummaryService,
   learning: Pick<IntakeLearningService, 'usage'>,
   dictation: DictationService,
   authService: AuthService
 ): OpenAPIHono<AuthEnv> {
   const routes = createApiRouter<AuthEnv>();
-  const {
-    getSettings,
-    updateSettings,
-    tryAssistant,
-    tryTranscription,
-    transcribe,
-    dictate,
-    trySpeech,
-    getUsage,
-  } = defineRoutes(requireAuth(authService));
+  const { getSettings, updateSettings, tryAssistant, transcribe, dictate, getUsage } = defineRoutes(
+    requireAuth(authService)
+  );
 
   routes.openapi(getSettings, async (c) => {
     const current = await settings.get(c.get('auth').shopId);
@@ -271,13 +211,6 @@ export function createAssistantRoutes(
     return c.json({ success: true as const, data: toIntakeProposalDto(proposal) }, 200);
   });
 
-  // A sample of the provider belongs to no view, so it gets the generic context.
-  routes.openapi(tryTranscription, async (c) => {
-    const audio = await toVoiceNote(c.req.valid('form').audio);
-    const text = await drafts.transcribeSample(c.get('auth'), audio);
-    return c.json({ success: true as const, data: { text } }, 200);
-  });
-
   routes.openapi(transcribe, async (c) => {
     const form = c.req.valid('form');
     const audio = await toVoiceNote(form.audio);
@@ -289,15 +222,6 @@ export function createAssistantRoutes(
     const { profile } = c.req.valid('param');
     const suggestion = await dictation.run(c.get('auth'), profile, c.req.valid('json'));
     return c.json({ success: true as const, data: toDiagnosisSuggestionDto(suggestion) }, 200);
-  });
-
-  routes.openapi(trySpeech, async (c) => {
-    const { audio, contentType } = await summaries.speakSample(
-      c.get('auth'),
-      c.req.valid('json').text
-    );
-    const dataUrl = `data:${contentType};base64,${Buffer.from(audio).toString('base64')}`;
-    return c.json({ success: true as const, data: { audio: dataUrl } }, 200);
   });
 
   routes.openapi(getUsage, async (c) => {

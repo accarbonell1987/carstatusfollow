@@ -1,8 +1,9 @@
 import { FakeStructuredModel, FakeSummaryModel } from '../assistant/index.js';
 import { PLAN_MODULES, type PlanLimits, type PlanModule } from '../domain/plan.js';
+import type { PlatformAi } from '../domain/platform-ai.js';
 import { roundMoney } from '../domain/service-order.js';
 import { createShopLogoLinker } from '../domain/shop.js';
-import { createSecretBox } from '../lib/secret-box.js';
+import { createPlatformAi } from '../lib/platform-ai.js';
 import { InMemoryMailer } from '../mail/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
 import { AssistantRunInMemoryRepository } from '../repositories/assistant-runs/index.js';
@@ -83,6 +84,14 @@ import { FakeTranscriber } from '../transcription/index.js';
  */
 import { InMemoryTeamDirectory } from './in-memory-team-directory.js';
 
+/** Every provider with a key: Claude for the text tasks, OpenAI to hear and to speak. */
+export const TEST_PLATFORM_AI: PlatformAi = createPlatformAi({
+  ANTHROPIC_API_KEY: 'sk-ant-platform',
+  OPENAI_API_KEY: 'sk-openai-platform',
+  DEEPSEEK_API_KEY: 'sk-deepseek-platform',
+  DEEPGRAM_API_KEY: 'dg-platform',
+});
+
 export function createInMemoryServices({
   now,
   modules = PLAN_MODULES,
@@ -92,12 +101,15 @@ export function createInMemoryServices({
     removeMembersExcept: () => Promise.resolve(),
   },
   planLimits = {},
+  platformAi = TEST_PLATFORM_AI,
 }: {
   now?: (() => Date) | undefined;
   modules?: readonly PlanModule[] | undefined;
   /** The caps of every shop's plan; none by default. */
   planLimits?: PlanLimits | undefined;
   staff?: Pick<AuthRepository, 'getProfile' | 'listOwners' | 'removeMembersExcept'> | undefined;
+  /** The platform's AI accounts; every provider has a key by default. */
+  platformAi?: PlatformAi | undefined;
 } = {}) {
   const customerRepository = new CustomerInMemoryRepository();
   const vehicleRepository = new VehicleInMemoryRepository(
@@ -347,7 +359,7 @@ export function createInMemoryServices({
   const assistantSettingsRepository = new AssistantSettingsInMemoryRepository();
   const assistantSettingsService = new AssistantSettingsService(
     assistantSettingsRepository,
-    createSecretBox('a test secret that is long enough to use')
+    platformAi
   );
   const intakeModel = new FakeStructuredModel();
   const transcriber = new FakeTranscriber();

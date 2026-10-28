@@ -2,6 +2,7 @@ import 'dotenv/config';
 
 import { z } from 'zod';
 
+import { findLanguageModel } from './domain/platform-ai.js';
 import { DEFAULT_INTAKE_AUDIO_RETENTION_DAYS } from './domain/transcription.js';
 
 /**
@@ -10,6 +11,8 @@ import { DEFAULT_INTAKE_AUDIO_RETENTION_DAYS } from './domain/transcription.js';
  */
 const optional = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+const isLanguageModelId = (id: string) => findLanguageModel(id) !== null;
 
 const ConfigSchema = z.object({
   PORT: z.coerce.number().default(3011),
@@ -68,11 +71,20 @@ const ConfigSchema = z.object({
   // Who reads the comments staff and customers send about CarStatus. Unset: they are only
   // stored, and read in Corehub's backoffice.
   FEEDBACK_EMAIL: optional(z.string().email()),
-  // Seals the keys each shop loads for its reception assistant: Claude's and its
-  // transcription provider's (lib/secret-box.ts).
-  // Unset: the API runs and the assistant cannot be configured. Changing it means every
-  // shop loads its key again, so it is set once per environment and kept.
-  AI_KEYS_SECRET: optional(z.string().min(32)),
+  // The assistant runs on CarStatus's own accounts (domain/platform-ai.ts): shops load no keys.
+  // A task whose provider has no key is off for every shop; the rest of the API works.
+  ANTHROPIC_API_KEY: optional(z.string().min(1)),
+  OPENAI_API_KEY: optional(z.string().min(1)),
+  DEEPSEEK_API_KEY: optional(z.string().min(1)),
+  DEEPGRAM_API_KEY: optional(z.string().min(1)),
+  // Which model does each text task, among the ones the evals cleared (LANGUAGE_MODELS).
+  // Unset: Claude's.
+  AI_RECEPTION_MODEL: optional(z.string().refine(isLanguageModelId, 'Not a known model')),
+  AI_SUMMARY_MODEL: optional(z.string().refine(isLanguageModelId, 'Not a known model')),
+  // Who turns speech into text for every microphone. Unset: OpenAI when its key is there,
+  // else the phone's own dictation.
+  AI_TRANSCRIPTION_PROVIDER: optional(z.enum(['openai', 'deepgram'])),
+  AI_TRANSCRIPTION_MODEL: optional(z.string().min(1)),
   // Reception voice notes are kept this many days to listen to again; the transcript stays.
   INTAKE_AUDIO_RETENTION_DAYS: z.preprocess(
     (value) => (value === '' ? undefined : value),

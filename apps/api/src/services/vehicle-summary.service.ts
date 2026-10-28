@@ -33,7 +33,7 @@ import type {
   VehicleSummaryRepository,
 } from '../repositories/vehicle-summaries/index.js';
 import type { VehicleRepository } from '../repositories/vehicles/index.js';
-import type { SpeechAudio, SpeechSynthesizers } from '../speech/index.js';
+import type { SpeechSynthesizers } from '../speech/index.js';
 import type { PhotoStorage } from '../storage/index.js';
 
 import type { AssistantSettingsService } from './assistant-settings.service.js';
@@ -132,17 +132,6 @@ export class VehicleSummaryService {
       answer: parsed.data.answer.trim(),
       orders: citedOrders(parsed.data.orderNumbers, timeline),
     };
-  }
-
-  /** The owner's "Probar la voz": a sample read aloud, not kept. */
-  async speakSample(auth: AuthContext, text: string): Promise<SpeechAudio> {
-    const access = await this.dependencies.settings.forSpeech(auth.shopId);
-    return this.dependencies.speech[access.provider].synthesize({
-      apiKey: access.apiKey,
-      model: access.model,
-      voice: access.voice,
-      text,
-    });
   }
 
   /**

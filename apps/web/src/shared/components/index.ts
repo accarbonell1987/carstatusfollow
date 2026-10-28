@@ -73,7 +73,6 @@ export { Scene } from './scene';
 
 export { FeedbackDialog } from './feedback-dialog';
 export { ProposalItems } from './proposal-items';
-export { VoiceNoteRecorder } from './voice-note-recorder';
 
 export { InitialsAvatar } from './initials-avatar';
 export type { InitialsAvatarProps } from './initials-avatar';

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { TranscriptionKeyRejectedError } from '../../errors.js';
+import { createPlatformAi } from '../../lib/platform-ai.js';
 import { createTestApp, type ApiCaller } from '../../test-support/create-test-app.js';
 
 const emptyAnswer = {
@@ -32,102 +32,88 @@ describe('assistant routes', () => {
     desk = await testApp.signInAs('desk@shop-1.test');
   });
 
-  it('starts without a key', async () => {
+  it("says which of the platform's models does each task, and never a key", async () => {
     const { status, body } = await desk('GET', '/api/assistant/settings');
 
     expect(status).toBe(200);
     expect(body.data).toEqual({
-      isConfigured: false,
-      keyHint: null,
       instructions: null,
       vocabulary: null,
-      transcription: { provider: 'browser', isConfigured: false, keyHint: null, model: null },
-      speech: {
-        provider: 'browser',
-        isConfigured: false,
-        keyHint: null,
-        voice: null,
-        usesTranscriptionKey: false,
+      reception: {
+        provider: 'claude',
+        model: 'claude-opus-5-5',
+        isConfigured: true,
+        readsImages: true,
       },
-      reception: { provider: 'claude', model: null, isConfigured: false },
-      summary: { provider: 'claude', model: null, isConfigured: false },
-      deepseek: { isConfigured: false, keyHint: null },
+      summary: {
+        provider: 'claude',
+        model: 'claude-opus-5-5',
+        isConfigured: true,
+        readsImages: true,
+      },
+      transcription: { provider: 'openai', isConfigured: true },
+      speech: { provider: 'openai', isConfigured: true },
       updatedAt: null,
     });
+    expect(JSON.stringify(body)).not.toContain('platform');
   });
 
-  it("keeps the owner's key sealed and only says how it ends", async () => {
-    const { status, body } = await owner('PUT', '/api/assistant/settings', {
-      apiKey: ' sk-ant-api03-secretAbCd ',
+  it('turns each task off when the platform has no key for it', async () => {
+    const offline = await createTestApp({ platformAi: createPlatformAi({}) });
+    const caller = await offline.signInAs('owner@shop-1.test');
+
+    const settings = await caller('GET', '/api/assistant/settings');
+    const tried = await caller('POST', '/api/assistant/try', { text: 'Service' });
+    const form = new FormData();
+    form.append('audio', voiceNote());
+    const dictated = await offline.uploadAs('owner@shop-1.test', '/api/assistant/transcribe', form);
+
+    expect(settings.body.data).toMatchObject({
+      reception: { isConfigured: false },
+      summary: { isConfigured: false },
+      transcription: { provider: 'browser', isConfigured: false },
+      speech: { provider: 'browser', isConfigured: false },
+    });
+    expect(tried.status).toBe(409);
+    expect(tried.body.error?.code).toBe('AI_NOT_CONFIGURED');
+    expect(dictated.body.error?.code).toBe('TRANSCRIPTION_NOT_CONFIGURED');
+  });
+
+  it("keeps the owner's instructions and words, and blanks as nothing", async () => {
+    const saved = await owner('PUT', '/api/assistant/settings', {
       instructions: 'Si piden service, sumá revisión de frenos.',
       vocabulary: '',
     });
+    const kept = await owner('PUT', '/api/assistant/settings', { vocabulary: 'chapería' });
 
-    expect(status).toBe(200);
-    expect(body.data).toMatchObject({
-      isConfigured: true,
-      keyHint: 'AbCd',
+    expect(saved.status).toBe(200);
+    expect(saved.body.data).toMatchObject({
       instructions: 'Si piden service, sumá revisión de frenos.',
       vocabulary: null,
     });
-    expect(JSON.stringify(body)).not.toContain('sk-ant');
-    const stored = testApp.assistantSettingsRepository.settings.get('shop-1');
-    expect(stored?.encryptedApiKey).toBeTruthy();
-    expect(stored?.encryptedApiKey).not.toContain('sk-ant');
-  });
-
-  it('keeps the key when a save leaves it out, and removes it with null', async () => {
-    await owner('PUT', '/api/assistant/settings', { apiKey: 'sk-ant-api03-secretAbCd' });
-
-    const kept = await owner('PUT', '/api/assistant/settings', { instructions: 'Hola' });
-    const removed = await owner('PUT', '/api/assistant/settings', { apiKey: null });
-
-    expect(kept.body.data).toMatchObject({ isConfigured: true, instructions: 'Hola' });
-    expect(removed.body.data).toMatchObject({
-      isConfigured: false,
-      keyHint: null,
-      instructions: 'Hola',
+    expect(kept.body.data).toMatchObject({
+      instructions: 'Si piden service, sumá revisión de frenos.',
+      vocabulary: 'chapería',
     });
   });
 
-  it.each([
-    ['apiKey', { apiKey: 'sk-ant-api03-secretA¡™¡' }],
-    ['apiKey', { apiKey: 'sk-ant-api03 secretAbCd' }],
-    ['transcriptionKey', { transcriptionProvider: 'openai', transcriptionKey: 'sk-ñ' }],
-    ['speechKey', { speechProvider: 'openai', speechKey: 'sk-a\u200Bb' }],
-  ])('refuses a %s a key cannot be and stores nothing', async (field, changes) => {
-    const { status, body } = await owner('PUT', '/api/assistant/settings', changes);
-
-    expect(status).toBe(400);
-    expect(body.error).toMatchObject({ code: 'AI_KEY_MALFORMED', details: { field } });
-    expect(testApp.assistantSettingsRepository.settings.get('shop-1')).toBeUndefined();
-  });
-
   it('lets only the owner change it', async () => {
-    const { status } = await desk('PUT', '/api/assistant/settings', { apiKey: 'sk-ant-x' });
+    const { status } = await desk('PUT', '/api/assistant/settings', { instructions: 'Hola' });
 
     expect(status).toBe(403);
   });
 
   it('keeps each shop to its own settings', async () => {
-    await owner('PUT', '/api/assistant/settings', { apiKey: 'sk-ant-api03-secretAbCd' });
+    await owner('PUT', '/api/assistant/settings', { instructions: 'Hola' });
     const other = await testApp.signInAs('owner@shop-2.test');
 
     const { body } = await other('GET', '/api/assistant/settings');
 
-    expect(body.data).toMatchObject({ isConfigured: false });
+    expect(body.data).toMatchObject({ instructions: null });
   });
 
-  it('asks for a key before trying', async () => {
-    const { status, body } = await owner('POST', '/api/assistant/try', { text: 'Service' });
-
-    expect(status).toBe(409);
-    expect(body.error?.code).toBe('AI_NOT_CONFIGURED');
-  });
-
-  it("tries a sample with the shop's key and instructions, without keeping it", async () => {
+  it("tries a sample on the platform's model with the shop's instructions, without keeping it", async () => {
     await owner('PUT', '/api/assistant/settings', {
-      apiKey: 'sk-ant-api03-secretAbCd',
       instructions: 'A los clientes de flota no les cobramos diagnóstico.',
     });
     testApp.intakeModel.answer = emptyAnswer;
@@ -142,41 +128,29 @@ describe('assistant routes', () => {
       questions: ['¿Qué vehículo es?'],
     });
     const [request] = testApp.intakeModel.requests;
-    expect(request?.apiKey).toBe('sk-ant-api03-secretAbCd');
+    expect(request).toMatchObject({ apiKey: 'sk-ant-platform', model: 'claude-opus-5-5' });
     expect(request?.system.shop).toContain('no les cobramos diagnóstico');
     // A sample has no form behind it.
     expect(request?.message.text).not.toContain('form_state');
     expect(testApp.intakeDraftRepository.drafts).toHaveLength(0);
   });
 
-  it("tries with the provider the owner picked for the reception, and the owner's words", async () => {
-    await owner('PUT', '/api/assistant/settings', {
-      instructions: 'A los clientes de flota no les cobramos diagnóstico.',
-      receptionProvider: 'deepseek',
-      deepseekKey: 'sk-deepseek-9876',
+  it('runs the reception on the model the platform picked', async () => {
+    const onDeepSeek = await createTestApp({
+      platformAi: createPlatformAi({
+        DEEPSEEK_API_KEY: 'sk-deepseek-platform',
+        AI_RECEPTION_MODEL: 'deepseek-flash',
+      }),
     });
-    testApp.intakeModel.answer = emptyAnswer;
+    const caller = await onDeepSeek.signInAs('owner@shop-1.test');
+    onDeepSeek.intakeModel.answer = emptyAnswer;
 
-    const { status } = await owner('POST', '/api/assistant/try', { text: 'Service' });
+    const { status } = await caller('POST', '/api/assistant/try', { text: 'Service' });
 
     expect(status).toBe(200);
-    const [request] = testApp.intakeModel.requests;
-    expect(request).toMatchObject({ apiKey: 'sk-deepseek-9876', model: 'deepseek-flash' });
-    expect(request?.system.shop).toContain('no les cobramos diagnóstico');
-  });
-
-  it('asks for the key of the provider picked for the reception', async () => {
-    await owner('PUT', '/api/assistant/settings', {
-      apiKey: 'sk-ant-api03-secretAbCd',
-      receptionProvider: 'openai',
-    });
-
-    const { status, body } = await owner('POST', '/api/assistant/try', { text: 'Service' });
-
-    expect(status).toBe(409);
-    expect(body.error).toMatchObject({
-      code: 'AI_PROVIDER_NOT_CONFIGURED',
-      details: { provider: 'OpenAI' },
+    expect(onDeepSeek.intakeModel.requests[0]).toMatchObject({
+      apiKey: 'sk-deepseek-platform',
+      model: 'deepseek-flash',
     });
   });
 
@@ -186,41 +160,6 @@ describe('assistant routes', () => {
     expect(status).toBe(403);
   });
 
-  it("seals the transcription provider's key, and drops it when the provider changes", async () => {
-    const saved = await owner('PUT', '/api/assistant/settings', {
-      transcriptionProvider: 'deepgram',
-      transcriptionKey: 'dg-secret-9876',
-    });
-    const changed = await owner('PUT', '/api/assistant/settings', {
-      transcriptionProvider: 'openai',
-    });
-
-    expect(saved.body.data).toMatchObject({
-      transcription: { provider: 'deepgram', isConfigured: true, keyHint: '9876', model: null },
-    });
-    expect(JSON.stringify(saved.body)).not.toContain('dg-secret');
-    expect(
-      testApp.assistantSettingsRepository.settings.get('shop-1')?.encryptedTranscriptionKey
-    ).toBeNull();
-    expect(changed.body.data).toMatchObject({
-      transcription: { provider: 'openai', isConfigured: false, keyHint: null },
-    });
-  });
-
-  it('keeps no key for the phone dictation', async () => {
-    const { body } = await owner('PUT', '/api/assistant/settings', {
-      transcriptionProvider: 'browser',
-      transcriptionKey: 'anything',
-    });
-
-    expect(body.data).toMatchObject({ transcription: { provider: 'browser', keyHint: null } });
-  });
-
-  const tryTranscription = (email: string, file: File) => {
-    const form = new FormData();
-    form.append('audio', file);
-    return testApp.uploadAs(email, '/api/assistant/try-transcription', form);
-  };
   const voiceNote = (type = 'audio/webm;codecs=opus') =>
     new File([new Uint8Array(2048)], 'voice-note', { type });
 
@@ -232,15 +171,8 @@ describe('assistant routes', () => {
     }
     return testApp.uploadAs(email, '/api/assistant/transcribe', form);
   };
-  const useOpenAi = () =>
-    owner('PUT', '/api/assistant/settings', {
-      transcriptionProvider: 'openai',
-      transcriptionKey: 'sk-openai-1234',
-    });
 
   it('tells the transcriber which view is dictating, or that it is any shop view', async () => {
-    await useOpenAi();
-
     const named = await dictateAs('desk@shop-1.test', 'intake');
     const unnamed = await dictateAs('desk@shop-1.test');
 
@@ -253,8 +185,6 @@ describe('assistant routes', () => {
   });
 
   it('tells the transcriber it is hearing a diagnosis', async () => {
-    await useOpenAi();
-
     const { status } = await dictateAs('desk@shop-1.test', 'diagnosis');
 
     expect(status).toBe(200);
@@ -264,8 +194,6 @@ describe('assistant routes', () => {
   });
 
   it('rejects a profile it does not have, before it reaches the provider', async () => {
-    await useOpenAi();
-
     const { status, body } = await dictateAs('desk@shop-1.test', 'astrology');
 
     expect(status).toBe(400);
@@ -273,106 +201,32 @@ describe('assistant routes', () => {
     expect(testApp.transcriber.requests).toHaveLength(0);
   });
 
-  it("lets any staff member dictate with the shop's provider", async () => {
-    const dictate = (email: string) => dictateAs(email);
-    const before = await dictate('desk@shop-1.test');
+  it("lets any staff member dictate with the platform's provider and the shop's words", async () => {
     await owner('PUT', '/api/assistant/settings', {
-      transcriptionProvider: 'openai',
-      transcriptionKey: 'sk-openai-1234',
+      vocabulary: 'chapería = carrocería, tren delantero',
     });
     testApp.transcriber.text = 'deja la llave de rueda';
 
-    const { status, body } = await dictate('desk@shop-1.test');
+    const { status, body } = await dictateAs('desk@shop-1.test');
 
-    expect(before.status).toBe(409);
-    expect(before.body.error?.code).toBe('TRANSCRIPTION_NOT_CONFIGURED');
     expect(status).toBe(200);
     expect(body.data).toEqual({ text: 'deja la llave de rueda' });
-  });
-
-  it('asks for a transcription provider before trying one', async () => {
-    const { status, body } = await tryTranscription('owner@shop-1.test', voiceNote());
-
-    expect(status).toBe(409);
-    expect(body.error?.code).toBe('TRANSCRIPTION_NOT_CONFIGURED');
-  });
-
-  it("transcribes a sample with the shop's provider and words", async () => {
-    await owner('PUT', '/api/assistant/settings', {
-      vocabulary: 'chapería = carrocería, tren delantero',
-      transcriptionProvider: 'openai',
-      transcriptionKey: 'sk-openai-1234',
-      transcriptionModel: 'gpt-4o-transcribe',
-    });
-    testApp.transcriber.text = 'Hilux con ruido en el tren delantero';
-
-    const { status, body } = await tryTranscription('owner@shop-1.test', voiceNote());
-
-    expect(status).toBe(200);
-    expect(body.data).toEqual({ text: 'Hilux con ruido en el tren delantero' });
     const [request] = testApp.transcriber.requests;
-    expect(request).toMatchObject({
-      apiKey: 'sk-openai-1234',
-      model: 'gpt-4o-transcribe',
-      contentType: 'audio/webm',
-    });
+    expect(request).toMatchObject({ apiKey: 'sk-openai-platform', contentType: 'audio/webm' });
     expect(request?.terms).toEqual(['chapería', 'carrocería', 'tren delantero']);
-    // The owner's try belongs to no view.
-    expect(request?.context).toBe('Dictado en un taller mecánico.');
   });
 
-  it('says when the provider turns the key down', async () => {
-    await owner('PUT', '/api/assistant/settings', {
-      transcriptionProvider: 'deepgram',
-      transcriptionKey: 'dg-secret-9876',
-    });
-    testApp.transcriber.failure = new TranscriptionKeyRejectedError();
+  it('only takes audio', async () => {
+    const form = new FormData();
+    form.append('audio', voiceNote('image/png'));
 
-    const { status, body } = await tryTranscription('owner@shop-1.test', voiceNote());
+    const { status, body } = await testApp.uploadAs(
+      'desk@shop-1.test',
+      '/api/assistant/transcribe',
+      form
+    );
 
-    expect(status).toBe(422);
-    expect(body.error?.code).toBe('TRANSCRIPTION_KEY_REJECTED');
-  });
-
-  it('only takes audio, and only from the owner', async () => {
-    await owner('PUT', '/api/assistant/settings', {
-      transcriptionProvider: 'deepgram',
-      transcriptionKey: 'dg-secret-9876',
-    });
-
-    const notAudio = await tryTranscription('owner@shop-1.test', voiceNote('image/png'));
-    const byDesk = await tryTranscription('desk@shop-1.test', voiceNote());
-
-    expect(notAudio.status).toBe(415);
-    expect(notAudio.body.error?.code).toBe('AUDIO_TYPE_NOT_ALLOWED');
-    expect(byDesk.status).toBe(403);
-  });
-
-  it('reads a sample aloud with its own key or the voice note one', async () => {
-    const before = await owner('POST', '/api/assistant/try-speech', { text: 'Hola' });
-    await owner('PUT', '/api/assistant/settings', {
-      transcriptionProvider: 'openai',
-      transcriptionKey: 'sk-openai-1234',
-      speechProvider: 'openai',
-    });
-    const settings = await owner('GET', '/api/assistant/settings');
-
-    const { status, body } = await owner('POST', '/api/assistant/try-speech', {
-      text: 'El Corolla está al día.',
-    });
-    const byDesk = await desk('POST', '/api/assistant/try-speech', { text: 'Hola' });
-
-    expect(before.body.error?.code).toBe('SPEECH_NOT_CONFIGURED');
-    expect(settings.body.data).toMatchObject({
-      speech: { provider: 'openai', isConfigured: true, usesTranscriptionKey: true },
-    });
-    expect(status).toBe(200);
-    expect((body.data as { audio: string }).audio).toBe('data:audio/mpeg;base64,SUQz');
-    expect(testApp.speechSynthesizer.requests[0]).toMatchObject({
-      apiKey: 'sk-openai-1234',
-      voice: 'coral',
-      text: 'El Corolla está al día.',
-    });
-    expect(byDesk.status).toBe(403);
+    expect(status).toBe(415);
+    expect(body.error?.code).toBe('AUDIO_TYPE_NOT_ALLOWED');
   });
 });

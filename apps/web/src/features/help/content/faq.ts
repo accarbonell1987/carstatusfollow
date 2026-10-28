@@ -40,43 +40,23 @@ export const faqTopic: HelpTopic = {
           kind: 'terms',
           items: [
             {
-              term: 'El asistente todavía no tiene la clave de Claude',
+              term: 'El asistente no está disponible por ahora',
               description:
-                'El dueño tiene que cargarla en **Taller** → **Asistente de recepción**.',
+                'Es un problema nuestro, no del taller: ya lo estamos revisando. Mientras tanto, completá la recepción a mano.',
             },
             {
-              term: 'Claude no aceptó la clave del taller',
-              description:
-                'La clave está mal copiada, se borró en console.anthropic.com o la cuenta se quedó sin saldo. El dueño la revisa y la vuelve a cargar.',
-            },
-            {
-              term: 'Claude no respondió',
+              term: 'El asistente no respondió',
               description: 'Fue un problema momentáneo. Probá de nuevo en un rato.',
             },
             {
-              term: 'Falta la clave de la IA elegida (OpenAI o DeepSeek)',
+              term: 'El dictado necesita internet o no pudo usar el micrófono',
               description:
-                'El dueño eligió OpenAI o DeepSeek en **Taller** → **Asistente** → **Qué hace cada tarea** y falta su clave: la fila dice **Falta la clave**, y se carga en **Claves del taller**.',
-            },
-            {
-              term: 'OpenAI o DeepSeek no aceptó la clave del taller',
-              description:
-                'La clave está mal copiada, se borró o la cuenta se quedó sin saldo. El dueño la revisa y la vuelve a cargar en **Taller** → **Asistente**.',
-            },
-            {
-              term: 'El dictado del navegador necesita internet o no pudo usar el micrófono',
-              description:
-                'El dictado gratis depende del servicio del navegador y en algunas computadoras y celulares no conecta. No anda en Brave ni Dia. El dueño puede elegir **OpenAI** en **Taller** → **Asistente** → **Dictado**: desde ahí todos los micrófonos graban y OpenAI lo pasa a texto, en cualquier navegador.',
-            },
-            {
-              term: 'El dictado con OpenAI rechazó la clave o no pudo pasarlo a texto',
-              description:
-                'Si rechazó la clave, el dueño revisa que esté bien copiada y que la cuenta tenga saldo. Si no pudo pasarlo a texto, dictá de nuevo más cerca del micrófono o escribilo. Si el dueño recién cambió el dictado, recargá la página.',
+                'Revisá que el navegador tenga permiso para usar el micrófono. Si no pudo pasarlo a texto, dictá de nuevo más cerca del micrófono o escribilo.',
             },
             {
               term: 'No aparece "Completar con IA" en el diagnóstico, o no pudo completarlo',
               description:
-                'El botón aparece cuando la IA elegida para **Recepción y diagnóstico** tiene su clave cargada y podés editar la orden. Si el asistente falla, probá de nuevo o completá el diagnóstico a mano. Si el aviso dice que la clave no es de un workspace, el dueño crea una clave dentro de un workspace en console.anthropic.com y la carga de nuevo en **Configuración → Asistente**. Si dice que la clave tiene caracteres que no puede tener, la copia de nuevo desde la consola y la pega sin tocar nada más.',
+                'El botón aparece cuando podés editar la orden y el asistente está disponible. Si falla, probá de nuevo o completá el diagnóstico a mano.',
             },
             {
               term: 'El asistente no pudo armar la recepción',

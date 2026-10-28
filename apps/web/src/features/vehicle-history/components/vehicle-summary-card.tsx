@@ -12,16 +12,12 @@ import {
   Spinner,
 } from '@core/ui';
 import { SparklesIcon, SquareIcon, TriangleAlertIcon, Volume2Icon } from 'lucide-react';
-import Link from 'next/link';
 
-import { routes } from '@/shared';
 import type { VehicleSummary } from '@/types/entities';
 
 interface VehicleSummaryCardProps {
   /** Null while it loads. */
   isConfigured: boolean | null;
-  /** The owner loads the key; anyone else is told to ask them. */
-  canConfigure: boolean;
   summary: VehicleSummary | null;
   isSummarizing: boolean;
   isLoadingAudio: boolean;
@@ -37,7 +33,6 @@ const writtenAtFormat = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium' }
 /** "Lo que hay que saber de este auto", from the shop's assistant, to read or to listen to. */
 export function VehicleSummaryCard({
   isConfigured,
-  canConfigure,
   summary,
   isSummarizing,
   isLoadingAudio,
@@ -84,17 +79,7 @@ export function VehicleSummaryCard({
       <CardContent className="flex flex-col gap-3 text-sm">
         {isConfigured === false ? (
           <p className="text-muted-foreground">
-            {canConfigure ? (
-              <>
-                Para usarlo, cargá la clave de la IA del taller en{' '}
-                <Link href={routes.assistantSettings} className="underline">
-                  Configuración → Asistente
-                </Link>
-                .
-              </>
-            ) : (
-              'Todavía no está prendido: el dueño tiene que cargar la clave de la IA en Configuración → Asistente.'
-            )}
+            El asistente no está disponible por ahora. Ya lo estamos revisando.
           </p>
         ) : null}
         {summary ? <p className="leading-relaxed">{summary.text}</p> : null}

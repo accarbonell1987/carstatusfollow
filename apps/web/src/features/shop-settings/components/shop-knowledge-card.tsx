@@ -7,7 +7,7 @@ import { CollapsibleCard } from '@/shared/components';
 interface ShopKnowledgeCardProps {
   instructions: string | null;
   vocabulary: string | null;
-  /** A try needs the reception's AI with its key. */
+  /** A try needs the reception to be available. */
   canTry: boolean;
   onEdit: (panel: AssistantPanel) => void;
 }
@@ -50,7 +50,7 @@ export function ShopKnowledgeCard({
   return (
     <CollapsibleCard
       title="Cómo trabaja el taller"
-      description="Lo leen todas las IAs, elijas la que elijas."
+      description="Lo leen todas las tareas del asistente."
       summary={instructions === null ? 'Sin instrucciones todavía' : 'Con instrucciones del taller'}
     >
       <CardContent className="flex flex-col divide-y p-0">

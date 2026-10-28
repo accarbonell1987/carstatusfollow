@@ -451,12 +451,13 @@ model ServiceOrderIntake {
   @@map("service_order_intakes")
 }
 
-// The shop's reception assistant: its own Claude key (each shop pays for its use) and what
-// the owner tells it about how the shop works. One row per shop, created on first save.
+// What the owner tells the assistant about how the shop works. One row per shop, created on
+// first save. The key and provider columns are from when each shop paid with its own keys:
+// nothing reads them since the assistant runs on CarStatus's accounts; a later migration
+// drops them.
 model ShopAiSettings {
   id                        String   @id @default(cuid())
   shopId                    String   @unique @map("shop_id")
-  // AES-256-GCM with AI_KEYS_SECRET (lib/secret-box.ts); never stored or returned in clear.
   encryptedApiKey           String?  @map("encrypted_api_key")
   // The key's last characters, so the owner can tell which one is loaded.
   apiKeyHint                String?  @map("api_key_hint")

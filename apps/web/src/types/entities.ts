@@ -991,60 +991,51 @@ export interface AssistantResource {
   id: string;
 }
 
-/** Mirrors `/assistant/settings`: the key itself never leaves the API. */
+/**
+ * Mirrors `/assistant/settings`. The assistant runs on CarStatus's own accounts: which model does
+ * each task is the platform's, and the owner only tells it how the shop works.
+ */
 export interface AssistantSettings {
-  isConfigured: boolean;
-  /** The key's last characters, so the owner can tell which one is loaded. */
-  keyHint: string | null;
   instructions: string | null;
   vocabulary: string | null;
-  transcription: TranscriptionSettings;
-  speech: SpeechSettings;
   /** Who completes the reception and the dictations. */
   reception: LanguageSettings;
   /** Who summarizes histories and answers questions about them. */
   summary: LanguageSettings;
-  /** The shop's DeepSeek account; the key never comes back. */
-  deepseek: { isConfigured: boolean; keyHint: string | null };
+  transcription: TranscriptionSettings;
+  speech: SpeechSettings;
   updatedAt: string | null;
 }
 
-/** The language models the shop can pick for the assistant's text work. */
+/** The AIs the platform runs the assistant's text work on. */
 export type LanguageProvider = 'claude' | 'openai' | 'deepseek';
 
 /** Which language model does one of the assistant's text tasks. */
 export interface LanguageSettings {
   provider: LanguageProvider;
-  /** Null uses the provider's default. */
-  model: string | null;
-  /** The provider has a key: Claude's, the voice section's OpenAI key, or DeepSeek's. */
+  model: string;
+  /** False while the task is off for everyone: the platform has no key for it. */
   isConfigured: boolean;
+  /** One that does not read photos gets the reception's text alone. */
+  readsImages: boolean;
 }
 
-/** Who reads summaries aloud: the phone's own voice, or a provider with the shop's key. */
+/** Who reads summaries aloud: the phone's own voice, or OpenAI on the platform. */
 export type SpeechProvider = 'browser' | 'openai';
 
 export interface SpeechSettings {
   provider: SpeechProvider;
-  /** A provider other than the phone, with a key: the API reads summaries aloud. */
+  /** The API reads summaries aloud; if not, the phone's voice does. */
   isConfigured: boolean;
-  keyHint: string | null;
-  /** Null uses the provider's default. */
-  voice: string | null;
-  /** Same provider as voice notes and no key of its own: it uses that one. */
-  usesTranscriptionKey: boolean;
 }
 
-/** Who turns voice notes into text: the phone itself, or a provider with the shop's key. */
+/** Who turns speech into text: the phone itself, or a provider on the platform. */
 export type TranscriptionProvider = 'browser' | 'openai' | 'deepgram';
 
 export interface TranscriptionSettings {
   provider: TranscriptionProvider;
-  /** A provider other than the phone, with its key: voice notes can be sent. */
+  /** The API turns speech into text; if not, the phone's dictation does. */
   isConfigured: boolean;
-  keyHint: string | null;
-  /** Null runs the provider's default. */
-  model: string | null;
 }
 
 /** The fields the person can change in a draft before opening the order. */
@@ -1098,25 +1089,10 @@ export interface TaskModelUsage {
   tokens: TokenTotals;
 }
 
-/** A field left out stays as it was, so each section sends only its own; null removes a key. */
+/** A field left out stays as it was. */
 export interface AssistantSettingsUpdate {
-  apiKey?: string | null | undefined;
   instructions?: string | null | undefined;
   vocabulary?: string | null | undefined;
-  /** Changing it drops the old provider's key. */
-  transcriptionProvider?: TranscriptionProvider | undefined;
-  transcriptionKey?: string | null | undefined;
-  transcriptionModel?: string | null | undefined;
-  speechProvider?: SpeechProvider | undefined;
-  speechKey?: string | null | undefined;
-  speechVoice?: string | null | undefined;
-  /** Changing it drops the old provider's model. */
-  receptionProvider?: LanguageProvider | undefined;
-  receptionModel?: string | null | undefined;
-  /** Changing it drops the old provider's model. */
-  summaryProvider?: LanguageProvider | undefined;
-  summaryModel?: string | null | undefined;
-  deepseekKey?: string | null | undefined;
 }
 
 /** The fields the assistant may have guessed rather than been told. */

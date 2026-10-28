@@ -2,18 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { withCurrent } from './shop-settings.constants';
 import {
-  isClaudeFormDirty,
-  isLanguageKeyMissing,
-  isModelsFormDirty,
+  isAssistantFormDirty,
   isValidEmail,
-  isVoiceFormDirty,
-  missingVoiceKey,
   parseLocation,
-  savedOpenAiKeyHint,
   toAssistantFormData,
-  toClaudeUpdate,
-  toModelsUpdate,
-  toVoiceUpdate,
+  toAssistantUpdate,
   toShopFormData,
   toShopSettings,
 } from './shop-settings.types';
@@ -88,182 +81,40 @@ describe('shop settings form', () => {
 });
 
 describe('assistant form', () => {
-  const saved = {
+  const language = {
+    provider: 'claude' as const,
+    model: 'claude-opus-5-5',
     isConfigured: true,
-    keyHint: 'AbCd',
+    readsImages: true,
+  };
+  const saved = {
     instructions: 'Revisar frenos en cada service.',
     vocabulary: null,
-    transcription: {
-      provider: 'browser' as const,
-      isConfigured: false,
-      keyHint: null,
-      model: null,
-    },
-    speech: {
-      provider: 'browser' as const,
-      isConfigured: false,
-      keyHint: null,
-      voice: null,
-      usesTranscriptionKey: false,
-    },
-    reception: { provider: 'claude' as const, model: null, isConfigured: true },
-    summary: { provider: 'claude' as const, model: null, isConfigured: true },
-    deepseek: { isConfigured: false, keyHint: null },
+    reception: language,
+    summary: language,
+    transcription: { provider: 'browser' as const, isConfigured: false },
+    speech: { provider: 'browser' as const, isConfigured: false },
     updatedAt: '2026-10-22T12:00:00.000Z',
   };
-  const withOpenAi = {
-    ...saved,
-    transcription: {
-      provider: 'openai' as const,
-      isConfigured: true,
-      keyHint: '1234',
-      model: null,
-    },
-    speech: {
-      provider: 'openai' as const,
-      isConfigured: true,
-      keyHint: '1234',
-      voice: 'sage',
-      usesTranscriptionKey: true,
-    },
-  };
 
-  it('starts clean, never shows the saved keys and keeps the Claude key when blank', () => {
+  it('starts clean, and sends blanks as nothing', () => {
     const form = toAssistantFormData(saved);
 
-    expect(form).toMatchObject({ apiKey: '', openAiKey: '', deepgramKey: '' });
-    expect(isClaudeFormDirty(form, saved)).toBe(false);
-    expect(isVoiceFormDirty(form, saved)).toBe(false);
-    expect(toClaudeUpdate({ ...form, vocabulary: '  ' })).toEqual({
+    expect(form).toEqual({ instructions: 'Revisar frenos en cada service.', vocabulary: '' });
+    expect(isAssistantFormDirty(form, saved)).toBe(false);
+    expect(toAssistantUpdate({ ...form, vocabulary: '  ' })).toEqual({
       instructions: 'Revisar frenos en cada service.',
       vocabulary: null,
     });
   });
 
-  it('sends only the Claude fields from the Claude section', () => {
-    const form = { ...toAssistantFormData(saved), apiKey: ' sk-ant-new ', openAiKey: 'sk-x' };
+  it('is dirty once the words change, trimmed', () => {
+    const form = { ...toAssistantFormData(saved), vocabulary: ' chapería ' };
 
-    expect(isClaudeFormDirty(form, saved)).toBe(true);
-    expect(toClaudeUpdate(form)).toEqual({
-      apiKey: 'sk-ant-new',
+    expect(isAssistantFormDirty(form, saved)).toBe(true);
+    expect(toAssistantUpdate(form)).toEqual({
       instructions: 'Revisar frenos en cada service.',
-      vocabulary: null,
+      vocabulary: 'chapería',
     });
-  });
-
-  it('sends one OpenAI key to dictation and to the voice, with the default model', () => {
-    const form = {
-      ...toAssistantFormData(saved),
-      transcriptionProvider: 'openai' as const,
-      speechProvider: 'openai' as const,
-      openAiKey: ' sk-openai ',
-      speechVoice: 'sage',
-    };
-
-    expect(isVoiceFormDirty(form, saved)).toBe(true);
-    expect(missingVoiceKey(form, saved)).toBeNull();
-    expect(toVoiceUpdate(form)).toEqual({
-      transcriptionProvider: 'openai',
-      transcriptionKey: 'sk-openai',
-      transcriptionModel: null,
-      speechProvider: 'openai',
-      speechKey: 'sk-openai',
-      speechVoice: 'sage',
-    });
-  });
-
-  it('needs an OpenAI key before choosing OpenAI for the first time', () => {
-    const dictation = { ...toAssistantFormData(saved), transcriptionProvider: 'openai' as const };
-    const voice = { ...toAssistantFormData(saved), speechProvider: 'openai' as const };
-
-    expect(missingVoiceKey(dictation, saved)).toBe('openai');
-    expect(missingVoiceKey(voice, saved)).toBe('openai');
-    expect(missingVoiceKey({ ...voice, openAiKey: 'sk-x' }, saved)).toBeNull();
-  });
-
-  it('keeps the saved OpenAI key when the field stays blank', () => {
-    const form = toAssistantFormData(withOpenAi);
-
-    expect(isVoiceFormDirty(form, withOpenAi)).toBe(false);
-    expect(missingVoiceKey(form, withOpenAi)).toBeNull();
-    expect(savedOpenAiKeyHint(withOpenAi)).toBe('1234');
-    expect(savedOpenAiKeyHint(saved)).toBeNull();
-    expect(toVoiceUpdate(form)).not.toHaveProperty('transcriptionKey');
-    expect(toVoiceUpdate(form)).not.toHaveProperty('speechKey');
-  });
-
-  it("sends no key or voice for the browser's dictation and the phone's voice", () => {
-    const form = { ...toAssistantFormData(withOpenAi), transcriptionProvider: 'browser' as const };
-
-    expect(toVoiceUpdate({ ...form, speechProvider: 'browser', openAiKey: 'left over' })).toEqual({
-      transcriptionProvider: 'browser',
-      transcriptionModel: null,
-      speechProvider: 'browser',
-      speechVoice: null,
-    });
-  });
-
-  it('lets a shop on Deepgram keep it, with its own key and model', () => {
-    const onDeepgram = {
-      ...saved,
-      transcription: {
-        provider: 'deepgram' as const,
-        isConfigured: true,
-        keyHint: '9876',
-        model: 'nova-2',
-      },
-    };
-    const form = toAssistantFormData(onDeepgram);
-
-    expect(missingVoiceKey(form, onDeepgram)).toBeNull();
-    expect(toVoiceUpdate(form)).toEqual({
-      transcriptionProvider: 'deepgram',
-      speechProvider: 'browser',
-      speechVoice: null,
-    });
-    expect(toVoiceUpdate({ ...form, deepgramKey: ' dg-new ' })).toMatchObject({
-      transcriptionKey: 'dg-new',
-    });
-    expect(missingVoiceKey(form, saved)).toBe('deepgram');
-  });
-
-  it('sends who does each task, and the DeepSeek key once it is typed', () => {
-    const form = toAssistantFormData(saved);
-
-    expect(isModelsFormDirty(form, saved)).toBe(false);
-    expect(toModelsUpdate({ ...form, summaryProvider: 'openai' })).toEqual({
-      receptionProvider: 'claude',
-      receptionModel: null,
-      summaryProvider: 'openai',
-      summaryModel: null,
-    });
-    // Loaded ahead from the keys list, before any task uses it.
-    expect(toModelsUpdate({ ...form, deepseekKey: 'sk-ds' })).toMatchObject({
-      deepseekKey: 'sk-ds',
-    });
-    const onDeepSeek = { ...form, receptionProvider: 'deepseek' as const, deepseekKey: ' sk-ds ' };
-    expect(isModelsFormDirty(onDeepSeek, saved)).toBe(true);
-    expect(toModelsUpdate(onDeepSeek)).toMatchObject({
-      receptionProvider: 'deepseek',
-      deepseekKey: 'sk-ds',
-    });
-  });
-
-  it("says whether a provider's key is still missing", () => {
-    const form = toAssistantFormData(saved);
-
-    expect(isLanguageKeyMissing('claude', form, saved)).toBe(false);
-    expect(isLanguageKeyMissing('claude', form, { ...saved, isConfigured: false })).toBe(true);
-    // OpenAI takes the voice section's key; without one there is nothing to type here.
-    expect(isLanguageKeyMissing('openai', form, saved)).toBe(true);
-    expect(isLanguageKeyMissing('openai', form, withOpenAi)).toBe(false);
-    expect(isLanguageKeyMissing('deepseek', form, saved)).toBe(true);
-    expect(isLanguageKeyMissing('deepseek', { ...form, deepseekKey: 'sk-ds' }, saved)).toBe(false);
-    expect(
-      isLanguageKeyMissing('deepseek', form, {
-        ...saved,
-        deepseek: { isConfigured: true, keyHint: '9876' },
-      })
-    ).toBe(false);
   });
 });

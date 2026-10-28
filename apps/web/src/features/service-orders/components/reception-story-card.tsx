@@ -2,17 +2,14 @@
 
 import { Alert, AlertDescription, Button, Card, CardContent, Spinner } from '@core/ui';
 import { SparklesIcon } from 'lucide-react';
-import Link from 'next/link';
 
-import { MAX_INTAKE_TEXT_LENGTH, routes } from '@/shared';
+import { MAX_INTAKE_TEXT_LENGTH } from '@/shared';
 import { DictatedTextarea, PhotoPickerButton } from '@/shared/components';
 
 interface ReceptionStoryCardProps {
   story: string;
   /** Null while the assistant's settings load. */
   isConfigured: boolean | null;
-  /** The owner loads the key; anyone else is told to ask them. */
-  canConfigure: boolean;
   photoCount: number;
   canAddPhotos: boolean;
   isDrafting: boolean;
@@ -29,7 +26,6 @@ interface ReceptionStoryCardProps {
 export function ReceptionStoryCard({
   story,
   isConfigured,
-  canConfigure,
   photoCount,
   canAddPhotos,
   isDrafting,
@@ -64,17 +60,7 @@ export function ReceptionStoryCard({
         {isConfigured === false ? (
           <Alert>
             <AlertDescription>
-              {canConfigure ? (
-                <>
-                  Para que la IA llene las cajas, cargá la clave de la IA del taller en{' '}
-                  <Link href={routes.assistantSettings} className="underline">
-                    Configuración → Asistente
-                  </Link>
-                  . Mientras tanto, completalas a mano.
-                </>
-              ) : (
-                'La IA todavía no está prendida: el dueño tiene que cargar la clave de la IA en Configuración → Asistente. Completá las cajas a mano.'
-              )}
+              El asistente no está disponible por ahora. Mientras tanto, completá las cajas a mano.
             </AlertDescription>
           </Alert>
         ) : null}

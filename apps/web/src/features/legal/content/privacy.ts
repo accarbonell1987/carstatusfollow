@@ -157,12 +157,12 @@ export const privacyDocument: LegalDocument = {
             {
               term: 'Anthropic (asistente de recepción, si el taller lo usa)',
               description:
-                'Cuando el taller arma una orden o resume el historial de un vehículo con el asistente, lo que se escribió o dictó, las fotos y el historial del vehículo van a Claude, de Anthropic, con la cuenta del propio taller. Lo que propone queda guardado junto a la orden o al vehículo.',
+                'Cuando el taller arma una orden o resume el historial de un vehículo con el asistente, lo que se escribió o dictó, las fotos y el historial del vehículo van a Claude, de Anthropic, con la cuenta de CarStatus. Lo que propone queda guardado junto a la orden o al vehículo.',
             },
             {
-              term: 'OpenAI o Deepgram (notas de voz y lectura en voz alta, si el taller las usa)',
+              term: 'OpenAI o Deepgram (dictado y lectura en voz alta)',
               description:
-                'Si el taller graba la recepción en una nota de voz, el audio va al proveedor que eligió, con la cuenta del propio taller, para pasarlo a texto. Si elige una voz de OpenAI para escuchar el resumen del historial, el texto del resumen va a OpenAI para leerlo en voz alta. Con el dictado y la voz del celular, lo procesa el navegador o el teléfono según sus propias reglas.',
+                'Si el taller graba la recepción en una nota de voz, el audio va a OpenAI o Deepgram, con la cuenta de CarStatus, para pasarlo a texto. Si el resumen del historial se escucha con una voz de OpenAI, el texto del resumen va a OpenAI para leerlo en voz alta. Con el dictado y la voz del celular, lo procesa el navegador o el teléfono según sus propias reglas.',
             },
             {
               term: 'PostHog (analítica de uso)',

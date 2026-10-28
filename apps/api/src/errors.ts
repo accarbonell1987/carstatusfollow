@@ -425,13 +425,6 @@ export class AiNotConfiguredError extends AppError {
   }
 }
 
-// The server has no AI_KEYS_SECRET, so it cannot keep a shop's key safely.
-export class AiKeysUnavailableError extends AppError {
-  constructor() {
-    super(503, 'AI_KEYS_UNAVAILABLE', 'This server cannot store assistant keys');
-  }
-}
-
 // Anthropic turned the shop's key down: wrong or revoked.
 export class AiKeyRejectedError extends AppError {
   constructor() {
@@ -453,13 +446,6 @@ export class AiKeyNotInWorkspaceError extends AppError {
   }
 }
 
-// The key holds characters no key has, so it was pasted wrong; nothing was stored.
-export class AiKeyMalformedError extends AppError {
-  constructor(details?: unknown) {
-    super(400, 'AI_KEY_MALFORMED', 'The key has characters a key cannot have', details);
-  }
-}
-
 // Claude turned down a request this server built; rewording the dictation does not help.
 export class AiRequestInvalidError extends AppError {
   constructor() {
@@ -471,15 +457,6 @@ export class AiRequestInvalidError extends AppError {
 export class AiUnavailableError extends AppError {
   constructor() {
     super(502, 'AI_UNAVAILABLE', 'Claude could not answer right now');
-  }
-}
-
-// The owner picked OpenAI or DeepSeek for a task, and that provider's key is not loaded.
-export class AiProviderNotConfiguredError extends AppError {
-  constructor(provider: string) {
-    super(409, 'AI_PROVIDER_NOT_CONFIGURED', `The shop has not loaded its ${provider} key yet`, {
-      provider,
-    });
   }
 }
 

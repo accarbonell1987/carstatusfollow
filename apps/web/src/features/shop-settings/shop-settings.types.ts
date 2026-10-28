@@ -1,12 +1,9 @@
 import type {
   AssistantSettings,
   AssistantSettingsUpdate,
-  LanguageProvider,
   Shop,
   ShopLocation,
   ShopSettings,
-  SpeechProvider,
-  TranscriptionProvider,
 } from '@/types/entities';
 
 /**
@@ -91,184 +88,29 @@ export function toShopSettings(formData: ShopFormData): ShopSettings | null {
   };
 }
 
-/** The assistant card. The key field starts empty: the saved key is never shown. */
+/** What the owner tells the assistant: how the shop works and its own words. */
 export interface AssistantFormData {
-  apiKey: string;
   instructions: string;
   vocabulary: string;
-  transcriptionProvider: TranscriptionProvider;
-  /** One OpenAI key for dictation and for the voice, whichever of them uses OpenAI. */
-  openAiKey: string;
-  /** Only for a shop that already dictates with Deepgram: the menu no longer offers it. */
-  deepgramKey: string;
-  speechProvider: SpeechProvider;
-  speechVoice: string;
-  receptionProvider: LanguageProvider;
-  /** Blank uses the provider's default. */
-  receptionModel: string;
-  summaryProvider: LanguageProvider;
-  /** Blank uses the provider's default. */
-  summaryModel: string;
-  deepseekKey: string;
 }
 
 export function toAssistantFormData(settings: AssistantSettings): AssistantFormData {
   return {
-    apiKey: '',
     instructions: settings.instructions ?? '',
     vocabulary: settings.vocabulary ?? '',
-    transcriptionProvider: settings.transcription.provider,
-    openAiKey: '',
-    deepgramKey: '',
-    speechProvider: settings.speech.provider,
-    speechVoice: settings.speech.voice ?? '',
-    receptionProvider: settings.reception.provider,
-    receptionModel: settings.reception.model ?? '',
-    summaryProvider: settings.summary.provider,
-    summaryModel: settings.summary.model ?? '',
-    deepseekKey: '',
   };
 }
 
-/** The Claude section: its key (blank keeps the saved one), instructions and words. */
-export function toClaudeUpdate(form: AssistantFormData): AssistantSettingsUpdate {
-  const apiKey = form.apiKey.trim();
+export function toAssistantUpdate(form: AssistantFormData): AssistantSettingsUpdate {
   return {
-    ...(apiKey === '' ? {} : { apiKey }),
     instructions: form.instructions.trim() || null,
     vocabulary: form.vocabulary.trim() || null,
   };
 }
 
-export function isClaudeFormDirty(form: AssistantFormData, saved: AssistantSettings): boolean {
+export function isAssistantFormDirty(form: AssistantFormData, saved: AssistantSettings): boolean {
   return (
-    form.apiKey.trim() !== '' ||
     form.instructions.trim() !== (saved.instructions ?? '') ||
     form.vocabulary.trim() !== (saved.vocabulary ?? '')
   );
-}
-
-/**
- * The voice section. The OpenAI key typed in goes to dictation and to the voice, whichever
- * uses OpenAI; OpenAI dictation runs the default model. A blank key keeps the saved ones.
- */
-export function toVoiceUpdate(form: AssistantFormData): AssistantSettingsUpdate {
-  const openAiKey = form.openAiKey.trim();
-  const deepgramKey = form.deepgramKey.trim();
-  const dictation = form.transcriptionProvider;
-  const transcriptionKey =
-    dictation === 'openai' ? openAiKey : dictation === 'deepgram' ? deepgramKey : '';
-  const isOpenAiVoice = form.speechProvider === 'openai';
-  return {
-    transcriptionProvider: dictation,
-    ...(transcriptionKey === '' ? {} : { transcriptionKey }),
-    ...(dictation === 'deepgram' ? {} : { transcriptionModel: null }),
-    speechProvider: form.speechProvider,
-    ...(isOpenAiVoice && openAiKey !== '' ? { speechKey: openAiKey } : {}),
-    speechVoice: isOpenAiVoice ? form.speechVoice.trim() || null : null,
-  };
-}
-
-export function isVoiceFormDirty(form: AssistantFormData, saved: AssistantSettings): boolean {
-  return (
-    form.transcriptionProvider !== saved.transcription.provider ||
-    form.openAiKey.trim() !== '' ||
-    form.deepgramKey.trim() !== '' ||
-    form.speechProvider !== saved.speech.provider ||
-    (form.speechProvider === 'openai' && form.speechVoice.trim() !== (saved.speech.voice ?? ''))
-  );
-}
-
-/** Which key the voice section still needs before it can be saved; null when none. */
-export function missingVoiceKey(
-  form: AssistantFormData,
-  saved: AssistantSettings
-): 'openai' | 'deepgram' | null {
-  const hasOpenAiKey = form.openAiKey.trim() !== '';
-  const keepsTranscriptionKey =
-    form.transcriptionProvider === saved.transcription.provider && saved.transcription.isConfigured;
-  if (form.transcriptionProvider === 'openai' && !hasOpenAiKey && !keepsTranscriptionKey) {
-    return 'openai';
-  }
-  if (
-    form.transcriptionProvider === 'deepgram' &&
-    form.deepgramKey.trim() === '' &&
-    !keepsTranscriptionKey
-  ) {
-    return 'deepgram';
-  }
-  // The voice uses its own saved key, a new one, or the OpenAI dictation's.
-  const keepsSpeechKey =
-    saved.speech.provider === 'openai' &&
-    saved.speech.isConfigured &&
-    !saved.speech.usesTranscriptionKey;
-  if (
-    form.speechProvider === 'openai' &&
-    !hasOpenAiKey &&
-    !keepsSpeechKey &&
-    form.transcriptionProvider !== 'openai'
-  ) {
-    return 'openai';
-  }
-  return null;
-}
-
-/**
- * The models section: who completes the reception and who writes the summaries, each with its
- * model, and DeepSeek's own key (blank keeps the saved one), which the owner can load before
- * any task uses it. OpenAI reuses the voice section's key, so it sends none.
- */
-export function toModelsUpdate(form: AssistantFormData): AssistantSettingsUpdate {
-  const deepseekKey = form.deepseekKey.trim();
-  return {
-    receptionProvider: form.receptionProvider,
-    receptionModel: form.receptionModel.trim() || null,
-    summaryProvider: form.summaryProvider,
-    summaryModel: form.summaryModel.trim() || null,
-    ...(deepseekKey === '' ? {} : { deepseekKey }),
-  };
-}
-
-export function isModelsFormDirty(form: AssistantFormData, saved: AssistantSettings): boolean {
-  return (
-    form.receptionProvider !== saved.reception.provider ||
-    form.receptionModel.trim() !== (saved.reception.model ?? '') ||
-    form.summaryProvider !== saved.summary.provider ||
-    form.summaryModel.trim() !== (saved.summary.model ?? '') ||
-    form.deepseekKey.trim() !== ''
-  );
-}
-
-/** Whether the reception or the summaries go to DeepSeek, which needs its own key. */
-export function usesDeepSeek(form: AssistantFormData): boolean {
-  return form.receptionProvider === 'deepseek' || form.summaryProvider === 'deepseek';
-}
-
-/**
- * Whether a provider still lacks its key; DeepSeek's can be typed in the models section,
- * Claude's and OpenAI's are loaded in their own sections.
- */
-export function isLanguageKeyMissing(
-  provider: LanguageProvider,
-  form: AssistantFormData,
-  saved: AssistantSettings
-): boolean {
-  if (provider === 'claude') {
-    return !saved.isConfigured;
-  }
-  if (provider === 'openai') {
-    return savedOpenAiKeyHint(saved) === null;
-  }
-  return form.deepseekKey.trim() === '' && !saved.deepseek.isConfigured;
-}
-
-/** The OpenAI key the shop has saved, for "termina en …"; null when it has none. */
-export function savedOpenAiKeyHint(saved: AssistantSettings): string | null {
-  if (saved.transcription.provider === 'openai' && saved.transcription.isConfigured) {
-    return saved.transcription.keyHint;
-  }
-  if (saved.speech.provider === 'openai' && saved.speech.isConfigured) {
-    return saved.speech.keyHint;
-  }
-  return null;
 }

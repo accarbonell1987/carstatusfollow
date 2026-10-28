@@ -1,4 +1,4 @@
-import type { AssistantTask, CorrectableField, LanguageProvider } from '@/types/entities';
+import type { AssistantTask, CorrectableField } from '@/types/entities';
 
 export interface SelectOption {
   value: string;
@@ -61,42 +61,3 @@ export const correctableFieldLabels: Record<CorrectableField, string> = {
   belongings: 'Lo que deja el cliente',
   observations: 'Observaciones',
 };
-
-export interface LanguageModelOption {
-  id: string;
-  /** Whether it reads the reception's photos; one that does not gets the text alone. */
-  readsImages: boolean;
-}
-
-/** The language models the shop can pick: the API's LANGUAGE_PROVIDERS and LANGUAGE_MODELS. */
-export interface LanguageProviderOption {
-  value: LanguageProvider;
-  title: string;
-  description: string;
-  /** The default first. */
-  models: readonly LanguageModelOption[];
-}
-
-export const languageProviderOptions: readonly LanguageProviderOption[] = [
-  {
-    value: 'claude',
-    title: 'Claude',
-    description: 'Usa la clave de Claude.',
-    models: [{ id: 'claude-opus-5-5', readsImages: true }],
-  },
-  {
-    value: 'openai',
-    title: 'OpenAI',
-    description: 'Más barato que Claude. Usa la misma clave que el dictado y la voz.',
-    models: [
-      { id: 'gpt-5.6-luna', readsImages: true },
-      { id: 'gpt-5.6-terra', readsImages: true },
-    ],
-  },
-  {
-    value: 'deepseek',
-    title: 'DeepSeek',
-    description: 'Necesita su propia clave de DeepSeek.',
-    models: [{ id: 'deepseek-flash', readsImages: true }],
-  },
-];

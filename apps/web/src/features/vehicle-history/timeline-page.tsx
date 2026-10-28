@@ -58,7 +58,7 @@ export function VehicleTimelinePage() {
   const covers = useVehicleCovers([id]);
   const assistantSummary = useVehicleSummary(id);
   const questions = useVehicleQuestions(id);
-  const { canConfigureShop, canWriteRecords } = usePermissions();
+  const { canWriteRecords } = usePermissions();
   const { hasPortal } = usePlan();
   const isWide = useMediaQuery('(min-width: 1024px)');
   const [kind, setKind] = useState<TimelineKind>('all');
@@ -130,7 +130,6 @@ export function VehicleTimelinePage() {
       {assistantSummary.isLoaded ? (
         <VehicleSummaryCard
           isConfigured={assistantSummary.isConfigured}
-          canConfigure={canConfigureShop}
           summary={assistantSummary.summary}
           isSummarizing={assistantSummary.isSummarizing}
           isLoadingAudio={assistantSummary.isLoadingAudio}

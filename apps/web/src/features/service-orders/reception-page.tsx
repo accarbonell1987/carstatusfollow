@@ -24,7 +24,6 @@ import {
 import { describeVehicle, validateOpenOrderForm } from './service-orders.types';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
-import { usePermissions } from '@/hooks/use-permissions';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { useSubmitAttempt } from '@/shared';
@@ -53,7 +52,6 @@ export function NewReceptionPage() {
  */
 function NewReception() {
   const reception = useNewReception();
-  const { canConfigureShop } = usePermissions();
   const { profile } = useStaffSession();
   const { vehicles } = useDomainServices();
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -139,7 +137,6 @@ function NewReception() {
           <ReceptionStoryCard
             story={reception.story}
             isConfigured={reception.isAssistantConfigured}
-            canConfigure={canConfigureShop}
             photoCount={reception.photos.length}
             canAddPhotos={reception.photos.length < MAX_RECEPTION_PHOTOS}
             isDrafting={reception.isDrafting}
