@@ -1,11 +1,27 @@
+import type { ChatModels } from './chat-model.js';
+import { ClaudeChatModel } from './claude-chat-model.js';
 import { ClaudeStructuredModel } from './claude-structured-model.js';
 import { ClaudeSummaryModel } from './claude-summary-model.js';
+import { OpenAiCompatibleChatModel } from './openai-compatible-chat-model.js';
 import type { OpenAiCompatibleOptions } from './openai-compatible-chat.js';
 import { OpenAiCompatibleStructuredModel } from './openai-compatible-structured-model.js';
 import { OpenAiCompatibleSummaryModel } from './openai-compatible-summary-model.js';
 import type { StructuredModels } from './structured-model.js';
 import type { SummaryModels } from './summary-model.js';
 
+export type {
+  ChatLink,
+  ChatLinkKind,
+  ChatModel,
+  ChatModelRequest,
+  ChatModelResult,
+  ChatModels,
+  ChatTurn,
+} from './chat-model.js';
+export { CHAT_OUTPUT_SCHEMA } from './chat-model.js';
+export { ClaudeChatModel, type ClaudeChatModelOptions } from './claude-chat-model.js';
+export { OpenAiCompatibleChatModel } from './openai-compatible-chat-model.js';
+export { FakeChatModel, type FakeChatTurn } from './fake-chat-model.js';
 export type {
   ModelImage,
   StructuredModel,
@@ -49,6 +65,15 @@ export function createStructuredModels(): StructuredModels {
     claude: new ClaudeStructuredModel(),
     openai: new OpenAiCompatibleStructuredModel(OPENAI),
     deepseek: new OpenAiCompatibleStructuredModel(DEEPSEEK),
+  };
+}
+
+/** The providers a shop can pick for the shop assistant's chat, each with its adapter. */
+export function createChatModels(): ChatModels {
+  return {
+    claude: new ClaudeChatModel(),
+    openai: new OpenAiCompatibleChatModel(OPENAI),
+    deepseek: new OpenAiCompatibleChatModel(DEEPSEEK),
   };
 }
 
