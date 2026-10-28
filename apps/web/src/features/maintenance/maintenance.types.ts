@@ -1,4 +1,4 @@
-import { parseWholeNumber } from '@/shared';
+import { parseWholeNumber, REQUIRED_MESSAGE, type FieldErrors } from '@/shared';
 import type {
   MaintenanceDue,
   MaintenanceRule,
@@ -51,18 +51,53 @@ export function toRuleCreate(form: RuleFormData): MaintenanceRuleCreate {
   };
 }
 
-/** A service and at least one interval; each interval, when typed, must be a whole number. */
-export function isRuleFormComplete(form: RuleFormData): boolean {
+/** A service and at least one interval; each typed interval is a positive whole number. */
+export function validateRuleForm(form: RuleFormData): FieldErrors<RuleFormData> {
+  const errors: FieldErrors<RuleFormData> = {};
   const distance = parseWholeNumber(form.everyDistance);
   const months = parseWholeNumber(form.everyMonths);
-  const isValidOrBlank = (value: string, parsed: number | null) =>
-    value.trim() === '' || parsed !== null;
-  return (
-    form.serviceTypeId !== '' &&
-    (distance !== null || months !== null) &&
-    isValidOrBlank(form.everyDistance, distance) &&
-    isValidOrBlank(form.everyMonths, months)
-  );
+  if (!form.serviceTypeId) errors.serviceTypeId = REQUIRED_MESSAGE;
+  if (form.everyDistance.trim() && distance === null)
+    errors.everyDistance = 'Ingresá un número mayor a cero.';
+  if (form.everyMonths.trim() && months === null)
+    errors.everyMonths = 'Ingresá un número mayor a cero.';
+  if (distance !== null && distance > 1_000_000) errors.everyDistance = 'Máximo 1.000.000 km.';
+  if (months !== null && months > 120) errors.everyMonths = 'Máximo 120 meses.';
+  if (distance === null && months === null && !errors.everyDistance && !errors.everyMonths) {
+    errors.everyDistance = 'Completá al menos un intervalo.';
+    errors.everyMonths = 'Completá al menos un intervalo.';
+  }
+  return errors;
+}
+
+export function isRuleFormComplete(form: RuleFormData): boolean {
+  return Object.keys(validateRuleForm(form)).length === 0;
+}
+
+export function validateSnoozeDate(
+  until: string,
+  tomorrow: string
+): FieldErrors<{ until: string }> {
+  return until >= tomorrow
+    ? {}
+    : { until: until ? 'Elegí una fecha desde mañana.' : REQUIRED_MESSAGE };
+}
+
+export interface ReminderSettingsForm {
+  reminderDistanceWindow: string;
+  reminderDaysWindow: string;
+}
+
+export function validateReminderSettings(
+  form: ReminderSettingsForm
+): FieldErrors<ReminderSettingsForm> {
+  const errors: FieldErrors<ReminderSettingsForm> = {};
+  for (const key of ['reminderDistanceWindow', 'reminderDaysWindow'] as const) {
+    if (parseWholeNumber(form[key]) === null) {
+      errors[key] = form[key].trim() ? 'Ingresá un número mayor a cero.' : REQUIRED_MESSAGE;
+    }
+  }
+  return errors;
 }
 
 /** "2027-04-15" → "15/04/2027". */
