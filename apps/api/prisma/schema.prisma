@@ -79,34 +79,36 @@ model Shop {
   intakeDrafts             IntakeDraft[]
   dictationRuns            DictationRun[]
   assistantRuns            AssistantRun[]
+  assistantConversations   AssistantConversation[]
   vehicleSummaries         VehicleSummary[]
 
   @@map("shops")
 }
 
 model User {
-  id            String                     @id @default(cuid())
+  id                     String                     @id @default(cuid())
   // The core-platform IAM user (JWT `sub`). Sign-in lives there; this row keeps the
   // per-shop links (memberships, who uploaded a photo) the rest of the schema needs.
-  iamUserId     String?                    @unique @map("iam_user_id")
+  iamUserId              String?                    @unique @map("iam_user_id")
   // Not unique: the IAM keeps emails unique per tenant, so one address can be two people.
-  email         String
-  name          String
+  email                  String
+  name                   String
   // Only accounts created before the IAM took over sign-in have one.
-  passwordHash  String?                    @map("password_hash")
-  createdAt     DateTime                   @default(now()) @map("created_at")
-  updatedAt     DateTime                   @updatedAt @map("updated_at")
-  memberships   Membership[]
-  sessions      Session[]
-  photos        ServiceOrderPhoto[]
-  vehiclePhotos VehiclePhoto[]
-  orderNotices  ServiceOrderNotice[]
-  orderLogNotes ServiceOrderLogNote[]
-  statusChanges ServiceOrderStatusChange[]
-  orderIntakes  ServiceOrderIntake[]
-  intakeDrafts  IntakeDraft[]
-  dictationRuns DictationRun[]
-  assistantRuns AssistantRun[]
+  passwordHash           String?                    @map("password_hash")
+  createdAt              DateTime                   @default(now()) @map("created_at")
+  updatedAt              DateTime                   @updatedAt @map("updated_at")
+  memberships            Membership[]
+  sessions               Session[]
+  photos                 ServiceOrderPhoto[]
+  vehiclePhotos          VehiclePhoto[]
+  orderNotices           ServiceOrderNotice[]
+  orderLogNotes          ServiceOrderLogNote[]
+  statusChanges          ServiceOrderStatusChange[]
+  orderIntakes           ServiceOrderIntake[]
+  intakeDrafts           IntakeDraft[]
+  dictationRuns          DictationRun[]
+  assistantRuns          AssistantRun[]
+  assistantConversations AssistantConversation[]
 
   @@index([email])
   @@map("users")
@@ -571,6 +573,44 @@ model AssistantRun {
 
   @@index([shopId, createdAt])
   @@map("assistant_runs")
+}
+
+/// A chat the staff keeps with the shop assistant. It belongs to the person who started it:
+/// nobody else in the shop (the owner included) reads it, and it goes when they delete it.
+model AssistantConversation {
+  id        String             @id @default(cuid())
+  shopId    String             @map("shop_id")
+  userId    String             @map("user_id")
+  title     String?
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @default(now()) @map("updated_at")
+  shop      Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  AssistantMessage[]
+
+  @@index([shopId, userId, updatedAt])
+  @@map("assistant_conversations")
+}
+
+/// One turn of an AssistantConversation: what the person asked or what the assistant answered.
+model AssistantMessage {
+  id              String                @id @default(cuid())
+  conversationId  String                @map("conversation_id")
+  shopId          String                @map("shop_id")
+  // user | assistant (domain/assistant-conversation).
+  role            String
+  content         String
+  // The records an answer points at ({ kind, id, label }[]); null when none.
+  links           Json?
+  model           String?
+  inputTokens     Int?                  @map("input_tokens")
+  outputTokens    Int?                  @map("output_tokens")
+  cacheReadTokens Int?                  @map("cache_read_tokens")
+  createdAt       DateTime              @default(now()) @map("created_at")
+  conversation    AssistantConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("assistant_messages")
 }
 
 /// A picture attached to an order: how the vehicle came in, a broken part, the finished job.

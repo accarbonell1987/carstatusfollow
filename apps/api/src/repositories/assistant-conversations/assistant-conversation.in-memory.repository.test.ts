@@ -1,0 +1,176 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { AssistantConversationInMemoryRepository } from './assistant-conversation.in-memory.repository.js';
+
+const SHOP = 'shop-1';
+const ANA = 'user-ana';
+const BEN = 'user-ben';
+
+describe('AssistantConversationInMemoryRepository', () => {
+  let repository: AssistantConversationInMemoryRepository;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-10-28T10:00:00Z'));
+    repository = new AssistantConversationInMemoryRepository();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const tick = (): void => {
+    vi.advanceTimersByTime(60_000);
+  };
+
+  it('creates a conversation the person can read back, empty', async () => {
+    const created = await repository.create(SHOP, ANA, 'Órdenes de hoy');
+
+    expect(created).toMatchObject({ shopId: SHOP, userId: ANA, title: 'Órdenes de hoy' });
+    expect(await repository.findForUser(SHOP, ANA, created.id)).toEqual({
+      ...created,
+      messages: [],
+    });
+  });
+
+  it('keeps the title empty when none is given', async () => {
+    const created = await repository.create(SHOP, ANA, null);
+
+    expect(created.title).toBeNull();
+  });
+
+  it('stores the messages in order, with their links and usage', async () => {
+    const { id } = await repository.create(SHOP, ANA, null);
+    const link = { kind: 'order' as const, id: 'o1', label: 'Orden 12' };
+
+    const stored = await repository.addMessages(SHOP, id, [
+      { role: 'user', content: '¿Cuántas órdenes hay?' },
+      {
+        role: 'assistant',
+        content: 'Hay una: la 12.',
+        links: [link],
+        model: 'deepseek-flash',
+        inputTokens: 10,
+        outputTokens: 5,
+        cacheReadTokens: 2,
+      },
+    ]);
+
+    expect(stored?.map((message) => message.role)).toEqual(['user', 'assistant']);
+    const found = await repository.findForUser(SHOP, ANA, id);
+    expect(found?.messages).toEqual(stored);
+    expect(found?.messages[0]).toMatchObject({ links: [], model: null, inputTokens: null });
+    expect(found?.messages[1]).toMatchObject({
+      links: [link],
+      model: 'deepseek-flash',
+      inputTokens: 10,
+      outputTokens: 5,
+      cacheReadTokens: 2,
+    });
+  });
+
+  it('keeps messages added later after the earlier ones', async () => {
+    const { id } = await repository.create(SHOP, ANA, null);
+    await repository.addMessages(SHOP, id, [{ role: 'user', content: 'uno' }]);
+    tick();
+    await repository.addMessages(SHOP, id, [{ role: 'assistant', content: 'dos' }]);
+
+    const found = await repository.findForUser(SHOP, ANA, id);
+
+    expect(found?.messages.map((message) => message.content)).toEqual(['uno', 'dos']);
+  });
+
+  it('moves a conversation to the top of the list when a message is added', async () => {
+    const first = await repository.create(SHOP, ANA, 'primera');
+    tick();
+    const second = await repository.create(SHOP, ANA, 'segunda');
+    tick();
+    expect((await repository.listForUser(SHOP, ANA)).map((c) => c.id)).toEqual([
+      second.id,
+      first.id,
+    ]);
+
+    await repository.addMessages(SHOP, first.id, [{ role: 'user', content: 'hola' }]);
+
+    const list = await repository.listForUser(SHOP, ANA);
+    expect(list.map((c) => c.id)).toEqual([first.id, second.id]);
+    expect(list[0]?.updatedAt.getTime()).toBeGreaterThan(first.createdAt.getTime());
+  });
+
+  it('gives the latest messages oldest first, up to the limit', async () => {
+    const { id } = await repository.create(SHOP, ANA, null);
+    await repository.addMessages(SHOP, id, [
+      { role: 'user', content: 'uno' },
+      { role: 'assistant', content: 'dos' },
+      { role: 'user', content: 'tres' },
+    ]);
+
+    const recent = await repository.recentMessages(SHOP, id, 2);
+
+    expect(recent.map((message) => message.content)).toEqual(['dos', 'tres']);
+  });
+
+  describe('isolation', () => {
+    it("does not list, find or read another person's conversation", async () => {
+      const mine = await repository.create(SHOP, ANA, 'mía');
+      await repository.addMessages(SHOP, mine.id, [{ role: 'user', content: 'secreto' }]);
+
+      expect(await repository.listForUser(SHOP, BEN)).toEqual([]);
+      expect(await repository.findForUser(SHOP, BEN, mine.id)).toBeNull();
+    });
+
+    it("does not list, find or read another shop's conversation", async () => {
+      const mine = await repository.create(SHOP, ANA, 'mía');
+
+      expect(await repository.listForUser('shop-2', ANA)).toEqual([]);
+      expect(await repository.findForUser('shop-2', ANA, mine.id)).toBeNull();
+    });
+
+    it("does not delete another person's or shop's conversation", async () => {
+      const mine = await repository.create(SHOP, ANA, 'mía');
+
+      expect(await repository.deleteForUser(SHOP, BEN, mine.id)).toBe(false);
+      expect(await repository.deleteForUser('shop-2', ANA, mine.id)).toBe(false);
+
+      expect(await repository.findForUser(SHOP, ANA, mine.id)).not.toBeNull();
+    });
+
+    it('writes no message into a conversation of another shop', async () => {
+      const mine = await repository.create(SHOP, ANA, 'mía');
+
+      const stored = await repository.addMessages('shop-2', mine.id, [
+        { role: 'user', content: 'intruso' },
+      ]);
+
+      expect(stored).toBeNull();
+      expect((await repository.findForUser(SHOP, ANA, mine.id))?.messages).toEqual([]);
+    });
+
+    it('reads no messages of a conversation of another shop', async () => {
+      const mine = await repository.create(SHOP, ANA, 'mía');
+      await repository.addMessages(SHOP, mine.id, [{ role: 'user', content: 'secreto' }]);
+
+      expect(await repository.recentMessages('shop-2', mine.id, 10)).toEqual([]);
+    });
+  });
+
+  describe('deleteForUser', () => {
+    it('deletes the conversation with its messages', async () => {
+      const mine = await repository.create(SHOP, ANA, 'mía');
+      const other = await repository.create(SHOP, ANA, 'otra');
+      await repository.addMessages(SHOP, mine.id, [{ role: 'user', content: 'hola' }]);
+      await repository.addMessages(SHOP, other.id, [{ role: 'user', content: 'chau' }]);
+
+      expect(await repository.deleteForUser(SHOP, ANA, mine.id)).toBe(true);
+
+      expect(await repository.findForUser(SHOP, ANA, mine.id)).toBeNull();
+      expect(await repository.recentMessages(SHOP, mine.id, 10)).toEqual([]);
+      expect((await repository.listForUser(SHOP, ANA)).map((c) => c.id)).toEqual([other.id]);
+      expect((await repository.recentMessages(SHOP, other.id, 10)).length).toBe(1);
+    });
+
+    it('says false for a conversation that is not there', async () => {
+      expect(await repository.deleteForUser(SHOP, ANA, 'missing')).toBe(false);
+    });
+  });
+});
