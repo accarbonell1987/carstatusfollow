@@ -1004,11 +1004,11 @@ export interface AssistantUsage {
   tokens: { input: number; output: number; cacheRead: number };
 }
 
-/** A key left out stays as it was; null removes it. */
+/** A field left out stays as it was, so each section sends only its own; null removes a key. */
 export interface AssistantSettingsUpdate {
   apiKey?: string | null | undefined;
-  instructions: string | null;
-  vocabulary: string | null;
+  instructions?: string | null | undefined;
+  vocabulary?: string | null | undefined;
   /** Changing it drops the old provider's key. */
   transcriptionProvider?: TranscriptionProvider | undefined;
   transcriptionKey?: string | null | undefined;

@@ -98,10 +98,11 @@ export interface AssistantFormData {
   instructions: string;
   vocabulary: string;
   transcriptionProvider: TranscriptionProvider;
-  transcriptionKey: string;
-  transcriptionModel: string;
+  /** One OpenAI key for dictation and for the voice, whichever of them uses OpenAI. */
+  openAiKey: string;
+  /** Only for a shop that already dictates with Deepgram: the menu no longer offers it. */
+  deepgramKey: string;
   speechProvider: SpeechProvider;
-  speechKey: string;
   speechVoice: string;
 }
 
@@ -111,46 +112,105 @@ export function toAssistantFormData(settings: AssistantSettings): AssistantFormD
     instructions: settings.instructions ?? '',
     vocabulary: settings.vocabulary ?? '',
     transcriptionProvider: settings.transcription.provider,
-    transcriptionKey: '',
-    transcriptionModel: settings.transcription.model ?? '',
+    openAiKey: '',
+    deepgramKey: '',
     speechProvider: settings.speech.provider,
-    speechKey: '',
     speechVoice: settings.speech.voice ?? '',
   };
 }
 
-/** Blank key fields keep the saved keys; removing the Claude key is its own button. */
-export function toAssistantUpdate(form: AssistantFormData): AssistantSettingsUpdate {
+/** The Claude section: its key (blank keeps the saved one), instructions and words. */
+export function toClaudeUpdate(form: AssistantFormData): AssistantSettingsUpdate {
   const apiKey = form.apiKey.trim();
-  const transcriptionKey = form.transcriptionKey.trim();
-  const isBrowser = form.transcriptionProvider === 'browser';
-  const speechKey = form.speechKey.trim();
-  const isBrowserVoice = form.speechProvider === 'browser';
   return {
     ...(apiKey === '' ? {} : { apiKey }),
     instructions: form.instructions.trim() || null,
     vocabulary: form.vocabulary.trim() || null,
-    transcriptionProvider: form.transcriptionProvider,
-    ...(transcriptionKey === '' || isBrowser ? {} : { transcriptionKey }),
-    transcriptionModel: isBrowser ? null : form.transcriptionModel.trim() || null,
-    speechProvider: form.speechProvider,
-    ...(speechKey === '' || isBrowserVoice ? {} : { speechKey }),
-    speechVoice: isBrowserVoice ? null : form.speechVoice.trim() || null,
   };
 }
 
-export function isAssistantFormDirty(form: AssistantFormData, saved: AssistantSettings): boolean {
+export function isClaudeFormDirty(form: AssistantFormData, saved: AssistantSettings): boolean {
   return (
     form.apiKey.trim() !== '' ||
     form.instructions.trim() !== (saved.instructions ?? '') ||
-    form.vocabulary.trim() !== (saved.vocabulary ?? '') ||
-    form.transcriptionProvider !== saved.transcription.provider ||
-    form.transcriptionKey.trim() !== '' ||
-    form.transcriptionModel.trim() !== (saved.transcription.model ?? '') ||
-    form.speechProvider !== saved.speech.provider ||
-    form.speechKey.trim() !== '' ||
-    form.speechVoice.trim() !== (saved.speech.voice ?? '')
+    form.vocabulary.trim() !== (saved.vocabulary ?? '')
   );
+}
+
+/**
+ * The voice section. The OpenAI key typed in goes to dictation and to the voice, whichever
+ * uses OpenAI; OpenAI dictation runs the default model. A blank key keeps the saved ones.
+ */
+export function toVoiceUpdate(form: AssistantFormData): AssistantSettingsUpdate {
+  const openAiKey = form.openAiKey.trim();
+  const deepgramKey = form.deepgramKey.trim();
+  const dictation = form.transcriptionProvider;
+  const transcriptionKey =
+    dictation === 'openai' ? openAiKey : dictation === 'deepgram' ? deepgramKey : '';
+  const isOpenAiVoice = form.speechProvider === 'openai';
+  return {
+    transcriptionProvider: dictation,
+    ...(transcriptionKey === '' ? {} : { transcriptionKey }),
+    ...(dictation === 'deepgram' ? {} : { transcriptionModel: null }),
+    speechProvider: form.speechProvider,
+    ...(isOpenAiVoice && openAiKey !== '' ? { speechKey: openAiKey } : {}),
+    speechVoice: isOpenAiVoice ? form.speechVoice.trim() || null : null,
+  };
+}
+
+export function isVoiceFormDirty(form: AssistantFormData, saved: AssistantSettings): boolean {
+  return (
+    form.transcriptionProvider !== saved.transcription.provider ||
+    form.openAiKey.trim() !== '' ||
+    form.deepgramKey.trim() !== '' ||
+    form.speechProvider !== saved.speech.provider ||
+    (form.speechProvider === 'openai' && form.speechVoice.trim() !== (saved.speech.voice ?? ''))
+  );
+}
+
+/** Which key the voice section still needs before it can be saved; null when none. */
+export function missingVoiceKey(
+  form: AssistantFormData,
+  saved: AssistantSettings
+): 'openai' | 'deepgram' | null {
+  const hasOpenAiKey = form.openAiKey.trim() !== '';
+  const keepsTranscriptionKey =
+    form.transcriptionProvider === saved.transcription.provider && saved.transcription.isConfigured;
+  if (form.transcriptionProvider === 'openai' && !hasOpenAiKey && !keepsTranscriptionKey) {
+    return 'openai';
+  }
+  if (
+    form.transcriptionProvider === 'deepgram' &&
+    form.deepgramKey.trim() === '' &&
+    !keepsTranscriptionKey
+  ) {
+    return 'deepgram';
+  }
+  // The voice uses its own saved key, a new one, or the OpenAI dictation's.
+  const keepsSpeechKey =
+    saved.speech.provider === 'openai' &&
+    saved.speech.isConfigured &&
+    !saved.speech.usesTranscriptionKey;
+  if (
+    form.speechProvider === 'openai' &&
+    !hasOpenAiKey &&
+    !keepsSpeechKey &&
+    form.transcriptionProvider !== 'openai'
+  ) {
+    return 'openai';
+  }
+  return null;
+}
+
+/** The OpenAI key the shop has saved, for "termina en …"; null when it has none. */
+export function savedOpenAiKeyHint(saved: AssistantSettings): string | null {
+  if (saved.transcription.provider === 'openai' && saved.transcription.isConfigured) {
+    return saved.transcription.keyHint;
+  }
+  if (saved.speech.provider === 'openai' && saved.speech.isConfigured) {
+    return saved.speech.keyHint;
+  }
+  return null;
 }
 
 /**

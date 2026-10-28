@@ -43,7 +43,7 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'tip',
-          text: 'Las notas de voz: si el dueño eligió un proveedor en **Taller → Asistente de recepción**, arriba aparece **Grabar nota de voz** (hasta 3 minutos) y queda en la orden para volver a escucharla durante 90 días. La nota de voz no escribe en el cuadro: la escucha la IA al tocar **Completar con IA**. Para ver el texto mientras hablás, usá el micrófono de la esquina del cuadro, que con proveedor lo va escribiendo con esa clave; sin proveedor usa el dictado del navegador (Chrome, Edge y Safari).',
+          text: 'Las notas de voz: si el dueño eligió OpenAI para el dictado en **Taller → Asistente**, arriba aparece **Grabar nota de voz** (hasta 3 minutos) y queda en la orden para volver a escucharla durante 90 días. La nota de voz no escribe en el cuadro: la escucha la IA al tocar **Completar con IA**. Para ver el texto mientras hablás, usá el micrófono de la esquina del cuadro, que con proveedor lo va escribiendo con esa clave; sin proveedor usa el dictado del navegador (Chrome, Edge y Safari).',
         },
         {
           kind: 'paragraph',

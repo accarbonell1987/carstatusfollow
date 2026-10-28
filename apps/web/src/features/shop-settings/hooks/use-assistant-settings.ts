@@ -4,9 +4,12 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import {
-  isAssistantFormDirty,
+  isClaudeFormDirty,
+  isVoiceFormDirty,
+  missingVoiceKey,
   toAssistantFormData,
-  toAssistantUpdate,
+  toClaudeUpdate,
+  toVoiceUpdate,
   type AssistantFormData,
 } from '../shop-settings.types';
 
@@ -20,8 +23,9 @@ import type { AssistantSettings, IntakeProposal } from '@/types/entities';
 const VOICE_SAMPLE_SECONDS = 30;
 
 /**
- * The shop's reception assistant: its key, the owner's instructions, who transcribes voice
- * notes, and a try of each before anyone uses it at the counter.
+ * The shop's assistant in two sections saved apart: Claude (its key, the owner's instructions
+ * and words) and the voice (who dictates and who reads aloud, with one OpenAI key), and a try
+ * of each before anyone uses it at the counter.
  */
 export function useAssistantSettings() {
   const { assistant } = useDomainServices();
@@ -49,12 +53,20 @@ export function useAssistantSettings() {
       });
   }, [assistant]);
 
-  const store = async (change: () => Promise<AssistantSettings>, message: string) => {
+  /** Saving one section keeps what is being typed in the other. */
+  const store = async (
+    change: () => Promise<AssistantSettings>,
+    message: string,
+    keep: (form: AssistantFormData, next: AssistantFormData) => AssistantFormData
+  ) => {
     setIsSaving(true);
     try {
       const updated = await change();
       setSaved(updated);
-      setFormData(toAssistantFormData(updated));
+      setFormData((current) => {
+        const next = toAssistantFormData(updated);
+        return current ? keep(current, next) : next;
+      });
       toast.success(message);
     } catch (error) {
       toast.error(getErrorMessage(error));
@@ -63,21 +75,42 @@ export function useAssistantSettings() {
     }
   };
 
-  const save = () =>
+  const keepVoice = (form: AssistantFormData, next: AssistantFormData): AssistantFormData => ({
+    ...next,
+    transcriptionProvider: form.transcriptionProvider,
+    openAiKey: form.openAiKey,
+    deepgramKey: form.deepgramKey,
+    speechProvider: form.speechProvider,
+    speechVoice: form.speechVoice,
+  });
+
+  const keepClaude = (form: AssistantFormData, next: AssistantFormData): AssistantFormData => ({
+    ...next,
+    apiKey: form.apiKey,
+    instructions: form.instructions,
+    vocabulary: form.vocabulary,
+  });
+
+  const saveClaude = () =>
     formData
-      ? store(() => assistant.updateSettings(toAssistantUpdate(formData)), 'Asistente guardado.')
+      ? store(
+          () => assistant.updateSettings(toClaudeUpdate(formData)),
+          'Claude guardado.',
+          keepVoice
+        )
+      : Promise.resolve();
+
+  const saveVoice = () =>
+    formData
+      ? store(() => assistant.updateSettings(toVoiceUpdate(formData)), 'Voz guardada.', keepClaude)
       : Promise.resolve();
 
   const removeKey = () =>
     saved
       ? store(
-          () =>
-            assistant.updateSettings({
-              apiKey: null,
-              instructions: saved.instructions,
-              vocabulary: saved.vocabulary,
-            }),
-          'Clave quitada. El asistente queda apagado.'
+          () => assistant.updateSettings({ apiKey: null }),
+          'Clave quitada. El asistente queda apagado.',
+          keepVoice
         )
       : Promise.resolve();
 
@@ -127,10 +160,14 @@ export function useAssistantSettings() {
   return {
     saved,
     formData,
-    isDirty: saved !== null && formData !== null && isAssistantFormDirty(formData, saved),
+    isClaudeDirty: saved !== null && formData !== null && isClaudeFormDirty(formData, saved),
+    isVoiceDirty: saved !== null && formData !== null && isVoiceFormDirty(formData, saved),
+    /** The key the voice section still needs before saving. */
+    missingVoiceKey: saved && formData ? missingVoiceKey(formData, saved) : null,
     isSaving,
     setFormData,
-    save,
+    saveClaude,
+    saveVoice,
     removeKey,
     sample,
     setSample,
