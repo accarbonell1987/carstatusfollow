@@ -156,6 +156,12 @@ function NewReception() {
             <ReceptionAssistantNotes
               proposal={form.draft.proposal}
               hasVehicle={form.vehicle !== null}
+              answers={reception.answers}
+              isDrafting={reception.isDrafting}
+              onAnswerChange={reception.setAnswer}
+              onComplete={() => {
+                void reception.completeWithAnswers();
+              }}
             />
           ) : null}
           <ReceptionBoxes

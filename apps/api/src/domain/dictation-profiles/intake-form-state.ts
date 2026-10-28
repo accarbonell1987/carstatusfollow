@@ -81,3 +81,32 @@ export function renderFormState(state: IntakeFormState | null | undefined): stri
   const json = JSON.stringify(typed, null, 2).replaceAll('<', '\\u003c');
   return `<form_state>\n${json}\n</form_state>`;
 }
+
+export const MAX_INTAKE_ANSWERS = 20;
+export const MAX_ANSWER_QUESTION_LENGTH = 300;
+export const MAX_ANSWER_LENGTH = 1000;
+
+/** What the front desk answered to the questions a previous draft asked: 1..20 pairs, no blanks. */
+export const IntakeAnswersSchema = z
+  .array(
+    z.object({
+      question: z.string().trim().min(1).max(MAX_ANSWER_QUESTION_LENGTH),
+      answer: z.string().trim().min(1).max(MAX_ANSWER_LENGTH),
+    })
+  )
+  .min(1)
+  .max(MAX_INTAKE_ANSWERS);
+
+export type IntakeAnswers = z.infer<typeof IntakeAnswersSchema>;
+
+/**
+ * The block of the user message with the front desk's answers to the assistant's questions, or
+ * null when there are none. Escaped like the form state so an answer cannot close the block.
+ */
+export function renderAnswers(answers: IntakeAnswers | null | undefined): string | null {
+  if (!answers?.length) {
+    return null;
+  }
+  const json = JSON.stringify(answers, null, 2).replaceAll('<', '\\u003c');
+  return `<answers>\n${json}\n</answers>`;
+}
