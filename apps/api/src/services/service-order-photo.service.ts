@@ -51,6 +51,7 @@ export class ServiceOrderPhotoService {
           sizeBytes: upload.body.byteLength,
           caption: blankToNull(upload.caption),
           slot: upload.slot ?? null,
+          zone: upload.zone ?? null,
           uploadedById: upload.uploadedById,
         }),
       thumbnailKey

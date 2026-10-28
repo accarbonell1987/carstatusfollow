@@ -1,4 +1,5 @@
-import { toPhotoSlot, type PhotoSlot } from '../../domain/photo.js';
+import { toDamageZone, toPhotoSlot, type PhotoSlot } from '../../domain/photo.js';
+import type { DamageZone } from '../../domain/service-order-intake.js';
 import type { NewServiceOrderPhoto, ServiceOrderPhoto } from '../../domain/service-order-photo.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 
@@ -13,6 +14,7 @@ const photoFields = {
   caption: true,
   thumbnailKey: true,
   slot: true,
+  zone: true,
   uploadedById: true,
   createdAt: true,
 } as const;
@@ -54,7 +56,9 @@ export class ServiceOrderPhotoPrismaRepository implements ServiceOrderPhotoRepos
   }
 }
 
-/** The slot column is a plain string; the domain reads it as one of the known slots. */
-function toPhoto<T extends { slot: string | null }>(row: T): T & { slot: PhotoSlot | null } {
-  return { ...row, slot: toPhotoSlot(row.slot) };
+/** The slot and zone columns are plain strings; the domain reads them as one of the known values. */
+function toPhoto<T extends { slot: string | null; zone: string | null }>(
+  row: T
+): T & { slot: PhotoSlot | null; zone: DamageZone | null } {
+  return { ...row, slot: toPhotoSlot(row.slot), zone: toDamageZone(row.zone) };
 }
