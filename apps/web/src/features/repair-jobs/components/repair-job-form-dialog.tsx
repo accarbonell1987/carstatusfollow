@@ -10,6 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   Input,
@@ -19,7 +21,7 @@ import { PlusIcon, XIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
 
 import {
-  isRepairJobFormComplete,
+  validateRepairJobForm,
   type RepairJobFormData,
   type RepairTemplate,
 } from '../repair-jobs.types';
@@ -27,6 +29,7 @@ import {
 import { StageListEditor } from './stage-list-editor';
 import { TemplatePicker } from './template-picker';
 
+import { useSubmitAttempt } from '@/shared';
 import { DictatedInput, DictatedTextarea } from '@/shared/components';
 
 interface RepairJobFormDialogProps {
@@ -58,9 +61,14 @@ export function RepairJobFormDialog({
   onSubmit,
   onClose,
 }: RepairJobFormDialogProps) {
+  const { errors, submit } = useSubmitAttempt(open, validateRepairJobForm(formData));
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, {
+      vehicle: 'repair-vehicle',
+      title: 'repair-title',
+      stages: 'repair-stages',
+    });
   };
 
   return (
@@ -73,7 +81,7 @@ export function RepairJobFormDialog({
       }}
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Nueva reparación</DialogTitle>
             <DialogDescription>
@@ -86,13 +94,24 @@ export function RepairJobFormDialog({
               <TemplatePicker templates={templates} onPick={onTemplatePick} />
             ) : null}
             <Field>
-              <FieldLabel htmlFor="repair-vehicle">Vehículo</FieldLabel>
-              {vehiclePicker}
+              <FieldLabel htmlFor="repair-vehicle" required>
+                Vehículo
+              </FieldLabel>
+              <div
+                aria-invalid={!!errors.vehicle}
+                className={errors.vehicle ? 'border-destructive rounded-md border' : undefined}
+              >
+                {vehiclePicker}
+              </div>
+              <FieldError>{errors.vehicle}</FieldError>
             </Field>
             <Field>
-              <FieldLabel htmlFor="repair-title">Qué se repara</FieldLabel>
+              <FieldLabel htmlFor="repair-title" required>
+                Qué se repara
+              </FieldLabel>
               <DictatedInput
                 id="repair-title"
+                aria-invalid={!!errors.title}
                 value={formData.title}
                 maxLength={200}
                 placeholder="Motor: cigüeñal fundido"
@@ -100,6 +119,10 @@ export function RepairJobFormDialog({
                   onFormChange({ ...formData, title: value });
                 }}
               />
+              <FieldDescription>
+                Máximo 200 caracteres ({formData.title.length}/200).
+              </FieldDescription>
+              <FieldError>{errors.title}</FieldError>
             </Field>
             <Field>
               <FieldLabel htmlFor="repair-summary">Explicación para el cliente</FieldLabel>
@@ -124,13 +147,16 @@ export function RepairJobFormDialog({
                 }}
               />
             </Field>
-            <StageListEditor
-              stages={formData.stages}
-              currency={currency}
-              onChange={(stages) => {
-                onFormChange({ ...formData, stages });
-              }}
-            />
+            <div id="repair-stages" tabIndex={-1} aria-invalid={!!errors.stages}>
+              <StageListEditor
+                stages={formData.stages}
+                currency={currency}
+                onChange={(stages) => {
+                  onFormChange({ ...formData, stages });
+                }}
+              />
+              <FieldError>{errors.stages}</FieldError>
+            </div>
             <div className="flex items-center gap-2">
               <Checkbox
                 id="repair-costs-visible"
@@ -149,7 +175,7 @@ export function RepairJobFormDialog({
               <XIcon />
               Cancelar
             </Button>
-            <Button type="submit" disabled={isSaving || !isRepairJobFormComplete(formData)}>
+            <Button type="submit" disabled={isSaving}>
               <PlusIcon />
               {isSaving ? 'Abriendo…' : 'Abrir reparación'}
             </Button>

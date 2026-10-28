@@ -9,6 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
   Field,
+  FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   Input,
@@ -17,8 +19,9 @@ import {
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
-import type { RepairDetailsFormData } from '../repair-jobs.types';
+import { validateRepairDetailsForm, type RepairDetailsFormData } from '../repair-jobs.types';
 
+import { useSubmitAttempt } from '@/shared';
 import { DictatedInput, DictatedTextarea } from '@/shared/components';
 
 interface RepairDetailsDialogProps {
@@ -37,9 +40,15 @@ export function RepairDetailsDialog({
   onSubmit,
   onClose,
 }: RepairDetailsDialogProps) {
+  const { errors, submit } = useSubmitAttempt(
+    formData !== null,
+    validateRepairDetailsForm(
+      formData ?? { title: '', summary: '', estimatedEndDate: '', areCostsVisible: false }
+    )
+  );
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit();
+    submit(event.currentTarget, onSubmit, { title: 'details-title' });
   };
 
   return (
@@ -53,21 +62,28 @@ export function RepairDetailsDialog({
     >
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         {formData ? (
-          <form onSubmit={handleSubmit}>
+          <form noValidate onSubmit={handleSubmit}>
             <DialogHeader>
               <DialogTitle>Editar reparación</DialogTitle>
             </DialogHeader>
             <FieldGroup className="py-4">
               <Field>
-                <FieldLabel htmlFor="details-title">Qué se repara</FieldLabel>
+                <FieldLabel htmlFor="details-title" required>
+                  Qué se repara
+                </FieldLabel>
                 <DictatedInput
                   id="details-title"
+                  aria-invalid={!!errors.title}
                   value={formData.title}
                   maxLength={200}
                   onChange={(value) => {
                     onFormChange({ ...formData, title: value });
                   }}
                 />
+                <FieldDescription>
+                  Máximo 200 caracteres ({formData.title.length}/200).
+                </FieldDescription>
+                <FieldError>{errors.title}</FieldError>
               </Field>
               <Field>
                 <FieldLabel htmlFor="details-summary">Explicación para el cliente</FieldLabel>
@@ -109,7 +125,7 @@ export function RepairDetailsDialog({
                 <XIcon />
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isSaving || formData.title.trim() === ''}>
+              <Button type="submit" disabled={isSaving}>
                 <SaveIcon />
                 {isSaving ? 'Guardando…' : 'Guardar'}
               </Button>

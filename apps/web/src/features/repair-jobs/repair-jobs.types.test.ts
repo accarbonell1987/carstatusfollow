@@ -5,6 +5,9 @@ import {
   validateStageForm,
   validateRepairJobForm,
   validateTemplateForm,
+  validateRepairDetailsForm,
+  validateSaveTemplateForm,
+  validateHoldForm,
   applyTemplate,
   costsByStage,
   describeRepairForCustomer,
@@ -115,6 +118,36 @@ describe('submit validation', () => {
         stages: [{ ...EMPTY_STAGE_FORM, title: 'Etapa' }],
       })
     ).toEqual({});
+  });
+});
+
+describe('remaining repair dialog validation', () => {
+  it('requires a details title but accepts the previously valid title alone', () => {
+    expect(
+      validateRepairDetailsForm({
+        title: '',
+        summary: '',
+        estimatedEndDate: '',
+        areCostsVisible: false,
+      })
+    ).toHaveProperty('title');
+    expect(
+      validateRepairDetailsForm({
+        title: 'Motor',
+        summary: '',
+        estimatedEndDate: '',
+        areCostsVisible: false,
+      })
+    ).toEqual({});
+  });
+  it('requires a template name and at least one stage, while accepting both together', () => {
+    expect(validateSaveTemplateForm({ name: '', stageCount: 0 })).toHaveProperty('name');
+    expect(validateSaveTemplateForm({ name: 'Motor', stageCount: 0 })).toHaveProperty('stageCount');
+    expect(validateSaveTemplateForm({ name: 'Motor', stageCount: 1 })).toEqual({});
+  });
+  it('requires a hold reason but accepts the previously valid reason alone', () => {
+    expect(validateHoldForm({ reason: ' ' })).toHaveProperty('reason');
+    expect(validateHoldForm({ reason: 'Esperando repuesto' })).toEqual({});
   });
 });
 

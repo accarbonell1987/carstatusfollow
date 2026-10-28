@@ -56,6 +56,26 @@ export interface RepairDetailsFormData {
   areCostsVisible: boolean;
 }
 
+export function validateRepairDetailsForm(
+  form: RepairDetailsFormData
+): FieldErrors<RepairDetailsFormData> {
+  return form.title.trim() === '' ? { title: REQUIRED_MESSAGE } : {};
+}
+
+export function validateSaveTemplateForm(form: {
+  name: string;
+  stageCount: number;
+}): FieldErrors<{ name: string; stageCount: number }> {
+  return {
+    ...(form.name.trim() === '' ? { name: REQUIRED_MESSAGE } : {}),
+    ...(form.stageCount === 0 ? { stageCount: 'Agregá al menos una etapa.' } : {}),
+  };
+}
+
+export function validateHoldForm(form: { reason: string }): FieldErrors<{ reason: string }> {
+  return form.reason.trim() === '' ? { reason: REQUIRED_MESSAGE } : {};
+}
+
 export function validateStageForm(form: StageFormData): FieldErrors<StageFormData> {
   return {
     ...(form.title.trim() === '' ? { title: REQUIRED_MESSAGE } : {}),
