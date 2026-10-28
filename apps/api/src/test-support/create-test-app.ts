@@ -1,6 +1,7 @@
 import { createApp } from '../app.js';
 import type { MembershipRole } from '../domain/auth.js';
 import { PLAN_MODULES, type PlanLimits, type PlanModule } from '../domain/plan.js';
+import type { PlatformAi } from '../domain/platform-ai.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
 import { AuthService } from '../services/auth.service.js';
 
@@ -24,10 +25,12 @@ export async function createTestApp({
   now,
   modules = PLAN_MODULES,
   planLimits,
+  platformAi,
 }: {
   now?: (() => Date) | undefined;
   modules?: readonly PlanModule[] | undefined;
   planLimits?: PlanLimits | undefined;
+  platformAi?: PlatformAi | undefined;
 } = {}) {
   const iam = await createTestIam();
   const authRepository = new AuthInMemoryRepository();
@@ -46,6 +49,7 @@ export async function createTestApp({
     modules,
     staff: authRepository,
     planLimits,
+    platformAi,
   });
   const authService = new AuthService(authRepository, {
     verifyAccessToken: iam.verifyAccessToken,

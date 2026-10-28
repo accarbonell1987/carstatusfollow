@@ -1,7 +1,7 @@
 /**
  * Voice notes at the counter. Claude does not take audio, so a transcription provider turns the
- * note into text first. Each shop picks its own and pays it with its own key; "browser" means
- * the phone's own dictation, which never reaches the API.
+ * note into text first, on the platform's account (domain/platform-ai.ts); "browser" means the
+ * phone's own dictation, which never reaches the API.
  */
 
 export const TRANSCRIPTION_PROVIDERS = ['browser', 'openai', 'deepgram'] as const;
@@ -11,11 +11,7 @@ export type TranscriptionProvider = (typeof TRANSCRIPTION_PROVIDERS)[number];
 /** The providers the API calls; "browser" is not one of them. */
 export type ServerTranscriptionProvider = Exclude<TranscriptionProvider, 'browser'>;
 
-export function isTranscriptionProvider(value: string): value is TranscriptionProvider {
-  return (TRANSCRIPTION_PROVIDERS as readonly string[]).includes(value);
-}
-
-/** The model each provider runs when the owner names none. */
+/** The model each provider runs unless the server names another (AI_TRANSCRIPTION_MODEL). */
 export const DEFAULT_TRANSCRIPTION_MODELS: Record<ServerTranscriptionProvider, string> = {
   openai: 'gpt-4o-mini-transcribe',
   deepgram: 'nova-3',

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { AGENT_DRAFT_JSON_SCHEMA, type AgentDraft } from '../../domain/intake-draft.js';
 import { INTAKE_BASE_PROMPT, INTAKE_TOOLS } from '../../domain/intake-prompt.js';
 import { AiKeyRejectedError } from '../../errors.js';
+import { createPlatformAi } from '../../lib/platform-ai.js';
 import { createTestApp, photoFile, type ApiCaller } from '../../test-support/create-test-app.js';
 
 const idOf = (body: { data?: unknown }) => (body.data as { id: string }).id;
@@ -65,15 +66,17 @@ describe('intake draft routes', () => {
     vehicleId = idOf(vehicle.body);
   });
 
-  const loadKey = () =>
-    owner('PUT', '/api/assistant/settings', { apiKey: 'sk-ant-api03-secretAbCd' });
+  it('says the assistant is off while the platform has no key for it', async () => {
+    const offline = await createTestApp({ platformAi: createPlatformAi({}) });
+    await offline.signInAs('desk@shop-1.test');
+    const form = new FormData();
+    form.append('text', 'Service');
 
-  it('asks the owner for a key first', async () => {
-    const { status, body } = await draftAs('desk@shop-1.test', { text: 'Service' });
+    const { status, body } = await offline.uploadAs('desk@shop-1.test', '/api/intake-drafts', form);
 
     expect(status).toBe(409);
     expect(body.error?.code).toBe('AI_NOT_CONFIGURED');
-    expect(testApp.intakeModel.requests).toHaveLength(0);
+    expect(offline.intakeModel.requests).toHaveLength(0);
   });
 
   describe('what the person already typed', () => {
@@ -84,7 +87,6 @@ describe('intake draft routes', () => {
       });
 
     it('reaches the model before the dictation, outside the cached system prompt', async () => {
-      await loadKey();
       testApp.intakeModel.answer = answer();
 
       const { status } = await draftWith(
@@ -109,7 +111,6 @@ describe('intake draft routes', () => {
     });
 
     it('adds no block when nothing was typed', async () => {
-      await loadKey();
       testApp.intakeModel.answer = answer();
 
       await draftWith();
@@ -123,8 +124,6 @@ describe('intake draft routes', () => {
     });
 
     it('turns down a form state that is not what the form can hold, before calling the model', async () => {
-      await loadKey();
-
       const results = await Promise.all([
         draftWith('not json'),
         draftWith('[]'),
@@ -150,7 +149,6 @@ describe('intake draft routes', () => {
       });
 
     it('reaches the model between the form state and the dictation, trimmed', async () => {
-      await loadKey();
       testApp.intakeModel.answer = answer();
 
       const { status } = await draftWith(
@@ -172,7 +170,6 @@ describe('intake draft routes', () => {
     });
 
     it('leaves the message as it was without answers', async () => {
-      await loadKey();
       testApp.intakeModel.answer = answer();
 
       await draftWith();
@@ -183,7 +180,6 @@ describe('intake draft routes', () => {
     });
 
     it('turns down answers that are not 1 to 20 non-empty pairs, creating nothing', async () => {
-      await loadKey();
       const pair = { question: '¿Qué patente?', answer: 'AB123CD' };
 
       const results = await Promise.all([
@@ -207,15 +203,12 @@ describe('intake draft routes', () => {
   });
 
   it('needs something to work from', async () => {
-    await loadKey();
-
     const { status } = await draftAs('desk@shop-1.test', { text: '   ' });
 
     expect(status).toBe(400);
   });
 
   it('turns text and photos into a draft priced from the catalog', async () => {
-    await loadKey();
     const service = await owner('POST', '/api/service-types', {
       name: 'Cambio de aceite',
       defaultLaborPrice: 50000,
@@ -300,7 +293,6 @@ describe('intake draft routes', () => {
   });
 
   it('never proposes a vehicle of another shop, and keeps what it read instead', async () => {
-    await loadKey();
     const other = await testApp.signInAs('owner@shop-2.test');
     const customer = await other('POST', '/api/customers', { name: 'Otro' });
     const foreign = await testApp.registerVehicleAs('owner@shop-2.test', {
@@ -333,7 +325,6 @@ describe('intake draft routes', () => {
   });
 
   it('sends the history of the vehicle the person already picked', async () => {
-    await loadKey();
     await desk('POST', '/api/service-orders', { vehicleId, complaint: 'Ruido al frenar' });
     testApp.intakeModel.answer = answer();
 
@@ -344,7 +335,6 @@ describe('intake draft routes', () => {
   });
 
   it('opens the order from the draft once, keeping the text as the dictation', async () => {
-    await loadKey();
     testApp.intakeModel.answer = answer({ complaint: 'Service' });
     const draft = await draftAs('desk@shop-1.test', { text: 'Service, tanque a la mitad' });
 
@@ -372,7 +362,6 @@ describe('intake draft routes', () => {
   });
 
   it("does not open an order from another shop's draft", async () => {
-    await loadKey();
     testApp.intakeModel.answer = answer();
     const draft = await draftAs('desk@shop-1.test', { text: 'Service' });
     const other = await testApp.signInAs('owner@shop-2.test');
@@ -386,7 +375,6 @@ describe('intake draft routes', () => {
   });
 
   it('says when Claude turns the key down', async () => {
-    await loadKey();
     testApp.intakeModel.failure = new AiKeyRejectedError();
 
     const { status, body } = await draftAs('desk@shop-1.test', { text: 'Service' });
@@ -396,7 +384,6 @@ describe('intake draft routes', () => {
   });
 
   it('answers AI_DRAFT_FAILED when the model cannot give a usable answer', async () => {
-    await loadKey();
     testApp.intakeModel.unusableAnswer = 'Claude declined the request';
 
     const { status, body } = await draftAs('desk@shop-1.test', { text: 'Service' });
@@ -406,7 +393,6 @@ describe('intake draft routes', () => {
   });
 
   it('refuses an answer that is not a draft', async () => {
-    await loadKey();
     testApp.intakeModel.answer = { hello: 'world' };
 
     const { status, body } = await draftAs('desk@shop-1.test', { text: 'Service' });
@@ -417,8 +403,6 @@ describe('intake draft routes', () => {
   });
 
   it('only takes photos', async () => {
-    await loadKey();
-
     const { status } = await draftAs('desk@shop-1.test', { text: 'Service' }, [
       photoFile('application/pdf'),
     ]);
@@ -428,25 +412,27 @@ describe('intake draft routes', () => {
 
   const voiceNote = (type = 'audio/mp4') =>
     new File([new Uint8Array(4096)], 'voice-note', { type });
-  const setUpVoiceNotes = () =>
-    owner('PUT', '/api/assistant/settings', {
-      transcriptionProvider: 'deepgram',
-      transcriptionKey: 'dg-secret-9876',
-    });
 
   it('needs a transcription provider for voice notes', async () => {
-    await loadKey();
+    const withoutEars = await createTestApp({
+      platformAi: createPlatformAi({ ANTHROPIC_API_KEY: 'sk-ant-platform' }),
+    });
+    await withoutEars.signInAs('desk@shop-1.test');
+    const form = new FormData();
+    form.append('audio', voiceNote());
 
-    const { status, body } = await draftAs('desk@shop-1.test', {}, [], voiceNote());
+    const { status, body } = await withoutEars.uploadAs(
+      'desk@shop-1.test',
+      '/api/intake-drafts',
+      form
+    );
 
     expect(status).toBe(409);
     expect(body.error?.code).toBe('TRANSCRIPTION_NOT_CONFIGURED');
-    expect(testApp.intakeModel.requests).toHaveLength(0);
+    expect(withoutEars.intakeModel.requests).toHaveLength(0);
   });
 
   it('transcribes the voice note, keeps it, and lets the order play it back', async () => {
-    await loadKey();
-    await setUpVoiceNotes();
     await owner('POST', '/api/service-types', { name: 'Service 10.000', defaultLaborPrice: 1 });
     testApp.transcriber.text = 'Hilux de Ana, service de los diez mil';
     testApp.intakeModel.answer = answer({ complaint: 'Service' });
@@ -464,8 +450,8 @@ describe('intake draft routes', () => {
       transcript: 'Hilux de Ana, service de los diez mil',
     });
     expect(testApp.transcriber.requests[0]).toMatchObject({
-      apiKey: 'dg-secret-9876',
-      model: 'nova-3',
+      apiKey: 'sk-openai-platform',
+      model: 'gpt-4o-mini-transcribe',
       contentType: 'audio/mp4',
       terms: ['Service 10.000'],
       context: 'Recepción de un vehículo en un taller mecánico.',
@@ -506,8 +492,6 @@ describe('intake draft routes', () => {
   });
 
   it('says so when the voice note had nothing in it', async () => {
-    await loadKey();
-    await setUpVoiceNotes();
     testApp.transcriber.text = '  ';
 
     const { status, body } = await draftAs('desk@shop-1.test', {}, [], voiceNote());
@@ -518,9 +502,6 @@ describe('intake draft routes', () => {
   });
 
   it('only takes audio as a voice note', async () => {
-    await loadKey();
-    await setUpVoiceNotes();
-
     const { status } = await draftAs('desk@shop-1.test', {}, [], voiceNote('video/mp4'));
 
     expect(status).toBe(415);

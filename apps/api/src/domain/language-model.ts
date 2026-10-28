@@ -1,9 +1,9 @@
 import { ASSISTANT_MODEL } from './assistant.js';
 
 /**
- * The language models a shop can pick for the assistant's text work (the reception and the
- * dictations, and the history summaries), each paid with the shop's own key. A closed list: a
- * model joins it once the evals say it answers well enough.
+ * The language models the platform can run the assistant's text work on (the reception and the
+ * dictations, and the history summaries; AI_RECEPTION_MODEL and AI_SUMMARY_MODEL pick them). A
+ * closed list: a model joins it once the evals say it answers well enough.
  */
 
 export const LANGUAGE_PROVIDERS = ['claude', 'openai', 'deepseek'] as const;
@@ -14,7 +14,7 @@ export function isLanguageProvider(value: string): value is LanguageProvider {
   return (LANGUAGE_PROVIDERS as readonly string[]).includes(value);
 }
 
-/** The provider's name, as the shop knows it and as errors name it. */
+/** The provider's name, as the evals print it. */
 export const LANGUAGE_PROVIDER_NAMES: Record<LanguageProvider, string> = {
   claude: 'Claude',
   openai: 'OpenAI',
@@ -42,7 +42,7 @@ export const LANGUAGE_MODELS: Record<
   deepseek: [{ id: 'deepseek-flash', readsImages: true }],
 };
 
-/** The model the shop picked, or the provider's default when it picked none it still offers. */
+/** The model asked for, or the provider's default when it offers no such one. */
 export function languageModelOf(provider: LanguageProvider, picked: string | null): LanguageModel {
   const models = LANGUAGE_MODELS[provider];
   return models.find((model) => model.id === picked) ?? models[0];

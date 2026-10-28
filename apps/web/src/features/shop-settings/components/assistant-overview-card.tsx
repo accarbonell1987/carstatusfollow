@@ -25,8 +25,8 @@ export function AssistantOverviewCard({ isOn, usage, days }: AssistantOverviewCa
           </div>
           <CardDescription>
             {isOn
-              ? 'Escucha el relato, completa la recepción y resume el historial. Cada IA cobra en la cuenta del taller.'
-              : 'Falta la clave de la IA que hace la recepción o los resúmenes: el dueño la carga en Claves del taller.'}
+              ? 'Escucha el relato, completa la recepción y resume el historial. Viene incluido en el plan.'
+              : 'El asistente no está disponible por ahora. Ya lo estamos revisando.'}
           </CardDescription>
         </div>
         {usage ? (

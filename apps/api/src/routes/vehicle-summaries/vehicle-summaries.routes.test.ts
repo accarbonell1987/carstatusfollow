@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { SpeechKeyRejectedError } from '../../errors.js';
+import { createPlatformAi } from '../../lib/platform-ai.js';
 import { createTestApp, type ApiCaller } from '../../test-support/create-test-app.js';
 
 const idOf = (body: { data?: unknown }) => (body.data as { id: string }).id;
@@ -25,8 +26,6 @@ describe('vehicle summary routes', () => {
     });
     return idOf(order.body);
   };
-  const loadKey = () =>
-    owner('PUT', '/api/assistant/settings', { apiKey: 'sk-ant-api03-secretAbCd' });
 
   beforeEach(async () => {
     testApp = await createTestApp();
@@ -50,8 +49,6 @@ describe('vehicle summary routes', () => {
   });
 
   it('needs visits to summarize', async () => {
-    await loadKey();
-
     const { status, body } = await desk('POST', `/api/vehicles/${vehicleId}/summary`);
 
     expect(status).toBe(409);
@@ -59,8 +56,7 @@ describe('vehicle summary routes', () => {
     expect(testApp.summaryModel.requests).toHaveLength(0);
   });
 
-  it("summarizes with the shop's key, without prices, and asks again only when the history changes", async () => {
-    await loadKey();
+  it("summarizes on the platform's key, without prices, and asks again only when the history changes", async () => {
     await visit('Cambio de pastillas delanteras');
     testApp.summaryModel.answer = {
       summary: '  Corolla que viene seguido por los frenos.  ',
@@ -80,7 +76,7 @@ describe('vehicle summary routes', () => {
     expect(again.body.data).toMatchObject({ id: idOf(first.body) });
     expect(testApp.summaryModel.requests).toHaveLength(1);
     const [request] = testApp.summaryModel.requests;
-    expect(request?.apiKey).toBe('sk-ant-api03-secretAbCd');
+    expect(request?.apiKey).toBe('sk-ant-platform');
     expect(request?.history).toContain('Cambio de pastillas delanteras x1');
     expect(request?.history).toContain('asked: Ruido al frenar');
     expect(request?.history).not.toContain('150000');
@@ -94,73 +90,52 @@ describe('vehicle summary routes', () => {
     expect(testApp.summaryModel.requests).toHaveLength(2);
   });
 
-  it('asks for the Claude key first', async () => {
-    await visit('Service');
+  /** Another app, its shop-1 vehicle with one visit. */
+  const otherAppVehicle = async (app: Awaited<ReturnType<typeof createTestApp>>) => {
+    const caller = await app.signInAs('owner@shop-1.test');
+    const customer = await caller('POST', '/api/customers', { name: 'Ana' });
+    const vehicle = await app.registerVehicleAs('owner@shop-1.test', {
+      customerId: idOf(customer.body),
+      make: 'Toyota',
+      model: 'Corolla',
+    });
+    await caller('POST', '/api/service-orders', { vehicleId: idOf(vehicle.body) });
+    return { caller, id: idOf(vehicle.body) };
+  };
 
-    const { status, body } = await desk('POST', `/api/vehicles/${vehicleId}/summary`);
+  it('says summaries are off while the platform has no key for them', async () => {
+    const offline = await createTestApp({ platformAi: createPlatformAi({}) });
+    const { caller, id } = await otherAppVehicle(offline);
+
+    const { status, body } = await caller('POST', `/api/vehicles/${id}/summary`);
 
     expect(status).toBe(409);
     expect(body.error?.code).toBe('AI_NOT_CONFIGURED');
+    expect(offline.summaryModel.requests).toHaveLength(0);
   });
 
-  it('summarizes with OpenAI on the voice section key, and its default model', async () => {
-    await owner('PUT', '/api/assistant/settings', {
-      transcriptionProvider: 'openai',
-      transcriptionKey: 'sk-openai-1234',
-      summaryProvider: 'openai',
+  it('answers questions on the model the platform picked for summaries', async () => {
+    const onDeepSeek = await createTestApp({
+      platformAi: createPlatformAi({
+        DEEPSEEK_API_KEY: 'sk-deepseek-platform',
+        AI_SUMMARY_MODEL: 'deepseek-flash',
+      }),
     });
-    await visit('Service');
+    const { caller, id } = await otherAppVehicle(onDeepSeek);
+    onDeepSeek.summaryModel.answer = { answer: 'Le cambiaron el aceite.', orderNumbers: [] };
 
-    const { status } = await desk('POST', `/api/vehicles/${vehicleId}/summary`);
-
-    expect(status).toBe(200);
-    expect(testApp.summaryModel.requests[0]).toMatchObject({
-      apiKey: 'sk-openai-1234',
-      model: 'gpt-5.6-luna',
-    });
-  });
-
-  it('answers questions with DeepSeek on its own key, without asking for Claude', async () => {
-    const saved = await owner('PUT', '/api/assistant/settings', {
-      summaryProvider: 'deepseek',
-      deepseekKey: 'sk-deepseek-9876',
-    });
-    await visit('Service');
-    testApp.summaryModel.answer = { answer: 'Le cambiaron el aceite.', orderNumbers: [] };
-
-    const { status } = await desk('POST', `/api/vehicles/${vehicleId}/questions`, {
+    const { status } = await caller('POST', `/api/vehicles/${id}/questions`, {
       question: '¿Qué le hicieron?',
     });
 
-    expect(saved.body.data).toMatchObject({
-      isConfigured: false,
-      summary: { provider: 'deepseek', model: null, isConfigured: true },
-      deepseek: { isConfigured: true, keyHint: '9876' },
-    });
-    expect(JSON.stringify(saved.body)).not.toContain('sk-deepseek');
     expect(status).toBe(200);
-    expect(testApp.summaryModel.requests[0]).toMatchObject({
-      apiKey: 'sk-deepseek-9876',
+    expect(onDeepSeek.summaryModel.requests[0]).toMatchObject({
+      apiKey: 'sk-deepseek-platform',
       model: 'deepseek-flash',
     });
   });
 
-  it('asks for the key of the provider the owner picked', async () => {
-    await loadKey();
-    await owner('PUT', '/api/assistant/settings', { summaryProvider: 'deepseek' });
-    await visit('Service');
-
-    const { status, body } = await desk('POST', `/api/vehicles/${vehicleId}/summary`);
-
-    expect(status).toBe(409);
-    expect(body.error).toMatchObject({
-      code: 'AI_PROVIDER_NOT_CONFIGURED',
-      details: { provider: 'DeepSeek' },
-    });
-  });
-
   it('refuses an answer that is not a summary', async () => {
-    await loadKey();
     await visit('Service');
     testApp.summaryModel.answer = { hello: 'world' };
 
@@ -178,24 +153,7 @@ describe('vehicle summary routes', () => {
     expect(status).toBe(404);
   });
 
-  it('needs a voice provider to read it aloud', async () => {
-    await loadKey();
-    await visit('Service');
-
-    const { status, body } = await desk('POST', `/api/vehicles/${vehicleId}/summary/audio`);
-
-    expect(status).toBe(409);
-    expect(body.error?.code).toBe('SPEECH_NOT_CONFIGURED');
-  });
-
-  it('reads it aloud once with the voice note key, and keeps the audio until the history changes', async () => {
-    await owner('PUT', '/api/assistant/settings', {
-      apiKey: 'sk-ant-api03-secretAbCd',
-      transcriptionProvider: 'openai',
-      transcriptionKey: 'sk-openai-1234',
-      speechProvider: 'openai',
-      speechVoice: 'sage',
-    });
+  it("reads it aloud once with the platform's voice, and keeps the audio until the history changes", async () => {
     await visit('Service');
     testApp.summaryModel.answer = { summary: 'Todo en orden.', alerts: ['Revisar batería.'] };
 
@@ -209,9 +167,9 @@ describe('vehicle summary routes', () => {
     expect(again.body.data).toEqual(first.body.data);
     expect(testApp.speechSynthesizer.requests).toEqual([
       {
-        apiKey: 'sk-openai-1234',
+        apiKey: 'sk-openai-platform',
         model: 'gpt-4o-mini-tts',
-        voice: 'sage',
+        voice: 'coral',
         text: 'Todo en orden. Revisar batería.',
       },
     ]);
@@ -226,11 +184,6 @@ describe('vehicle summary routes', () => {
   });
 
   it('says when the voice provider turns the key down', async () => {
-    await owner('PUT', '/api/assistant/settings', {
-      apiKey: 'sk-ant-api03-secretAbCd',
-      speechProvider: 'openai',
-      speechKey: 'sk-openai-5678',
-    });
     await visit('Service');
     testApp.speechSynthesizer.failure = new SpeechKeyRejectedError();
 
@@ -240,7 +193,6 @@ describe('vehicle summary routes', () => {
     expect(body.error?.code).toBe('SPEECH_KEY_REJECTED');
   });
   it("counts each summary and question in the owner's usage, even one it could not use", async () => {
-    await loadKey();
     await visit('Cambio de pastillas delanteras');
     testApp.summaryModel.answer = { summary: 'Frenos al día.', alerts: [] };
     await desk('POST', `/api/vehicles/${vehicleId}/summary`);
@@ -264,7 +216,6 @@ describe('vehicle summary routes', () => {
       desk('POST', `/api/vehicles/${vehicleId}/questions`, { question });
 
     it('answers citing the orders it read, only those of the vehicle', async () => {
-      await loadKey();
       const orderId = await visit('Cambio de correa de distribución');
       const order = await desk('GET', `/api/service-orders/${orderId}`);
       const number = (order.body.data as { number: number }).number;
@@ -288,8 +239,6 @@ describe('vehicle summary routes', () => {
     });
 
     it('needs visits and a question', async () => {
-      await loadKey();
-
       const empty = await ask('¿Qué aceite usa?');
       await visit('Service');
       const blank = await ask('   ');
@@ -301,7 +250,6 @@ describe('vehicle summary routes', () => {
     });
 
     it('refuses an answer outside the schema', async () => {
-      await loadKey();
       await visit('Service');
       testApp.summaryModel.answer = { summary: 'Otra cosa', alerts: [] };
 

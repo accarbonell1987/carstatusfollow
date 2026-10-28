@@ -112,17 +112,8 @@ export {
   LIVE_DICTATION_PREVIEW_MS,
   MAX_VOICE_NOTE_SECONDS,
   shouldCloseLiveSegment,
-  OPENAI_VOICES,
-  SPEECH_SAMPLE,
-  speechProviderOptions,
-  transcriptionProviderOptions,
 } from './assistant';
-export type {
-  DictationControls,
-  DictationProfileId,
-  RecorderState,
-  VoiceRecorderControls,
-} from './assistant';
+export type { DictationControls, DictationProfileId } from './assistant';
 export { createAutosaver, describeAutosaveStatus } from './autosave';
 export type { Autosaver, AutosaveStatus } from './autosave';
 export { applyNomenclators, DEFAULT_NOMENCLATOR_TEXTS } from './nomenclators';

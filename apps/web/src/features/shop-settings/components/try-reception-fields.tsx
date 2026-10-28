@@ -40,7 +40,7 @@ export function TryReceptionFields({
           onChange={onSampleChange}
         />
         <FieldDescription>
-          {`Te muestra lo que propondría ${providerName}, sin abrir nada. Usa la clave del taller.`}
+          {`Te muestra lo que propondría ${providerName}, sin abrir nada.`}
         </FieldDescription>
       </Field>
       <div>

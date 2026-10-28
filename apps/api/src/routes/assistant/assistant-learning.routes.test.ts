@@ -51,7 +51,6 @@ describe('what the assistant learns from its receptions', () => {
       plate: 'AB123CD',
     });
     vehicleId = idOf(vehicle.body);
-    await owner('PUT', '/api/assistant/settings', { apiKey: 'sk-ant-api03-secretAbCd' });
   });
 
   /** A reception the person corrected: another odometer and one more item. */

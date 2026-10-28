@@ -51,12 +51,8 @@ export type AssistantExtensions = {
   updateSettings: (settings: AssistantSettingsUpdate) => Promise<AssistantSettings>;
   /** The owner's "Probar": what it would propose for a sample, not kept. */
   tryOut: (text: string) => Promise<IntakeProposal>;
-  /** The owner's try of the voice provider: a sample read aloud, as a playable data: URL. */
-  trySpeech: (text: string) => Promise<string>;
-  /** The owner's try of the transcription provider: what it heard. */
-  tryTranscription: (audio: Blob) => Promise<string>;
   /**
-   * A dictation from any microphone, turned into text by the shop's provider; not kept. The
+   * A dictation from any microphone, turned into text by the platform's provider; not kept. The
    * profile names the view that is dictating, so the provider hears its words in context.
    */
   transcribe: (audio: Blob, profile?: DictationProfileId) => Promise<string>;
@@ -87,16 +83,6 @@ export function createAssistantExtensions(postForm: FormPoster) {
     updateSettings: (settings) => http.put<AssistantSettings>(`${basePath}/settings`, settings),
     getUsage: (days) => http.get<AssistantUsage>(`${basePath}/usage`, { days }),
     tryOut: (text) => http.post<IntakeProposal>(`${basePath}/try`, { text }),
-    trySpeech: async (text) => {
-      const { audio } = await http.post<{ audio: string }>(`${basePath}/try-speech`, { text });
-      return audio;
-    },
-    tryTranscription: async (audio) => {
-      const form = new FormData();
-      form.append('audio', audio, voiceNoteName(audio));
-      const { text } = await postForm<{ text: string }>(`${basePath}/try-transcription`, form);
-      return text;
-    },
     transcribe: async (audio, profile) => {
       const form = new FormData();
       form.append('audio', audio, voiceNoteName(audio));

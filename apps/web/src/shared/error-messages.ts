@@ -37,39 +37,33 @@ const messagesByCode: Record<string, string> = {
     'El cliente no acepta avisos de servicio. Si te pidió que le avises, prendelo en su ficha.',
   NOTICE_NOT_AVAILABLE: 'Una orden entregada o cancelada ya no manda avisos.',
   AI_NOT_CONFIGURED:
-    'El asistente todavía no tiene la clave de Claude. El dueño la carga en Configuración → Asistente.',
-  AI_KEYS_UNAVAILABLE:
-    'Este servidor todavía no puede guardar claves del asistente. Avisanos por Comentarios.',
+    'El asistente no está disponible por ahora. Ya lo estamos revisando; mientras tanto completalo a mano.',
   AI_KEY_REJECTED:
-    'Claude no aceptó la clave del taller. Revisá que esté bien copiada y que no la hayan dado de baja.',
+    'El asistente no está disponible por ahora. Ya lo estamos revisando; mientras tanto completalo a mano.',
   AI_KEY_NO_CREDIT:
-    'La cuenta de Claude del taller se quedó sin saldo. El dueño la recarga en console.anthropic.com.',
+    'El asistente no está disponible por ahora. Ya lo estamos revisando; mientras tanto completalo a mano.',
   AI_KEY_NOT_IN_WORKSPACE:
-    'La clave de Claude no es de un workspace. Creá una clave dentro de un workspace en console.anthropic.com y cargala de nuevo en Configuración → Asistente.',
-  AI_KEY_MALFORMED:
-    'La clave tiene caracteres que una clave no puede tener. Copiala de nuevo desde la consola y pegala sin tocar nada más.',
+    'El asistente no está disponible por ahora. Ya lo estamos revisando; mientras tanto completalo a mano.',
   AI_REQUEST_INVALID:
     'El asistente falló por un problema nuestro, no por cómo lo contaste. Avisanos por Comentarios.',
-  AI_UNAVAILABLE: 'Claude no respondió. Probá de nuevo en un momento.',
-  AI_PROVIDER_NOT_CONFIGURED:
-    'Falta la clave de la IA elegida (OpenAI o DeepSeek). El dueño la carga en Configuración → Asistente.',
+  AI_UNAVAILABLE: 'El asistente no respondió. Probá de nuevo en un momento.',
   AI_PROVIDER_KEY_REJECTED:
-    'OpenAI o DeepSeek no aceptó la clave del taller. Revisá que esté bien copiada y que la cuenta tenga saldo.',
+    'El asistente no está disponible por ahora. Ya lo estamos revisando; mientras tanto completalo a mano.',
   AI_DRAFT_FAILED: 'El asistente no pudo armar la recepción. Probá contándolo de otra forma.',
   AI_DICTATION_FAILED:
     'El asistente no pudo completarlo con IA. Probá de nuevo o completalo a mano.',
   INTAKE_DRAFT_USED: 'Esa recepción ya abrió una orden. Para otra, armá una recepción nueva.',
   TRANSCRIPTION_NOT_CONFIGURED:
-    'Las notas de voz no están prendidas: el dueño elige el proveedor y carga su clave en Configuración → Asistente.',
+    'El dictado del asistente no está disponible por ahora. Usá el dictado del teclado o escribilo.',
   TRANSCRIPTION_KEY_REJECTED:
-    'El proveedor de notas de voz rechazó la clave del taller. Revisá que esté bien y tenga saldo.',
+    'El dictado del asistente no está disponible por ahora. Usá el dictado del teclado o escribilo.',
   TRANSCRIPTION_FAILED:
     'No pudimos pasar la nota de voz a texto. Probá de nuevo o escribilo y dictalo con el teclado.',
   AUDIO_TYPE_NOT_ALLOWED: 'Ese archivo no es una grabación que podamos leer.',
   SPEECH_NOT_CONFIGURED:
-    'La voz del asistente no está configurada: el dueño la elige en Configuración → Asistente.',
+    'La voz del asistente no está disponible por ahora. Probá de nuevo más tarde.',
   SPEECH_KEY_REJECTED:
-    'El proveedor de voz rechazó la clave del taller. Revisá que esté bien y tenga saldo.',
+    'La voz del asistente no está disponible por ahora. Probá de nuevo más tarde.',
   SPEECH_FAILED: 'No pudimos leer el resumen en voz alta. Probá de nuevo en un rato.',
   AI_ANSWER_FAILED: 'El asistente no pudo responder. Probá de nuevo en un rato.',
   AI_SUMMARY_FAILED: 'El asistente no pudo resumir el historial. Probá de nuevo en un rato.',

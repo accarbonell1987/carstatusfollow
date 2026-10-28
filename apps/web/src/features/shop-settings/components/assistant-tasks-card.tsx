@@ -1,13 +1,11 @@
-import { Badge, Button, CardContent } from '@core/ui';
+import { Badge, CardContent } from '@core/ui';
 
-import type { AssistantPanel, AssistantTaskRow, AssistantTaskStatus } from '../assistant-overview';
+import type { AssistantTaskRow, AssistantTaskStatus } from '../assistant-overview';
 
 import { CollapsibleCard } from '@/shared/components';
 
 interface AssistantTasksCardProps {
   rows: readonly AssistantTaskRow[];
-  /** Missing for anyone but the owner: they see who does what, nothing else. */
-  onEdit?: ((panel: AssistantPanel) => void) | undefined;
 }
 
 const STATUS_BADGES: Record<
@@ -15,21 +13,17 @@ const STATUS_BADGES: Record<
   { label: string; variant: 'default' | 'outline' | 'secondary' }
 > = {
   ready: { label: 'Lista', variant: 'default' },
-  'missing-key': { label: 'Falta la clave', variant: 'outline' },
-  free: { label: 'Gratis', variant: 'secondary' },
+  off: { label: 'No disponible', variant: 'outline' },
+  phone: { label: 'En el celular', variant: 'secondary' },
 };
 
-/** One row per task of the assistant: which AI does it, with which model, and whether it is ready. */
-export function AssistantTasksCard({ rows, onEdit }: AssistantTasksCardProps) {
+/** One row per task of the assistant: which AI does it, with which model, and whether it works. */
+export function AssistantTasksCard({ rows }: AssistantTasksCardProps) {
   return (
     <CollapsibleCard
       title="Qué hace cada tarea"
-      description={
-        onEdit
-          ? 'Tocá Cambiar para elegir otra IA, cargar su clave o probarla.'
-          : 'El dueño elige qué IA hace cada tarea.'
-      }
-      summary={`${String(rows.filter((row) => row.status !== 'missing-key').length)} de ${String(rows.length)} tareas listas`}
+      description="Viene incluido en el plan: no hay claves que cargar ni modelos que elegir."
+      summary={`${String(rows.filter((row) => row.status !== 'off').length)} de ${String(rows.length)} tareas listas`}
     >
       <CardContent className="flex flex-col divide-y p-0">
         {rows.map((row) => {
@@ -40,26 +34,15 @@ export function AssistantTasksCard({ rows, onEdit }: AssistantTasksCardProps) {
                 <span className="text-sm font-medium">{row.title}</span>
                 <span className="text-muted-foreground text-sm">{row.uses}</span>
               </div>
-              {/* The AI may wrap; its badge and Cambiar always stay together on the right. */}
               <span className="min-w-0 flex-1 basis-40 text-sm">
                 {row.provider}
                 {row.detail === null ? null : (
                   <span className="text-muted-foreground">{` · ${row.detail}`}</span>
                 )}
               </span>
-              <div className="ml-auto flex shrink-0 items-center gap-3">
-                <Badge variant={badge.variant}>{badge.label}</Badge>
-                {onEdit ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      onEdit(row.panel);
-                    }}
-                  >
-                    Cambiar
-                  </Button>
-                ) : null}
-              </div>
+              <Badge variant={badge.variant} className="ml-auto shrink-0">
+                {badge.label}
+              </Badge>
             </div>
           );
         })}

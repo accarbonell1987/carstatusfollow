@@ -59,7 +59,6 @@ describe('POST /api/assistant/dictation/diagnosis', () => {
     await desk('PUT', `/api/service-orders/${orderId}`, { diagnosis: 'Ruido confirmado' });
     await desk('PUT', `/api/service-orders/${orderId}/intake`, { warningLights: ['brakes'] });
     await owner('PUT', '/api/assistant/settings', {
-      apiKey: 'sk-ant-api03-secretAbCd',
       instructions: 'Los frenos se revisan siempre de a pares.',
     });
   });
@@ -110,7 +109,7 @@ describe('POST /api/assistant/dictation/diagnosis', () => {
     await diagnose('Pastillas al ras');
 
     const [request] = testApp.dictationModel.requests;
-    expect(request?.apiKey).toBe('sk-ant-api03-secretAbCd');
+    expect(request?.apiKey).toBe('sk-ant-platform');
     expect(request?.system.base).toBe(DIAGNOSIS_BASE_PROMPT);
     expect(request?.system.shop).toContain(`${serviceId} | Cambio de pastillas`);
     expect(request?.system.shop).toContain('Los frenos se revisan siempre de a pares.');
@@ -190,16 +189,6 @@ describe('POST /api/assistant/dictation/diagnosis', () => {
     expect(body.error?.code).toBe('NOT_FOUND');
     expect(testApp.dictationModel.requests).toHaveLength(0);
     expect(testApp.dictationRunRepository.runs).toHaveLength(0);
-  });
-
-  it('asks for the shop key before reading anything', async () => {
-    await owner('PUT', '/api/assistant/settings', { apiKey: null });
-
-    const { status, body } = await diagnose('Pastillas al ras');
-
-    expect(status).toBe(409);
-    expect(body.error?.code).toBe('AI_NOT_CONFIGURED');
-    expect(testApp.dictationModel.requests).toHaveLength(0);
   });
 
   it('answers 502 AI_DICTATION_FAILED when Claude cannot answer, and records no run', async () => {

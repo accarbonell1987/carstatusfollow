@@ -1,9 +1,4 @@
-import type {
-  InferableField,
-  IntakeProposal,
-  SpeechProvider,
-  TranscriptionProvider,
-} from '@/types/entities';
+import type { InferableField, IntakeProposal } from '@/types/entities';
 
 /** As the API takes them: more photos or text than this is refused. */
 export const MAX_INTAKE_PHOTOS = 10;
@@ -22,47 +17,6 @@ export function appendDictation(text: string, phrase: string): string {
   }
   const written = text.trimEnd();
   return `${written}${written === '' ? '' : ' '}${said}`.slice(0, MAX_INTAKE_TEXT_LENGTH);
-}
-
-/** The voice providers, in the order the owner picks from. */
-export const speechProviderOptions: readonly { value: SpeechProvider; label: string }[] = [
-  { value: 'browser', label: 'El celular (gratis)' },
-  { value: 'openai', label: 'OpenAI' },
-];
-
-/** OpenAI's voices; the first is the one the API uses when the owner picks none. */
-export const OPENAI_VOICES = [
-  'coral',
-  'alloy',
-  'ash',
-  'ballad',
-  'echo',
-  'fable',
-  'nova',
-  'onyx',
-  'sage',
-  'shimmer',
-  'verse',
-] as const;
-
-/** What "Probar la voz" reads. */
-export const SPEECH_SAMPLE =
-  'Hola, soy el asistente del taller. Así suena el resumen del historial de un vehículo.';
-
-/** Where a voice note is: not yet, being recorded, or ready to listen to and send. */
-export type RecorderState = 'idle' | 'recording' | 'recorded';
-
-/** A voice note recorder, as `useVoiceRecorder` hands it to a screen. */
-export interface VoiceRecorderControls {
-  isSupported: boolean;
-  state: RecorderState;
-  seconds: number;
-  maxSeconds: number;
-  /** The recording, to listen to before sending. */
-  url: string | null;
-  start: () => Promise<void>;
-  stop: () => void;
-  clear: () => void;
 }
 
 /** A microphone that dictates into a text, as `useDictation` hands it to a screen. */
@@ -90,17 +44,6 @@ export function shouldCloseLiveSegment(spokenMs: number, silentMs: number): bool
 }
 
 /** The transcription providers, in the order the owner picks from. */
-export const transcriptionProviderOptions: readonly {
-  value: TranscriptionProvider;
-  label: string;
-  /** The model the API runs when the owner names none. */
-  defaultModel: string | null;
-}[] = [
-  { value: 'browser', label: 'El celular (gratis)', defaultModel: null },
-  { value: 'openai', label: 'OpenAI', defaultModel: 'gpt-4o-mini-transcribe' },
-  { value: 'deepgram', label: 'Deepgram', defaultModel: 'nova-3' },
-];
-
 /** The fields the assistant guessed, in the words of the open-order form. */
 export const inferredFieldLabels: Record<InferableField, string> = {
   vehicle: 'vehículo',
