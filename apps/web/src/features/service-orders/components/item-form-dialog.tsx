@@ -29,7 +29,7 @@ import {
   type ServiceOrderItemKind,
 } from '../service-orders.types';
 
-import { MoneyInput } from '@/shared/components';
+import { DictatedInput, MoneyInput } from '@/shared/components';
 
 interface ItemFormDialogProps {
   open: boolean;
@@ -126,11 +126,11 @@ export function ItemFormDialog({
             )}
             <Field>
               <FieldLabel htmlFor="item-description">Descripción</FieldLabel>
-              <Input
+              <DictatedInput
                 id="item-description"
                 value={formData.description}
-                onChange={(event) => {
-                  onFormChange({ ...formData, description: event.target.value });
+                onChange={(value) => {
+                  onFormChange({ ...formData, description: value });
                 }}
               />
             </Field>

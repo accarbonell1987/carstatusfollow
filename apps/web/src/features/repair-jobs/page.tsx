@@ -182,7 +182,7 @@ function RepairJobsList() {
               Reparaciones de{' '}
               <strong>{jobs[0] ? describeRepairVehicle(jobs[0].vehicle) : 'este vehículo'}</strong>
             </span>
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="ghost" asChild>
               <Link href={routes.repairJobs}>
                 <XIcon />
                 Ver todas

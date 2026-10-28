@@ -136,7 +136,6 @@ export function AppointmentsTable({
               />
             ) : null}
             <Button
-              size="sm"
               variant="outline"
               onClick={() => {
                 onDecline(appointment);
@@ -146,7 +145,6 @@ export function AppointmentsTable({
               {isConfirmed ? 'Cancelar' : 'Rechazar'}
             </Button>
             <Button
-              size="sm"
               variant={isConfirmed ? 'outline' : 'default'}
               onClick={() => {
                 onConfirm(appointment);

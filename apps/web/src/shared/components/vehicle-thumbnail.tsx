@@ -29,7 +29,13 @@ export function VehicleThumbnail({ url, size = 'sm', className }: VehicleThumbna
     >
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element -- signed links from object storage
-        <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
+        <img
+          src={url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover"
+        />
       ) : (
         <CarIcon className="size-1/2" />
       )}

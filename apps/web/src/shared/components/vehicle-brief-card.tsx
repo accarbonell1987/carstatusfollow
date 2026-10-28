@@ -43,7 +43,7 @@ export function VehicleBriefCard({ vehicle, record, coverUrl, km, kmNote }: Vehi
         <CardTitle className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
           Vehículo
         </CardTitle>
-        <Button variant="ghost" size="sm" asChild>
+        <Button variant="ghost" asChild>
           <Link href={routes.vehicleHistory(vehicle.id)}>
             <HistoryIcon />
             Historial

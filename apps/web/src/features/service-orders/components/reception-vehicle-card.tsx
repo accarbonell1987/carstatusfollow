@@ -37,13 +37,13 @@ export function ReceptionVehicleCard({
         </CardTitle>
         {vehicle ? (
           <div className="flex gap-1">
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="ghost" asChild>
               <Link href={routes.vehicleHistory(vehicle.id)}>
                 <HistoryIcon />
                 Historial
               </Link>
             </Button>
-            <Button variant="ghost" size="sm" disabled={isDisabled} onClick={onChange}>
+            <Button variant="ghost" disabled={isDisabled} onClick={onChange}>
               <RefreshCwIcon />
               Cambiar
             </Button>

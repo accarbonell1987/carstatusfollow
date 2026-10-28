@@ -234,7 +234,6 @@ export function CustomerSheetCard({
           />
           {canWrite && notesChanged ? (
             <Button
-              size="sm"
               variant="outline"
               className="self-end"
               disabled={isSavingNotes}
@@ -249,12 +248,12 @@ export function CustomerSheetCard({
 
         <div className="flex flex-wrap items-center gap-2 border-t pt-4">
           {hasPortal && canWrite ? (
-            <Button variant="outline" size="sm" onClick={onSharePortal}>
+            <Button variant="outline" onClick={onSharePortal}>
               <LinkIcon />
               Link del portal
             </Button>
           ) : null}
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" asChild>
             <Link href={routes.customerHistory(customer.id)}>
               <ClipboardListIcon />
               Todas las órdenes

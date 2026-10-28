@@ -14,7 +14,6 @@ import {
   FieldLabel,
   Input,
   Label,
-  Textarea,
 } from '@core/ui';
 import { PlusIcon, XIcon } from 'lucide-react';
 import type { ReactNode, SyntheticEvent } from 'react';
@@ -27,6 +26,8 @@ import {
 
 import { StageListEditor } from './stage-list-editor';
 import { TemplatePicker } from './template-picker';
+
+import { DictatedInput, DictatedTextarea } from '@/shared/components';
 
 interface RepairJobFormDialogProps {
   open: boolean;
@@ -90,25 +91,25 @@ export function RepairJobFormDialog({
             </Field>
             <Field>
               <FieldLabel htmlFor="repair-title">Qué se repara</FieldLabel>
-              <Input
+              <DictatedInput
                 id="repair-title"
                 value={formData.title}
                 maxLength={200}
                 placeholder="Motor: cigüeñal fundido"
-                onChange={(event) => {
-                  onFormChange({ ...formData, title: event.target.value });
+                onChange={(value) => {
+                  onFormChange({ ...formData, title: value });
                 }}
               />
             </Field>
             <Field>
               <FieldLabel htmlFor="repair-summary">Explicación para el cliente</FieldLabel>
-              <Textarea
+              <DictatedTextarea
                 id="repair-summary"
                 rows={2}
                 value={formData.summary}
                 placeholder="Hay que desarmar el motor, rectificar el cigüeñal y volver a armarlo."
-                onChange={(event) => {
-                  onFormChange({ ...formData, summary: event.target.value });
+                onChange={(value) => {
+                  onFormChange({ ...formData, summary: value });
                 }}
               />
             </Field>

@@ -78,7 +78,7 @@ export function PortalLinkDialog({
           />
         ) : null}
         <DialogFooter>
-          <Button variant="outline" size="sm" onClick={onCopy} disabled={!link}>
+          <Button variant="outline" onClick={onCopy} disabled={!link}>
             <CopyIcon />
             Copiar
           </Button>

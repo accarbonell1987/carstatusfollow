@@ -15,7 +15,6 @@ export function FilterChip({ isOn, onChange, children }: FilterChipProps) {
   return (
     <Toggle
       variant="outline"
-      size="sm"
       className="text-muted-foreground data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary rounded-full px-3"
       pressed={isOn}
       onPressedChange={onChange}

@@ -120,13 +120,7 @@ export function OrderItemsCard({
       <CardHeader className="flex flex-row items-center justify-between gap-4">
         <CardTitle>Trabajos y repuestos</CardTitle>
         {isEditable ? (
-          <Button
-            size="sm"
-            variant="outline"
-            className="border-dashed"
-            onClick={onAdd}
-            disabled={isSaving}
-          >
+          <Button variant="outline" className="border-dashed" onClick={onAdd} disabled={isSaving}>
             <PlusIcon />
             Agregar ítem
           </Button>
@@ -167,7 +161,7 @@ export function OrderItemsCard({
                   onChange={onTaxChange}
                 />
                 {isTaxDirty ? (
-                  <Button size="sm" onClick={onTaxSave} disabled={!isTaxValid || isSaving}>
+                  <Button onClick={onTaxSave} disabled={!isTaxValid || isSaving}>
                     Aplicar
                   </Button>
                 ) : null}

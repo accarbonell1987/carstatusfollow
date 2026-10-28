@@ -13,12 +13,13 @@ import {
   Field,
   FieldLabel,
   Spinner,
-  Textarea,
 } from '@core/ui';
 import { XIcon } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 
 import { describeAppointmentVehicle, type Appointment } from '../appointments.types';
+
+import { DictatedTextarea } from '@/shared/components';
 
 interface DeclineAppointmentDialogProps {
   /** null keeps the dialog closed. Mount it with a key per appointment to reset the form. */
@@ -73,14 +74,14 @@ export function DeclineAppointmentDialog({
               </Alert>
             ) : null}
             <FieldLabel htmlFor="decline-message">Motivo para el cliente (opcional)</FieldLabel>
-            <Textarea
+            <DictatedTextarea
               id="decline-message"
               rows={3}
               maxLength={500}
               placeholder="Ej.: esa semana no tenemos lugar, ¿te sirve la siguiente?"
               value={message}
-              onChange={(event) => {
-                setMessage(event.target.value);
+              onChange={(value) => {
+                setMessage(value);
               }}
             />
           </Field>

@@ -11,14 +11,14 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
-  Input,
-  Textarea,
 } from '@core/ui';
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { isServiceTypeFormComplete, type ServiceTypeFormData } from '../catalog-forms';
 
+import { DictatedInput } from './dictated-input';
+import { DictatedTextarea } from './dictated-textarea';
 import { MoneyInput } from './number-input';
 
 interface ServiceTypeFormDialogProps {
@@ -72,11 +72,11 @@ export function ServiceTypeFormDialog({
           <FieldGroup className="py-4">
             <Field>
               <FieldLabel htmlFor="service-type-name">Nombre</FieldLabel>
-              <Input
+              <DictatedInput
                 id="service-type-name"
                 value={formData.name}
-                onChange={(event) => {
-                  setField('name', event.target.value);
+                onChange={(value) => {
+                  setField('name', value);
                 }}
                 placeholder="Cambio de aceite y filtro"
                 required
@@ -97,12 +97,12 @@ export function ServiceTypeFormDialog({
             </Field>
             <Field>
               <FieldLabel htmlFor="service-type-description">Descripción</FieldLabel>
-              <Textarea
+              <DictatedTextarea
                 id="service-type-description"
                 rows={3}
                 value={formData.description}
-                onChange={(event) => {
-                  setField('description', event.target.value);
+                onChange={(value) => {
+                  setField('description', value);
                 }}
               />
             </Field>

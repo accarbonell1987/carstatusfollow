@@ -111,4 +111,22 @@ describe('createHubSession', () => {
 
     await expect(session.waitForToken()).resolves.toBeNull();
   });
+
+  it('tells subscribers when the hub signs out, and only then', () => {
+    const { host, receive } = createHost();
+    const session = createHubSession({ hubOrigin: HUB, host });
+    session.start();
+    const onSignOut = vi.fn();
+    const unsubscribe = session.subscribeToSignOut(onSignOut);
+
+    receive({ type: 'corehub.hub.v1.token', token: 'jwt-1' });
+    expect(onSignOut).not.toHaveBeenCalled();
+
+    receive({ type: 'corehub.hub.v1.signOut' });
+    expect(onSignOut).toHaveBeenCalledTimes(1);
+
+    unsubscribe();
+    receive({ type: 'corehub.hub.v1.signOut' });
+    expect(onSignOut).toHaveBeenCalledTimes(1);
+  });
 });

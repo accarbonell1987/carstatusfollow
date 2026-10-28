@@ -21,10 +21,13 @@ export interface DictatedInputProps extends Omit<
   profile?: DictationProfileId;
 }
 
+/** Input types where a dictated phrase makes sense; an email, a phone or a date is typed. */
+const DICTATED_TYPES = new Set(['text', 'search']);
+
 /**
- * `DictatedTextarea` for a one-line note, such as a damage on the reception map: the same
- * microphone, at the end of the line, hidden where the browser cannot dictate and when the
- * field is read-only or disabled.
+ * `DictatedTextarea` for one line of text, such as a name, a title or a damage on the
+ * reception map: the same microphone, at the end of the line, hidden where the browser cannot
+ * dictate, when the field is read-only or disabled, and for types that are not free text.
  */
 export function DictatedInput({
   value,
@@ -33,6 +36,7 @@ export function DictatedInput({
   disabled,
   className,
   profile,
+  type = 'text',
   ...inputProps
 }: DictatedInputProps) {
   // Two phrases can land before the next render: each appends to the text the last one left.
@@ -42,12 +46,14 @@ export function DictatedInput({
     latestRef.current = appendDictation(latestRef.current, phrase);
     onChange(latestRef.current);
   }, profile);
-  const hasMicrophone = dictation.isSupported && readOnly !== true && disabled !== true;
+  const hasMicrophone =
+    dictation.isSupported && DICTATED_TYPES.has(type) && readOnly !== true && disabled !== true;
 
   return (
-    <div className="relative">
+    <div className="relative w-full">
       <Input
         {...inputProps}
+        type={type}
         value={dictation.interim === '' ? value : appendDictation(value, dictation.interim)}
         // What it hears shows in the box while the person talks; typing waits until they stop.
         readOnly={readOnly === true || dictation.isListening}

@@ -19,7 +19,7 @@ export function SaveTemplateCard({ onSave }: SaveTemplateCardProps) {
           Guardá estas etapas para la próxima reparación parecida. Cambiar una plantilla no toca las
           reparaciones abiertas.
         </p>
-        <Button variant="outline" size="sm" onClick={onSave}>
+        <Button variant="outline" onClick={onSave}>
           <LayoutTemplateIcon />
           Guardar como plantilla
         </Button>

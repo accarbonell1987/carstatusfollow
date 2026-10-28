@@ -13,12 +13,13 @@ import {
   FieldLabel,
   Input,
   Label,
-  Textarea,
 } from '@core/ui';
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import type { RepairDetailsFormData } from '../repair-jobs.types';
+
+import { DictatedInput, DictatedTextarea } from '@/shared/components';
 
 interface RepairDetailsDialogProps {
   formData: RepairDetailsFormData | null;
@@ -59,23 +60,23 @@ export function RepairDetailsDialog({
             <FieldGroup className="py-4">
               <Field>
                 <FieldLabel htmlFor="details-title">Qué se repara</FieldLabel>
-                <Input
+                <DictatedInput
                   id="details-title"
                   value={formData.title}
                   maxLength={200}
-                  onChange={(event) => {
-                    onFormChange({ ...formData, title: event.target.value });
+                  onChange={(value) => {
+                    onFormChange({ ...formData, title: value });
                   }}
                 />
               </Field>
               <Field>
                 <FieldLabel htmlFor="details-summary">Explicación para el cliente</FieldLabel>
-                <Textarea
+                <DictatedTextarea
                   id="details-summary"
                   rows={3}
                   value={formData.summary}
-                  onChange={(event) => {
-                    onFormChange({ ...formData, summary: event.target.value });
+                  onChange={(value) => {
+                    onFormChange({ ...formData, summary: value });
                   }}
                 />
               </Field>

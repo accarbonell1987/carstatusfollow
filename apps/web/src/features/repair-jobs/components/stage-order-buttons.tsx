@@ -30,7 +30,6 @@ export function StageOrderButtons({
         <>
           <Button
             variant={isCurrent ? 'default' : 'outline'}
-            size="sm"
             disabled={isSaving}
             onClick={() => {
               onOpenOrder(stage);
@@ -41,7 +40,6 @@ export function StageOrderButtons({
           </Button>
           <Button
             variant="ghost"
-            size="sm"
             disabled={isSaving}
             onClick={() => {
               onLinkOrder(stage);

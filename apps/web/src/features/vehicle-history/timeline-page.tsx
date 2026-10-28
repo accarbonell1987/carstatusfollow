@@ -68,7 +68,7 @@ export function VehicleTimelinePage() {
   const [now] = useState(() => new Date());
 
   const backLink = (
-    <Button variant="ghost" size="sm" asChild className="self-start">
+    <Button variant="ghost" asChild className="self-start">
       <Link href={routes.history}>
         <ArrowLeftIcon />
         Historial · buscar otro vehículo

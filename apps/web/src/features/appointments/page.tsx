@@ -87,7 +87,6 @@ export function AppointmentsPage() {
             {appointments.loadError}
             <Button
               variant="outline"
-              size="sm"
               onClick={() => {
                 void appointments.reload();
               }}

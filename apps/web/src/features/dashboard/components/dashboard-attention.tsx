@@ -75,7 +75,7 @@ export function DashboardAttention({ attention, timezone }: DashboardAttentionPr
           <CardTitle>Necesita atención</CardTitle>
           <CardDescription>Prioridades del taller, no una lista completa</CardDescription>
         </div>
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="outline" asChild>
           <Link href={routes.serviceOrderBoard}>
             <KanbanSquareIcon />
             Ver tablero
@@ -134,7 +134,7 @@ export function DashboardAttention({ attention, timezone }: DashboardAttentionPr
                       </p>
                     ) : null}
                   </div>
-                  <Button variant="outline" size="sm" asChild>
+                  <Button variant="outline" asChild>
                     <Link href={attentionPath(item)}>
                       {item.kind === 'appointment' ? <ReplyIcon /> : <ArrowRightIcon />}
                       {item.kind === 'appointment' ? 'Responder' : 'Abrir'}

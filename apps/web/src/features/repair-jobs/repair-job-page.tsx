@@ -100,7 +100,7 @@ export function RepairJobPage() {
   const [now] = useState(() => new Date());
 
   const backLink = (
-    <Button variant="ghost" size="sm" asChild className="self-start">
+    <Button variant="ghost" asChild className="self-start">
       <Link href={routes.repairJobs}>
         <ArrowLeftIcon />
         Reparaciones
@@ -269,7 +269,7 @@ export function RepairJobPage() {
           <CardHeader className="flex flex-row items-center justify-between gap-4">
             <CardTitle>Etapas</CardTitle>
             {canPlan ? (
-              <Button variant="outline" size="sm" onClick={dialogs.stage.openAdd}>
+              <Button variant="outline" onClick={dialogs.stage.openAdd}>
                 <PlusIcon />
                 Agregar etapa
               </Button>

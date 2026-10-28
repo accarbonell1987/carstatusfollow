@@ -54,7 +54,6 @@ export function MaintenancePlansPage() {
             {plans.loadError}
             <Button
               variant="outline"
-              size="sm"
               onClick={() => {
                 void plans.reload();
               }}

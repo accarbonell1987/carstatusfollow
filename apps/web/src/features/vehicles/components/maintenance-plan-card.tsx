@@ -63,7 +63,7 @@ export function MaintenancePlanCard({
           </CardDescription>
         </div>
         {canEdit ? (
-          <Button variant="outline" size="sm" onClick={onAdd} disabled={plan === null}>
+          <Button variant="outline" onClick={onAdd} disabled={plan === null}>
             <PlusIcon />
             Agregar service
           </Button>
@@ -148,7 +148,6 @@ function PlanRow({ item, distanceUnit, canEdit, onOpenRow, onExclude }: PlanRowP
         ) : canEdit ? (
           <Button
             variant="link"
-            size="sm"
             className="px-0"
             onClick={() => {
               onOpenRow(item, 'lastDone');

@@ -67,12 +67,12 @@ export function ShopHeader({
         <div className="flex shrink-0 items-center gap-2 text-sm">
           {newReceptionHref ? (
             <>
-              <Button size="icon-sm" className="sm:hidden" aria-label="Nueva recepción" asChild>
+              <Button size="icon" className="sm:hidden" aria-label="Nueva recepción" asChild>
                 <Link href={newReceptionHref}>
                   <SparklesIcon />
                 </Link>
               </Button>
-              <Button size="sm" className="hidden sm:inline-flex" asChild>
+              <Button className="hidden sm:inline-flex" asChild>
                 <Link href={newReceptionHref}>
                   <SparklesIcon />
                   Nueva recepción
@@ -82,19 +82,14 @@ export function ShopHeader({
           ) : null}
           <Button
             variant="outline"
-            size="icon-sm"
+            size="icon"
             className="sm:hidden"
             aria-label="Buscar"
             onClick={onSearchClick}
           >
             <SearchIcon />
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="hidden sm:inline-flex"
-            onClick={onSearchClick}
-          >
+          <Button variant="outline" className="hidden sm:inline-flex" onClick={onSearchClick}>
             <SearchIcon />
             Buscar
             <Kbd className="hidden xl:inline-flex">Ctrl K</Kbd>
@@ -103,7 +98,7 @@ export function ShopHeader({
             href={helpHref}
             aria-current={isHelpActive ? 'page' : undefined}
             className={cn(
-              'text-muted-foreground hover:text-foreground hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 lg:flex',
+              'text-muted-foreground hover:text-foreground hidden h-9 items-center gap-1.5 rounded-md px-2.5 lg:flex',
               isHelpActive && 'bg-muted text-foreground font-medium'
             )}
           >
@@ -113,7 +108,7 @@ export function ShopHeader({
           {/* In the warning colour so it stands out: feedback is what the pilot is for. */}
           <Button
             variant="warning"
-            size="icon-sm"
+            size="icon"
             className="hidden lg:inline-flex"
             aria-label="Comentarios"
             title="Comentarios"

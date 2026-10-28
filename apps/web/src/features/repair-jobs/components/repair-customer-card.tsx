@@ -39,7 +39,7 @@ export function RepairCustomerCard({
         <div className="grid grid-cols-2 gap-2">
           <WhatsAppButton phone={job.customer.phone} message={customerMessage} />
           {onSharePortal ? (
-            <Button variant="outline" size="sm" onClick={onSharePortal}>
+            <Button variant="outline" onClick={onSharePortal}>
               <LinkIcon />
               Link del portal
             </Button>

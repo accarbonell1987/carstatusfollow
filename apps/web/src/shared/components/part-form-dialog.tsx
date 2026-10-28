@@ -18,6 +18,7 @@ import type { SyntheticEvent } from 'react';
 
 import { isPartFormComplete, type PartFormData } from '../catalog-forms';
 
+import { DictatedInput } from './dictated-input';
 import { MoneyInput } from './number-input';
 
 interface PartFormDialogProps {
@@ -71,11 +72,11 @@ export function PartFormDialog({
           <FieldGroup className="py-4">
             <Field>
               <FieldLabel htmlFor="part-name">Nombre</FieldLabel>
-              <Input
+              <DictatedInput
                 id="part-name"
                 value={formData.name}
-                onChange={(event) => {
-                  setField('name', event.target.value);
+                onChange={(value) => {
+                  setField('name', value);
                 }}
                 placeholder="Filtro de aceite"
                 required
@@ -95,11 +96,11 @@ export function PartFormDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor="part-brand">Marca</FieldLabel>
-                <Input
+                <DictatedInput
                   id="part-brand"
                   value={formData.brand}
-                  onChange={(event) => {
-                    setField('brand', event.target.value);
+                  onChange={(value) => {
+                    setField('brand', value);
                   }}
                 />
               </Field>

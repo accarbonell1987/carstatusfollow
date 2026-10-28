@@ -25,7 +25,7 @@ export function DashboardAgenda({ appointments, timezone, canWriteRecords }: Das
           <CardTitle>Agenda de hoy</CardTitle>
           <CardDescription>Turnos confirmados · hora del taller</CardDescription>
         </div>
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="outline" asChild>
           <Link href={routes.appointments}>
             <CalendarDaysIcon />
             Todos los turnos
@@ -59,7 +59,7 @@ export function DashboardAgenda({ appointments, timezone, canWriteRecords }: Das
                   </span>
                 </span>
                 {canWriteRecords ? (
-                  <Button variant="outline" size="sm" asChild>
+                  <Button variant="outline" asChild>
                     <Link href={routes.newReceptionFor(item.vehicle.id)}>
                       <ClipboardPlusIcon />
                       Recibir

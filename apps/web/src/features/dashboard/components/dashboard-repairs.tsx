@@ -53,7 +53,7 @@ export function DashboardRepairs({ repairs, today }: DashboardRepairsProps) {
           <CardTitle>Reparaciones abiertas</CardTitle>
           <CardDescription>Avance por etapas · la fecha estimada avisa si se pasó</CardDescription>
         </div>
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="outline" asChild>
           <Link href={routes.repairJobs}>
             <HammerIcon />
             Todas las reparaciones

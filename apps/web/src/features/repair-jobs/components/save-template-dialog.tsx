@@ -10,10 +10,11 @@ import {
   DialogTitle,
   Field,
   FieldLabel,
-  Input,
 } from '@core/ui';
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
+
+import { DictatedInput } from '@/shared/components';
 
 interface SaveTemplateDialogProps {
   open: boolean;
@@ -61,12 +62,12 @@ export function SaveTemplateDialog({
           </DialogHeader>
           <Field className="py-4">
             <FieldLabel htmlFor="template-from-repair-name">Nombre de la plantilla</FieldLabel>
-            <Input
+            <DictatedInput
               id="template-from-repair-name"
               value={name}
               maxLength={200}
-              onChange={(event) => {
-                onNameChange(event.target.value);
+              onChange={(value) => {
+                onNameChange(value);
               }}
             />
           </Field>

@@ -62,7 +62,6 @@ export function ShopKnowledgeCard({
             </div>
             <Button
               variant="outline"
-              size="sm"
               onClick={() => {
                 onEdit(row.panel);
               }}

@@ -131,7 +131,7 @@ export function VehicleSheetCard({
               phone={vehicle.customer.phone}
               message={describeOwnerGreeting(vehicle, shopName)}
             />
-            <Button variant="outline" size="sm" asChild>
+            <Button variant="outline" asChild>
               <Link href={routes.customerHistory(vehicle.customer.id)}>
                 <UserIcon />
                 Sus órdenes

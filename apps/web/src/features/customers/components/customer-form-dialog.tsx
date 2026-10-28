@@ -18,13 +18,14 @@ import {
   SelectTrigger,
   SelectValue,
   Switch,
-  Textarea,
 } from '@core/ui';
 import { SaveIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { customerKindLabels } from '../customers.constants';
 import type { CustomerFormData } from '../customers.types';
+
+import { DictatedInput, DictatedTextarea } from '@/shared/components';
 
 interface CustomerFormDialogProps {
   open: boolean;
@@ -73,11 +74,11 @@ export function CustomerFormDialog({
             <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">
               <Field>
                 <FieldLabel htmlFor="customer-name">Nombre</FieldLabel>
-                <Input
+                <DictatedInput
                   id="customer-name"
                   value={formData.name}
-                  onChange={(event) => {
-                    setField('name', event.target.value);
+                  onChange={(value) => {
+                    setField('name', value);
                   }}
                   required
                   autoFocus
@@ -138,23 +139,23 @@ export function CustomerFormDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor="customer-address">Dirección</FieldLabel>
-                <Input
+                <DictatedInput
                   id="customer-address"
                   value={formData.address}
-                  onChange={(event) => {
-                    setField('address', event.target.value);
+                  onChange={(value) => {
+                    setField('address', value);
                   }}
                 />
               </Field>
             </div>
             <Field>
               <FieldLabel htmlFor="customer-notes">Notas</FieldLabel>
-              <Textarea
+              <DictatedTextarea
                 id="customer-notes"
                 rows={3}
                 value={formData.notes}
-                onChange={(event) => {
-                  setField('notes', event.target.value);
+                onChange={(value) => {
+                  setField('notes', value);
                 }}
               />
             </Field>

@@ -45,6 +45,8 @@ export interface HubSession {
   requestToken: () => void;
   /** Calls back with the latest theme now (if one arrived) and on every change. */
   subscribeToTheme: (callback: (theme: HubTheme) => void) => () => void;
+  /** Calls back when the hub ends the session, so the app can stop showing stale screens. */
+  subscribeToSignOut: (callback: () => void) => () => void;
 }
 
 const isHubTheme = (value: unknown): value is HubTheme => {
@@ -150,6 +152,18 @@ export function createHubSession({
       }
       return () => {
         themeListeners.delete(callback);
+      };
+    },
+
+    subscribeToSignOut: (callback) => {
+      const listener = (next: string | null) => {
+        if (next === null) {
+          callback();
+        }
+      };
+      tokenListeners.add(listener);
+      return () => {
+        tokenListeners.delete(listener);
       };
     },
   };

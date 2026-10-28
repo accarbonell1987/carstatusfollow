@@ -10,10 +10,11 @@ import {
   DialogTitle,
   Field,
   FieldLabel,
-  Textarea,
 } from '@core/ui';
 import { PauseIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
+
+import { DictatedTextarea } from '@/shared/components';
 
 interface HoldDialogProps {
   open: boolean;
@@ -57,14 +58,14 @@ export function HoldDialog({
           </DialogHeader>
           <Field className="py-4">
             <FieldLabel htmlFor="hold-reason">Motivo</FieldLabel>
-            <Textarea
+            <DictatedTextarea
               id="hold-reason"
               rows={2}
               maxLength={300}
               value={reason}
               placeholder="Esperando la aprobación del seguro"
-              onChange={(event) => {
-                onReasonChange(event.target.value);
+              onChange={(value) => {
+                onReasonChange(value);
               }}
             />
           </Field>

@@ -41,7 +41,6 @@ export function ServiceOrderBoardPage() {
             {loadError}
             <Button
               variant="outline"
-              size="sm"
               onClick={() => {
                 void reload();
               }}

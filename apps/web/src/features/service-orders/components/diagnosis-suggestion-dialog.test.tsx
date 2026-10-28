@@ -16,6 +16,16 @@ import {
 } from '@/test-utils/render-component';
 import { inAct } from '@/test-utils/render-hook';
 
+// The box has a microphone; these tests are about the proposal, so it stays off.
+vi.mock('@/hooks/use-dictation', () => ({
+  useDictation: () => ({
+    isSupported: false,
+    isListening: false,
+    isTranscribing: false,
+    interim: '',
+  }),
+}));
+
 const proposal: DiagnosisProposal = {
   suggestion: {
     diagnosis: 'Pastillas gastadas.',

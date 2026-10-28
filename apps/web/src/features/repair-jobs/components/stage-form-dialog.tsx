@@ -14,14 +14,13 @@ import {
   FieldLabel,
   Input,
   Label,
-  Textarea,
 } from '@core/ui';
 import { PlusIcon, XIcon } from 'lucide-react';
 import type { SyntheticEvent } from 'react';
 
 import { isStageFormComplete, type StageFormData } from '../repair-jobs.types';
 
-import { MoneyInput } from '@/shared/components';
+import { DictatedInput, DictatedTextarea, MoneyInput } from '@/shared/components';
 
 interface StageFormDialogProps {
   open: boolean;
@@ -70,25 +69,25 @@ export function StageFormDialog({
           <FieldGroup className="py-4">
             <Field>
               <FieldLabel htmlFor="stage-title">Título</FieldLabel>
-              <Input
+              <DictatedInput
                 id="stage-title"
                 value={formData.title}
                 maxLength={200}
                 placeholder="Rectificado del cigüeñal"
-                onChange={(event) => {
-                  onFormChange({ ...formData, title: event.target.value });
+                onChange={(value) => {
+                  onFormChange({ ...formData, title: value });
                 }}
               />
             </Field>
             <Field>
               <FieldLabel htmlFor="stage-note">Nota para el cliente</FieldLabel>
-              <Textarea
+              <DictatedTextarea
                 id="stage-note"
                 rows={2}
                 value={formData.customerNote}
                 placeholder="El cigüeñal va a la rectificadora; tarda unos 5 días hábiles."
-                onChange={(event) => {
-                  onFormChange({ ...formData, customerNote: event.target.value });
+                onChange={(value) => {
+                  onFormChange({ ...formData, customerNote: value });
                 }}
               />
             </Field>

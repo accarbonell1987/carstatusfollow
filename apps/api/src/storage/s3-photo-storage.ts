@@ -11,6 +11,28 @@ import type { PhotoStorage, StoredFile } from './photo-storage.js';
 
 const MAX_KEYS_PER_DELETE = 1000;
 
+/**
+ * Links are signed as if at the start of a six-hour window, so the same file gets the same
+ * link all that time and the browser serves it from its cache instead of downloading every
+ * thumbnail again on each screen. They last the window plus the TTL: a link is never valid
+ * for less than the TTL after it is handed out.
+ */
+const SIGNING_WINDOW_SECONDS = 6 * 60 * 60;
+
+/** A file's key never gets other content (each upload has its own id), so it can be kept. */
+const CACHE_CONTROL = 'private, max-age=31536000, immutable';
+
+export function stableSigning(
+  nowMs: number,
+  ttlSeconds: number
+): { signingDate: Date; expiresIn: number } {
+  const windowMs = SIGNING_WINDOW_SECONDS * 1000;
+  return {
+    signingDate: new Date(Math.floor(nowMs / windowMs) * windowMs),
+    expiresIn: SIGNING_WINDOW_SECONDS + ttlSeconds,
+  };
+}
+
 export interface S3PhotoStorageOptions {
   /** Empty for AWS itself; the account URL for R2; http://localhost:9000 for MinIO. */
   endpoint: string | undefined;
@@ -56,6 +78,7 @@ export class S3PhotoStorage implements PhotoStorage {
         Key: key,
         Body: body,
         ContentType: contentType,
+        CacheControl: CACHE_CONTROL,
       })
     );
   }
@@ -82,10 +105,15 @@ export class S3PhotoStorage implements PhotoStorage {
   }
 
   urlFor(key: string): Promise<string> {
+    // The response header covers files stored before CacheControl was set on upload.
     return getSignedUrl(
       this.signingClient,
-      new GetObjectCommand({ Bucket: this.options.bucket, Key: key }),
-      { expiresIn: this.options.urlTtlSeconds }
+      new GetObjectCommand({
+        Bucket: this.options.bucket,
+        Key: key,
+        ResponseCacheControl: CACHE_CONTROL,
+      }),
+      stableSigning(Date.now(), this.options.urlTtlSeconds)
     );
   }
 

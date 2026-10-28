@@ -22,7 +22,8 @@ export interface SegmentedControlProps<T extends string> {
 /**
  * One choice among a few, on a muted track with the picked option raised: the list toolbars
  * (Todos / Personas / Empresas, Lista / Fotos, Fecha / Kilometraje / Tipo). Picking the current
- * option again keeps it, so there is always one.
+ * option again keeps it, so there is always one. The track is as tall as a button or an input
+ * (h-9), so it lines up with the search box and the actions next to it.
  */
 export function SegmentedControl<T extends string>({
   value,
@@ -34,7 +35,6 @@ export function SegmentedControl<T extends string>({
   return (
     <ToggleGroup
       type="single"
-      size="sm"
       value={value}
       onValueChange={(next) => {
         const picked = options.find((option) => option.value === next);
@@ -43,14 +43,14 @@ export function SegmentedControl<T extends string>({
         }
       }}
       aria-label={label}
-      className={cn('bg-muted rounded-lg p-1', className)}
+      className={cn('bg-muted h-9 rounded-lg p-1', className)}
     >
       {options.map((option) => (
         <ToggleGroupItem
           key={option.value}
           value={option.value}
           aria-label={option.ariaLabel}
-          className="text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-foreground rounded-md px-3 hover:bg-transparent data-[state=on]:shadow-sm"
+          className="text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-foreground h-7 min-w-7 rounded-md px-3 hover:bg-transparent data-[state=on]:shadow-sm"
         >
           {option.label}
         </ToggleGroupItem>

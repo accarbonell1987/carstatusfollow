@@ -1,11 +1,11 @@
 'use client';
 
-import { Button, Input } from '@core/ui';
+import { Button } from '@core/ui';
 import { PlusIcon, Trash2Icon } from 'lucide-react';
 
 import { EMPTY_STAGE_FORM, type StageFormData } from '../repair-jobs.types';
 
-import { MoneyInput } from '@/shared/components';
+import { DictatedInput, MoneyInput } from '@/shared/components';
 
 interface StageListEditorProps {
   stages: StageFormData[];
@@ -31,13 +31,13 @@ export function StageListEditor({ stages, onChange, currency }: StageListEditorP
           <span className="text-muted-foreground text-right text-xs tabular-nums">
             {index + 1}.
           </span>
-          <Input
+          <DictatedInput
             aria-label={`Etapa ${String(index + 1)}`}
             value={stage.title}
             maxLength={200}
             placeholder="Desarme del motor"
-            onChange={(event) => {
-              setStage(index, { ...stage, title: event.target.value });
+            onChange={(value) => {
+              setStage(index, { ...stage, title: value });
             }}
           />
           <MoneyInput
@@ -73,7 +73,6 @@ export function StageListEditor({ stages, onChange, currency }: StageListEditorP
       <Button
         type="button"
         variant="outline"
-        size="sm"
         className="self-start"
         onClick={() => {
           onChange([...stages, EMPTY_STAGE_FORM]);

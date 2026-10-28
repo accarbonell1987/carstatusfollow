@@ -182,7 +182,7 @@ export function RepairJobHeader({
         <div className="flex flex-wrap items-center gap-1 lg:justify-end">
           <WhatsAppButton phone={job.customer.phone} message={customerMessage} variant="ghost" />
           {onSharePortal ? (
-            <Button variant="ghost" size="sm" onClick={onSharePortal}>
+            <Button variant="ghost" onClick={onSharePortal}>
               <LinkIcon />
               Link del portal
             </Button>
@@ -190,7 +190,6 @@ export function RepairJobHeader({
           {isOpen && onCancel ? (
             <Button
               variant="ghost"
-              size="sm"
               className="text-destructive hover:text-destructive"
               onClick={onCancel}
               disabled={isSaving}

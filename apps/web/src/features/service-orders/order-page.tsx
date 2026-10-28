@@ -131,7 +131,7 @@ export function ServiceOrderPage() {
   });
 
   const backLink = (
-    <Button variant="ghost" size="sm" asChild className="self-start">
+    <Button variant="ghost" asChild className="self-start">
       <Link href={routes.serviceOrders}>
         <ArrowLeftIcon />
         Órdenes
@@ -439,7 +439,7 @@ export function ServiceOrderPage() {
             emptyMessage="No hay nada en el catálogo con ese dato."
             emptyAction={
               canCreateCatalogEntries && itemDialog.picker.search.trim() !== '' ? (
-                <Button type="button" size="sm" variant="outline" onClick={handleNewCatalogEntry}>
+                <Button type="button" variant="outline" onClick={handleNewCatalogEntry}>
                   <PlusIcon />
                   Crear “{itemDialog.picker.search.trim()}”
                 </Button>

@@ -138,7 +138,6 @@ function OrderPhotos({
       <div className="flex flex-col gap-2">
         <Button
           variant="outline"
-          size="sm"
           className="self-start"
           onClick={onShowPhotos}
           disabled={photos.isLoading}

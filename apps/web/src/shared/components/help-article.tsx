@@ -34,7 +34,7 @@ export function HelpArticle({ sections }: HelpArticleProps) {
             {section.links && section.links.length > 0 ? (
               <div className="flex flex-wrap gap-2 pt-1">
                 {section.links.map((link) => (
-                  <Button key={link.href} variant="outline" size="sm" asChild>
+                  <Button key={link.href} variant="outline" asChild>
                     <Link href={link.href}>
                       {link.label}
                       <ArrowRightIcon />

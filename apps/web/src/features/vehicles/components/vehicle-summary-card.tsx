@@ -42,7 +42,7 @@ export function VehicleSummaryCard({ vehicle, historyHref }: VehicleSummaryCardP
           {vehicle.make} {vehicle.model}
           {vehicle.year === null ? '' : ` ${String(vehicle.year)}`}
         </CardTitle>
-        <Button variant="outline" size="sm" asChild>
+        <Button variant="outline" asChild>
           <Link href={historyHref}>
             <HistoryIcon />
             Ver historial
