@@ -1100,6 +1100,30 @@ export interface AssistantSettingsUpdate {
   deepseekKey?: string | null | undefined;
 }
 
+/** A thing an answer of the shop assistant points at, so the person can open it. */
+export interface AssistantMessageLink {
+  kind: 'order' | 'vehicle' | 'customer';
+  id: string;
+  label: string;
+}
+
+/** One turn of a chat with the shop assistant: what the person asked or what it answered. */
+export interface AssistantMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  links: AssistantMessageLink[];
+  createdAt: string;
+}
+
+/** A chat the person keeps with the shop assistant; each person sees only their own. */
+export interface AssistantConversation {
+  id: string;
+  /** Null until the API names it; see `conversationTitle`. */
+  title: string | null;
+  updatedAt: string;
+}
+
 /** The fields the assistant may have guessed rather than been told. */
 export type InferableField =
   | 'vehicle'

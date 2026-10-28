@@ -12,6 +12,7 @@ import {
 import { navigationGroups } from './shell.constants';
 import { getActiveHref, getMissingModule, getVisibleGroups } from './shell.types';
 
+import { AssistantChatPanel } from '@/features/assistant-chat';
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { useFeedbackDialog } from '@/hooks/use-feedback-dialog';
 import { useGlobalSearch } from '@/hooks/use-global-search';
@@ -45,6 +46,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   const { canWriteRecords } = usePermissions();
   const { feedback } = useDomainServices();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   const feedbackDialog = useFeedbackDialog(feedback.send);
   const globalSearch = useGlobalSearch(isSearchOpen);
   const pendingAppointments = usePendingAppointments();
@@ -103,10 +105,20 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
         onSearchClick={() => {
           setIsSearchOpen(true);
         }}
+        onAssistantClick={
+          canWriteRecords
+            ? () => {
+                setIsAssistantOpen(true);
+              }
+            : null
+        }
         onFeedbackClick={() => {
           feedbackDialog.openDialog();
         }}
       />
+      {canWriteRecords ? (
+        <AssistantChatPanel open={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
+      ) : null}
       <FeedbackDialog {...feedbackDialog.dialogProps} />
       <GlobalSearchDialog
         open={isSearchOpen}
