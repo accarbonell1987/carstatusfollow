@@ -246,12 +246,15 @@ describe('customer portal routes', () => {
     const token = await signInCustomer();
     const form = new FormData();
     form.append('file', new File([new Uint8Array([1, 2, 3])], 'freno.jpg', { type: 'image/jpeg' }));
+    form.append('zone', 'hood');
     await testApp.uploadAs('owner@shop-1.test', `/api/service-orders/${orderId}/photos`, form);
 
     const photos = await portal('GET', `/orders/${orderId}/photos`, token);
 
     expect(photos.status).toBe(200);
     expect(photos.body.data).toHaveLength(1);
+    // The customer sees which part of the vehicle the photo shows.
+    expect((photos.body.data as { zone: string | null }[])[0]?.zone).toBe('hood');
   });
 
   it('shows the customer the photos of their vehicle, and no one else', async () => {

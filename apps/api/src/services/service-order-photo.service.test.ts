@@ -86,4 +86,19 @@ describe('service order photo zones', () => {
     expect((body.data as PhotoBody).zone).toBeNull();
     expect((list.body.data as PhotoBody[]).map((photo) => photo.zone)).toEqual([null, null]);
   });
+
+  it('refuses an unknown zone on vehicle photos too, and stores nothing', async () => {
+    const before = await owner('GET', `/api/vehicles/${vehicleId}/photos`);
+
+    const { status, body } = await testApp.uploadAs(
+      OWNER,
+      `/api/vehicles/${vehicleId}/photos`,
+      form({ zone: 'roof_rack' })
+    );
+    const after = await owner('GET', `/api/vehicles/${vehicleId}/photos`);
+
+    expect(status).toBe(400);
+    expect(body).toMatchObject({ error: { code: 'VALIDATION_ERROR' } });
+    expect(after.body.data).toHaveLength((before.body.data as PhotoBody[]).length);
+  });
 });
