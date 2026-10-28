@@ -12,9 +12,9 @@ import {
   typeInto,
 } from '@/test-utils/render-component';
 import { inAct } from '@/test-utils/render-hook';
-import type { AssistantMessage } from '@/types/entities';
+import type { AssistantAction, AssistantMessage } from '@/types/entities';
 
-const { toast, assistant, useDictation } = vi.hoisted(() => ({
+const { toast, assistant, serviceOrders, appointments, useDictation } = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn() },
   assistant: {
     listConversations: vi.fn(),
@@ -22,12 +22,17 @@ const { toast, assistant, useDictation } = vi.hoisted(() => ({
     getConversation: vi.fn(),
     sendMessage: vi.fn(),
     deleteConversation: vi.fn(),
+    updateAction: vi.fn(),
   },
+  serviceOrders: { changeStatus: vi.fn(), addLogNote: vi.fn() },
+  appointments: { confirm: vi.fn(), decline: vi.fn() },
   useDictation: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({ toast }));
-vi.mock('@/hooks/use-domain-services', () => ({ useDomainServices: () => ({ assistant }) }));
+vi.mock('@/hooks/use-domain-services', () => ({
+  useDomainServices: () => ({ assistant, serviceOrders, appointments }),
+}));
 vi.mock('@/hooks/use-dictation', () => ({ useDictation }));
 
 const conversation = {
@@ -40,6 +45,7 @@ const answer: AssistantMessage = {
   role: 'assistant',
   content: 'Hay una orden esperando repuestos.',
   links: [{ kind: 'order', id: 'o-1', label: 'OT-1042' }],
+  actions: [],
   createdAt: '2026-10-28T15:00:01.000Z',
 };
 const question: AssistantMessage = {
@@ -47,6 +53,7 @@ const question: AssistantMessage = {
   role: 'user',
   content: '¿Qué órdenes están esperando repuestos?',
   links: [],
+  actions: [],
   createdAt: '2026-10-28T15:00:00.000Z',
 };
 
@@ -204,5 +211,107 @@ describe('AssistantChatPanel', () => {
     await render();
 
     expect(input() && accessibleName(input() as HTMLElement)).toBe('Escribí tu pregunta');
+  });
+});
+
+describe('AssistantChatPanel: proposed actions', () => {
+  const proposal = (overrides: Partial<AssistantAction> = {}): AssistantAction => ({
+    id: 'a-1',
+    kind: 'order_status',
+    status: 'pending',
+    summary: 'Pasar la orden #8 a En trabajo',
+    detail: 'Se le avisa por mail al cliente si tiene avisos activos.',
+    target: { orderId: 'o-8', orderNumber: 8 },
+    payload: { status: 'in_progress' },
+    error: null,
+    ...overrides,
+  });
+  const openChatWith = async (action: AssistantAction) => {
+    assistant.listConversations.mockResolvedValue([conversation]);
+    assistant.getConversation.mockResolvedValue({
+      conversation,
+      messages: [question, { ...answer, actions: [action] }],
+    });
+    await render();
+    await click(button('Conversaciones anteriores'));
+    await click(button(/Turnos de mañana/));
+  };
+
+  beforeEach(() => {
+    serviceOrders.changeStatus.mockResolvedValue({});
+    assistant.updateAction.mockResolvedValue(proposal({ status: 'done' }));
+  });
+
+  it('shows the summary, the detail and the two buttons while pending, and runs nothing', async () => {
+    await openChatWith(proposal());
+
+    expect(document.body.textContent).toContain('Pasar la orden #8 a En trabajo');
+    expect(document.body.textContent).toContain(
+      'Se le avisa por mail al cliente si tiene avisos activos.'
+    );
+    expect(button('Confirmar')).not.toBeNull();
+    expect(button('Descartar')).not.toBeNull();
+    expect(serviceOrders.changeStatus).not.toHaveBeenCalled();
+  });
+
+  it('runs the action on Confirmar, then shows "Hecho" and no buttons', async () => {
+    await openChatWith(proposal());
+
+    await click(button('Confirmar'));
+
+    expect(serviceOrders.changeStatus).toHaveBeenCalledWith('o-8', 'in_progress');
+    expect(assistant.updateAction).toHaveBeenCalledWith('c-1', 'm-2', 'a-1', { status: 'done' });
+    expect(document.body.textContent).toContain('Hecho');
+    expect(button('Confirmar')).toBeNull();
+    expect(button('Descartar')).toBeNull();
+    expect(toast.success).toHaveBeenCalledWith('Listo: Pasar la orden #8 a En trabajo');
+  });
+
+  it('shows "Descartada" after Descartar, and changes nothing in the shop', async () => {
+    assistant.updateAction.mockResolvedValue(proposal({ status: 'dismissed' }));
+    await openChatWith(proposal());
+
+    await click(button('Descartar'));
+
+    expect(document.body.textContent).toContain('Descartada');
+    expect(button('Confirmar')).toBeNull();
+    expect(serviceOrders.changeStatus).not.toHaveBeenCalled();
+  });
+
+  it('disables both buttons while the endpoint runs', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    serviceOrders.changeStatus.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await openChatWith(proposal());
+
+    await click(button('Confirmar'));
+    expect((button('Confirmar') as HTMLButtonElement).disabled).toBe(true);
+    expect((button('Descartar') as HTMLButtonElement).disabled).toBe(true);
+
+    await inAct(() => {
+      finish({});
+    });
+    expect(button('Confirmar')).toBeNull();
+  });
+
+  it('shows the error text of a failed action, with no buttons', async () => {
+    await openChatWith(proposal({ status: 'failed', error: 'La orden ya estaba entregada.' }));
+
+    expect(document.body.textContent).toContain('La orden ya estaba entregada.');
+    expect(button('Confirmar')).toBeNull();
+    expect(button('Descartar')).toBeNull();
+  });
+
+  it('shows the endpoint refusal on the card and in a toast when confirming fails', async () => {
+    serviceOrders.changeStatus.mockRejectedValue(new Error('refused'));
+    assistant.updateAction.mockResolvedValue(
+      proposal({ status: 'failed', error: 'Algo salió mal. Probá de nuevo en un momento.' })
+    );
+    await openChatWith(proposal());
+
+    await click(button('Confirmar'));
+
+    expect(document.body.textContent).toContain('Algo salió mal. Probá de nuevo en un momento.');
+    expect(toast.error).toHaveBeenCalled();
+    expect(button('Confirmar')).toBeNull();
   });
 });

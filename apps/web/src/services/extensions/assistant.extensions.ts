@@ -4,6 +4,8 @@ import type { FormPoster } from './photo.extensions';
 
 import type { DictationProfileId, PreparedPhoto } from '@/shared';
 import type {
+  AssistantAction,
+  AssistantActionUpdate,
   AssistantConversation,
   AssistantMessage,
   AssistantSettings,
@@ -82,6 +84,13 @@ export type AssistantExtensions = {
   /** A follow-up in an open chat: the API answers with the question and the answer. */
   sendMessage: (id: string, message: string) => Promise<{ messages: AssistantMessage[] }>;
   deleteConversation: (id: string) => Promise<void>;
+  /** Records what happened to a proposal: confirmed and run, dismissed, or refused. */
+  updateAction: (
+    conversationId: string,
+    messageId: string,
+    actionId: string,
+    update: AssistantActionUpdate
+  ) => Promise<AssistantAction>;
 };
 
 /** A chat and what was said in it. */
@@ -158,5 +167,10 @@ export function createAssistantExtensions(postForm: FormPoster) {
     deleteConversation: async (id) => {
       await http.delete(`${basePath}/conversations/${id}`);
     },
+    updateAction: (conversationId, messageId, actionId, update) =>
+      http.patch<AssistantAction>(
+        `${basePath}/conversations/${conversationId}/messages/${messageId}/actions/${actionId}`,
+        update
+      ),
   });
 }

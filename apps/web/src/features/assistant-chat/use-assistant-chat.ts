@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { executeAssistantAction, replaceAction } from './assistant-actions';
 import {
   canSendMessage,
   conversationTitle,
@@ -15,7 +16,12 @@ import {
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { getErrorMessage } from '@/shared';
-import type { AssistantConversation, AssistantMessage } from '@/types/entities';
+import type {
+  AssistantAction,
+  AssistantActionUpdate,
+  AssistantConversation,
+  AssistantMessage,
+} from '@/types/entities';
 
 interface UseAssistantChatOptions {
   /** The conversations are read when the panel opens, not before. */
@@ -28,7 +34,7 @@ interface UseAssistantChatOptions {
  * a failure gives the text back so nothing typed is lost.
  */
 export function useAssistantChat({ isOpen }: UseAssistantChatOptions) {
-  const { assistant } = useDomainServices();
+  const { assistant, serviceOrders, appointments } = useDomainServices();
   const [conversations, setConversations] = useState<AssistantConversation[]>([]);
   const [isLoadingList, setIsLoadingList] = useState(false);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -41,6 +47,9 @@ export function useAssistantChat({ isOpen }: UseAssistantChatOptions) {
   const [isDeleting, setIsDeleting] = useState(false);
   // The chat the person is looking at: an answer that arrives for another one is dropped.
   const viewRef = useRef<string | null>(null);
+  // The proposal being run: a second tap on it, or on another, waits for this one.
+  const [busyActionId, setBusyActionId] = useState<string | null>(null);
+  const busyRef = useRef(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -161,7 +170,73 @@ export function useAssistantChat({ isOpen }: UseAssistantChatOptions) {
     }
   };
 
+  /** Records the outcome on the API and on the card; null when the API could not keep it. */
+  const record = async (
+    messageId: string,
+    action: AssistantAction,
+    update: AssistantActionUpdate
+  ): Promise<AssistantAction | null> => {
+    const conversationId = viewRef.current;
+    if (conversationId === null) {
+      return null;
+    }
+    try {
+      const saved = await assistant.updateAction(conversationId, messageId, action.id, update);
+      if (viewRef.current === conversationId) {
+        setMessages((thread) => replaceAction(thread, messageId, saved));
+      }
+      return saved;
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+      return null;
+    }
+  };
+
+  /** Runs one proposal at a time, and only a pending one. */
+  const withAction = async (action: AssistantAction, run: () => Promise<void>) => {
+    if (busyRef.current || action.status !== 'pending') {
+      return;
+    }
+    busyRef.current = true;
+    setBusyActionId(action.id);
+    try {
+      await run();
+    } finally {
+      busyRef.current = false;
+      setBusyActionId(null);
+    }
+  };
+
+  const confirmAction = (messageId: string, action: AssistantAction) =>
+    withAction(action, async () => {
+      const conversationId = viewRef.current;
+      try {
+        await executeAssistantAction(action, { serviceOrders, appointments });
+      } catch (error) {
+        const reason = getErrorMessage(error);
+        toast.error(reason);
+        await record(messageId, action, { status: 'failed', error: reason.slice(0, 300) });
+        return;
+      }
+      toast.success(`Listo: ${action.summary}`);
+      const saved = await record(messageId, action, { status: 'done' });
+      // It already ran: if the API could not keep that, the card still must not offer it again.
+      if (saved === null && viewRef.current === conversationId) {
+        setMessages((thread) =>
+          replaceAction(thread, messageId, { ...action, status: 'done', error: null })
+        );
+      }
+    });
+
+  const dismissAction = (messageId: string, action: AssistantAction) =>
+    withAction(action, async () => {
+      await record(messageId, action, { status: 'dismissed' });
+    });
+
   return {
+    busyActionId,
+    confirmAction,
+    dismissAction,
     conversations,
     isLoadingList,
     currentId,

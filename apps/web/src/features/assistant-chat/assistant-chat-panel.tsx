@@ -11,6 +11,7 @@ import {
   cn,
 } from '@core/ui';
 import {
+  CheckIcon,
   HistoryIcon,
   MessageSquarePlusIcon,
   SendIcon,
@@ -20,6 +21,7 @@ import {
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
+import { actionStateLabel } from './assistant-actions';
 import {
   MAX_CHAT_MESSAGE_LENGTH,
   canSendMessage,
@@ -33,7 +35,7 @@ import {
 import { useAssistantChat } from './use-assistant-chat';
 
 import { DeleteConfirmationDialog, DictatedTextarea } from '@/shared/components';
-import type { AssistantMessage } from '@/types/entities';
+import type { AssistantAction, AssistantMessage } from '@/types/entities';
 
 interface AssistantChatPanelProps {
   open: boolean;
@@ -42,7 +44,8 @@ interface AssistantChatPanelProps {
 
 /**
  * The shop assistant as a side panel: ask about orders, appointments, customers and figures,
- * in a conversation that is kept until the person deletes it. It answers; it changes nothing.
+ * in a conversation that is kept until the person deletes it. It may propose a change, but
+ * nothing happens until the person taps Confirmar on that proposal's card.
  */
 export function AssistantChatPanel({ open, onOpenChange }: AssistantChatPanelProps) {
   const chat = useAssistantChat({ isOpen: open });
@@ -117,6 +120,9 @@ export function AssistantChatPanel({ open, onOpenChange }: AssistantChatPanelPro
                 messages={chat.messages}
                 isThinking={chat.isThinking}
                 isOpening={chat.isOpening}
+                busyActionId={chat.busyActionId}
+                onConfirm={(messageId, action) => void chat.confirmAction(messageId, action)}
+                onDismiss={(messageId, action) => void chat.dismissAction(messageId, action)}
                 onNavigate={() => {
                   onOpenChange(false);
                 }}
@@ -216,11 +222,17 @@ function Thread({
   messages,
   isThinking,
   isOpening,
+  busyActionId,
+  onConfirm,
+  onDismiss,
   onNavigate,
 }: {
   messages: AssistantMessage[];
   isThinking: boolean;
   isOpening: boolean;
+  busyActionId: string | null;
+  onConfirm: (messageId: string, action: AssistantAction) => void;
+  onDismiss: (messageId: string, action: AssistantAction) => void;
   onNavigate: () => void;
 }) {
   if (isOpening) {
@@ -259,6 +271,20 @@ function Thread({
               ))}
             </div>
           ) : null}
+          {message.actions.map((action) => (
+            <ActionCard
+              key={action.id}
+              action={action}
+              isBusy={busyActionId === action.id}
+              isLocked={busyActionId !== null}
+              onConfirm={() => {
+                onConfirm(message.id, action);
+              }}
+              onDismiss={() => {
+                onDismiss(message.id, action);
+              }}
+            />
+          ))}
         </li>
       ))}
       {isThinking ? (
@@ -267,6 +293,50 @@ function Thread({
         </li>
       ) : null}
     </ol>
+  );
+}
+
+/** A proposal of the assistant: it runs only when the person taps Confirmar. */
+function ActionCard({
+  action,
+  isBusy,
+  isLocked,
+  onConfirm,
+  onDismiss,
+}: {
+  action: AssistantAction;
+  isBusy: boolean;
+  isLocked: boolean;
+  onConfirm: () => void;
+  onDismiss: () => void;
+}) {
+  const state = actionStateLabel(action);
+  return (
+    <div className="bg-card flex w-full max-w-[85%] flex-col gap-2 rounded-lg border p-3 text-sm">
+      <p className="font-medium">{action.summary}</p>
+      {action.detail ? <p className="text-muted-foreground text-xs">{action.detail}</p> : null}
+      {state === null ? (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" disabled={isLocked} onClick={onConfirm}>
+            {isBusy ? <Spinner /> : <CheckIcon />}
+            Confirmar
+          </Button>
+          <Button size="sm" variant="outline" disabled={isLocked} onClick={onDismiss}>
+            Descartar
+          </Button>
+        </div>
+      ) : (
+        <p
+          role={action.status === 'failed' ? 'alert' : 'status'}
+          className={cn(
+            'text-xs font-medium',
+            action.status === 'failed' ? 'text-destructive' : 'text-muted-foreground'
+          )}
+        >
+          {state}
+        </p>
+      )}
+    </div>
   );
 }
 

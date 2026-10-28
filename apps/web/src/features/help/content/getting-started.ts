@@ -98,7 +98,7 @@ export const gettingStartedTopic: HelpTopic = {
             'Entiende las preguntas de seguimiento: podés seguir la conversación sin repetir todo.',
             'Los montos de dinero los ve solo el dueño, igual que en el resumen.',
             'Cada persona ve solo **sus** conversaciones: ni el dueño lee las de los demás. Quedan guardadas hasta que las borres, con el botón del tacho en **Conversaciones anteriores**.',
-            '**No cambia nada**: solo consulta. Para mover una orden, confirmar un turno o cargar una nota, usá las pantallas de siempre.',
+            'También te puede **proponer** cambiar el estado de una orden, cargar una nota en su registro, y confirmar o rechazar un turno. La propuesta aparece como una tarjeta abajo de la respuesta: **no pasa nada hasta que toques Confirmar** (o la descartás con **Descartar**), y se hace con tus permisos, igual que si lo hicieras a mano. Los mails al cliente salen como cuando lo hacés vos.',
           ],
         },
         {

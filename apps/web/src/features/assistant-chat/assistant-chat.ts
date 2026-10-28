@@ -30,6 +30,7 @@ export function optimisticMessage(text: string, now: Date): AssistantMessage {
     role: 'user',
     content: text,
     links: [],
+    actions: [],
     createdAt: now.toISOString(),
   };
 }

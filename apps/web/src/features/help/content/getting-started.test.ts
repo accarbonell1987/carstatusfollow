@@ -11,4 +11,16 @@ describe('help: Asistente del taller', () => {
 
     expect(started?.sections.map((section) => section.id)).toEqual(['shop-assistant']);
   });
+
+  it('says it proposes changes and that nothing happens until Confirmar', () => {
+    const section = helpTopics
+      .find((topic) => topic.slug === 'getting-started')
+      ?.sections.find((item) => item.id === 'shop-assistant');
+    const text = JSON.stringify(section?.blocks);
+
+    expect(text).not.toContain('No cambia nada');
+    expect(text).toContain('no pasa nada hasta que toques Confirmar');
+    expect(text).toContain('con tus permisos');
+    expect(text).toContain('Los mails al cliente salen como cuando lo hacés vos');
+  });
 });

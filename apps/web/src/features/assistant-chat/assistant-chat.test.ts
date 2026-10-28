@@ -21,6 +21,7 @@ const message = (id: string, role: AssistantMessage['role'] = 'user'): Assistant
   role,
   content: `text ${id}`,
   links: [],
+  actions: [],
   createdAt: '2026-10-28T12:00:00.000Z',
 });
 
@@ -51,6 +52,7 @@ describe('optimisticMessage', () => {
       role: 'user',
       content: 'Hola',
       links: [],
+      actions: [],
       createdAt: '2026-10-28T12:00:00.000Z',
     });
   });

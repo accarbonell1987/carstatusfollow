@@ -122,6 +122,7 @@ describe('assistant extensions: chat conversations', () => {
       get: vi.fn().mockResolvedValue([conversation]),
       post: vi.fn().mockResolvedValue(thread),
       delete: vi.fn().mockResolvedValue(undefined),
+      patch: vi.fn().mockResolvedValue({ id: 'a-1', status: 'done' }),
     };
     const extensions = createAssistantExtensions(vi.fn())(
       http as unknown as HttpHelpers,
@@ -176,5 +177,21 @@ describe('assistant extensions: chat conversations', () => {
     await extensions.deleteConversation('c-1');
 
     expect(http.delete).toHaveBeenCalledWith('/assistant/conversations/c-1');
+  });
+
+  it('records what became of a proposal, for the API to keep on the message', async () => {
+    const { extensions, http } = setUpChat();
+
+    await expect(
+      extensions.updateAction('c-1', 'm-2', 'a-1', { status: 'failed', error: 'No se pudo.' })
+    ).resolves.toEqual({ id: 'a-1', status: 'done' });
+
+    expect(http.patch).toHaveBeenCalledWith(
+      '/assistant/conversations/c-1/messages/m-2/actions/a-1',
+      {
+        status: 'failed',
+        error: 'No se pudo.',
+      }
+    );
   });
 });
