@@ -71,7 +71,7 @@ export function CrudPageLayout({
         <div className="bg-destructive/10 text-destructive mb-4 flex items-center justify-between rounded-lg px-4 py-3">
           <span>{error}</span>
           {onClearError && (
-            <Button variant="ghost" size="sm" onClick={onClearError}>
+            <Button variant="ghost" onClick={onClearError}>
               Cerrar
             </Button>
           )}

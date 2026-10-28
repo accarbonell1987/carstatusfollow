@@ -38,12 +38,12 @@ export function OrderHistoryBanner({
       </span>
       <div className="flex items-center gap-2">
         {onDownload ? (
-          <Button variant="ghost" size="sm" onClick={onDownload} disabled={isDownloading}>
+          <Button variant="ghost" onClick={onDownload} disabled={isDownloading}>
             <FileDownIcon />
             {isDownloading ? 'Generando…' : 'Descargar PDF'}
           </Button>
         ) : null}
-        <Button variant="ghost" size="sm" asChild>
+        <Button variant="ghost" asChild>
           <Link href={routes.serviceOrders}>
             <XIcon />
             Ver todas las órdenes

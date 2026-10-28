@@ -47,7 +47,6 @@ export function Pagination({
         <div className="flex gap-2">
           <Button
             variant="outline"
-            size="sm"
             onClick={onPrevious}
             disabled={page <= 1}
             aria-label="Página anterior"
@@ -57,7 +56,6 @@ export function Pagination({
           </Button>
           <Button
             variant="outline"
-            size="sm"
             onClick={onNext}
             disabled={page >= totalPages}
             aria-label="Página siguiente"

@@ -66,7 +66,6 @@ export function VehicleSummaryCard({
           {summary && canListen ? (
             <Button
               variant="outline"
-              size="sm"
               disabled={isLoadingAudio || isSummarizing}
               onClick={isListening ? onStop : onListen}
             >
@@ -75,7 +74,7 @@ export function VehicleSummaryCard({
             </Button>
           ) : null}
           {needsSummary && isConfigured ? (
-            <Button size="sm" disabled={isSummarizing} onClick={onSummarize}>
+            <Button disabled={isSummarizing} onClick={onSummarize}>
               {isSummarizing ? <Spinner /> : <SparklesIcon />}
               {isSummarizing ? 'Resumiendo…' : summary ? 'Actualizar' : 'Resumir'}
             </Button>

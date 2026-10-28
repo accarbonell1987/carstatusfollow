@@ -45,7 +45,6 @@ export function MaintenancePage() {
             {due.loadError}
             <Button
               variant="outline"
-              size="sm"
               onClick={() => {
                 void due.reload();
               }}

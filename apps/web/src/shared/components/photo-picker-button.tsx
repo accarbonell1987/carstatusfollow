@@ -38,7 +38,6 @@ export function PhotoPickerButton({ label, isDisabled, onPick }: PhotoPickerButt
       <Button
         type="button"
         variant="outline"
-        size="sm"
         disabled={isDisabled}
         onClick={() => inputRef.current?.click()}
       >

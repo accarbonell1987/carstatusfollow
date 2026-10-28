@@ -52,7 +52,7 @@ export function PortalHeader({
           {onSignOut ? (
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               onClick={onSignOut}
               disabled={isSigningOut}
               aria-label="Salir"

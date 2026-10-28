@@ -63,7 +63,7 @@ export function MobileNavigation({
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="sm" className="lg:hidden" aria-label="Abrir menú">
+        <Button variant="ghost" className="lg:hidden" aria-label="Abrir menú">
           <MenuIcon />
           <NavigationBadge count={pendingCount} />
         </Button>

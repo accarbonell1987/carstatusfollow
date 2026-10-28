@@ -76,7 +76,7 @@ export function FleetSummaryCard({ summary, hasMaintenance }: FleetSummaryCardPr
                 ))}
               </ul>
             )}
-            <Button variant="outline" size="sm" asChild className="self-start">
+            <Button variant="outline" asChild className="self-start">
               <Link href={routes.maintenance}>
                 <PhoneCallIcon />
                 Ver la lista de llamados

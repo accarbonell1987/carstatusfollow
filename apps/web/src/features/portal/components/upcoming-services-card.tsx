@@ -50,7 +50,6 @@ export function UpcomingServicesCard({
                   </StatusBadge>
                   <Button
                     variant="outline"
-                    size="sm"
                     onClick={() => {
                       onRequest(service);
                     }}

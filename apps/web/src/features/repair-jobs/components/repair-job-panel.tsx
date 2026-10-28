@@ -87,7 +87,7 @@ export function RepairJobPanel({
             <h3 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
               Etapas
             </h3>
-            <Button variant="ghost" size="sm" asChild>
+            <Button variant="ghost" asChild>
               <Link href={routes.repairJob(job.id)}>
                 <ExternalLinkIcon />
                 Ver todo
@@ -138,7 +138,7 @@ export function RepairJobPanel({
 
         <div className="flex items-center justify-between gap-2 border-t pt-4">
           <WhatsAppButton phone={job.customer.phone} message={customerMessage} />
-          <Button size="sm" asChild>
+          <Button asChild>
             <Link href={routes.repairJob(job.id)}>
               Abrir
               <ArrowRightIcon />

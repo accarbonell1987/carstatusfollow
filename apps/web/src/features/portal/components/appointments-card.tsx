@@ -65,7 +65,6 @@ export function AppointmentsCard({
                 {isStillAhead(appointment, now) ? (
                   <Button
                     variant="ghost"
-                    size="sm"
                     className="text-muted-foreground self-start"
                     disabled={cancellingId === appointment.id}
                     onClick={() => {

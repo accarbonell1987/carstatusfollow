@@ -81,7 +81,7 @@ export function PortalVehiclePage() {
   }, [currentOrderId, loadOrderPhotos]);
 
   const backLink = (
-    <Button variant="ghost" size="sm" asChild className="self-start">
+    <Button variant="ghost" asChild className="self-start">
       <Link href={routes.portal}>
         <ArrowLeftIcon />
         Mis vehículos

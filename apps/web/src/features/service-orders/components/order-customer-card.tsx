@@ -50,7 +50,7 @@ export function OrderCustomerCard({
               <InfoIcon className="text-muted-foreground mt-0.5 size-4 shrink-0" />
               Sin teléfono ni mail: no se le puede avisar que el auto está listo.
             </p>
-            <Button variant="outline" size="sm" asChild className="self-start">
+            <Button variant="outline" asChild className="self-start">
               <Link href={routes.customers}>Agregar teléfono</Link>
             </Button>
           </div>
@@ -58,7 +58,7 @@ export function OrderCustomerCard({
         <div className="grid grid-cols-2 gap-2">
           <WhatsAppButton phone={customer.phone} message={customerMessage} />
           {onSharePortal ? (
-            <Button variant="outline" size="sm" onClick={onSharePortal}>
+            <Button variant="outline" onClick={onSharePortal}>
               <LinkIcon />
               Link del portal
             </Button>

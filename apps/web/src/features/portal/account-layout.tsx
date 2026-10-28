@@ -67,7 +67,6 @@ function AccountFrame({ children }: { children: React.ReactNode }) {
         <div className="flex justify-center">
           <Button
             variant="ghost"
-            size="sm"
             onClick={() => {
               feedbackDialog.openDialog();
             }}

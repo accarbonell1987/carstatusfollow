@@ -75,7 +75,6 @@ export function PortalHistoryCard({
             {visits.length > VISITS_SHOWN && !isShowingAll ? (
               <Button
                 variant="ghost"
-                size="sm"
                 className="self-start"
                 onClick={() => {
                   setIsShowingAll(true);

@@ -32,7 +32,7 @@ export function VehicleRepairsCard({
           Reparaciones
         </CardTitle>
         {newRepairHref ? (
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" asChild>
             <Link href={newRepairHref}>
               <PlusIcon />
               Nueva reparación

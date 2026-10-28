@@ -62,7 +62,6 @@ export function ShopLogoCard({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 disabled={isBusy}
                 onClick={() => inputRef.current?.click()}
               >
@@ -70,13 +69,7 @@ export function ShopLogoCard({
                 {isUploading ? 'Subiendo…' : logoUrl ? 'Cambiar logo' : 'Subir logo'}
               </Button>
               {logoUrl && onRemove ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={isBusy}
-                  onClick={onRemove}
-                >
+                <Button type="button" variant="ghost" disabled={isBusy} onClick={onRemove}>
                   <Trash2Icon />
                   Quitar
                 </Button>

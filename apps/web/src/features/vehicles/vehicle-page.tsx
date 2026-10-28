@@ -41,7 +41,7 @@ export function VehiclePage() {
   const [viewedPhoto, setViewedPhoto] = useState<Photo | null>(null);
 
   const backLink = (
-    <Button variant="ghost" size="sm" asChild className="self-start">
+    <Button variant="ghost" asChild className="self-start">
       <Link href={routes.vehicles}>
         <ArrowLeftIcon />
         Vehículos

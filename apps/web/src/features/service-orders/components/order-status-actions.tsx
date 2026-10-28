@@ -51,7 +51,6 @@ export function OrderStatusActions({
                 ? 'default'
                 : 'outline'
           }
-          size={part === 'destructive' ? 'sm' : 'default'}
           disabled={isSaving}
           onClick={() => {
             onChange(action.status);
