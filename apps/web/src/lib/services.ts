@@ -1,3 +1,4 @@
+import { ServiceError } from '@core/core/errors';
 import { createServicesStore } from '@core/core/react';
 import { createCoreServices } from '@core/core/services';
 
@@ -27,6 +28,27 @@ const coreServices = createCoreServices({
   baseUrl,
   storagePrefix: 'carstatus',
 });
+
+const unauthorizedListeners = new Set<() => void>();
+
+// Runs after the core error interceptor, so a 401 here is one the hub could not fix with a
+// new token: the session is over, and the screen that made the call cannot recover it.
+coreServices.httpClient.interceptors.response.use(undefined, (error: unknown) => {
+  if (error instanceof ServiceError && error.isUnauthorized) {
+    unauthorizedListeners.forEach((listener) => {
+      listener();
+    });
+  }
+  return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+});
+
+/** Calls back on every request the API rejected for lack of a valid session. */
+export function subscribeToUnauthorized(callback: () => void): () => void {
+  unauthorizedListeners.add(callback);
+  return () => {
+    unauthorizedListeners.delete(callback);
+  };
+}
 
 /**
  * Multipart uploads through the authenticated client. The explicit header stops axios from
