@@ -31,9 +31,26 @@ function voiceStatus(settings: AssistantSettings): AccountStatus {
   };
 }
 
+/** DeepSeek shows only once the owner gives it a task or loads its key. */
+function deepseekStatus(settings: AssistantSettings): AccountStatus | null {
+  const tasks = [
+    settings.reception.provider === 'deepseek' ? 'Recepción y diagnóstico' : null,
+    settings.summary.provider === 'deepseek' ? 'Resúmenes del historial' : null,
+  ].filter((task) => task !== null);
+  if (tasks.length === 0 && !settings.deepseek.isConfigured) {
+    return null;
+  }
+  return {
+    href: '#assistant-models',
+    name: 'DeepSeek',
+    role: tasks.length > 0 ? tasks.join(' y ') : 'Sin tareas asignadas',
+    connected: settings.deepseek.isConfigured ? `…${settings.deepseek.keyHint ?? ''}` : null,
+  };
+}
+
 /**
- * The assistant at a glance: it runs on two of the shop's own accounts, each with its key and
- * its bill. Each tile jumps to its section.
+ * The assistant at a glance: it runs on the shop's own accounts, each with its key and its
+ * bill. Each tile jumps to its section.
  */
 export function AssistantStatusCard({ settings }: { settings: AssistantSettings }) {
   const accounts: AccountStatus[] = [
@@ -44,6 +61,7 @@ export function AssistantStatusCard({ settings }: { settings: AssistantSettings 
       connected: settings.isConfigured ? `…${settings.keyHint ?? ''}` : null,
     },
     voiceStatus(settings),
+    ...[deepseekStatus(settings)].filter((account) => account !== null),
   ];
 
   return (
@@ -51,9 +69,9 @@ export function AssistantStatusCard({ settings }: { settings: AssistantSettings 
       <CardHeader className="gap-2">
         <CardTitle>Asistente de recepción</CardTitle>
         <CardDescription>
-          Funciona con dos cuentas del taller, cada una con su clave y su cobro: Claude entiende lo
-          que se escribe o se dicta y completa la orden; OpenAI pasa la voz a texto y lee en voz
-          alta.
+          Funciona con cuentas del taller, cada una con su clave y su cobro: Claude entiende lo que
+          se escribe o se dicta y completa la orden; OpenAI pasa la voz a texto y lee en voz alta.
+          En «Qué IA hace cada tarea» podés pasar la recepción o los resúmenes a OpenAI o DeepSeek.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 md:grid-cols-2">

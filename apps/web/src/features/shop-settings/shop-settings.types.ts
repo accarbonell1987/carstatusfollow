@@ -3,6 +3,7 @@ import type { SettingsSection } from './shop-settings.constants';
 import type {
   AssistantSettings,
   AssistantSettingsUpdate,
+  LanguageProvider,
   Shop,
   ShopLocation,
   ShopSettings,
@@ -104,6 +105,13 @@ export interface AssistantFormData {
   deepgramKey: string;
   speechProvider: SpeechProvider;
   speechVoice: string;
+  receptionProvider: LanguageProvider;
+  /** Blank uses the provider's default. */
+  receptionModel: string;
+  summaryProvider: LanguageProvider;
+  /** Blank uses the provider's default. */
+  summaryModel: string;
+  deepseekKey: string;
 }
 
 export function toAssistantFormData(settings: AssistantSettings): AssistantFormData {
@@ -116,6 +124,11 @@ export function toAssistantFormData(settings: AssistantSettings): AssistantFormD
     deepgramKey: '',
     speechProvider: settings.speech.provider,
     speechVoice: settings.speech.voice ?? '',
+    receptionProvider: settings.reception.provider,
+    receptionModel: settings.reception.model ?? '',
+    summaryProvider: settings.summary.provider,
+    summaryModel: settings.summary.model ?? '',
+    deepseekKey: '',
   };
 }
 
@@ -200,6 +213,55 @@ export function missingVoiceKey(
     return 'openai';
   }
   return null;
+}
+
+/**
+ * The models section: who completes the reception and who writes the summaries, each with its
+ * model, and DeepSeek's own key (blank keeps the saved one). OpenAI reuses the voice section's
+ * key, so it sends none.
+ */
+export function toModelsUpdate(form: AssistantFormData): AssistantSettingsUpdate {
+  const deepseekKey = form.deepseekKey.trim();
+  return {
+    receptionProvider: form.receptionProvider,
+    receptionModel: form.receptionModel.trim() || null,
+    summaryProvider: form.summaryProvider,
+    summaryModel: form.summaryModel.trim() || null,
+    ...(usesDeepSeek(form) && deepseekKey !== '' ? { deepseekKey } : {}),
+  };
+}
+
+export function isModelsFormDirty(form: AssistantFormData, saved: AssistantSettings): boolean {
+  return (
+    form.receptionProvider !== saved.reception.provider ||
+    form.receptionModel.trim() !== (saved.reception.model ?? '') ||
+    form.summaryProvider !== saved.summary.provider ||
+    form.summaryModel.trim() !== (saved.summary.model ?? '') ||
+    form.deepseekKey.trim() !== ''
+  );
+}
+
+/** Whether the reception or the summaries go to DeepSeek, which needs its own key. */
+export function usesDeepSeek(form: AssistantFormData): boolean {
+  return form.receptionProvider === 'deepseek' || form.summaryProvider === 'deepseek';
+}
+
+/**
+ * Whether a provider still lacks its key; DeepSeek's can be typed in the models section,
+ * Claude's and OpenAI's are loaded in their own sections.
+ */
+export function isLanguageKeyMissing(
+  provider: LanguageProvider,
+  form: AssistantFormData,
+  saved: AssistantSettings
+): boolean {
+  if (provider === 'claude') {
+    return !saved.isConfigured;
+  }
+  if (provider === 'openai') {
+    return savedOpenAiKeyHint(saved) === null;
+  }
+  return form.deepseekKey.trim() === '' && !saved.deepseek.isConfigured;
 }
 
 /** The OpenAI key the shop has saved, for "termina en …"; null when it has none. */

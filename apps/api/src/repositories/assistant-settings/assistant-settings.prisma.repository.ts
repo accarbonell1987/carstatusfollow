@@ -1,4 +1,5 @@
 import type { StoredAssistantSettings } from '../../domain/assistant.js';
+import { isLanguageProvider } from '../../domain/language-model.js';
 import { isSpeechProvider } from '../../domain/speech.js';
 import { isTranscriptionProvider } from '../../domain/transcription.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
@@ -18,6 +19,12 @@ const select = {
   encryptedSpeechKey: true,
   speechKeyHint: true,
   speechVoice: true,
+  receptionProvider: true,
+  receptionModel: true,
+  summaryProvider: true,
+  summaryModel: true,
+  encryptedDeepseekKey: true,
+  deepseekKeyHint: true,
   updatedAt: true,
 } as const;
 
@@ -53,5 +60,7 @@ function toSettings(row: SettingsRow): StoredAssistantSettings {
       ? row.transcriptionProvider
       : 'browser',
     speechProvider: isSpeechProvider(row.speechProvider) ? row.speechProvider : 'browser',
+    receptionProvider: isLanguageProvider(row.receptionProvider) ? row.receptionProvider : 'claude',
+    summaryProvider: isLanguageProvider(row.summaryProvider) ? row.summaryProvider : 'claude',
   };
 }

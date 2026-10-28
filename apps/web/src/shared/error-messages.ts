@@ -47,6 +47,10 @@ const messagesByCode: Record<string, string> = {
   AI_REQUEST_INVALID:
     'El asistente falló por un problema nuestro, no por cómo lo contaste. Avisanos por Comentarios.',
   AI_UNAVAILABLE: 'Claude no respondió. Probá de nuevo en un momento.',
+  AI_PROVIDER_NOT_CONFIGURED:
+    'Falta la clave de la IA elegida (OpenAI o DeepSeek). El dueño la carga en Taller → Asistente.',
+  AI_PROVIDER_KEY_REJECTED:
+    'OpenAI o DeepSeek no aceptó la clave del taller. Revisá que esté bien copiada y que la cuenta tenga saldo.',
   AI_DRAFT_FAILED: 'El asistente no pudo armar la recepción. Probá contándolo de otra forma.',
   AI_DICTATION_FAILED:
     'El asistente no pudo completarlo con IA. Probá de nuevo o completalo a mano.',

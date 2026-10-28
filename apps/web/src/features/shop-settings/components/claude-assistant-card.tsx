@@ -18,6 +18,7 @@ import {
 } from '@core/ui';
 import { PlayIcon, SaveIcon } from 'lucide-react';
 
+import { RECEPTION_USES, SUMMARY_USES } from '../shop-settings.constants';
 import type { AssistantFormData } from '../shop-settings.types';
 
 import { AssistantUses } from './assistant-uses';
@@ -43,12 +44,13 @@ interface ClaudeAssistantCardProps {
   onTry: () => void;
 }
 
-const CLAUDE_USES = [
-  'Completar con IA en la recepción',
-  'Completar con IA en el diagnóstico',
-  'Resumir el historial',
-  'Preguntale al historial',
-];
+/** What Claude does today: the tasks the owner left on Claude in "Qué IA hace cada tarea". */
+function claudeUses(settings: AssistantSettings): string[] {
+  return [
+    ...(settings.reception.provider === 'claude' ? RECEPTION_USES : []),
+    ...(settings.summary.provider === 'claude' ? SUMMARY_USES : []),
+  ];
+}
 
 /**
  * Claude, the AI that understands: the shop's own Claude key, what the owner tells it about
@@ -79,7 +81,7 @@ export function ClaudeAssistantCard({
           Lee lo que se escribe o se dicta, las fotos y el historial del vehículo, y propone. Usa la
           clave del taller, así que el uso lo paga el taller en su cuenta de Anthropic.
         </CardDescription>
-        <AssistantUses uses={CLAUDE_USES} />
+        <AssistantUses uses={claudeUses(settings)} />
       </CardHeader>
       <CardContent>
         <FieldGroup>

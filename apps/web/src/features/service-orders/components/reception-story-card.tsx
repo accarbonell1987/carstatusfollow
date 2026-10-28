@@ -86,14 +86,14 @@ export function ReceptionStoryCard({
             <AlertDescription>
               {canConfigure ? (
                 <>
-                  Para que la IA llene las cajas, cargá la clave de Claude del taller en{' '}
+                  Para que la IA llene las cajas, cargá la clave de la IA del taller en{' '}
                   <Link href={routes.shopSettingsSection('assistant')} className="underline">
                     Taller → Asistente
                   </Link>
                   . Mientras tanto, completalas a mano.
                 </>
               ) : (
-                'La IA todavía no está prendida: el dueño tiene que cargar la clave de Claude en Taller → Asistente. Completá las cajas a mano.'
+                'La IA todavía no está prendida: el dueño tiene que cargar la clave de la IA en Taller → Asistente. Completá las cajas a mano.'
               )}
             </AlertDescription>
           </Alert>

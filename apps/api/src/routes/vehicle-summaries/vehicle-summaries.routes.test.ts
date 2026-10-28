@@ -103,6 +103,62 @@ describe('vehicle summary routes', () => {
     expect(body.error?.code).toBe('AI_NOT_CONFIGURED');
   });
 
+  it('summarizes with OpenAI on the voice section key, and its default model', async () => {
+    await owner('PUT', '/api/assistant/settings', {
+      transcriptionProvider: 'openai',
+      transcriptionKey: 'sk-openai-1234',
+      summaryProvider: 'openai',
+    });
+    await visit('Service');
+
+    const { status } = await desk('POST', `/api/vehicles/${vehicleId}/summary`);
+
+    expect(status).toBe(200);
+    expect(testApp.summaryModel.requests[0]).toMatchObject({
+      apiKey: 'sk-openai-1234',
+      model: 'gpt-5.6-luna',
+    });
+  });
+
+  it('answers questions with DeepSeek on its own key, without asking for Claude', async () => {
+    const saved = await owner('PUT', '/api/assistant/settings', {
+      summaryProvider: 'deepseek',
+      deepseekKey: 'sk-deepseek-9876',
+    });
+    await visit('Service');
+    testApp.summaryModel.answer = { answer: 'Le cambiaron el aceite.', orderNumbers: [] };
+
+    const { status } = await desk('POST', `/api/vehicles/${vehicleId}/questions`, {
+      question: '¿Qué le hicieron?',
+    });
+
+    expect(saved.body.data).toMatchObject({
+      isConfigured: false,
+      summary: { provider: 'deepseek', model: null, isConfigured: true },
+      deepseek: { isConfigured: true, keyHint: '9876' },
+    });
+    expect(JSON.stringify(saved.body)).not.toContain('sk-deepseek');
+    expect(status).toBe(200);
+    expect(testApp.summaryModel.requests[0]).toMatchObject({
+      apiKey: 'sk-deepseek-9876',
+      model: 'deepseek-flash',
+    });
+  });
+
+  it('asks for the key of the provider the owner picked', async () => {
+    await loadKey();
+    await owner('PUT', '/api/assistant/settings', { summaryProvider: 'deepseek' });
+    await visit('Service');
+
+    const { status, body } = await desk('POST', `/api/vehicles/${vehicleId}/summary`);
+
+    expect(status).toBe(409);
+    expect(body.error).toMatchObject({
+      code: 'AI_PROVIDER_NOT_CONFIGURED',
+      details: { provider: 'DeepSeek' },
+    });
+  });
+
   it('refuses an answer that is not a summary', async () => {
     await loadKey();
     await visit('Service');

@@ -12,8 +12,6 @@ import {
   FieldGroup,
   FieldLabel,
   Input,
-  RadioGroup,
-  RadioGroupItem,
   Select,
   SelectContent,
   SelectItem,
@@ -27,6 +25,7 @@ import { SaveIcon, Volume2Icon } from 'lucide-react';
 import { savedOpenAiKeyHint, type AssistantFormData } from '../shop-settings.types';
 
 import { AssistantUses } from './assistant-uses';
+import { ChoiceGroup, type ChoiceOption } from './choice-group';
 
 import { OPENAI_VOICES, transcriptionProviderOptions, type VoiceRecorderControls } from '@/shared';
 import { FormActions, VoiceNoteRecorder } from '@/shared/components';
@@ -58,12 +57,6 @@ const VOICE_USES = [
 
 const OPENAI_DICTATION_MODEL =
   transcriptionProviderOptions.find((option) => option.value === 'openai')?.defaultModel ?? '';
-
-interface ChoiceOption<T extends string> {
-  value: T;
-  title: string;
-  description: string;
-}
 
 const dictationChoices: ChoiceOption<TranscriptionProvider>[] = [
   {
@@ -100,49 +93,6 @@ const speechChoices: ChoiceOption<SpeechProvider>[] = [
     description: 'Cómo suena depende de cada teléfono.',
   },
 ];
-
-/** One option of a choice: a radio and its explanation in a box the whole box selects. */
-function ChoiceGroup<T extends string>({
-  id,
-  label,
-  value,
-  options,
-  isDisabled,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: readonly ChoiceOption<T>[];
-  isDisabled: boolean;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <RadioGroup
-      aria-label={label}
-      value={value}
-      disabled={isDisabled}
-      onValueChange={(next) => {
-        onChange(next as T);
-      }}
-      className="grid gap-3 md:grid-cols-2"
-    >
-      {options.map((option) => (
-        <label
-          key={option.value}
-          htmlFor={`${id}-${option.value}`}
-          className="has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:ring-primary flex cursor-pointer items-start gap-3 rounded-lg border p-4 has-[[data-state=checked]]:ring-1"
-        >
-          <RadioGroupItem id={`${id}-${option.value}`} value={option.value} className="mt-0.5" />
-          <span className="flex flex-col gap-1">
-            <span className="text-sm font-medium">{option.title}</span>
-            <span className="text-muted-foreground text-sm">{option.description}</span>
-          </span>
-        </label>
-      ))}
-    </RadioGroup>
-  );
-}
 
 /**
  * The voice: who turns what is dictated into text and who reads summaries aloud. One OpenAI

@@ -59,7 +59,7 @@ function setup(overrides: Partial<Parameters<typeof useDiagnosisAssistant>[0]> =
 
 beforeEach(() => {
   vi.clearAllMocks();
-  assistant.getSettings.mockResolvedValue({ isConfigured: true });
+  assistant.getSettings.mockResolvedValue({ reception: { isConfigured: true } });
   assistant.dictate.mockResolvedValue(suggestion);
 });
 
@@ -67,10 +67,10 @@ describe('useDiagnosisAssistant', () => {
   it('is available only when the shop has the assistant and the person may write', async () => {
     expect((await setup().render()).result.isAvailable).toBe(true);
 
-    assistant.getSettings.mockResolvedValue({ isConfigured: false });
+    assistant.getSettings.mockResolvedValue({ reception: { isConfigured: false } });
     expect((await setup().render()).result.isAvailable).toBe(false);
 
-    assistant.getSettings.mockResolvedValue({ isConfigured: true });
+    assistant.getSettings.mockResolvedValue({ reception: { isConfigured: true } });
     expect((await setup({ canWrite: false }).render()).result.isAvailable).toBe(false);
   });
 

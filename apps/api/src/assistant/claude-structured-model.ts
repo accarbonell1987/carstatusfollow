@@ -17,7 +17,6 @@ type ImageMediaType = 'image/jpeg' | 'image/png' | 'image/webp';
 const IMAGE_TYPES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
 
 export interface ClaudeStructuredModelOptions {
-  model: string;
   /** Tests pass a client that never leaves the machine. */
   createClient?: ((apiKey: string) => Anthropic) | undefined;
 }
@@ -30,7 +29,7 @@ export interface ClaudeStructuredModelOptions {
 export class ClaudeStructuredModel implements StructuredModel {
   private readonly createClient: (apiKey: string) => Anthropic;
 
-  constructor(private readonly options: ClaudeStructuredModelOptions) {
+  constructor(options: ClaudeStructuredModelOptions = {}) {
     this.createClient =
       options.createClient ??
       ((apiKey) => new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 1 }));
@@ -45,7 +44,7 @@ export class ClaudeStructuredModel implements StructuredModel {
       },
     ];
     const usage = {
-      model: this.options.model,
+      model: request.model,
       inputTokens: 0,
       outputTokens: 0,
       cacheReadTokens: 0,
@@ -86,7 +85,7 @@ export class ClaudeStructuredModel implements StructuredModel {
   ): Promise<Anthropic.Beta.BetaMessage> {
     try {
       return await client.beta.messages.create({
-        model: this.options.model,
+        model: request.model,
         max_tokens: MAX_TOKENS,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',

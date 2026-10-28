@@ -1,4 +1,4 @@
-import type { CorrectableField } from '@/types/entities';
+import type { CorrectableField, LanguageProvider } from '@/types/entities';
 
 export interface SelectOption {
   value: string;
@@ -62,3 +62,49 @@ export const SETTINGS_SECTIONS = [
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]['id'];
+
+export interface LanguageModelOption {
+  id: string;
+  /** Whether it reads the reception's photos; one that does not gets the text alone. */
+  readsImages: boolean;
+}
+
+/** The language models the shop can pick: the API's LANGUAGE_PROVIDERS and LANGUAGE_MODELS. */
+export interface LanguageProviderOption {
+  value: LanguageProvider;
+  title: string;
+  description: string;
+  /** The default first. */
+  models: readonly LanguageModelOption[];
+}
+
+export const languageProviderOptions: readonly LanguageProviderOption[] = [
+  {
+    value: 'claude',
+    title: 'Claude',
+    description: 'Usa la clave de la sección Claude.',
+    models: [{ id: 'claude-opus-5-5', readsImages: true }],
+  },
+  {
+    value: 'openai',
+    title: 'OpenAI',
+    description: 'Más barato que Claude. Usa la clave de OpenAI de la sección de voz.',
+    models: [
+      { id: 'gpt-5.6-luna', readsImages: true },
+      { id: 'gpt-5.6-terra', readsImages: true },
+    ],
+  },
+  {
+    value: 'deepseek',
+    title: 'DeepSeek',
+    description: 'Necesita su propia clave de DeepSeek.',
+    models: [{ id: 'deepseek-flash', readsImages: true }],
+  },
+];
+
+/** What each of the assistant's text tasks powers, as tags under the section that does it. */
+export const RECEPTION_USES = [
+  'Completar con IA en la recepción',
+  'Completar con IA en el diagnóstico',
+] as const;
+export const SUMMARY_USES = ['Resumir el historial', 'Preguntale al historial'] as const;

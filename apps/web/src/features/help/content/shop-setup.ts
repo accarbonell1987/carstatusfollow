@@ -95,7 +95,7 @@ export const shopSetupTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo. Funciona con dos cuentas del taller, cada una con su clave y su cobro: **Claude** (de Anthropic) entiende lo que se escribe o se dicta y completa la orden, y **OpenAI** pasa la voz a texto y lee los resúmenes en voz alta. Arriba de la pestaña ves si cada una está **Conectada** o **Sin clave**; tocala para ir a su sección. Viene en todos los planes.',
+          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo. Funciona con cuentas del taller, cada una con su clave y su cobro: **Claude** (de Anthropic) entiende lo que se escribe o se dicta y completa la orden, y **OpenAI** pasa la voz a texto y lee los resúmenes en voz alta. La recepción y los resúmenes también pueden pasar a **OpenAI** o **DeepSeek** (más abajo, en **Qué IA hace cada tarea**). Arriba de la pestaña ves si cada una está **Conectada** o **Sin clave**; tocala para ir a su sección. Viene en todos los planes.',
         },
         {
           kind: 'steps',
@@ -132,11 +132,27 @@ export const shopSetupTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
+          text: 'En **Qué IA hace cada tarea** elegís quién hace cada cosa, por separado: **Recepción y diagnóstico** (Completar con IA en la recepción y en el diagnóstico) y **Resúmenes del historial** (Resumir y Preguntale al historial). Podés elegir **Claude**, que usa la clave de la sección Claude; **OpenAI**, más barato, que usa la **Clave de OpenAI** de la sección de voz; o **DeepSeek**, que pide su propia **Clave de DeepSeek** (la sacás de platform.deepseek.com, en API keys, con saldo cargado). En **Modelo** elegís el modelo; el marcado **recomendado** es el de siempre. Las **Instrucciones del taller** y las **Palabras del taller** de la sección Claude las usa la IA que elijas.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'En **Recepción y diagnóstico** y en **Resúmenes del historial** elegí **Claude**, **OpenAI** o **DeepSeek**, y el **Modelo**.',
+            'Si elegiste DeepSeek, pegá la clave en **Clave de DeepSeek**.',
+            'Tocá **Guardar modelos**. El botón no se activa mientras falte la clave de algún proveedor elegido: abajo de cada **Modelo** dice cuál falta y dónde se carga.',
+          ],
+        },
+        {
+          kind: 'warning',
+          text: 'DeepSeek procesa en servidores de China todo lo que le llega: lo que se escribe o se dicta, las fotos de la recepción y los datos del vehículo y de su dueño. Si un modelo no lee fotos, la tarjeta lo avisa: en la recepción le llega solo el texto y las fotos quedan en la orden sin que la IA las vea.',
+        },
+        {
+          kind: 'paragraph',
           text: 'El asistente aprende de las recepciones del taller. Cuando se abre una orden desde un borrador, 15 minutos después CarStatus la compara con lo que propuso el asistente: qué se dejó igual y qué se corrigió. Las últimas 5 recepciones confirmadas le sirven de ejemplo en las próximas, así va tomando cómo escribe el taller lo que pide el cliente y qué servicios y repuestos elige para cada trabajo.',
         },
         {
           kind: 'paragraph',
-          text: 'Con la clave cargada aparece la tarjeta **Uso del asistente**. Elegís **7**, **30** o **90 días** y ves cuántas recepciones se hicieron con IA, cuántas terminaron en orden, cuántas se abrieron **Sin cambios**, cuánto se tardó **Hasta abrir la orden**, **Lo que más se corrige** y los tokens de Claude que se cobran en la cuenta del taller, también los de **Completar con IA** en el diagnóstico de una orden.',
+          text: 'Con la clave cargada aparece la tarjeta **Uso del asistente**. Elegís **7**, **30** o **90 días** y ves cuántas recepciones se hicieron con IA, cuántas terminaron en orden, cuántas se abrieron **Sin cambios**, cuánto se tardó **Hasta abrir la orden**, **Lo que más se corrige** y los tokens de la IA que se cobran en la cuenta del taller, también los de **Completar con IA** en el diagnóstico de una orden.',
         },
       ],
       links: [

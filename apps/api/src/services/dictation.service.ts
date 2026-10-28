@@ -1,4 +1,4 @@
-import type { StructuredModel } from '../assistant/index.js';
+import type { StructuredModels } from '../assistant/index.js';
 import type { AuthContext } from '../domain/auth.js';
 import type { Part, ServiceType } from '../domain/catalog.js';
 import {
@@ -39,7 +39,7 @@ export interface DiagnosisDictationRequest {
 
 interface DictationDependencies {
   settings: Pick<AssistantSettingsService, 'forReception'>;
-  model: StructuredModel;
+  models: StructuredModels;
   shops: Pick<ShopRepository, 'findProfile'>;
   orders: Pick<ServiceOrderRepository, 'findById'>;
   intakes: Pick<ServiceOrderIntakeRepository, 'find'>;
@@ -65,14 +65,14 @@ export class DictationService {
     profileId: ServedDictationProfileId,
     request: DiagnosisDictationRequest
   ): Promise<DiagnosisSuggestion> {
-    const { settings, model, shops, orders, intakes, vehicles, serviceTypes, history } =
+    const { settings, models, shops, orders, intakes, vehicles, serviceTypes, history } =
       this.dependencies;
     const { shopId } = auth;
     const text = blankToNull(request.text);
     if (text === null) {
       throw new ValidationError('Dictate or write what you found');
     }
-    // The Claude key first: without it, nothing else is worth reading.
+    // The model's key first: without it, nothing else is worth reading.
     const access = await settings.forReception(shopId);
     const order = await orders.findById(shopId, request.orderId);
     if (!order) {
@@ -93,8 +93,9 @@ export class DictationService {
     }
 
     const profile = DICTATION_PROFILES[profileId];
-    const result = await model.generate({
+    const result = await models[access.provider].generate({
       apiKey: access.apiKey,
+      model: access.model,
       system: {
         base: profile.instructions,
         shop: renderDiagnosisShopPrompt({

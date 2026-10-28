@@ -1,4 +1,4 @@
-import type { SummaryModel } from '../assistant/index.js';
+import type { SummaryModels } from '../assistant/index.js';
 import type { AuthContext } from '../domain/auth.js';
 import { summaryAudioKey } from '../domain/speech.js';
 import {
@@ -38,8 +38,8 @@ import type { VoiceNoteLink } from './service-order-intake.service.js';
 import type { VehicleHistoryService } from './vehicle-history.service.js';
 
 interface VehicleSummaryDependencies {
-  settings: Pick<AssistantSettingsService, 'forReception' | 'forSpeech'>;
-  model: SummaryModel;
+  settings: Pick<AssistantSettingsService, 'forSummary' | 'forSpeech'>;
+  models: SummaryModels;
   speech: SpeechSynthesizers;
   storage: Pick<PhotoStorage, 'put' | 'remove' | 'urlFor'>;
   vehicles: Pick<VehicleRepository, 'findById'>;
@@ -48,7 +48,8 @@ interface VehicleSummaryDependencies {
 }
 
 /**
- * The assistant's summary of a vehicle's history, with the shop's Claude key, and its reading
+ * The assistant's summary of a vehicle's history, with the model and key the shop picked for
+ * summaries (Claude, OpenAI or DeepSeek), and its reading
  * aloud with the shop's voice provider. Both are kept until the history changes, so asking
  * twice costs once.
  */
@@ -67,7 +68,7 @@ export class VehicleSummaryService {
     return stored ? toSummary(stored, stored.fingerprint === fingerprint) : null;
   }
 
-  /** The summary of the history as it is now; Claude is only asked when it changed. */
+  /** The summary of the history as it is now; the model is only asked when it changed. */
   async summarize(auth: AuthContext, vehicleId: string): Promise<VehicleSummary> {
     return toSummary(await this.currentStored(auth, vehicleId), true);
   }
@@ -105,9 +106,11 @@ export class VehicleSummaryService {
     if (!hasVisits) {
       throw new NothingToSummarizeError();
     }
-    const reception = await this.dependencies.settings.forReception(auth.shopId);
-    const result = await this.dependencies.model.summarize({
-      apiKey: reception.apiKey,
+    const { settings, models } = this.dependencies;
+    const access = await settings.forSummary(auth.shopId);
+    const result = await models[access.provider].summarize({
+      apiKey: access.apiKey,
+      model: access.model,
       system: QUESTION_PROMPT,
       history: rendered,
       question: asked,
@@ -137,7 +140,7 @@ export class VehicleSummaryService {
   }
 
   private async currentStored(auth: AuthContext, vehicleId: string): Promise<StoredVehicleSummary> {
-    const { settings, model, storage } = this.dependencies;
+    const { settings, models, storage } = this.dependencies;
     const [stored, { rendered, fingerprint, hasVisits }] = await Promise.all([
       this.repository.find(auth.shopId, vehicleId),
       this.readHistory(auth, vehicleId),
@@ -148,9 +151,10 @@ export class VehicleSummaryService {
     if (!hasVisits) {
       throw new NothingToSummarizeError();
     }
-    const reception = await settings.forReception(auth.shopId);
-    const result = await model.summarize({
-      apiKey: reception.apiKey,
+    const access = await settings.forSummary(auth.shopId);
+    const result = await models[access.provider].summarize({
+      apiKey: access.apiKey,
+      model: access.model,
       system: SUMMARY_PROMPT,
       history: rendered,
       outputSchema: SUMMARY_ANSWER_JSON_SCHEMA,

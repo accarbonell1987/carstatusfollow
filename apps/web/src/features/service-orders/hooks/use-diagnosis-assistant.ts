@@ -59,7 +59,7 @@ export function useDiagnosisAssistant({
       .getSettings()
       .then((settings) => {
         if (isCurrent) {
-          setIsConfigured(settings.isConfigured);
+          setIsConfigured(settings.reception.isConfigured);
         }
       })
       .catch(() => undefined);

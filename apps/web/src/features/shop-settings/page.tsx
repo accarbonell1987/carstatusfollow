@@ -11,6 +11,7 @@ import {
   CustomerNoticesCard,
   ShopLogoCard,
   ShopProfileForm,
+  LanguageModelsCard,
   VoiceAssistantCard,
 } from './components';
 import {
@@ -170,6 +171,19 @@ export function ShopSettingsPage() {
               isLoadingVoice={assistant.isLoadingVoice}
               onTrySpeech={() => {
                 void assistant.trySpeech();
+              }}
+            />
+          ) : null}
+          {canConfigureShop && assistant.saved && assistant.formData ? (
+            <LanguageModelsCard
+              settings={assistant.saved}
+              formData={assistant.formData}
+              isDirty={assistant.isModelsDirty}
+              isSaving={assistant.isSaving}
+              isKeyMissing={assistant.isKeyMissing}
+              onFormChange={assistant.setFormData}
+              onSave={() => {
+                void assistant.saveModels();
               }}
             />
           ) : null}

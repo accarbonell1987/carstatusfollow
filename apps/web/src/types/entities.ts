@@ -945,7 +945,25 @@ export interface AssistantSettings {
   vocabulary: string | null;
   transcription: TranscriptionSettings;
   speech: SpeechSettings;
+  /** Who completes the reception and the dictations. */
+  reception: LanguageSettings;
+  /** Who summarizes histories and answers questions about them. */
+  summary: LanguageSettings;
+  /** The shop's DeepSeek account; the key never comes back. */
+  deepseek: { isConfigured: boolean; keyHint: string | null };
   updatedAt: string | null;
+}
+
+/** The language models the shop can pick for the assistant's text work. */
+export type LanguageProvider = 'claude' | 'openai' | 'deepseek';
+
+/** Which language model does one of the assistant's text tasks. */
+export interface LanguageSettings {
+  provider: LanguageProvider;
+  /** Null uses the provider's default. */
+  model: string | null;
+  /** The provider has a key: Claude's, the voice section's OpenAI key, or DeepSeek's. */
+  isConfigured: boolean;
 }
 
 /** Who reads summaries aloud: the phone's own voice, or a provider with the shop's key. */
@@ -1016,6 +1034,13 @@ export interface AssistantSettingsUpdate {
   speechProvider?: SpeechProvider | undefined;
   speechKey?: string | null | undefined;
   speechVoice?: string | null | undefined;
+  /** Changing it drops the old provider's model. */
+  receptionProvider?: LanguageProvider | undefined;
+  receptionModel?: string | null | undefined;
+  /** Changing it drops the old provider's model. */
+  summaryProvider?: LanguageProvider | undefined;
+  summaryModel?: string | null | undefined;
+  deepseekKey?: string | null | undefined;
 }
 
 /** The fields the assistant may have guessed rather than been told. */
