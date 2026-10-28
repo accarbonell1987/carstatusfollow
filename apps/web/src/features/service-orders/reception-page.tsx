@@ -21,12 +21,13 @@ import {
   MAX_RECEPTION_PHOTOS,
   summarizeReceptionForm,
 } from './reception';
-import { describeVehicle } from './service-orders.types';
+import { describeVehicle, validateOpenOrderForm } from './service-orders.types';
 
 import { useDomainServices } from '@/hooks/use-domain-services';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
+import { useSubmitAttempt } from '@/shared';
 import { SearchPicker } from '@/shared/components';
 import type { Vehicle } from '@/types/entities';
 
@@ -60,6 +61,22 @@ function NewReception() {
   const { form, setForm, vehicle, customer, isSaving } = reception;
   const isBusy = isSaving || reception.isDrafting;
   const templateName = form.draft?.proposal.repairTemplate?.name ?? null;
+  const { errors, submit } = useSubmitAttempt(true, validateOpenOrderForm(form));
+  const attemptSubmit = () => {
+    const container = document.getElementById('reception-fields');
+    if (container) {
+      submit(
+        container,
+        () => {
+          void reception.submit();
+        },
+        {
+          vehicle: 'reception-vehicle',
+          odometerIn: 'reception-odometer',
+        }
+      );
+    }
+  };
 
   return (
     <div className="container mx-auto flex max-w-7xl flex-col gap-5 px-4 py-6 lg:py-8">
@@ -73,7 +90,10 @@ function NewReception() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-6">
+      <div
+        id="reception-fields"
+        className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-6"
+      >
         <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-1">
           <ReceptionVehicleCard
             vehicle={vehicle}
@@ -84,6 +104,7 @@ function NewReception() {
               setForm({ ...form, vehicle: null });
               setIsPickerOpen(true);
             }}
+            error={errors.vehicle}
             picker={
               <SearchPicker
                 id="reception-vehicle"
@@ -139,6 +160,7 @@ function NewReception() {
           ) : null}
           <ReceptionBoxes
             form={form}
+            odometerError={errors.odometerIn}
             lastOdometer={vehicle?.currentOdometer ?? null}
             vehicleType={vehicle?.type ?? null}
             isDisabled={isBusy}
@@ -178,9 +200,7 @@ function NewReception() {
               setForm({ ...form, draft });
             }}
             onNotifyChange={reception.setNotifyCustomer}
-            onSubmit={() => {
-              void reception.submit();
-            }}
+            onSubmit={attemptSubmit}
           />
         </aside>
       </div>

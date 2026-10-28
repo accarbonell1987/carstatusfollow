@@ -16,7 +16,7 @@ export function useSubmitAttempt<T extends object>(open: boolean, errors: FieldE
   }, [open]);
 
   const submit = (
-    form: HTMLFormElement,
+    form: HTMLElement,
     onSubmit: () => void,
     fieldIds: Partial<Record<keyof T, string>>
   ) => {
