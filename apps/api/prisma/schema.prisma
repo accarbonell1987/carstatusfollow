@@ -587,6 +587,8 @@ model ServiceOrderPhoto {
   thumbnailKey   String?      @map("thumbnail_key")
   // The suggested shot it covers (domain/photo.ts PHOTO_SLOTS); null when taken for none.
   slot           String?
+  // The part of the vehicle it shows (DAMAGE_ZONES in domain/service-order-intake.ts); null when untagged.
+  zone           String?
   uploadedById   String?      @map("uploaded_by_id")
   createdAt      DateTime     @default(now()) @map("created_at")
   shop           Shop         @relation(fields: [shopId], references: [id], onDelete: Cascade)

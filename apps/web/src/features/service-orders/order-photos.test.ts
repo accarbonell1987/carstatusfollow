@@ -7,7 +7,8 @@ import type { Photo, PhotoSlot } from '@/types/entities';
 const photo = (
   id: string,
   slot: PhotoSlot | null,
-  createdAt = '2026-10-22T10:00:00.000Z'
+  createdAt = '2026-10-22T10:00:00.000Z',
+  zone: Photo['zone'] = null
 ): Photo => ({
   id,
   contentType: 'image/jpeg',
@@ -15,6 +16,7 @@ const photo = (
   caption: null,
   isCover: false,
   slot,
+  zone,
   url: `https://files/${id}`,
   thumbnailUrl: null,
   createdAt,

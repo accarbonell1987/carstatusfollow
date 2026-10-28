@@ -7,6 +7,7 @@ import type { OpenOrderFormData, OrderDraft } from './service-orders.types';
 
 import { fuelLevelLabels, formatMoney, type IntakeFormData, type PreparedPhoto } from '@/shared';
 import type {
+  DamageZone,
   IntakeFormState,
   IntakeProposalItem,
   RepairJobCreate,
@@ -24,6 +25,8 @@ export interface ReceptionPhoto {
   id: string;
   prepared: PreparedPhoto;
   previewUrl: string;
+  /** The part of the vehicle it shows, tagged when it was picked; null when skipped. */
+  zone: DamageZone | null;
 }
 
 /** The first stage of a repair opened without a template: this visit is where it starts. */

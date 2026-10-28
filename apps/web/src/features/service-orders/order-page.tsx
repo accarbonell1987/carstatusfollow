@@ -253,11 +253,12 @@ export function ServiceOrderPage() {
               }
               onAddMany={
                 canWriteRecords
-                  ? (files) => {
-                      void photos.upload(files);
+                  ? (items) => {
+                      void photos.uploadTagged(items);
                     }
                   : undefined
               }
+              vehicleType={vehicleRecord?.type}
               onOpen={setViewedPhoto}
             />
             {intake.form ? (
