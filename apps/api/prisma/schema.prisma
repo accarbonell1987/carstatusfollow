@@ -472,6 +472,17 @@ model ShopAiSettings {
   speechKeyHint             String?  @map("speech_key_hint")
   // Null uses the provider's default voice.
   speechVoice               String?  @map("speech_voice")
+  // Who completes the reception and the dictations (domain/language-model.ts).
+  receptionProvider         String   @default("claude") @map("reception_provider")
+  // Null uses the provider's default model.
+  receptionModel            String?  @map("reception_model")
+  // Who summarizes histories and answers about them (domain/language-model.ts).
+  summaryProvider           String   @default("claude") @map("summary_provider")
+  // Null uses the provider's default model.
+  summaryModel              String?  @map("summary_model")
+  // Sealed like the Claude key. OpenAI reuses the voice section's key, so it has no column.
+  encryptedDeepseekKey      String?  @map("encrypted_deepseek_key")
+  deepseekKeyHint           String?  @map("deepseek_key_hint")
   createdAt                 DateTime @default(now()) @map("created_at")
   updatedAt                 DateTime @updatedAt @map("updated_at")
   shop                      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)

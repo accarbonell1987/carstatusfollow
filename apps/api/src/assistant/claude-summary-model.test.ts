@@ -27,6 +27,7 @@ function answeringClient(text: string, stopReason = 'end_turn') {
 
 const request = (changes: Partial<SummaryModelRequest> = {}): SummaryModelRequest => ({
   apiKey: 'sk-ant-test',
+  model: 'claude-opus-5-5',
   system: 'SYSTEM',
   history: 'HISTORY',
   outputSchema: { type: 'object' },
@@ -36,11 +37,12 @@ const request = (changes: Partial<SummaryModelRequest> = {}): SummaryModelReques
 describe('ClaudeSummaryModel', () => {
   it('sends the history as the message to summarize', async () => {
     const { client, calls } = answeringClient('{"summary":"Bien","alerts":[]}');
-    const model = new ClaudeSummaryModel({ model: 'claude-opus-5-5', createClient: () => client });
+    const model = new ClaudeSummaryModel({ createClient: () => client });
 
     const result = await model.summarize(request());
 
     expect(calls[0]).toMatchObject({
+      model: 'claude-opus-5-5',
       system: [{ text: 'SYSTEM', cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: 'HISTORY' }],
     });
@@ -50,7 +52,7 @@ describe('ClaudeSummaryModel', () => {
 
   it('caches the history and asks the question after it', async () => {
     const { client, calls } = answeringClient('{"answer":"Sí","orderNumbers":[3]}');
-    const model = new ClaudeSummaryModel({ model: 'claude-opus-5-5', createClient: () => client });
+    const model = new ClaudeSummaryModel({ createClient: () => client });
 
     await model.summarize(request({ question: '¿Qué aceite usa?' }));
 
@@ -69,7 +71,7 @@ describe('ClaudeSummaryModel', () => {
 
   it('fails as an answer, not a summary, when a question is cut short', async () => {
     const { client } = answeringClient('{"answer":', 'max_tokens');
-    const model = new ClaudeSummaryModel({ model: 'claude-opus-5-5', createClient: () => client });
+    const model = new ClaudeSummaryModel({ createClient: () => client });
 
     await expect(model.summarize(request({ question: '¿Qué aceite usa?' }))).rejects.toMatchObject({
       code: 'AI_ANSWER_FAILED',

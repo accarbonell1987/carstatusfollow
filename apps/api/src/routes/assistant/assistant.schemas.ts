@@ -14,10 +14,20 @@ import {
 } from '../../domain/dictation-profiles/index.js';
 import { MAX_INTAKE_TEXT_LENGTH } from '../../domain/intake-draft.js';
 import { CORRECTABLE_FIELDS, type AssistantUsage } from '../../domain/intake-learning.js';
+import { LANGUAGE_PROVIDERS } from '../../domain/language-model.js';
 import { MAX_SPEECH_TEXT_LENGTH, SPEECH_PROVIDERS } from '../../domain/speech.js';
 import { TRANSCRIPTION_PROVIDERS } from '../../domain/transcription.js';
 import { optionalText } from '../../lib/shared-schemas.js';
 import { AudioFileSchema, IntakeProposalSchema } from '../intake-drafts/intake-drafts.schemas.js';
+
+const LanguageSettingsSchema = z.object({
+  provider: z.enum(LANGUAGE_PROVIDERS),
+  model: z.string().nullable().openapi({ description: "Null uses the provider's default" }),
+  isConfigured: z.boolean().openapi({
+    description:
+      "Whether the provider has a key: Claude's, the voice section's OpenAI key, or DeepSeek's",
+  }),
+});
 
 /** The key itself is never returned: only whether there is one and how it ends. */
 export const AssistantSettingsSchema = z
@@ -45,6 +55,13 @@ export const AssistantSettingsSchema = z
         description: 'Same provider as voice notes and no key of its own: it uses that one',
       }),
     }),
+    reception: LanguageSettingsSchema.openapi({
+      description: 'Who completes the reception and the dictations',
+    }),
+    summary: LanguageSettingsSchema.openapi({
+      description: 'Who summarizes histories and answers questions about them',
+    }),
+    deepseek: z.object({ isConfigured: z.boolean(), keyHint: z.string().nullable() }),
     updatedAt: z.string().datetime().nullable(),
   })
   .openapi('AssistantSettings');
@@ -76,6 +93,17 @@ export const UpdateAssistantSettingsSchema = z
         "The provider's key. Left out keeps the current one; null removes it. Not needed when voice notes use the same provider",
     }),
     speechVoice: optionalText(50),
+    receptionProvider: z.enum(LANGUAGE_PROVIDERS).optional().openapi({
+      description: 'Who completes the reception and the dictations; changing it drops the model',
+    }),
+    receptionModel: optionalText(100),
+    summaryProvider: z.enum(LANGUAGE_PROVIDERS).optional().openapi({
+      description: 'Who summarizes histories and answers about them; changing it drops the model',
+    }),
+    summaryModel: optionalText(100),
+    deepseekKey: z.string().trim().max(500).nullable().optional().openapi({
+      description: "The shop's DeepSeek key. Left out keeps the current one; null removes it",
+    }),
   })
   .openapi('UpdateAssistantSettings');
 

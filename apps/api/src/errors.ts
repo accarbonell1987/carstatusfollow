@@ -429,6 +429,22 @@ export class AiUnavailableError extends AppError {
   }
 }
 
+// The owner picked OpenAI or DeepSeek for a task, and that provider's key is not loaded.
+export class AiProviderNotConfiguredError extends AppError {
+  constructor(provider: string) {
+    super(409, 'AI_PROVIDER_NOT_CONFIGURED', `The shop has not loaded its ${provider} key yet`, {
+      provider,
+    });
+  }
+}
+
+// OpenAI or DeepSeek turned the shop's key down: wrong, revoked or without credit.
+export class AiProviderKeyRejectedError extends AppError {
+  constructor(provider: string) {
+    super(422, 'AI_PROVIDER_KEY_REJECTED', `${provider} rejected the shop key`, { provider });
+  }
+}
+
 // Claude answered, but not with a draft the shop can use.
 export class AiDraftFailedError extends AppError {
   constructor(reason: string) {

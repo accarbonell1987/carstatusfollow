@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { ModelImage, StructuredModel } from '../assistant/index.js';
+import type { ModelImage, StructuredModels } from '../assistant/index.js';
 import type { AuthContext } from '../domain/auth.js';
 import type { Part, ServiceType } from '../domain/catalog.js';
 import {
@@ -75,7 +75,7 @@ export interface IntakeVoiceNote {
 
 interface IntakeDraftDependencies {
   settings: Pick<AssistantSettingsService, 'forReception' | 'forTranscription'>;
-  model: StructuredModel;
+  models: StructuredModels;
   transcribers: Transcribers;
   storage: Pick<PhotoStorage, 'put' | 'remove'>;
   shops: Pick<ShopRepository, 'findProfile'>;
@@ -109,7 +109,7 @@ export class IntakeDraftService {
     if (request.photos.length > MAX_INTAKE_PHOTOS) {
       throw new ValidationError(`A reception takes up to ${String(MAX_INTAKE_PHOTOS)} photos`);
     }
-    // The Claude key first: without it, transcribing would be paid for nothing.
+    // The model's key first: without it, transcribing would be paid for nothing.
     const reception = await this.dependencies.settings.forReception(auth.shopId);
     const transcript = request.audio
       ? blankToNull(await this.transcribe(auth.shopId, request.audio, 'intake'))
@@ -217,7 +217,7 @@ export class IntakeDraftService {
     reception: ReceptionSettings,
     request: Omit<IntakeDraftRequest, 'audio'>
   ): Promise<{ proposal: IntakeProposal; usage: IntakeUsage }> {
-    const { model, shops, vehicles, serviceTypes, templates } = this.dependencies;
+    const { models, shops, vehicles, serviceTypes, templates } = this.dependencies;
     const { shopId } = auth;
     const chosen = request.vehicleId ? await vehicles.findById(shopId, request.vehicleId) : null;
     if (request.vehicleId && !chosen) {
@@ -235,8 +235,9 @@ export class IntakeDraftService {
     }
 
     const profile = DICTATION_PROFILES.intake;
-    const result = await model.generate({
+    const result = await models[reception.provider].generate({
       apiKey: reception.apiKey,
+      model: reception.model,
       system: {
         base: profile.instructions,
         shop: renderShopPrompt({
@@ -261,7 +262,8 @@ export class IntakeDraftService {
         ]
           .filter(Boolean)
           .join('\n\n'),
-        images: request.photos,
+        // A model that cannot read photos gets the text alone; the owner was told when picking it.
+        images: reception.readsImages ? request.photos : [],
       },
       runTool: (name, input) => this.runTool(auth, name, input),
       failure: (reason) => new AiDraftFailedError(reason),

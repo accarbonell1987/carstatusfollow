@@ -1,8 +1,11 @@
 import type { IntakeUsage } from '../domain/intake-draft.js';
+import type { LanguageProvider } from '../domain/language-model.js';
 
 export interface SummaryModelRequest {
   /** The shop's own key: each shop pays for its summaries. */
   apiKey: string;
+  /** One of the provider's models in domain/language-model.ts. */
+  model: string;
   /** The same instructions for every shop, so they stay cached. */
   system: string;
   /** The vehicle's history, as text. */
@@ -19,7 +22,14 @@ export interface SummaryModelResult {
   usage: IntakeUsage;
 }
 
-/** Whatever summarizes a history or answers about it: Claude in the API, a fake in tests. */
+/**
+ * Whatever summarizes a history or answers about it: Claude, OpenAI or DeepSeek in the API, a
+ * fake in tests. Each adapter turns its provider's answers, stops and errors into the same
+ * result and the same errors, so the summary service never knows who answered.
+ */
 export interface SummaryModel {
   summarize(request: SummaryModelRequest): Promise<SummaryModelResult>;
 }
+
+/** One adapter per provider the shop can pick. */
+export type SummaryModels = Record<LanguageProvider, SummaryModel>;

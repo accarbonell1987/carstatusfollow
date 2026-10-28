@@ -1,9 +1,8 @@
 import { serve } from '@hono/node-server';
 
 import { createApp } from './app.js';
-import { ClaudeStructuredModel, ClaudeSummaryModel } from './assistant/index.js';
+import { createStructuredModels, createSummaryModels } from './assistant/index.js';
 import { config } from './config.js';
-import { ASSISTANT_MODEL } from './domain/assistant.js';
 import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
 import { CARSTATUS_MANIFEST } from './domain/product-manifest.js';
 import { createShopLogoLinker } from './domain/shop.js';
@@ -283,10 +282,10 @@ const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
   intakes: serviceOrderIntakeRepository,
   dictationRuns: dictationRunRepository,
 });
-const structuredModel = new ClaudeStructuredModel({ model: ASSISTANT_MODEL });
+const structuredModels = createStructuredModels();
 const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   settings: assistantSettingsService,
-  model: structuredModel,
+  models: structuredModels,
   transcribers: createTranscribers(),
   storage: photoStorage,
   shops: shopRepository,
@@ -299,7 +298,7 @@ const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
 });
 const dictationService = new DictationService(dictationRunRepository, {
   settings: assistantSettingsService,
-  model: structuredModel,
+  models: structuredModels,
   shops: shopRepository,
   orders: serviceOrderRepository,
   intakes: serviceOrderIntakeRepository,
@@ -313,7 +312,7 @@ const vehicleSummaryService = new VehicleSummaryService(
   new VehicleSummaryPrismaRepository(prisma),
   {
     settings: assistantSettingsService,
-    model: new ClaudeSummaryModel({ model: ASSISTANT_MODEL }),
+    models: createSummaryModels(),
     speech: createSpeechSynthesizers(),
     storage: photoStorage,
     vehicles: vehicleRepository,

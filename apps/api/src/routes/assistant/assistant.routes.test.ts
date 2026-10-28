@@ -49,6 +49,9 @@ describe('assistant routes', () => {
         voice: null,
         usesTranscriptionKey: false,
       },
+      reception: { provider: 'claude', model: null, isConfigured: false },
+      summary: { provider: 'claude', model: null, isConfigured: false },
+      deepseek: { isConfigured: false, keyHint: null },
       updatedAt: null,
     });
   });
@@ -144,6 +147,37 @@ describe('assistant routes', () => {
     // A sample has no form behind it.
     expect(request?.message.text).not.toContain('form_state');
     expect(testApp.intakeDraftRepository.drafts).toHaveLength(0);
+  });
+
+  it("tries with the provider the owner picked for the reception, and the owner's words", async () => {
+    await owner('PUT', '/api/assistant/settings', {
+      instructions: 'A los clientes de flota no les cobramos diagnóstico.',
+      receptionProvider: 'deepseek',
+      deepseekKey: 'sk-deepseek-9876',
+    });
+    testApp.intakeModel.answer = emptyAnswer;
+
+    const { status } = await owner('POST', '/api/assistant/try', { text: 'Service' });
+
+    expect(status).toBe(200);
+    const [request] = testApp.intakeModel.requests;
+    expect(request).toMatchObject({ apiKey: 'sk-deepseek-9876', model: 'deepseek-flash' });
+    expect(request?.system.shop).toContain('no les cobramos diagnóstico');
+  });
+
+  it('asks for the key of the provider picked for the reception', async () => {
+    await owner('PUT', '/api/assistant/settings', {
+      apiKey: 'sk-ant-api03-secretAbCd',
+      receptionProvider: 'openai',
+    });
+
+    const { status, body } = await owner('POST', '/api/assistant/try', { text: 'Service' });
+
+    expect(status).toBe(409);
+    expect(body.error).toMatchObject({
+      code: 'AI_PROVIDER_NOT_CONFIGURED',
+      details: { provider: 'OpenAI' },
+    });
   });
 
   it('lets only the owner try it', async () => {

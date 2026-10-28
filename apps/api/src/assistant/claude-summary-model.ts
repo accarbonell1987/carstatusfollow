@@ -10,7 +10,6 @@ const TIMEOUT_MS = 60_000;
 const MAX_TOKENS = 4_000;
 
 export interface ClaudeSummaryModelOptions {
-  model: string;
   /** Tests pass a client that never leaves the machine. */
   createClient?: ((apiKey: string) => Anthropic) | undefined;
 }
@@ -23,7 +22,7 @@ export interface ClaudeSummaryModelOptions {
 export class ClaudeSummaryModel implements SummaryModel {
   private readonly createClient: (apiKey: string) => Anthropic;
 
-  constructor(private readonly options: ClaudeSummaryModelOptions) {
+  constructor(options: ClaudeSummaryModelOptions = {}) {
     this.createClient =
       options.createClient ??
       ((apiKey) => new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 1 }));
@@ -37,7 +36,7 @@ export class ClaudeSummaryModel implements SummaryModel {
     let response: Anthropic.Beta.BetaMessage;
     try {
       response = await this.createClient(request.apiKey).beta.messages.create({
-        model: this.options.model,
+        model: request.model,
         max_tokens: MAX_TOKENS,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',

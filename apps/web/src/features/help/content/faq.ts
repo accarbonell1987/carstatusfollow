@@ -54,6 +54,16 @@ export const faqTopic: HelpTopic = {
               description: 'Fue un problema momentáneo. Probá de nuevo en un rato.',
             },
             {
+              term: 'Falta la clave de la IA elegida (OpenAI o DeepSeek)',
+              description:
+                'El dueño eligió OpenAI o DeepSeek en **Taller** → **Asistente** → **Qué IA hace cada tarea** y falta su clave: la de OpenAI se carga en la sección de voz y la de DeepSeek en la misma tarjeta.',
+            },
+            {
+              term: 'OpenAI o DeepSeek no aceptó la clave del taller',
+              description:
+                'La clave está mal copiada, se borró o la cuenta se quedó sin saldo. El dueño la revisa y la vuelve a cargar en **Taller** → **Asistente**.',
+            },
+            {
               term: 'El dictado del navegador necesita internet o no pudo usar el micrófono',
               description:
                 'El dictado gratis depende del servicio del navegador y en algunas computadoras y celulares no conecta. No anda en Brave ni Dia. El dueño puede elegir **OpenAI** en **Taller** → **Asistente** → **Dictado**: desde ahí todos los micrófonos graban y OpenAI lo pasa a texto, en cualquier navegador.',
@@ -71,7 +81,7 @@ export const faqTopic: HelpTopic = {
             {
               term: 'No aparece "Completar con IA" en el diagnóstico, o no pudo completarlo',
               description:
-                'El botón aparece cuando el dueño cargó la clave de Claude del taller y podés editar la orden. Si el asistente falla, probá de nuevo o completá el diagnóstico a mano. Si el aviso dice que la clave no es de un workspace, el dueño crea una clave dentro de un workspace en console.anthropic.com y la carga de nuevo en **Taller → Asistente de recepción**. Si dice que la clave tiene caracteres que no puede tener, la copia de nuevo desde la consola y la pega sin tocar nada más.',
+                'El botón aparece cuando la IA elegida para **Recepción y diagnóstico** tiene su clave cargada y podés editar la orden. Si el asistente falla, probá de nuevo o completá el diagnóstico a mano. Si el aviso dice que la clave no es de un workspace, el dueño crea una clave dentro de un workspace en console.anthropic.com y la carga de nuevo en **Taller → Asistente de recepción**. Si dice que la clave tiene caracteres que no puede tener, la copia de nuevo desde la consola y la pega sin tocar nada más.',
             },
             {
               term: 'El asistente no pudo armar la recepción',

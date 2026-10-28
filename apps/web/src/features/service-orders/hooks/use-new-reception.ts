@@ -282,12 +282,12 @@ export function useNewReception() {
     removePhoto,
     recorder,
     /** Null while it loads. */
-    isAssistantConfigured: settings?.isConfigured ?? null,
+    isAssistantConfigured: settings?.reception.isConfigured ?? null,
     /** Voice notes go to the shop's provider; without one, the browser dictates. */
     canRecord,
     isDrafting,
     canDraft:
-      settings?.isConfigured === true &&
+      settings?.reception.isConfigured === true &&
       !isDrafting &&
       !isListeningOrRecording &&
       (story.trim() !== '' || photos.length > 0 || hasVoiceNote),

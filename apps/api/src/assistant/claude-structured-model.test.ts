@@ -38,6 +38,7 @@ function scriptedClient(responses: Response[]) {
 
 const request = (runTool: StructuredModelRequest['runTool']): StructuredModelRequest => ({
   apiKey: 'sk-ant-test',
+  model: 'claude-opus-5-5',
   system: { base: 'BASE', shop: 'SHOP', examples: 'EXAMPLES' },
   tools: [
     {
@@ -75,10 +76,7 @@ describe('ClaudeStructuredModel', () => {
         ] as Anthropic.Beta.BetaContentBlock[],
       },
     ]);
-    const model = new ClaudeStructuredModel({
-      model: 'claude-opus-5-5',
-      createClient: () => client,
-    });
+    const model = new ClaudeStructuredModel({ createClient: () => client });
 
     const result = await model.generate(
       request((_name, input) =>
@@ -132,12 +130,12 @@ describe('ClaudeStructuredModel', () => {
     ]);
 
     await expect(
-      new ClaudeStructuredModel({ model: 'm', createClient: () => declined.client }).generate(
+      new ClaudeStructuredModel({ createClient: () => declined.client }).generate(
         request(() => Promise.resolve(''))
       )
     ).rejects.toThrow(new ProfileFailed('Claude declined the request'));
     await expect(
-      new ClaudeStructuredModel({ model: 'm', createClient: () => garbled.client }).generate(
+      new ClaudeStructuredModel({ createClient: () => garbled.client }).generate(
         request(() => Promise.resolve(''))
       )
     ).rejects.toThrow(new ProfileFailed('the answer did not follow the schema'));

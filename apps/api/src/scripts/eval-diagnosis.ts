@@ -5,7 +5,10 @@
  * made up. Run it before changing the diagnosis prompt, its tools or the model.
  *
  *   ANTHROPIC_API_KEY=sk-ant-... pnpm --filter @app/api eval:diagnosis \
- *     [--cases evals/diagnosis-cases.jsonl] [--model claude-opus-5-5] [--out diagnosis-report.json]
+ *     [--cases evals/diagnosis-cases.jsonl] [--provider claude|openai|deepseek] \
+ *     [--model claude-opus-5-5] [--out diagnosis-report.json]
+ *
+ * OpenAI reads OPENAI_API_KEY and DeepSeek DEEPSEEK_API_KEY; the model defaults to the provider's.
  *
  * It sends what the service sends (the profile's instructions, the shop's services and words,
  * the order and the dictation in the message), without the vehicle's real history. Every case is
@@ -13,7 +16,7 @@
  */
 import 'dotenv/config';
 
-import { ClaudeStructuredModel } from '../assistant/index.js';
+import { createStructuredModels, type StructuredModel } from '../assistant/index.js';
 import {
   DiagnosisEvalCaseSchema,
   diagnosisContextOf,
@@ -34,12 +37,16 @@ import { AiDictationFailedError } from '../errors.js';
 
 import { evalOptions, readCases, requireApiKey, writeReport } from './eval-support.js';
 
-async function runCase(model: ClaudeStructuredModel, apiKey: string, evalCase: DiagnosisEvalCase) {
+async function runCase(
+  model: StructuredModel,
+  access: { apiKey: string; model: string },
+  evalCase: DiagnosisEvalCase
+) {
   const profile = DICTATION_PROFILES.diagnosis;
   const empty = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0 };
   try {
     const result = await model.generate({
-      apiKey,
+      ...access,
       system: {
         base: profile.instructions,
         shop: renderDiagnosisShopPrompt({
@@ -104,13 +111,13 @@ async function evaluate(): Promise<void> {
     cases: 'evals/diagnosis-cases.jsonl',
     out: 'diagnosis-report.json',
   });
-  const apiKey = requireApiKey();
+  const access = { apiKey: requireApiKey(options.provider), model: options.model };
   const cases = await readCases(options.cases, (value) => DiagnosisEvalCaseSchema.parse(value));
-  const model = new ClaudeStructuredModel({ model: options.model });
+  const model = createStructuredModels()[options.provider];
 
   const results: DiagnosisEvalResult[] = [];
   for (const evalCase of cases) {
-    const result = { caseId: evalCase.id, ...(await runCase(model, apiKey, evalCase)) };
+    const result = { caseId: evalCase.id, ...(await runCase(model, access, evalCase)) };
     results.push(result);
     console.log(`${evalCase.id}: ${describe(result)}`);
   }

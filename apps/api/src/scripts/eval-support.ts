@@ -2,7 +2,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
-import { ASSISTANT_MODEL } from '../domain/assistant.js';
+import {
+  LANGUAGE_PROVIDER_NAMES,
+  LANGUAGE_PROVIDERS,
+  isLanguageProvider,
+  languageModelOf,
+  type LanguageProvider,
+} from '../domain/language-model.js';
 
 /** One value per non-blank line; a line that is not JSON or that `parse` rejects names itself. */
 export function parseJsonl<T>(text: string, parse: (value: unknown) => T): T[] {
@@ -23,23 +29,53 @@ export async function readCases<T>(path: string, parse: (value: unknown) => T): 
   return parseJsonl(await readFile(path, 'utf8'), parse);
 }
 
-/** `--cases`, `--model` and `--out`, with the defaults of the script that asks. */
-export function evalOptions(defaults: { cases: string; out: string }) {
+export interface EvalOptions {
+  cases: string;
+  out: string;
+  provider: LanguageProvider;
+  /** Any of the provider's models, listed or not: a candidate is evaluated before it is listed. */
+  model: string;
+}
+
+/**
+ * `--cases`, `--provider`, `--model` and `--out`, with the defaults of the script that asks. The
+ * model defaults to the provider's own default.
+ */
+export function evalOptions(defaults: { cases: string; out: string }): EvalOptions {
   const { values } = parseArgs({
     options: {
       cases: { type: 'string', default: defaults.cases },
-      model: { type: 'string', default: ASSISTANT_MODEL },
+      provider: { type: 'string', default: 'claude' },
+      model: { type: 'string' },
       out: { type: 'string', default: defaults.out },
     },
   });
-  return values;
+  const { provider } = values;
+  if (!isLanguageProvider(provider)) {
+    throw new Error(`--provider is one of ${LANGUAGE_PROVIDERS.join(', ')}`);
+  }
+  return {
+    cases: values.cases,
+    out: values.out,
+    provider,
+    model: values.model ?? languageModelOf(provider, null).id,
+  };
 }
 
+const API_KEY_VARIABLES: Record<LanguageProvider, string> = {
+  claude: 'ANTHROPIC_API_KEY',
+  openai: 'OPENAI_API_KEY',
+  deepseek: 'DEEPSEEK_API_KEY',
+};
+
 /** Every case is a paid call on this key, so a run without one stops before the first. */
-export function requireApiKey(): string {
-  const apiKey = process.env['ANTHROPIC_API_KEY'];
+export function requireApiKey(provider: LanguageProvider): string {
+  const variable = API_KEY_VARIABLES[provider];
+  const apiKey = process.env[variable];
   if (!apiKey) {
-    throw new Error('Set ANTHROPIC_API_KEY: every case is a call to Claude');
+    throw new Error(
+      `Set ${variable}: every case is a call to ${LANGUAGE_PROVIDER_NAMES[provider]}`
+    );
   }
   return apiKey;
 }

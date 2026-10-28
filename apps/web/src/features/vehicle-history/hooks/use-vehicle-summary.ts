@@ -96,7 +96,7 @@ export function useVehicleSummary(vehicleId: string) {
   return {
     isLoaded,
     /** Null while it loads. */
-    isConfigured: settings?.isConfigured ?? null,
+    isConfigured: settings?.summary.isConfigured ?? null,
     summary,
     isSummarizing,
     isLoadingAudio,

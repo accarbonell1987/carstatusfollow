@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { withCurrent } from './shop-settings.constants';
 import {
   isClaudeFormDirty,
+  isLanguageKeyMissing,
+  isModelsFormDirty,
   isValidEmail,
   isVoiceFormDirty,
   missingVoiceKey,
@@ -10,6 +12,7 @@ import {
   savedOpenAiKeyHint,
   toAssistantFormData,
   toClaudeUpdate,
+  toModelsUpdate,
   toVoiceUpdate,
   toShopFormData,
   toSettingsSection,
@@ -104,6 +107,9 @@ describe('assistant form', () => {
       voice: null,
       usesTranscriptionKey: false,
     },
+    reception: { provider: 'claude' as const, model: null, isConfigured: true },
+    summary: { provider: 'claude' as const, model: null, isConfigured: true },
+    deepseek: { isConfigured: false, keyHint: null },
     updatedAt: '2026-10-22T12:00:00.000Z',
   };
   const withOpenAi = {
@@ -220,6 +226,42 @@ describe('assistant form', () => {
       transcriptionKey: 'dg-new',
     });
     expect(missingVoiceKey(form, saved)).toBe('deepgram');
+  });
+
+  it('sends who does each task, and the DeepSeek key only when one of them uses it', () => {
+    const form = toAssistantFormData(saved);
+
+    expect(isModelsFormDirty(form, saved)).toBe(false);
+    expect(toModelsUpdate({ ...form, summaryProvider: 'openai', deepseekKey: 'sk-ds' })).toEqual({
+      receptionProvider: 'claude',
+      receptionModel: null,
+      summaryProvider: 'openai',
+      summaryModel: null,
+    });
+    const onDeepSeek = { ...form, receptionProvider: 'deepseek' as const, deepseekKey: ' sk-ds ' };
+    expect(isModelsFormDirty(onDeepSeek, saved)).toBe(true);
+    expect(toModelsUpdate(onDeepSeek)).toMatchObject({
+      receptionProvider: 'deepseek',
+      deepseekKey: 'sk-ds',
+    });
+  });
+
+  it("says whether a provider's key is still missing", () => {
+    const form = toAssistantFormData(saved);
+
+    expect(isLanguageKeyMissing('claude', form, saved)).toBe(false);
+    expect(isLanguageKeyMissing('claude', form, { ...saved, isConfigured: false })).toBe(true);
+    // OpenAI takes the voice section's key; without one there is nothing to type here.
+    expect(isLanguageKeyMissing('openai', form, saved)).toBe(true);
+    expect(isLanguageKeyMissing('openai', form, withOpenAi)).toBe(false);
+    expect(isLanguageKeyMissing('deepseek', form, saved)).toBe(true);
+    expect(isLanguageKeyMissing('deepseek', { ...form, deepseekKey: 'sk-ds' }, saved)).toBe(false);
+    expect(
+      isLanguageKeyMissing('deepseek', form, {
+        ...saved,
+        deepseek: { isConfigured: true, keyHint: '9876' },
+      })
+    ).toBe(false);
   });
 });
 

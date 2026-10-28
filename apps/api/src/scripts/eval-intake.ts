@@ -4,7 +4,9 @@
  * which fields would have needed a correction. Run it before changing the prompt or the model.
  *
  *   ANTHROPIC_API_KEY=sk-ant-... pnpm --filter @app/api eval:intake --cases intake-cases.jsonl \
- *     [--model claude-opus-5-5] [--out intake-report.json]
+ *     [--provider claude|openai|deepseek] [--model claude-opus-5-5] [--out intake-report.json]
+ *
+ * OpenAI reads OPENAI_API_KEY and DeepSeek DEEPSEEK_API_KEY; the model defaults to the provider's.
  *
  * It sends what the reception sends, taken from the `intake` dictation profile (layers 1 to 3,
  * without learned examples, so runs compare prompts and models, not luck). Every case is a paid
@@ -12,7 +14,7 @@
  */
 import 'dotenv/config';
 
-import { ClaudeStructuredModel } from '../assistant/index.js';
+import { createStructuredModels, type StructuredModel } from '../assistant/index.js';
 import { DICTATION_PROFILES } from '../domain/dictation-profiles/index.js';
 import { AgentDraftSchema } from '../domain/intake-draft.js';
 import {
@@ -28,12 +30,16 @@ import { AiDraftFailedError } from '../errors.js';
 
 import { evalOptions, readCases, requireApiKey, writeReport } from './eval-support.js';
 
-async function runCase(model: ClaudeStructuredModel, apiKey: string, evalCase: EvalCase) {
+async function runCase(
+  model: StructuredModel,
+  access: { apiKey: string; model: string },
+  evalCase: EvalCase
+) {
   const profile = DICTATION_PROFILES.intake;
   const empty = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0 };
   try {
     const result = await model.generate({
-      apiKey,
+      ...access,
       system: {
         base: profile.instructions,
         shop: renderShopPrompt({
@@ -71,13 +77,13 @@ async function runCase(model: ClaudeStructuredModel, apiKey: string, evalCase: E
 
 async function evaluate(): Promise<void> {
   const options = evalOptions({ cases: 'intake-cases.jsonl', out: 'intake-report.json' });
-  const apiKey = requireApiKey();
+  const access = { apiKey: requireApiKey(options.provider), model: options.model };
   const cases = await readCases(options.cases, (value) => value as EvalCase);
-  const model = new ClaudeStructuredModel({ model: options.model });
+  const model = createStructuredModels()[options.provider];
 
   const results: EvalResult[] = [];
   for (const evalCase of cases) {
-    const result = { caseId: evalCase.id, ...(await runCase(model, apiKey, evalCase)) };
+    const result = { caseId: evalCase.id, ...(await runCase(model, access, evalCase)) };
     results.push(result);
     console.log(
       `${evalCase.id}: ${

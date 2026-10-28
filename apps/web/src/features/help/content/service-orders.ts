@@ -47,7 +47,7 @@ export const serviceOrdersTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Para que la IA llene las cajas, el dueño tiene que cargar la clave de Claude del taller en **Taller** → **Asistente de recepción**. Sin clave, la caja de arriba lo explica y el resto se completa a mano. El asistente nunca inventa precios ni vehículos.',
+          text: 'Para que la IA llene las cajas, el dueño tiene que cargar la clave de la IA elegida (Claude, OpenAI o DeepSeek) en **Taller** → **Asistente de recepción**. Sin clave, la caja de arriba lo explica y el resto se completa a mano. El asistente nunca inventa precios ni vehículos.',
         },
       ],
       links: [

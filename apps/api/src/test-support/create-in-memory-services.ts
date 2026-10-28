@@ -342,7 +342,8 @@ export function createInMemoryServices({
   });
   const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
     settings: assistantSettingsService,
-    model: intakeModel,
+    // One fake for every provider: which one answers is the settings' business.
+    models: { claude: intakeModel, openai: intakeModel, deepseek: intakeModel },
     transcribers: { openai: transcriber, deepgram: transcriber },
     storage: photoStorage,
     shops: shopRepository,
@@ -357,7 +358,7 @@ export function createInMemoryServices({
   const dictationModel = new FakeStructuredModel();
   const dictationService = new DictationService(dictationRunRepository, {
     settings: assistantSettingsService,
-    model: dictationModel,
+    models: { claude: dictationModel, openai: dictationModel, deepseek: dictationModel },
     shops: shopRepository,
     orders: serviceOrderRepository,
     intakes: serviceOrderIntakeRepository,
@@ -373,7 +374,8 @@ export function createInMemoryServices({
   const speechSynthesizer = new FakeSpeechSynthesizer();
   const vehicleSummaryService = new VehicleSummaryService(vehicleSummaryRepository, {
     settings: assistantSettingsService,
-    model: summaryModel,
+    // One fake for every provider: which one answers is the settings' business.
+    models: { claude: summaryModel, openai: summaryModel, deepseek: summaryModel },
     speech: { openai: speechSynthesizer },
     storage: photoStorage,
     vehicles: vehicleRepository,

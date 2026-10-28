@@ -1,12 +1,14 @@
+import type { LanguageProvider } from './language-model.js';
 import type { SpeechProvider } from './speech.js';
 import type { TranscriptionProvider } from './transcription.js';
 
 /**
- * The shop's reception assistant: Claude, paid for with the shop's own key, told how the shop
- * works by its owner. The key never leaves the API; the web only learns whether one is loaded.
+ * The shop's reception assistant: Claude, OpenAI or DeepSeek (domain/language-model.ts), paid for
+ * with the shop's own keys, told how the shop works by its owner. The keys never leave the API;
+ * the web only learns whether each one is loaded.
  */
 
-/** The model every reception runs on. */
+/** Claude's model, for the reception and the summaries when the shop gives them to Claude. */
 export const ASSISTANT_MODEL = 'claude-opus-5-5';
 
 export const MAX_ASSISTANT_INSTRUCTIONS_LENGTH = 4000;
@@ -21,7 +23,22 @@ export interface AssistantSettings {
   vocabulary: string | null;
   transcription: TranscriptionSettings;
   speech: SpeechSettings;
+  /** Who completes the reception and the dictations. */
+  reception: LanguageSettings;
+  /** Who summarizes histories and answers questions about them. */
+  summary: LanguageSettings;
+  /** The shop's DeepSeek account, for whichever task the owner gives it. */
+  deepseek: { isConfigured: boolean; keyHint: string | null };
   updatedAt: Date | null;
+}
+
+/** Which language model does one of the assistant's text tasks. */
+export interface LanguageSettings {
+  provider: LanguageProvider;
+  /** Null uses the provider's default. */
+  model: string | null;
+  /** The provider has a key: Claude's, the voice section's OpenAI key, or DeepSeek's. */
+  isConfigured: boolean;
 }
 
 /** Who reads summaries aloud; the key, like the others, never comes back. */
@@ -58,6 +75,12 @@ export interface StoredAssistantSettings {
   encryptedSpeechKey: string | null;
   speechKeyHint: string | null;
   speechVoice: string | null;
+  receptionProvider: LanguageProvider;
+  receptionModel: string | null;
+  summaryProvider: LanguageProvider;
+  summaryModel: string | null;
+  encryptedDeepseekKey: string | null;
+  deepseekKeyHint: string | null;
   updatedAt: Date;
 }
 
@@ -74,6 +97,14 @@ export interface AssistantSettingsChanges {
   /** Left out stays; null removes it. Changing the provider drops the old provider's key. */
   speechKey?: string | null | undefined;
   speechVoice?: string | null | undefined;
+  /** Changing the provider drops the old provider's model. */
+  receptionProvider?: LanguageProvider | undefined;
+  receptionModel?: string | null | undefined;
+  /** Changing the provider drops the old provider's model. */
+  summaryProvider?: LanguageProvider | undefined;
+  summaryModel?: string | null | undefined;
+  /** Left out stays; null removes it. */
+  deepseekKey?: string | null | undefined;
 }
 
 /** "sk-ant-api03-…AbCd": enough to recognize a key, nothing to use it with. */

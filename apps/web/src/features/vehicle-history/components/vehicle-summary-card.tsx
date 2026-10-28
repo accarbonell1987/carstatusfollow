@@ -87,14 +87,14 @@ export function VehicleSummaryCard({
           <p className="text-muted-foreground">
             {canConfigure ? (
               <>
-                Para usarlo, cargá la clave de Claude del taller en{' '}
+                Para usarlo, cargá la clave de la IA del taller en{' '}
                 <Link href={routes.shopSettingsSection('assistant')} className="underline">
                   Taller → Asistente
                 </Link>
                 .
               </>
             ) : (
-              'Todavía no está prendido: el dueño tiene que cargar la clave de Claude en Taller → Asistente.'
+              'Todavía no está prendido: el dueño tiene que cargar la clave de la IA en Taller → Asistente.'
             )}
           </p>
         ) : null}
