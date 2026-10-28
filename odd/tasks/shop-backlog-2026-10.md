@@ -13,13 +13,13 @@ Order agreed with the user: T1 → T2 → T3 → T4 → T5.
 
 ## Tasks
 
-| ID  | Specs | Route                                                                                               | Status      | Commit |
-| --- | ----- | --------------------------------------------------------------------------------------------------- | ----------- | ------ |
-| T1  | S2    | inline (web only: customers page reuses VehicleFormDialog with the owner fixed)                     | in progress |        |
-| T2  | S4    | tbd                                                                                                 | pending     |        |
-| T3  | S3    | tbd                                                                                                 | pending     |        |
-| T4  | S5    | tbd (changes the stored photo slot format: high risk item 1)                                        | pending     |        |
-| T5  | S1    | tbd (needs a scope decision first: one vehicle or the whole shop, kept or not, read-only or acting) | pending     |        |
+| ID  | Specs | Route                                                                                               | Status  | Commit  |
+| --- | ----- | --------------------------------------------------------------------------------------------------- | ------- | ------- |
+| T1  | S2    | inline (web only: customers page reuses VehicleFormDialog with the owner fixed)                     | done    | 27307ce |
+| T2  | S4    | tbd                                                                                                 | pending |         |
+| T3  | S3    | tbd                                                                                                 | pending |         |
+| T4  | S5    | tbd (changes the stored photo slot format: high risk item 1)                                        | pending |         |
+| T5  | S1    | tbd (needs a scope decision first: one vehicle or the whole shop, kept or not, read-only or acting) | pending |         |
 
 ## Log
 
