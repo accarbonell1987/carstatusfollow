@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { EMPTY_VEHICLE_FORM, MAX_VEHICLE_PHOTOS } from './vehicles.constants';
-import { isVehicleFormComplete, toVehicleCreate, type VehicleFormData } from './vehicles.types';
+import {
+  isVehicleFormComplete,
+  toVehicleCreate,
+  validateVehicleForm,
+  type VehicleFormData,
+} from './vehicles.types';
 
 const photo = () => new File([new Uint8Array(4)], 'frente.jpg', { type: 'image/jpeg' });
 
@@ -32,6 +37,24 @@ describe('isVehicleFormComplete', () => {
   it('still needs owner, make and model', () => {
     expect(isVehicleFormComplete({ ...filledForm, owner: null }, false)).toBe(false);
     expect(isVehicleFormComplete({ ...filledForm, model: '  ' }, true)).toBe(false);
+  });
+});
+
+describe('validateVehicleForm', () => {
+  it('reports every missing field and photo limits, but ignores photos on edits', () => {
+    expect(validateVehicleForm(EMPTY_VEHICLE_FORM, false)).toEqual({
+      owner: 'Completá este campo.',
+      make: 'Completá este campo.',
+      model: 'Completá este campo.',
+      photos: 'Agregá al menos una foto.',
+    });
+    expect(
+      validateVehicleForm(
+        { ...filledForm, photos: Array.from({ length: MAX_VEHICLE_PHOTOS + 1 }, photo) },
+        false
+      ).photos
+    ).toBeTruthy();
+    expect(validateVehicleForm({ ...filledForm, photos: [] }, true)).toEqual({});
   });
 });
 
