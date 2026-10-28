@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   EMPTY_STAGE_FORM,
+  validateStageForm,
+  validateRepairJobForm,
+  validateTemplateForm,
   applyTemplate,
   costsByStage,
   describeRepairForCustomer,
@@ -66,6 +69,53 @@ const order = (status: NonNullable<RepairStage['order']>['status'], total: numbe
   partsTotal: 0,
   openedAt: '2026-10-02T12:00:00.000Z',
   finishedAt: null,
+});
+
+describe('submit validation', () => {
+  it('accepts a stage without an estimated amount, as the previous gate did', () => {
+    expect(validateStageForm({ ...EMPTY_STAGE_FORM, title: 'Motor' })).toEqual({});
+  });
+  it('reports missing stage title and invalid amount', () => {
+    expect(validateStageForm({ ...EMPTY_STAGE_FORM, estimatedAmount: 'abc' })).toHaveProperty(
+      'title'
+    );
+    expect(
+      validateStageForm({ ...EMPTY_STAGE_FORM, title: 'Motor', estimatedAmount: 'abc' })
+    ).toHaveProperty('estimatedAmount');
+  });
+  it('accepts a repair with one complete stage', () => {
+    expect(
+      validateRepairJobForm({
+        vehicle: { id: 'v', label: 'Auto' },
+        title: 'Motor',
+        summary: '',
+        estimatedEndDate: '',
+        areCostsVisible: false,
+        stages: [{ ...EMPTY_STAGE_FORM, title: 'Etapa' }],
+      })
+    ).toEqual({});
+  });
+  it('reports missing repair stages', () => {
+    expect(
+      validateRepairJobForm({
+        vehicle: null,
+        title: '',
+        summary: '',
+        estimatedEndDate: '',
+        areCostsVisible: false,
+        stages: [],
+      })
+    ).toHaveProperty('stages');
+  });
+  it('accepts a template with one complete stage', () => {
+    expect(
+      validateTemplateForm({
+        name: 'Motor',
+        summary: '',
+        stages: [{ ...EMPTY_STAGE_FORM, title: 'Etapa' }],
+      })
+    ).toEqual({});
+  });
 });
 
 describe('toStageCreate', () => {
