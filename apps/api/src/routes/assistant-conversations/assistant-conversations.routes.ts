@@ -7,10 +7,14 @@ import type { AssistantChatService } from '../../services/assistant-chat.service
 import type { AuthService } from '../../services/auth.service.js';
 
 import {
+  ActionOutcomeInputSchema,
+  ActionParamsSchema,
+  ActionResponseSchema,
   ChatMessageInputSchema,
   ConversationListResponseSchema,
   ConversationResponseSchema,
   MessagesResponseSchema,
+  toActionDto,
   toConversationDto,
   toMessageDto,
 } from './assistant-conversations.schemas.js';
@@ -94,7 +98,23 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
     request: { params: IdParamSchema },
     responses: { 204: { description: 'Deleted' }, 404: errorResponse('Not found') },
   });
-  return { list, start, get, send, remove };
+  const answerAction = createRoute({
+    method: 'patch',
+    path: '/{id}/messages/{messageId}/actions/{actionId}',
+    tags,
+    security,
+    middleware: [authenticated, canChat] as const,
+    summary:
+      'Record what the person did with a proposed action (done, dismissed or failed); it runs nothing',
+    request: { params: ActionParamsSchema, body: body(ActionOutcomeInputSchema) },
+    responses: {
+      200: json(ActionResponseSchema, 'The action with its outcome'),
+      400: errorResponse('Validation error'),
+      404: errorResponse('Not a conversation of this person, or no such message or action'),
+      409: errorResponse('The action was already answered (ACTION_NOT_PENDING)'),
+    },
+  });
+  return { list, start, get, send, remove, answerAction };
 }
 
 /** Mounted at /api/assistant/conversations. */
@@ -103,7 +123,7 @@ export function createAssistantConversationRoutes(
   authService: AuthService
 ): OpenAPIHono<AuthEnv> {
   const routes = createApiRouter<AuthEnv>();
-  const { list, start, get, send, remove } = defineRoutes(requireAuth(authService));
+  const { list, start, get, send, remove, answerAction } = defineRoutes(requireAuth(authService));
 
   routes.openapi(list, async (c) => {
     const conversations = await chat.list(c.get('auth'));
@@ -150,6 +170,16 @@ export function createAssistantConversationRoutes(
   routes.openapi(remove, async (c) => {
     await chat.remove(c.get('auth'), c.req.valid('param').id);
     return c.body(null, 204);
+  });
+
+  routes.openapi(answerAction, async (c) => {
+    const { id, messageId, actionId } = c.req.valid('param');
+    const { status, error } = c.req.valid('json');
+    const action = await chat.recordAction(c.get('auth'), id, messageId, actionId, {
+      status,
+      error,
+    });
+    return c.json({ success: true as const, data: toActionDto(action) }, 200);
   });
 
   return routes;

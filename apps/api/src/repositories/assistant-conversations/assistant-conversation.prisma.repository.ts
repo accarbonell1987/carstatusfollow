@@ -1,7 +1,9 @@
-import { parseMessageLinks } from '../../domain/assistant-conversation.js';
+import { parseMessageActions, parseMessageLinks } from '../../domain/assistant-conversation.js';
 import type {
   Conversation,
   ConversationMessage,
+  MessageAction,
+  MessageActionOutcome,
   MessageRole,
 } from '../../domain/assistant-conversation.js';
 import { Prisma } from '../../generated/prisma/client.js';
@@ -20,6 +22,7 @@ interface MessageRow {
   role: string;
   content: string;
   links: Prisma.JsonValue | null;
+  actions: Prisma.JsonValue | null;
   model: string | null;
   inputTokens: number | null;
   outputTokens: number | null;
@@ -28,7 +31,12 @@ interface MessageRow {
 }
 
 function toMessage(row: MessageRow): ConversationMessage {
-  return { ...row, role: row.role as MessageRole, links: parseMessageLinks(row.links) };
+  return {
+    ...row,
+    role: row.role as MessageRole,
+    links: parseMessageLinks(row.links),
+    actions: parseMessageActions(row.actions),
+  };
 }
 
 const CHRONOLOGICAL = [{ createdAt: 'asc' }, { id: 'asc' }] as const;
@@ -84,6 +92,9 @@ export class AssistantConversationPrismaRepository implements AssistantConversat
             links: message.links?.length
               ? (message.links as unknown as Prisma.InputJsonValue)
               : Prisma.DbNull,
+            actions: message.actions?.length
+              ? (message.actions as unknown as Prisma.InputJsonValue)
+              : Prisma.DbNull,
             model: message.model ?? null,
             inputTokens: message.inputTokens ?? null,
             outputTokens: message.outputTokens ?? null,
@@ -95,6 +106,49 @@ export class AssistantConversationPrismaRepository implements AssistantConversat
         stored.push(toMessage(row));
       }
       return stored;
+    });
+  }
+
+  updateAction(
+    shopId: string,
+    conversationId: string,
+    messageId: string,
+    actionId: string,
+    outcome: MessageActionOutcome
+  ): Promise<MessageAction | null> {
+    return this.database.$transaction(async (tx) => {
+      // The row stays locked until the write: a second click waits, then finds it not pending.
+      const locked = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM assistant_messages
+        WHERE id = ${messageId} AND conversation_id = ${conversationId} AND shop_id = ${shopId}
+        FOR UPDATE`;
+      if (locked.length === 0) {
+        return null;
+      }
+      const row = await tx.assistantMessage.findUnique({
+        where: { id: messageId },
+        select: { actions: true },
+      });
+      // Through the parser, as a read does: an invalid stored action is not there to update.
+      const actions = parseMessageActions(row?.actions);
+      const action = actions.find((item) => item.id === actionId);
+      if (action?.status !== 'pending') {
+        return null;
+      }
+      const updated: MessageAction = {
+        ...action,
+        status: outcome.status,
+        error: outcome.status === 'failed' ? (outcome.error ?? null) : null,
+      };
+      await tx.assistantMessage.update({
+        where: { id: messageId },
+        data: {
+          actions: actions.map((item) =>
+            item.id === actionId ? updated : item
+          ) as unknown as Prisma.InputJsonValue,
+        },
+      });
+      return updated;
     });
   }
 

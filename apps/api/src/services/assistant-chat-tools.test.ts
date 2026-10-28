@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { MembershipRole } from '../domain/auth.js';
+
 import { createChatTools, type ChatToolServices } from './assistant-chat-tools.js';
 
 const nothing = {} as ChatToolServices;
@@ -93,5 +95,39 @@ describe('createChatTools', () => {
     await tools.run('list_orders', { shopId: 'shop-2', role: 'owner' });
 
     expect(shops).toEqual(['shop-1']);
+  });
+
+  // The endpoints a proposal ends in: status is open to staff, the log and appointments need
+  // front desk (the owner passes). A role the endpoints would refuse is not offered the tool.
+  it.each([
+    ['owner', ['propose_order_status', 'propose_log_note', 'propose_appointment_decline']],
+    ['front_desk', ['propose_order_status', 'propose_log_note', 'propose_appointment_decline']],
+    ['mechanic', ['propose_order_status']],
+  ])('offers %s only the proposals its role may run', (role, offered) => {
+    const tools = createChatTools(nothing, {
+      shopId: 'shop-1',
+      role: role as MembershipRole,
+      modules: ['workshop', 'portal'],
+    });
+
+    const proposals = tools.definitions
+      .map((tool) => tool.name)
+      .filter((name) => name.startsWith('propose_'));
+
+    expect(proposals).toEqual(expect.arrayContaining(offered));
+    expect(proposals).toHaveLength(role === 'mechanic' ? 1 : 4);
+  });
+
+  it('does not run a proposal tool the role was not offered', async () => {
+    const tools = createChatTools(nothing, {
+      shopId: 'shop-1',
+      role: 'mechanic' as MembershipRole,
+      modules: ['workshop', 'portal'],
+    });
+
+    await expect(tools.run('propose_log_note', { orderId: 'o1', text: 'x' })).rejects.toThrow(
+      'Unknown tool'
+    );
+    expect(tools.proposals.list()).toEqual([]);
   });
 });

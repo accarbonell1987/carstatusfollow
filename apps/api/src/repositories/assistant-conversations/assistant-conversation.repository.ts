@@ -1,15 +1,18 @@
 import type {
   Conversation,
   ConversationMessage,
+  MessageAction,
+  MessageActionOutcome,
   MessageLink,
   MessageRole,
 } from '../../domain/assistant-conversation.js';
 
-/** A message to add; the links and usage are optional (a typed message has neither). */
+/** A message to add; links, actions and usage are optional (a typed message has none). */
 export interface NewConversationMessage {
   role: MessageRole;
   content: string;
   links?: MessageLink[];
+  actions?: MessageAction[];
   model?: string;
   inputTokens?: number;
   outputTokens?: number;
@@ -41,6 +44,19 @@ export interface AssistantConversationRepository {
     conversationId: string,
     messages: NewConversationMessage[]
   ): Promise<ConversationMessage[] | null>;
+  /**
+   * Records the outcome of one proposal: its status, and the error only when it failed. Only a
+   * pending proposal changes, checked and written together so two clicks cannot both win. The
+   * updated action, or null when the message or action is not there (in this conversation and
+   * shop) or is no longer pending; the caller checks the owner with `findForUser` first.
+   */
+  updateAction(
+    shopId: string,
+    conversationId: string,
+    messageId: string,
+    actionId: string,
+    outcome: MessageActionOutcome
+  ): Promise<MessageAction | null>;
   /** True when it was theirs and is gone, with its messages. */
   deleteForUser(shopId: string, userId: string, id: string): Promise<boolean>;
   /** The last `limit` messages of the conversation, oldest first: the context of a follow-up. */

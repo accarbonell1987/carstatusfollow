@@ -1,10 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { MessageAction } from '../../domain/assistant-conversation.js';
+
 import { AssistantConversationInMemoryRepository } from './assistant-conversation.in-memory.repository.js';
 
 const SHOP = 'shop-1';
 const ANA = 'user-ana';
 const BEN = 'user-ben';
+
+const proposal = (id: string, overrides: Partial<MessageAction> = {}): MessageAction => ({
+  id,
+  kind: 'order_status',
+  status: 'pending',
+  summary: 'Pasar la orden #8 a En trabajo',
+  detail: null,
+  target: { orderId: 'o8', orderNumber: 8 },
+  payload: { status: 'in_progress' },
+  error: null,
+  ...overrides,
+});
 
 describe('AssistantConversationInMemoryRepository', () => {
   let repository: AssistantConversationInMemoryRepository;
@@ -157,6 +171,103 @@ describe('AssistantConversationInMemoryRepository', () => {
 
       expect(found?.messages.map((message) => message.content)).toEqual(['primera', 'segunda']);
       expect(recent.map((message) => message.content)).toEqual(['segunda']);
+    });
+  });
+
+  describe('actions', () => {
+    const withActions = async (actions: MessageAction[]) => {
+      const conversation = await repository.create(SHOP, ANA, null);
+      const stored = await repository.addMessages(SHOP, conversation.id, [
+        { role: 'user', content: 'pasá la 8 a en trabajo' },
+        { role: 'assistant', content: 'Te lo propongo.', actions },
+      ]);
+      return { conversation, messageId: stored?.[1]?.id ?? '' };
+    };
+
+    it('stores the proposals with a message and reads them back, none for a typed one', async () => {
+      const { conversation } = await withActions([proposal('a1'), proposal('a2')]);
+
+      const found = await repository.findForUser(SHOP, ANA, conversation.id);
+      const recent = await repository.recentMessages(SHOP, conversation.id, 10);
+
+      expect(found?.messages[0]?.actions).toEqual([]);
+      expect(found?.messages[1]?.actions).toEqual([proposal('a1'), proposal('a2')]);
+      expect(recent[1]?.actions).toEqual([proposal('a1'), proposal('a2')]);
+    });
+
+    it('drops stored actions that are not valid when reading', async () => {
+      const { conversation } = await withActions([proposal('a1')]);
+      const stored = repository.messages.find((message) => message.actions.length > 0);
+      if (!stored) throw new Error('no message stored');
+      (stored as { actions: unknown }).actions = [proposal('a1'), { id: 'a2', kind: 'rm_rf' }];
+
+      const found = await repository.findForUser(SHOP, ANA, conversation.id);
+
+      expect(found?.messages[1]?.actions).toEqual([proposal('a1')]);
+    });
+
+    it('records an outcome on one proposal and leaves the others as they were', async () => {
+      const { conversation, messageId } = await withActions([proposal('a1'), proposal('a2')]);
+
+      const updated = await repository.updateAction(SHOP, conversation.id, messageId, 'a1', {
+        status: 'failed',
+        error: 'La orden ya estaba finalizada.',
+      });
+
+      expect(updated).toEqual(
+        proposal('a1', { status: 'failed', error: 'La orden ya estaba finalizada.' })
+      );
+      const found = await repository.findForUser(SHOP, ANA, conversation.id);
+      expect(found?.messages[1]?.actions).toEqual([
+        proposal('a1', { status: 'failed', error: 'La orden ya estaba finalizada.' }),
+        proposal('a2'),
+      ]);
+    });
+
+    it('keeps no error for an outcome that is not a failure', async () => {
+      const { conversation, messageId } = await withActions([proposal('a1')]);
+
+      const updated = await repository.updateAction(SHOP, conversation.id, messageId, 'a1', {
+        status: 'done',
+        error: 'ignored',
+      });
+
+      expect(updated).toEqual(proposal('a1', { status: 'done' }));
+    });
+
+    it('answers null, and writes nothing, for a proposal that is not pending any more', async () => {
+      const { conversation, messageId } = await withActions([proposal('a1')]);
+      await repository.updateAction(SHOP, conversation.id, messageId, 'a1', { status: 'done' });
+
+      const again = await repository.updateAction(SHOP, conversation.id, messageId, 'a1', {
+        status: 'dismissed',
+      });
+
+      expect(again).toBeNull();
+      const found = await repository.findForUser(SHOP, ANA, conversation.id);
+      expect(found?.messages[1]?.actions[0]?.status).toBe('done');
+    });
+
+    it('answers null for an unknown message or action, or another shop or conversation', async () => {
+      const { conversation, messageId } = await withActions([proposal('a1')]);
+      const other = await repository.create(SHOP, ANA, null);
+
+      expect(
+        await repository.updateAction(SHOP, conversation.id, messageId, 'nope', { status: 'done' })
+      ).toBeNull();
+      expect(
+        await repository.updateAction(SHOP, conversation.id, 'nope', 'a1', { status: 'done' })
+      ).toBeNull();
+      expect(
+        await repository.updateAction('shop-2', conversation.id, messageId, 'a1', {
+          status: 'done',
+        })
+      ).toBeNull();
+      expect(
+        await repository.updateAction(SHOP, other.id, messageId, 'a1', { status: 'done' })
+      ).toBeNull();
+      const found = await repository.findForUser(SHOP, ANA, conversation.id);
+      expect(found?.messages[1]?.actions[0]?.status).toBe('pending');
     });
   });
 

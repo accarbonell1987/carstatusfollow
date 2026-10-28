@@ -1,7 +1,10 @@
 import {
+  parseMessageActions,
   parseMessageLinks,
   type Conversation,
   type ConversationMessage,
+  type MessageAction,
+  type MessageActionOutcome,
 } from '../../domain/assistant-conversation.js';
 
 import type {
@@ -72,6 +75,7 @@ export class AssistantConversationInMemoryRepository implements AssistantConvers
       role: message.role,
       content: message.content,
       links: message.links ?? [],
+      actions: message.actions ?? [],
       model: message.model ?? null,
       inputTokens: message.inputTokens ?? null,
       outputTokens: message.outputTokens ?? null,
@@ -81,6 +85,32 @@ export class AssistantConversationInMemoryRepository implements AssistantConvers
     this.messages.push(...stored);
     conversation.updatedAt = now;
     return Promise.resolve(stored);
+  }
+
+  updateAction(
+    shopId: string,
+    conversationId: string,
+    messageId: string,
+    actionId: string,
+    outcome: MessageActionOutcome
+  ): Promise<MessageAction | null> {
+    const message = this.messages.find(
+      (item) =>
+        item.id === messageId && item.conversationId === conversationId && item.shopId === shopId
+    );
+    // Through the parser, as a read does: an invalid stored action is not there to update.
+    const actions = parseMessageActions(message?.actions);
+    const action = actions.find((item) => item.id === actionId);
+    if (!message || action?.status !== 'pending') {
+      return Promise.resolve(null);
+    }
+    const updated: MessageAction = {
+      ...action,
+      status: outcome.status,
+      error: outcome.status === 'failed' ? (outcome.error ?? null) : null,
+    };
+    message.actions = actions.map((item) => (item.id === actionId ? updated : item));
+    return Promise.resolve(updated);
   }
 
   deleteForUser(shopId: string, userId: string, id: string): Promise<boolean> {
@@ -109,12 +139,16 @@ export class AssistantConversationInMemoryRepository implements AssistantConvers
 
   /**
    * Read like the Prisma repository does: by time (a stable sort keeps the order of messages
-   * stored together), with invalid stored links dropped.
+   * stored together), with invalid stored links and actions dropped.
    */
   private messagesOf(shopId: string, conversationId: string): ConversationMessage[] {
     return this.messages
       .filter((message) => message.shopId === shopId && message.conversationId === conversationId)
       .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
-      .map((message) => ({ ...message, links: parseMessageLinks(message.links) }));
+      .map((message) => ({
+        ...message,
+        links: parseMessageLinks(message.links),
+        actions: parseMessageActions(message.actions),
+      }));
   }
 }

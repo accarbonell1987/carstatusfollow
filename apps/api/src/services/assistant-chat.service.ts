@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { ChatModels } from '../assistant/index.js';
 import {
   CHAT_HISTORY_LIMIT,
@@ -5,7 +7,12 @@ import {
   titleOf,
   toChatHistory,
 } from '../domain/assistant-chat.js';
-import type { Conversation, ConversationMessage } from '../domain/assistant-conversation.js';
+import type {
+  Conversation,
+  ConversationMessage,
+  MessageAction,
+  MessageActionOutcome,
+} from '../domain/assistant-conversation.js';
 import type { AuthContext } from '../domain/auth.js';
 import { calendarDateIn } from '../domain/maintenance.js';
 import { AppError, NotFoundError } from '../errors.js';
@@ -16,7 +23,7 @@ import type {
 import type { AssistantRunRepository } from '../repositories/assistant-runs/index.js';
 import type { ShopRepository } from '../repositories/shops/index.js';
 
-import { AiChatFailedError } from './assistant-chat-errors.js';
+import { ActionNotPendingError, AiChatFailedError } from './assistant-chat-errors.js';
 import { createChatTools, type ChatToolServices } from './assistant-chat-tools.js';
 import type { AssistantSettingsService } from './assistant-settings.service.js';
 
@@ -82,6 +89,44 @@ export class AssistantChatService {
     return this.keep(auth, conversation.id, message, reply);
   }
 
+  /**
+   * Records what the person did with a proposal (confirmed, dismissed, or the endpoint refused
+   * it). It runs nothing: the web already ran the action, or chose not to, with the person's own
+   * session. Only a pending proposal takes an outcome, and only from the conversation's starter.
+   */
+  async recordAction(
+    auth: AuthContext,
+    conversationId: string,
+    messageId: string,
+    actionId: string,
+    outcome: MessageActionOutcome
+  ): Promise<MessageAction> {
+    const conversation = await this.owned(auth, conversationId);
+    const message = conversation.messages.find((item) => item.id === messageId);
+    if (!message) {
+      throw new NotFoundError('Message', messageId);
+    }
+    const action = message.actions.find((item) => item.id === actionId);
+    if (!action) {
+      throw new NotFoundError('Action', actionId);
+    }
+    if (action.status !== 'pending') {
+      throw new ActionNotPendingError();
+    }
+    const updated = await this.conversations.updateAction(
+      auth.shopId,
+      conversation.id,
+      message.id,
+      action.id,
+      outcome
+    );
+    // Null here means someone answered it between the read and the write.
+    if (!updated) {
+      throw new ActionNotPendingError();
+    }
+    return updated;
+  }
+
   private async owned(auth: AuthContext, id: string): Promise<ConversationWithMessages> {
     const found = await this.conversations.findForUser(auth.shopId, auth.userId, id);
     if (!found) {
@@ -98,7 +143,11 @@ export class AssistantChatService {
       throw new NotFoundError('Shop', auth.shopId);
     }
     // Earlier answers were checked when they were given, so a follow-up may link to them again.
-    const tools = createChatTools(services, auth);
+    const clock = now?.() ?? new Date();
+    const tools = createChatTools(services, auth, {
+      now: () => now?.() ?? new Date(),
+      timezone: shop.timezone,
+    });
     for (const link of stored.flatMap((turn) => turn.links)) {
       tools.seen.add(link.kind, link.id);
     }
@@ -108,17 +157,27 @@ export class AssistantChatService {
         apiKey: access.apiKey,
         model: access.model,
         system: chatSystemPrompt({
-          today: calendarDateIn(now?.() ?? new Date(), shop.timezone),
+          today: calendarDateIn(clock, shop.timezone),
           timezone: shop.timezone,
           currency: shop.currency,
           isOwner: auth.role === 'owner',
+          proposalTools: tools.definitions
+            .map((tool) => tool.name)
+            .filter((name) => name.startsWith('propose_')),
         }),
         messages: [...history, { role: 'user', text: message }],
         tools: tools.definitions,
         runTool: tools.run,
         failure: (reason) => new AiChatFailedError(reason),
       });
-      return { ...result, links: tools.seen.keep(result.links) };
+      // Only what the propose tools registered: the model's own text can add no action.
+      const actions = tools.proposals.list().map((proposal): MessageAction => ({
+        ...proposal,
+        id: randomUUID(),
+        status: 'pending',
+        error: null,
+      }));
+      return { ...result, links: tools.seen.keep(result.links), actions };
     } catch (error) {
       if (error instanceof AppError) {
         throw error;
@@ -140,6 +199,7 @@ export class AssistantChatService {
         role: 'assistant',
         content: reply.answer,
         links: reply.links,
+        actions: reply.actions,
         model: reply.usage.model,
         inputTokens: reply.usage.inputTokens,
         outputTokens: reply.usage.outputTokens,
