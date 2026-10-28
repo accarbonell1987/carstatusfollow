@@ -1,6 +1,6 @@
 import { EMPTY_VEHICLE_FORM, MAX_VEHICLE_PHOTOS, MIN_VEHICLE_PHOTOS } from './vehicles.constants';
 
-import { parseOdometer } from '@/shared';
+import { parseOdometer, REQUIRED_MESSAGE, type FieldErrors } from '@/shared';
 import type {
   UsageUnit,
   Vehicle,
@@ -74,10 +74,26 @@ export function toVehicleCreate(form: VehicleFormData): VehicleCreate {
 
 export const toVehicleUpdate: (form: VehicleFormData) => VehicleUpdate = toVehicleCreate;
 
-/** A new vehicle also needs its photos; an edit leaves them as they are. */
+/** What is missing, by field. A new vehicle also needs its photos; an edit leaves them as they are. */
+export function validateVehicleForm(
+  form: VehicleFormData,
+  isEditing: boolean
+): FieldErrors<VehicleFormData> {
+  const errors: FieldErrors<VehicleFormData> = {};
+  if (!form.owner) errors.owner = REQUIRED_MESSAGE;
+  if (!form.make.trim()) errors.make = REQUIRED_MESSAGE;
+  if (!form.model.trim()) errors.model = REQUIRED_MESSAGE;
+  if (!isEditing) {
+    if (form.photos.length < MIN_VEHICLE_PHOTOS) errors.photos = 'Agregá al menos una foto.';
+    else if (form.photos.length > MAX_VEHICLE_PHOTOS)
+      errors.photos = `Máximo ${String(MAX_VEHICLE_PHOTOS)} fotos.`;
+  }
+  return errors;
+}
+
+/** True when nothing is missing. */
 export function isVehicleFormComplete(form: VehicleFormData, isEditing: boolean): boolean {
-  const hasFields = form.owner !== null && form.make.trim() !== '' && form.model.trim() !== '';
-  return hasFields && (isEditing || hasEnoughPhotos(form.photos));
+  return Object.keys(validateVehicleForm(form, isEditing)).length === 0;
 }
 
 export function hasEnoughPhotos(photos: File[]): boolean {
