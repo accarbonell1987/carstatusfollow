@@ -22,6 +22,53 @@ describe('createChatTools', () => {
     await expect(tools.run('delete_everything', {})).rejects.toThrow('Unknown tool');
   });
 
+  // Claude and OpenAI run tools in strict mode: closed objects, every property listed as
+  // required, and the optional ones nullable. Claude answered 400 without this.
+  it('describes every tool in the strict shape Claude and OpenAI accept', () => {
+    const tools = createChatTools(nothing, {
+      shopId: 'shop-1',
+      role: 'owner',
+      modules: ['workshop', 'portal', 'maintenance'],
+    });
+
+    interface Schema {
+      additionalProperties?: boolean;
+      properties: Record<string, { type?: unknown } | undefined>;
+      required: string[];
+    }
+    for (const tool of tools.definitions) {
+      const schema = tool.input_schema as unknown as Schema;
+      expect(schema.additionalProperties, tool.name).toBe(false);
+      expect([...schema.required].sort(), tool.name).toEqual(Object.keys(schema.properties).sort());
+    }
+    const listOrders = tools.definitions.find((tool) => tool.name === 'list_orders');
+    const schema = listOrders?.input_schema as unknown as Schema | undefined;
+    expect(schema?.properties['status']?.type).toEqual(['string', 'null']);
+  });
+
+  it('reads a null optional field as not given', async () => {
+    const queries: unknown[] = [];
+    const services = {
+      orders: {
+        list: (_shopId: string, query: unknown) => {
+          queries.push(query);
+          return Promise.resolve({ data: [], total: 0, page: 1, pageSize: 15 });
+        },
+      },
+    } as unknown as ChatToolServices;
+    const tools = createChatTools(services, { shopId: 'shop-1', role: 'owner', modules: [] });
+
+    await tools.run('list_orders', {
+      status: 'waiting_parts',
+      search: null,
+      customerId: null,
+      vehicleId: null,
+    });
+
+    expect(queries[0]).toMatchObject({ status: 'waiting_parts' });
+    expect(queries[0]).not.toHaveProperty('search');
+  });
+
   it('reads the shop from the session even when the model sends another one', async () => {
     const shops: string[] = [];
     const services = {

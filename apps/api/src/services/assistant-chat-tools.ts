@@ -70,11 +70,42 @@ const VehicleHistory = z.object({ vehicleId: z.string().min(1) });
 const Appointments = z.object({ view: z.enum(['pending', 'upcoming', 'past']) });
 const Maintenance = z.object({ view: z.enum(['attention', 'upcoming']) });
 
-const obj = (properties: Record<string, unknown>, required: string[] = []) => ({
+/**
+ * A tool's input in the strict shape Claude and OpenAI require: a closed object that lists every
+ * property as required, with the optional ones nullable (null reads as "not given", see run).
+ */
+const obj = (properties: Record<string, Record<string, unknown>>, required: string[] = []) => ({
   type: 'object' as const,
-  properties,
-  required,
+  properties: Object.fromEntries(
+    Object.entries(properties).map(([key, schema]) => [
+      key,
+      required.includes(key) ? schema : nullable(schema),
+    ])
+  ),
+  required: Object.keys(properties),
+  additionalProperties: false,
 });
+
+function nullable(schema: Record<string, unknown>): Record<string, unknown> {
+  const { type, enum: values } = schema;
+  const choices: unknown[] | null = Array.isArray(values) ? (values as unknown[]) : null;
+  return {
+    ...schema,
+    type: [type, 'null'],
+    ...(choices ? { enum: [...choices, null] } : {}),
+  };
+}
+
+/** A tool's raw input as the model sent it, before the tool's own zod check. */
+type ToolInput = Record<string, unknown>;
+
+/** Strict tools send null for an optional field the model leaves out; the checks read it as absent. */
+function withoutNulls(input: unknown): ToolInput {
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+    return {};
+  }
+  return Object.fromEntries(Object.entries(input).filter(([, value]) => value !== null));
+}
 const text = (description: string) => ({ type: 'string', description });
 
 const clip = (value: string | null): string | null =>
@@ -410,7 +441,7 @@ export function createChatTools(services: ChatToolServices, caller: ChatToolCall
     if (!handler) {
       throw new Error(`Unknown tool: ${name}`);
     }
-    return wrapToolResult(name, await handler(input ?? {}));
+    return wrapToolResult(name, await handler(withoutNulls(input ?? {})));
   }
 
   return { definitions, run, seen };
