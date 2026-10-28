@@ -6,12 +6,12 @@ import { providerOfModel, type LanguageProvider } from './language-model.js';
  */
 
 /** The tasks that call a language model; reception counts drafts, the rest their runs. */
-export const ASSISTANT_TASKS = ['reception', 'diagnosis', 'summary', 'question'] as const;
+export const ASSISTANT_TASKS = ['reception', 'diagnosis', 'summary', 'question', 'chat'] as const;
 
 export type AssistantTask = (typeof ASSISTANT_TASKS)[number];
 
-/** The history's tasks, kept as assistant runs. */
-export type HistoryTask = Extract<AssistantTask, 'summary' | 'question'>;
+/** The tasks kept as assistant runs: the history's, and the shop chat's. */
+export type HistoryTask = Extract<AssistantTask, 'summary' | 'question' | 'chat'>;
 
 export interface TokenTotals {
   input: number;

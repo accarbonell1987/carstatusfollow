@@ -48,6 +48,7 @@ export const assistantTaskLabels: Record<AssistantTask, string> = {
   diagnosis: 'Diagnóstico',
   summary: 'Resúmenes',
   question: 'Preguntas al historial',
+  chat: 'Asistente del taller',
 };
 
 export const correctableFieldLabels: Record<CorrectableField, string> = {

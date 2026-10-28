@@ -1062,7 +1062,7 @@ export interface AssistantUsage {
 }
 
 /** The assistant's tasks that call a language model. */
-export type AssistantTask = 'reception' | 'diagnosis' | 'summary' | 'question';
+export type AssistantTask = 'reception' | 'diagnosis' | 'summary' | 'question' | 'chat';
 
 export interface TokenTotals {
   input: number;

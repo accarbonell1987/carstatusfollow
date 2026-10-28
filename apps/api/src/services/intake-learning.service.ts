@@ -65,6 +65,10 @@ export class IntakeLearningService {
         'question',
         history.filter((total) => total.task === 'question')
       ),
+      ...taskUsage(
+        'chat',
+        history.filter((total) => total.task === 'chat')
+      ),
     ];
     return { ...usage, byTask, tokens: sumTokens(byTask) };
   }

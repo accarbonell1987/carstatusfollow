@@ -1,7 +1,11 @@
 import { serve } from '@hono/node-server';
 
 import { createApp } from './app.js';
-import { createStructuredModels, createSummaryModels } from './assistant/index.js';
+import {
+  createChatModels,
+  createStructuredModels,
+  createSummaryModels,
+} from './assistant/index.js';
 import { config } from './config.js';
 import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
 import { CARSTATUS_MANIFEST } from './domain/product-manifest.js';
@@ -18,6 +22,7 @@ import { registerProduct } from './lib/product-registration.js';
 import { createSecretBox } from './lib/secret-box.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
+import { AssistantConversationPrismaRepository } from './repositories/assistant-conversations/index.js';
 import { AssistantRunPrismaRepository } from './repositories/assistant-runs/index.js';
 import { AssistantSettingsPrismaRepository } from './repositories/assistant-settings/index.js';
 import { AuthPrismaRepository } from './repositories/auth/index.js';
@@ -49,6 +54,7 @@ import { VehiclePhotoPrismaRepository } from './repositories/vehicle-photos/inde
 import { VehicleSummaryPrismaRepository } from './repositories/vehicle-summaries/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
 import { AppointmentService } from './services/appointment.service.js';
+import { AssistantChatService } from './services/assistant-chat.service.js';
 import { AssistantSettingsService } from './services/assistant-settings.service.js';
 import { AuthService } from './services/auth.service.js';
 import { CustomerNotificationService } from './services/customer-notification.service.js';
@@ -190,14 +196,11 @@ const customerNotificationService = new CustomerNotificationService({
 
 const maintenanceRuleRepository = new MaintenanceRulePrismaRepository(prisma);
 const maintenanceDueRepository = new MaintenanceDuePrismaRepository(prisma);
-const maintenanceDueService = new MaintenanceDueService(
-  maintenanceDueRepository,
-  {
-    rules: maintenanceRuleRepository,
-    settings: new MaintenanceSettingsPrismaRepository(prisma),
-    vehicles: vehicleRepository,
-  }
-);
+const maintenanceDueService = new MaintenanceDueService(maintenanceDueRepository, {
+  rules: maintenanceRuleRepository,
+  settings: new MaintenanceSettingsPrismaRepository(prisma),
+  vehicles: vehicleRepository,
+});
 
 const serviceOrderPhotoService = new ServiceOrderPhotoService(
   new ServiceOrderPhotoPrismaRepository(prisma),
@@ -326,27 +329,55 @@ const vehicleSummaryService = new VehicleSummaryService(
   }
 );
 
+const dashboardService = new DashboardService(
+  new DashboardPrismaRepository(prisma, repairJobRepository),
+  shopRepository,
+  maintenanceDueService
+);
+const customerService = new CustomerService(customerRepository, serviceOrderRepository);
+const vehicleService = new VehicleService(
+  vehicleRepository,
+  customerRepository,
+  serviceOrderRepository,
+  vehiclePhotoService,
+  new StaffNotificationService({
+    staff: authRepository,
+    customers: customerRepository,
+    shops: shopRepository,
+    mailer,
+  }),
+  maintenanceDueService
+);
+const appointmentService = new AppointmentService(new AppointmentPrismaRepository(prisma), {
+  vehicles: vehicleRepository,
+  serviceTypes: serviceTypeRepository,
+  shops: shopRepository,
+  notifications: customerNotificationService,
+});
+const assistantChatService = new AssistantChatService(
+  new AssistantConversationPrismaRepository(prisma),
+  {
+    settings: assistantSettingsService,
+    models: createChatModels(),
+    shops: shopRepository,
+    tools: {
+      orders: serviceOrderService,
+      customers: customerService,
+      vehicles: vehicleService,
+      history: vehicleHistoryService,
+      appointments: appointmentService,
+      maintenance: maintenanceDueService,
+      dashboard: dashboardService,
+    },
+    runs: assistantRunRepository,
+  }
+);
+
 const app = createApp({
   authService,
-  dashboardService: new DashboardService(
-    new DashboardPrismaRepository(prisma, repairJobRepository),
-    shopRepository,
-    maintenanceDueService
-  ),
-  customerService: new CustomerService(customerRepository, serviceOrderRepository),
-  vehicleService: new VehicleService(
-    vehicleRepository,
-    customerRepository,
-    serviceOrderRepository,
-    vehiclePhotoService,
-    new StaffNotificationService({
-      staff: authRepository,
-      customers: customerRepository,
-      shops: shopRepository,
-      mailer,
-    }),
-    maintenanceDueService
-  ),
+  dashboardService,
+  customerService,
+  vehicleService,
   vehiclePhotoService,
   vehicleCatalogService,
   nomenclatorService,
@@ -394,12 +425,7 @@ const app = createApp({
     photos: serviceOrderPhotoService,
     vehiclePhotos: vehiclePhotoService,
   }),
-  appointmentService: new AppointmentService(new AppointmentPrismaRepository(prisma), {
-    vehicles: vehicleRepository,
-    serviceTypes: serviceTypeRepository,
-    shops: shopRepository,
-    notifications: customerNotificationService,
-  }),
+  appointmentService,
   shopService: new ShopService(shopRepository, photoStorage),
   feedbackService: new FeedbackService(
     new FeedbackPrismaRepository(prisma),
@@ -407,6 +433,7 @@ const app = createApp({
     { recipient: config.FEEDBACK_EMAIL ?? null, appVersion: config.APP_VERSION }
   ),
   assistantSettingsService,
+  assistantChatService,
   intakeDraftService,
   intakeLearningService,
   dictationService,
