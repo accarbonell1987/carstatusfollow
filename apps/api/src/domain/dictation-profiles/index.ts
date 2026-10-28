@@ -35,8 +35,11 @@ export {
 } from './diagnosis.js';
 
 export {
+  IntakeAnswersSchema,
   IntakeFormStateSchema,
+  renderAnswers,
   renderFormState,
+  type IntakeAnswers,
   type IntakeFormState,
 } from './intake-form-state.js';
 

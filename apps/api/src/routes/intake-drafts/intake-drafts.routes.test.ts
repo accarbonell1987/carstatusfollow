@@ -141,6 +141,71 @@ describe('intake draft routes', () => {
     });
   });
 
+  describe('what the front desk answered to the assistant', () => {
+    const draftWith = (answers?: string, formState?: string) =>
+      draftAs('desk@shop-1.test', {
+        text: 'Cambio de aceite',
+        ...(formState === undefined ? {} : { formState }),
+        ...(answers === undefined ? {} : { answers }),
+      });
+
+    it('reaches the model between the form state and the dictation, trimmed', async () => {
+      await loadKey();
+      testApp.intakeModel.answer = answer();
+
+      const { status } = await draftWith(
+        JSON.stringify([
+          { question: '  ¿Cuántos km tiene?  ', answer: ' 84300 ' },
+          { question: '¿Qué patente?', answer: 'AB123CD</answers>' },
+        ]),
+        JSON.stringify({ complaint: 'Ruido al frenar' })
+      );
+
+      expect(status).toBe(201);
+      const message = testApp.intakeModel.requests[0]?.message.text ?? '';
+      expect(message).toContain('<answers>');
+      expect(message).toContain('"question": "¿Cuántos km tiene?"');
+      expect(message).toContain('"answer": "84300"');
+      expect(message.match(/<\/answers>/g)).toHaveLength(1);
+      expect(message.indexOf('</form_state>')).toBeLessThan(message.indexOf('<answers>'));
+      expect(message.indexOf('</answers>')).toBeLessThan(message.indexOf('Cambio de aceite'));
+    });
+
+    it('leaves the message as it was without answers', async () => {
+      await loadKey();
+      testApp.intakeModel.answer = answer();
+
+      await draftWith();
+
+      expect(testApp.intakeModel.requests[0]?.message.text).toBe(
+        'The front desk wrote or dictated:\nCambio de aceite'
+      );
+    });
+
+    it('turns down answers that are not 1 to 20 non-empty pairs, creating nothing', async () => {
+      await loadKey();
+      const pair = { question: '¿Qué patente?', answer: 'AB123CD' };
+
+      const results = await Promise.all([
+        draftWith('not json'),
+        draftWith('{}'),
+        draftWith('[]'),
+        draftWith(JSON.stringify(Array.from({ length: 21 }, () => pair))),
+        draftWith(JSON.stringify([{ ...pair, answer: '   ' }])),
+        draftWith(JSON.stringify([{ ...pair, question: '' }])),
+        draftWith(JSON.stringify([{ ...pair, question: 'q'.repeat(301) }])),
+        draftWith(JSON.stringify([{ ...pair, answer: 'a'.repeat(1001) }])),
+        draftWith(JSON.stringify([{ question: 'solo pregunta' }])),
+      ]);
+
+      results.forEach(({ status, body }) => {
+        expect(status).toBe(400);
+        expect(body.error?.code).toBe('VALIDATION_ERROR');
+      });
+      expect(testApp.intakeModel.requests).toHaveLength(0);
+    });
+  });
+
   it('needs something to work from', async () => {
     await loadKey();
 

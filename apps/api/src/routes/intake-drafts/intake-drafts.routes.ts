@@ -49,7 +49,7 @@ function defineRoutes(authenticated: ReturnType<typeof requireAuth>) {
         description: 'The draft',
       },
       400: errorResponse(
-        'No text, voice note or photos, too many photos, or a form state that is not JSON of the form'
+        'No text, voice note or photos, too many photos, or a form state or answers that are not JSON of the expected shape'
       ),
       403: errorResponse('Role not allowed'),
       404: errorResponse('Vehicle not found'),
@@ -84,6 +84,7 @@ export function createIntakeDraftRoutes(
       photos: await Promise.all(toFileList(form.photos).map(toIntakeImage)),
       audio: form.audio ? await toVoiceNote(form.audio) : null,
       formState: form.formState,
+      answers: form.answers,
     });
     return c.json({ success: true as const, data: toIntakeDraftDto(draft) }, 201);
   });
