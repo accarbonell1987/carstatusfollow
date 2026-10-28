@@ -83,6 +83,31 @@ export const gettingStartedTopic: HelpTopic = {
       ],
     },
     {
+      id: 'shop-assistant',
+      title: 'Asistente del taller',
+      audience: 'Dueño y asesor',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Es un chat para preguntarle al sistema por el taller. Tocá **Asistente** arriba a la derecha (en el celular es el ícono del robot), escribí tu pregunta o dictala con el micrófono, y apretá **Enviar** (o Enter; con Shift+Enter hacés un renglón nuevo).',
+        },
+        {
+          kind: 'list',
+          items: [
+            'Responde sobre **órdenes**, **turnos**, **clientes** y **números** del taller, por ejemplo "¿Qué órdenes están esperando repuestos?". Si te nombra una orden, un vehículo o un cliente, lo podés abrir tocando su botón.',
+            'Entiende las preguntas de seguimiento: podés seguir la conversación sin repetir todo.',
+            'Los montos de dinero los ve solo el dueño, igual que en el resumen.',
+            'Cada persona ve solo **sus** conversaciones: ni el dueño lee las de los demás. Quedan guardadas hasta que las borres, con el botón del tacho en **Conversaciones anteriores**.',
+            'También te puede **proponer** cambiar el estado de una orden, cargar una nota en su registro, y confirmar o rechazar un turno. La propuesta aparece como una tarjeta abajo de la respuesta: **no pasa nada hasta que toques Confirmar** (o la descartás con **Descartar**), y se hace con tus permisos, igual que si lo hicieras a mano. Los mails al cliente salen como cuando lo hacés vos.',
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'Si dice que el asistente no está configurado, el dueño lo activa en **Configuración** › **Asistente**. Puede equivocarse: ante la duda, abrí la orden y fijate.',
+        },
+      ],
+    },
+    {
       id: 'account',
       title: 'Mi cuenta: tu nombre, tu email y tu contraseña',
       blocks: [

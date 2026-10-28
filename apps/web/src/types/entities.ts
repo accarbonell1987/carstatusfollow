@@ -1072,7 +1072,7 @@ export interface AssistantUsage {
 }
 
 /** The assistant's tasks that call a language model. */
-export type AssistantTask = 'reception' | 'diagnosis' | 'summary' | 'question';
+export type AssistantTask = 'reception' | 'diagnosis' | 'summary' | 'question' | 'chat';
 
 export interface TokenTotals {
   input: number;
@@ -1093,6 +1093,63 @@ export interface TaskModelUsage {
 export interface AssistantSettingsUpdate {
   instructions?: string | null | undefined;
   vocabulary?: string | null | undefined;
+}
+
+/** A thing an answer of the shop assistant points at, so the person can open it. */
+export interface AssistantMessageLink {
+  kind: 'order' | 'vehicle' | 'customer';
+  id: string;
+  label: string;
+}
+
+export type AssistantActionKind =
+  'order_status' | 'log_note' | 'appointment_confirmation' | 'appointment_decline';
+
+/** Pending until the person confirms (done), dismisses it, or the endpoint refuses (failed). */
+export type AssistantActionStatus = 'pending' | 'done' | 'dismissed' | 'failed';
+
+/** Something the assistant proposes; nothing runs until the person confirms it on its card. */
+export interface AssistantAction {
+  id: string;
+  kind: AssistantActionKind;
+  status: AssistantActionStatus;
+  /** One line for the card, e.g. "Pasar la orden #8 a En trabajo". */
+  summary: string;
+  detail: string | null;
+  target: { orderId?: string; orderNumber?: number; appointmentId?: string };
+  payload: {
+    status?: ServiceOrderStatus;
+    text?: string;
+    scheduledAt?: string;
+    message?: string | null;
+  };
+  error: string | null;
+}
+
+/** What the web records after a card is acted on (PATCH …/actions/:actionId). */
+export interface AssistantActionUpdate {
+  status: 'done' | 'dismissed' | 'failed';
+  /** Why the endpoint refused it; at most 300 characters. */
+  error?: string;
+}
+
+/** One turn of a chat with the shop assistant: what the person asked or what it answered. */
+export interface AssistantMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  links: AssistantMessageLink[];
+  /** What the assistant proposes in this answer; empty when it proposes nothing. */
+  actions: AssistantAction[];
+  createdAt: string;
+}
+
+/** A chat the person keeps with the shop assistant; each person sees only their own. */
+export interface AssistantConversation {
+  id: string;
+  /** Null until the API names it; see `conversationTitle`. */
+  title: string | null;
+  updatedAt: string;
 }
 
 /** The fields the assistant may have guessed rather than been told. */

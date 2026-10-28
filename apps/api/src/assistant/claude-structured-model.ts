@@ -1,17 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-import { parseJsonAnswer, toClaudeError } from './claude-errors.js';
+import { CLAUDE_TIMEOUT_MS, runClaudeToolLoop } from './claude-tool-loop.js';
 import type {
   StructuredModel,
   StructuredModelRequest,
   StructuredModelResult,
 } from './structured-model.js';
-
-/** Plate, history and a few parts, with room to spare; more means the model is lost. */
-const MAX_ROUNDS = 6;
-// A dictation should come back while the person is still at the counter.
-const TIMEOUT_MS = 120_000;
-const MAX_TOKENS = 16_000;
 
 type ImageMediaType = 'image/jpeg' | 'image/png' | 'image/webp';
 const IMAGE_TYPES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
@@ -23,8 +17,7 @@ export interface ClaudeStructuredModelOptions {
 
 /**
  * Answers a dictation with Claude: the photos and text in one message, read-only tools in a short
- * loop, and the answer as structured output. Server-side fallbacks let another model finish a
- * request the first one declines, instead of failing the view.
+ * loop, and the answer as structured output.
  */
 export class ClaudeStructuredModel implements StructuredModel {
   private readonly createClient: (apiKey: string) => Anthropic;
@@ -32,92 +25,32 @@ export class ClaudeStructuredModel implements StructuredModel {
   constructor(options: ClaudeStructuredModelOptions = {}) {
     this.createClient =
       options.createClient ??
-      ((apiKey) => new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 1 }));
+      ((apiKey) => new Anthropic({ apiKey, timeout: CLAUDE_TIMEOUT_MS, maxRetries: 1 }));
   }
 
-  async generate(request: StructuredModelRequest): Promise<StructuredModelResult> {
-    const client = this.createClient(request.apiKey);
-    const messages: Anthropic.Beta.BetaMessageParam[] = [
-      {
-        role: 'user',
-        content: [...request.message.images.flatMap(toImageBlock), textBlock(request.message.text)],
-      },
-    ];
-    const usage = {
+  generate(request: StructuredModelRequest): Promise<StructuredModelResult> {
+    return runClaudeToolLoop(this.createClient(request.apiKey), {
       model: request.model,
-      inputTokens: 0,
-      outputTokens: 0,
-      cacheReadTokens: 0,
-    };
-
-    for (let round = 0; round < MAX_ROUNDS; round += 1) {
-      const response = await this.send(client, request, messages);
-      usage.model = response.model;
-      usage.inputTokens += response.usage.input_tokens;
-      usage.outputTokens += response.usage.output_tokens;
-      usage.cacheReadTokens += response.usage.cache_read_input_tokens ?? 0;
-
-      if (response.stop_reason === 'tool_use') {
-        messages.push({ role: 'assistant', content: response.content });
-        messages.push({ role: 'user', content: await runTools(response.content, request) });
-        continue;
-      }
-      if (response.stop_reason === 'refusal') {
-        throw request.failure('Claude declined the request');
-      }
-      if (response.stop_reason === 'max_tokens') {
-        throw request.failure('the answer was cut short');
-      }
-      return {
-        output: parseJsonAnswer(response.content, () =>
-          request.failure('the answer did not follow the schema')
-        ),
-        usage,
-      };
-    }
-    throw request.failure('too many lookups');
-  }
-
-  private async send(
-    client: Anthropic,
-    request: StructuredModelRequest,
-    messages: Anthropic.Beta.BetaMessageParam[]
-  ): Promise<Anthropic.Beta.BetaMessage> {
-    try {
-      return await client.beta.messages.create({
-        model: request.model,
-        max_tokens: MAX_TOKENS,
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
-        thinking: { type: 'adaptive' },
-        output_config: {
-          effort: 'medium',
-          format: { type: 'json_schema', schema: request.outputSchema },
+      system: [
+        request.system.base,
+        request.system.shop,
+        ...(request.system.examples ? [request.system.examples] : []),
+      ],
+      tools: request.tools,
+      outputSchema: request.outputSchema,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            ...request.message.images.flatMap(toImageBlock),
+            { type: 'text', text: request.message.text },
+          ],
         },
-        system: [
-          { type: 'text', text: request.system.base, cache_control: { type: 'ephemeral' } },
-          { type: 'text', text: request.system.shop, cache_control: { type: 'ephemeral' } },
-          ...(request.system.examples
-            ? [
-                {
-                  type: 'text' as const,
-                  text: request.system.examples,
-                  cache_control: { type: 'ephemeral' as const },
-                },
-              ]
-            : []),
-        ],
-        tools: request.tools.map((tool) => ({ ...tool, strict: true })),
-        messages,
-      });
-    } catch (error) {
-      throw toClaudeError(error);
-    }
+      ],
+      runTool: request.runTool,
+      failure: request.failure,
+    });
   }
-}
-
-function textBlock(text: string): Anthropic.Beta.BetaTextBlockParam {
-  return { type: 'text', text };
 }
 
 /** The web only sends JPEG, PNG or WebP; anything else is left out rather than failing. */
@@ -135,32 +68,4 @@ function toImageBlock(image: StructuredModelRequest['message']['images'][number]
       },
     },
   ];
-}
-
-/** Every call of a turn answered in one message, failures included, so the model can adapt. */
-async function runTools(
-  content: Anthropic.Beta.BetaContentBlock[],
-  request: StructuredModelRequest
-): Promise<Anthropic.Beta.BetaToolResultBlockParam[]> {
-  const calls = content.filter(
-    (block): block is Anthropic.Beta.BetaToolUseBlock => block.type === 'tool_use'
-  );
-  return Promise.all(
-    calls.map(async (call) => {
-      try {
-        return {
-          type: 'tool_result' as const,
-          tool_use_id: call.id,
-          content: await request.runTool(call.name, call.input),
-        };
-      } catch (error) {
-        return {
-          type: 'tool_result' as const,
-          tool_use_id: call.id,
-          content: error instanceof Error ? error.message : 'The lookup failed',
-          is_error: true,
-        };
-      }
-    })
-  );
 }

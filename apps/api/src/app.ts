@@ -8,6 +8,7 @@ import type { PlanLimitsReader } from './lib/plan-limits.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { createAppointmentRoutes } from './routes/appointments/appointments.routes.js';
 import { createAssistantRoutes } from './routes/assistant/assistant.routes.js';
+import { createAssistantConversationRoutes } from './routes/assistant-conversations/assistant-conversations.routes.js';
 import { createAuthRoutes } from './routes/auth/auth.routes.js';
 import { createCatalogRoutes } from './routes/catalog/catalog.routes.js';
 import { createCustomerNoticeRoutes } from './routes/customer-notices/customer-notices.routes.js';
@@ -46,6 +47,7 @@ import {
 import { createVehicleSummaryRoutes } from './routes/vehicle-summaries/vehicle-summaries.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
 import type { AppointmentService } from './services/appointment.service.js';
+import type { AssistantChatService } from './services/assistant-chat.service.js';
 import type { AssistantSettingsService } from './services/assistant-settings.service.js';
 import type { AuthService } from './services/auth.service.js';
 import type { CustomerNotificationService } from './services/customer-notification.service.js';
@@ -112,6 +114,7 @@ export interface AppDependencies {
   shopService: ShopService;
   feedbackService: FeedbackService;
   assistantSettingsService: AssistantSettingsService;
+  assistantChatService: AssistantChatService;
   intakeDraftService: IntakeDraftService;
   intakeLearningService: IntakeLearningService;
   dictationService: DictationService;
@@ -165,6 +168,7 @@ export function createApp({
   shopService,
   feedbackService,
   assistantSettingsService,
+  assistantChatService,
   intakeDraftService,
   intakeLearningService,
   dictationService,
@@ -234,6 +238,10 @@ export function createApp({
       dictationService,
       authService
     )
+  );
+  app.route(
+    '/api/assistant/conversations',
+    createAssistantConversationRoutes(assistantChatService, authService)
   );
   app.route('/api/intake-drafts', createIntakeDraftRoutes(intakeDraftService, authService));
   app.route('/api/repair-jobs', createRepairJobRoutes(repairJobService, authService));

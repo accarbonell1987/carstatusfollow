@@ -4,6 +4,10 @@ import type { FormPoster } from './photo.extensions';
 
 import type { DictationProfileId, PreparedPhoto } from '@/shared';
 import type {
+  AssistantAction,
+  AssistantActionUpdate,
+  AssistantConversation,
+  AssistantMessage,
   AssistantSettings,
   AssistantSettingsUpdate,
   AssistantUsage,
@@ -68,7 +72,28 @@ export type AssistantExtensions = {
   ) => Promise<DictationRuns[P]['result']>;
   /** A reception from text, a voice note and photos; nothing is created until the order opens. */
   createDraft: (request: IntakeDraftRequest) => Promise<IntakeDraft>;
+  /** The person's own chats with the shop assistant, latest first. */
+  listConversations: () => Promise<AssistantConversation[]>;
+  /** Opens a chat with its first question; the answer comes back in the same call. */
+  startConversation: (message: string) => Promise<AssistantThread>;
+  getConversation: (id: string) => Promise<AssistantThread>;
+  /** A follow-up in an open chat: the API answers with the question and the answer. */
+  sendMessage: (id: string, message: string) => Promise<{ messages: AssistantMessage[] }>;
+  deleteConversation: (id: string) => Promise<void>;
+  /** Records what happened to a proposal: confirmed and run, dismissed, or refused. */
+  updateAction: (
+    conversationId: string,
+    messageId: string,
+    actionId: string,
+    update: AssistantActionUpdate
+  ) => Promise<AssistantAction>;
 };
+
+/** A chat and what was said in it. */
+export interface AssistantThread {
+  conversation: AssistantConversation;
+  messages: AssistantMessage[];
+}
 
 /** "audio/webm;codecs=opus" → "voice-note.webm": the API reads the type, providers the name. */
 function voiceNoteName(audio: Blob): string {
@@ -117,5 +142,21 @@ export function createAssistantExtensions(postForm: FormPoster) {
       }
       return postForm<IntakeDraft>('/intake-drafts', form);
     },
+    listConversations: () => http.get<AssistantConversation[]>(`${basePath}/conversations`),
+    startConversation: (message) =>
+      http.post<AssistantThread>(`${basePath}/conversations`, { message }),
+    getConversation: (id) => http.get<AssistantThread>(`${basePath}/conversations/${id}`),
+    sendMessage: (id, message) =>
+      http.post<{ messages: AssistantMessage[] }>(`${basePath}/conversations/${id}/messages`, {
+        message,
+      }),
+    deleteConversation: async (id) => {
+      await http.delete(`${basePath}/conversations/${id}`);
+    },
+    updateAction: (conversationId, messageId, actionId, update) =>
+      http.patch<AssistantAction>(
+        `${basePath}/conversations/${conversationId}/messages/${messageId}/actions/${actionId}`,
+        update
+      ),
   });
 }

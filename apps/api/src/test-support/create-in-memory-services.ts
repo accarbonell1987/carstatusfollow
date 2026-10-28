@@ -1,4 +1,4 @@
-import { FakeStructuredModel, FakeSummaryModel } from '../assistant/index.js';
+import { FakeChatModel, FakeStructuredModel, FakeSummaryModel } from '../assistant/index.js';
 import { PLAN_MODULES, type PlanLimits, type PlanModule } from '../domain/plan.js';
 import type { PlatformAi } from '../domain/platform-ai.js';
 import { roundMoney } from '../domain/service-order.js';
@@ -6,6 +6,7 @@ import { createShopLogoLinker } from '../domain/shop.js';
 import { createPlatformAi } from '../lib/platform-ai.js';
 import { InMemoryMailer } from '../mail/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
+import { AssistantConversationInMemoryRepository } from '../repositories/assistant-conversations/index.js';
 import { AssistantRunInMemoryRepository } from '../repositories/assistant-runs/index.js';
 import { AssistantSettingsInMemoryRepository } from '../repositories/assistant-settings/index.js';
 import type { AuthRepository } from '../repositories/auth/index.js';
@@ -36,6 +37,7 @@ import { VehiclePhotoInMemoryRepository } from '../repositories/vehicle-photos/i
 import { VehicleSummaryInMemoryRepository } from '../repositories/vehicle-summaries/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
 import { AppointmentService } from '../services/appointment.service.js';
+import { AssistantChatService } from '../services/assistant-chat.service.js';
 import { AssistantSettingsService } from '../services/assistant-settings.service.js';
 import { CustomerNotificationService } from '../services/customer-notification.service.js';
 import { CustomerService } from '../services/customer.service.js';
@@ -416,31 +418,58 @@ export function createInMemoryServices({
     now,
   });
 
+  const dashboardService = new DashboardService(
+    new DashboardListRepository(serviceOrderRepository, appointmentRepository, repairJobRepository),
+    shopRepository,
+    maintenanceDueService,
+    now
+  );
+  const customerService = new CustomerService(customerRepository, serviceOrderRepository);
+  const vehicleService = new VehicleService(
+    vehicleRepository,
+    customerRepository,
+    serviceOrderRepository,
+    vehiclePhotoService,
+    new StaffNotificationService({
+      staff,
+      customers: customerRepository,
+      shops: shopRepository,
+      mailer,
+    }),
+    maintenanceDueService
+  );
+  const appointmentService = new AppointmentService(appointmentRepository, {
+    vehicles: vehicleRepository,
+    serviceTypes: serviceTypeRepository,
+    shops: shopRepository,
+    notifications: customerNotificationService,
+    now,
+  });
+  const assistantConversationRepository = new AssistantConversationInMemoryRepository();
+  const chatModel = new FakeChatModel();
+  const assistantChatService = new AssistantChatService(assistantConversationRepository, {
+    settings: assistantSettingsService,
+    // One fake for every provider: which one answers is the settings' business.
+    models: { claude: chatModel, openai: chatModel, deepseek: chatModel },
+    shops: shopRepository,
+    tools: {
+      orders: serviceOrderService,
+      customers: customerService,
+      vehicles: vehicleService,
+      history: vehicleHistoryService,
+      appointments: appointmentService,
+      maintenance: maintenanceDueService,
+      dashboard: dashboardService,
+    },
+    runs: assistantRunRepository,
+    now,
+  });
+
   return {
-    dashboardService: new DashboardService(
-      new DashboardListRepository(
-        serviceOrderRepository,
-        appointmentRepository,
-        repairJobRepository
-      ),
-      shopRepository,
-      maintenanceDueService,
-      now
-    ),
-    customerService: new CustomerService(customerRepository, serviceOrderRepository),
-    vehicleService: new VehicleService(
-      vehicleRepository,
-      customerRepository,
-      serviceOrderRepository,
-      vehiclePhotoService,
-      new StaffNotificationService({
-        staff,
-        customers: customerRepository,
-        shops: shopRepository,
-        mailer,
-      }),
-      maintenanceDueService
-    ),
+    dashboardService,
+    customerService,
+    vehicleService,
+    assistantChatService,
     vehiclePhotoService,
     vehicleCatalogService: new VehicleCatalogService(vehicleCatalogRepository, vehicleRepository),
     nomenclatorService: new NomenclatorService(nomenclatorRepository),
@@ -493,13 +522,7 @@ export function createInMemoryServices({
       photos: serviceOrderPhotoService,
       vehiclePhotos: vehiclePhotoService,
     }),
-    appointmentService: new AppointmentService(appointmentRepository, {
-      vehicles: vehicleRepository,
-      serviceTypes: serviceTypeRepository,
-      shops: shopRepository,
-      notifications: customerNotificationService,
-      now,
-    }),
+    appointmentService,
     shopService: new ShopService(shopRepository, photoStorage),
     feedbackService: new FeedbackService(
       feedbackRepository,
@@ -518,6 +541,8 @@ export function createInMemoryServices({
       intakeDraftRepository,
       dictationRunRepository,
       assistantRunRepository,
+      assistantConversationRepository,
+      chatModel,
       intakeModel,
       dictationModel,
       transcriber,
