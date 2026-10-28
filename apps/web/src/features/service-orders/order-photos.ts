@@ -1,4 +1,10 @@
-import type { Photo, PhotoSlot } from '@/types/entities';
+import type { DamageZone, Photo, PhotoSlot } from '@/types/entities';
+
+/** A picked file with the zone it was tagged with (null: none). */
+export interface TaggedFile {
+  file: File;
+  zone: DamageZone | null;
+}
 
 /** The shots a front desk takes when the vehicle comes in, in the order they are asked for. */
 export const photoSlots: readonly PhotoSlot[] = ['front', 'rear', 'left', 'right', 'dashboard'];

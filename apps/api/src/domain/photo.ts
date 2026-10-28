@@ -1,3 +1,5 @@
+import { DAMAGE_ZONES, type DamageZone } from './service-order-intake.js';
+
 /**
  * What every photo has, whatever it documents: an order's job or the vehicle itself. The file
  * lives in object storage under storageKey; the row is what the shop owns.
@@ -13,6 +15,8 @@ export interface Photo {
   uploadedById: string | null;
   /** Only order photos have one: the suggested shot they cover. */
   slot?: PhotoSlot | null | undefined;
+  /** Only order photos have one: the part of the vehicle it shows. */
+  zone?: DamageZone | null | undefined;
   createdAt: Date;
 }
 
@@ -26,6 +30,11 @@ export function toPhotoSlot(value: string | null): PhotoSlot | null {
   return PHOTO_SLOTS.find((slot) => slot === value) ?? null;
 }
 
+/** Narrows a stored string to a damage zone; anything else reads as no zone. */
+export function toDamageZone(value: string | null): DamageZone | null {
+  return DAMAGE_ZONES.find((zone) => zone === value) ?? null;
+}
+
 /** A file on its way in, before it has a key or a row. */
 export interface PhotoUpload {
   body: Uint8Array;
@@ -34,6 +43,8 @@ export interface PhotoUpload {
   uploadedById: string;
   /** Which suggested shot an order photo is; vehicle photos ignore it. */
   slot?: PhotoSlot | null | undefined;
+  /** Which part of the vehicle an order photo shows; vehicle photos ignore it. */
+  zone?: DamageZone | null | undefined;
   /** A small JPEG copy made by the web, which grids and lists show instead of the photo. */
   thumbnail?: Uint8Array | undefined;
 }

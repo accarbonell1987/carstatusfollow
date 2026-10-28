@@ -1,6 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 import { PHOTO_SLOTS } from '../domain/photo.js';
+import { DAMAGE_ZONES } from '../domain/service-order-intake.js';
 import type { PhotoView } from '../services/photo-files.js';
 
 import { IdParamSchema } from './shared-schemas.js';
@@ -22,6 +23,9 @@ export const UploadPhotoSchema = z.object({
   slot: z.enum(PHOTO_SLOTS).optional().openapi({
     description: 'The suggested shot this photo covers; order photos only',
   }),
+  zone: z.enum(DAMAGE_ZONES).optional().openapi({
+    description: 'The part of the vehicle this photo shows; order photos only',
+  }),
   thumbnail: PhotoFileSchema.optional().openapi({
     description: 'A small JPEG copy that grids and lists show',
   }),
@@ -38,6 +42,8 @@ export const PhotoSchema = z
     isCover: z.boolean(),
     /** The suggested shot it covers; always null for vehicle photos. */
     slot: z.enum(PHOTO_SLOTS).nullable(),
+    /** The part of the vehicle it shows; always null for vehicle photos. */
+    zone: z.enum(DAMAGE_ZONES).nullable(),
     /** Signed link, valid for a short while; ask for the list again to refresh it. */
     url: z.string(),
     /** Signed link to the small copy; null for photos uploaded before thumbnails. */
@@ -64,6 +70,7 @@ export function toPhotoDto(photo: PhotoView) {
     caption: photo.caption,
     isCover: 'isCover' in photo && photo.isCover === true,
     slot: photo.slot ?? null,
+    zone: photo.zone ?? null,
     url: photo.url,
     thumbnailUrl: photo.thumbnailUrl,
     createdAt: photo.createdAt.toISOString(),

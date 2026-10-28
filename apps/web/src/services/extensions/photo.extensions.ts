@@ -1,7 +1,7 @@
 import type { HttpHelpers } from '@core/core/services';
 
 import type { PreparedPhoto } from '@/shared';
-import type { Photo, PhotoSlot } from '@/types/entities';
+import type { DamageZone, Photo, PhotoSlot } from '@/types/entities';
 
 /**
  * Sends a multipart form. HttpHelpers.post always sends JSON (the client's default header
@@ -13,11 +13,18 @@ export type FormPoster = <R>(path: string, form: FormData) => Promise<R>;
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type PhotoMethods = {
   listPhotos: (id: string) => Promise<Photo[]>;
-  /** `slot` says which suggested shot an order photo covers; vehicle photos ignore it. */
+  /**
+   * `slot` says which suggested shot an order photo covers and `zone` which part of the
+   * vehicle it shows; vehicle photos ignore both.
+   */
   uploadPhoto: (
     id: string,
     photo: PreparedPhoto,
-    options?: { caption?: string | undefined; slot?: PhotoSlot | undefined }
+    options?: {
+      caption?: string | undefined;
+      slot?: PhotoSlot | undefined;
+      zone?: DamageZone | null | undefined;
+    }
   ) => Promise<Photo>;
   removePhoto: (id: string, photoId: string) => Promise<void>;
 };
@@ -41,6 +48,9 @@ export function createPhotoMethods(
       }
       if (options?.slot) {
         form.append('slot', options.slot);
+      }
+      if (options?.zone) {
+        form.append('zone', options.zone);
       }
       return postForm<Photo>(`${basePath}/${id}/photos`, form);
     },

@@ -28,7 +28,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { useSearchOptions } from '@/hooks/use-search-options';
 import { useStaffSession } from '@/hooks/use-staff-session';
 import { useSubmitAttempt } from '@/shared';
-import { SearchPicker } from '@/shared/components';
+import { PhotoZoneSheet, SearchPicker } from '@/shared/components';
 import type { Vehicle } from '@/types/entities';
 
 const toVehicleOption = (vehicle: Vehicle) => ({
@@ -210,6 +210,13 @@ function NewReception() {
           />
         </aside>
       </div>
+      <PhotoZoneSheet
+        photos={reception.stagedPhotos}
+        vehicleType={vehicle?.type}
+        confirmLabel="Agregar"
+        onConfirm={reception.confirmStagedPhotos}
+        onCancel={reception.cancelStagedPhotos}
+      />
     </div>
   );
 }

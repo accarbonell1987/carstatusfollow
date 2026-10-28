@@ -90,6 +90,12 @@ export {
   type IntakeFormData,
 } from './intake';
 export type { DamageSilhouette } from './intake';
+export {
+  assignPhotoZone,
+  describeZoneCounts,
+  getZoneChoices,
+  toggleSelectedPhoto,
+} from './photo-zones';
 export { dueStatusLabels, orderStatusLabels } from './status-labels';
 export {
   appendDictation,
