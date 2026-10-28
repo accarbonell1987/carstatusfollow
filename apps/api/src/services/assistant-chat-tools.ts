@@ -86,13 +86,12 @@ const obj = (properties: Record<string, Record<string, unknown>>, required: stri
   additionalProperties: false,
 });
 
+/** anyOf with null, the one nullable form both providers take (Claude refuses an enum next to a type list). */
 function nullable(schema: Record<string, unknown>): Record<string, unknown> {
-  const { type, enum: values } = schema;
-  const choices: unknown[] | null = Array.isArray(values) ? (values as unknown[]) : null;
+  const { description, ...rest } = schema;
   return {
-    ...schema,
-    type: [type, 'null'],
-    ...(choices ? { enum: [...choices, null] } : {}),
+    ...(description === undefined ? {} : { description }),
+    anyOf: [rest, { type: 'null' }],
   };
 }
 

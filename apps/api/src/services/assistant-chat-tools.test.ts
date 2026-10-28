@@ -33,7 +33,7 @@ describe('createChatTools', () => {
 
     interface Schema {
       additionalProperties?: boolean;
-      properties: Record<string, { type?: unknown } | undefined>;
+      properties: Record<string, { type?: unknown; anyOf?: unknown } | undefined>;
       required: string[];
     }
     for (const tool of tools.definitions) {
@@ -43,7 +43,12 @@ describe('createChatTools', () => {
     }
     const listOrders = tools.definitions.find((tool) => tool.name === 'list_orders');
     const schema = listOrders?.input_schema as unknown as Schema | undefined;
-    expect(schema?.properties['status']?.type).toEqual(['string', 'null']);
+    // anyOf, not type: ['string', 'null']: Claude refuses an enum next to a type list.
+    expect(schema?.properties['status']?.anyOf).toEqual([
+      { type: 'string', enum: expect.arrayContaining(['received', 'waiting_parts']) as unknown },
+      { type: 'null' },
+    ]);
+    expect(schema?.properties['status']?.type).toBeUndefined();
   });
 
   it('reads a null optional field as not given', async () => {
