@@ -602,6 +602,8 @@ model AssistantMessage {
   content         String
   // The records an answer points at ({ kind, id, label }[]); null when none.
   links           Json?
+  // The actions the assistant proposed with this answer (domain/assistant-conversation); null when none.
+  actions         Json?
   model           String?
   inputTokens     Int?                  @map("input_tokens")
   outputTokens    Int?                  @map("output_tokens")
