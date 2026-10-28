@@ -13,6 +13,7 @@ import {
   createRemoteKeySet,
 } from './lib/iam-client.js';
 import { createIamTeamDirectory } from './lib/iam-team-client.js';
+import { createPlanLimitsReader } from './lib/plan-limits.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { registerProduct } from './lib/product-registration.js';
 import { createSecretBox } from './lib/secret-box.js';
@@ -99,6 +100,10 @@ const entitlements = createEntitlementChecker({
   iamUrl: config.IAM_URL,
   productId: CARSTATUS_PRODUCT_ID,
 });
+const planLimits = createPlanLimitsReader({
+  iamUrl: config.IAM_URL,
+  productId: CARSTATUS_PRODUCT_ID,
+});
 const authRepository = new AuthPrismaRepository(prisma, logoUrl);
 const authService = new AuthService(authRepository, {
   verifyAccessToken: createAccessTokenVerifier({
@@ -110,6 +115,7 @@ const authService = new AuthService(authRepository, {
   // seeded one does.
   onShopCreated: (shopId) => starterCatalogService.apply(shopId),
   getModules: (tenantId) => entitlements.getModules(tenantId),
+  getUserLimit: async (tenantId) => (await planLimits.getLimits(tenantId)).users,
   onAuthenticated: ({ shopId, userId }) => {
     usageService.trackActivity(shopId, 'staff', userId);
   },
@@ -354,6 +360,7 @@ const app = createApp({
   partService: new PartService(partRepository),
   starterCatalogService,
   entitlements,
+  planLimits,
   usageService,
   serviceOrderService,
   serviceOrderPhotoService,
@@ -410,7 +417,7 @@ const app = createApp({
   intakeDraftService,
   intakeLearningService,
   dictationService,
-  teamService: new TeamService(createIamTeamDirectory(config.IAM_URL)),
+  teamService: new TeamService(createIamTeamDirectory(config.IAM_URL), authRepository),
   shopResetService: config.SHOP_RESET_ENABLED
     ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)
     : undefined,

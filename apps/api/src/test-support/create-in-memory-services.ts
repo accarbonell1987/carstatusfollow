@@ -85,11 +85,15 @@ import { InMemoryTeamDirectory } from './in-memory-team-directory.js';
 export function createInMemoryServices({
   now,
   modules = PLAN_MODULES,
-  staff = { getProfile: () => Promise.resolve(null), listOwners: () => Promise.resolve([]) },
+  staff = {
+    getProfile: () => Promise.resolve(null),
+    listOwners: () => Promise.resolve([]),
+    removeMembersExcept: () => Promise.resolve(),
+  },
 }: {
   now?: (() => Date) | undefined;
   modules?: readonly PlanModule[] | undefined;
-  staff?: Pick<AuthRepository, 'getProfile' | 'listOwners'> | undefined;
+  staff?: Pick<AuthRepository, 'getProfile' | 'listOwners' | 'removeMembersExcept'> | undefined;
 } = {}) {
   const customerRepository = new CustomerInMemoryRepository();
   const vehicleRepository = new VehicleInMemoryRepository(
@@ -483,7 +487,7 @@ export function createInMemoryServices({
     intakeLearningService,
     dictationService,
     usageService,
-    teamService: new TeamService(teamDirectory),
+    teamService: new TeamService(teamDirectory, staff),
     repositories: {
       assistantSettingsRepository,
       intakeDraftRepository,

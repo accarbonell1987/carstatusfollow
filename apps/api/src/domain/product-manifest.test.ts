@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MEMBERSHIP_ROLES } from './auth.js';
-import { PLAN_MODULES } from './plan.js';
+import { PLAN_MODULES, PLAN_RESOURCES } from './plan.js';
 import { CARSTATUS_MANIFEST } from './product-manifest.js';
 
 // The schema itself lives in core-platform; these hold the rules a typo would break here.
@@ -29,5 +29,23 @@ describe('CARSTATUS_MANIFEST', () => {
       CARSTATUS_MANIFEST.plans.every((plan) => plan.modules.includes('carstatus-workshop'))
     ).toBe(true);
     expect(CARSTATUS_MANIFEST.plans.filter((plan) => plan.isDefault === true)).toHaveLength(1);
+  });
+
+  // Widened: as a literal, TypeScript already knows which plans carry quotas.
+  const plans: readonly { id: string; quotas?: readonly { resource: string }[] }[] =
+    CARSTATUS_MANIFEST.plans;
+
+  it('declares every resource the API caps, and quotas only name declared ones', () => {
+    const keys: string[] = CARSTATUS_MANIFEST.resources.map((resource) => resource.key);
+    expect(keys).toEqual(Object.values(PLAN_RESOURCES));
+    const quoted = plans.flatMap((plan) => (plan.quotas ?? []).map((quota) => quota.resource));
+    expect(quoted.filter((key) => !keys.includes(key))).toEqual([]);
+  });
+
+  it('keeps people uncapped only in Enterprise', () => {
+    const uncapped = plans.filter(
+      (plan) => !(plan.quotas ?? []).some((quota) => quota.resource === PLAN_RESOURCES.users)
+    );
+    expect(uncapped.map((plan) => plan.id)).toEqual(['carstatus-enterprise']);
   });
 });

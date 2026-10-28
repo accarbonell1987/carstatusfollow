@@ -9,6 +9,8 @@ const messagesByCode: Record<string, string> = {
   UNAUTHORIZED: 'Tu sesión terminó. Volvé a entrar desde Corehub.',
   ENTITLEMENT_REQUIRED:
     'Tu organización no tiene CarStatus activo. Revisá el plan o el período de prueba en Corehub.',
+  PLAN_USER_LIMIT:
+    'El plan del taller ya tiene todos sus lugares ocupados. Pedile al dueño que pase a un plan más grande, o que saque a alguien de la organización en Corehub y abra Equipo en CarStatus.',
   FORBIDDEN: 'Tu rol no permite hacer esto. Pedíselo al dueño del taller.',
   TEAM_ADMIN_ONLY:
     'Solo el administrador de la organización en Corehub puede ver y cambiar los roles del equipo.',

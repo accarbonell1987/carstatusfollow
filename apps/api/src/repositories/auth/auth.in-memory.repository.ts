@@ -73,6 +73,21 @@ export class AuthInMemoryRepository implements AuthRepository {
     return Promise.resolve({ ...record, isNewShop });
   }
 
+  countMembers(tenantId: string): Promise<number> {
+    const shop = this.shops.find((candidate) => candidate.tenantId === tenantId);
+    return Promise.resolve(
+      this.memberships.filter((membership) => membership.shopId === shop?.id).length
+    );
+  }
+
+  removeMembersExcept(shopId: string, iamUserIds: readonly string[]): Promise<void> {
+    this.memberships = this.memberships.filter((membership) => {
+      const user = this.users.find((candidate) => candidate.id === membership.userId);
+      return membership.shopId !== shopId || iamUserIds.includes(user?.iamUserId ?? '');
+    });
+    return Promise.resolve();
+  }
+
   setRole(userId: string, shopId: string, role: MembershipRole): Promise<void> {
     const membership = this.memberships.find(
       (candidate) => candidate.userId === userId && candidate.shopId === shopId

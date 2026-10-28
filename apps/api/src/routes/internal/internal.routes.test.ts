@@ -2,6 +2,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createInternalRoutes } from './internal.routes.js';
 
+describe('POST /quotas/purge', () => {
+  it('forgets every cached plan limit', async () => {
+    const purge = vi.fn();
+
+    const response = await createInternalRoutes({ planLimits: { purge } }).request(
+      '/quotas/purge',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{"planId":"carstatus-basic"}',
+      }
+    );
+
+    expect(response.status).toBe(200);
+    expect(purge).toHaveBeenCalledOnce();
+  });
+});
+
 describe('POST /entitlements/purge', () => {
   afterEach(() => {
     delete process.env['INTERNAL_API_TOKEN'];

@@ -1,8 +1,8 @@
 /**
  * Routes the core-platform IAM calls, not people. Kept out of the OpenAPI docs and guarded
  * by the shared internal token. The IAM posts here whenever it changes what a tenant may
- * use, so a new plan or a revoked trial applies on the next request, not after the cache,
- * and reads every shop's usage and every comment about CarStatus for Corehub's backoffice.
+ * use or what its plan caps, so a new plan, a revoked trial or a new quota applies on the
+ * next request, not after the cache, and reads every shop's usage and every comment about CarStatus for Corehub's backoffice.
  */
 import { z } from '@hono/zod-openapi';
 import { Hono } from 'hono';
@@ -11,6 +11,7 @@ import { FEEDBACK_STATUSES } from '../../domain/feedback.js';
 import { ValidationError } from '../../errors.js';
 import type { EntitlementChecker } from '../../lib/entitlements.js';
 import { requireInternalToken } from '../../lib/internal-token.js';
+import type { PlanLimitsReader } from '../../lib/plan-limits.js';
 import type { FeedbackService } from '../../services/feedback.service.js';
 import type { ShopResetService } from '../../services/shop-reset.service.js';
 import type { UsageService } from '../../services/usage.service.js';
@@ -18,6 +19,7 @@ import { toFeedbackDto } from '../feedback/feedback.schemas.js';
 
 export interface InternalRoutesDependencies {
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
+  planLimits?: Pick<PlanLimitsReader, 'purge'> | undefined;
   usage?: Pick<UsageService, 'getSummary'> | undefined;
   feedback?: Pick<FeedbackService, 'list' | 'setStatus'> | undefined;
   /** Only where resetting is allowed (SHOP_RESET_ENABLED): without it the route does not exist. */
@@ -44,6 +46,7 @@ function parse<S extends z.ZodTypeAny>(schema: S, value: unknown): z.infer<S> {
 
 export function createInternalRoutes({
   entitlements,
+  planLimits,
   usage,
   feedback,
   shopReset,
@@ -54,6 +57,14 @@ export function createInternalRoutes({
     routes.post('/entitlements/purge', requireInternalToken(), async (c) => {
       const body = (await c.req.json().catch(() => ({}))) as { tenantId?: unknown };
       entitlements.purge(typeof body.tenantId === 'string' ? body.tenantId : undefined);
+      return c.json({ success: true as const, data: { purged: true as const } }, 200);
+    });
+  }
+
+  // The IAM posts here when an admin edits a plan's quotas (people, orders, AI credits).
+  if (planLimits) {
+    routes.post('/quotas/purge', requireInternalToken(), (c) => {
+      planLimits.purge();
       return c.json({ success: true as const, data: { purged: true as const } }, 200);
     });
   }

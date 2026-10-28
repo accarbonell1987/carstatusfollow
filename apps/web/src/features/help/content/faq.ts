@@ -106,18 +106,23 @@ export const faqTopic: HelpTopic = {
             {
               term: 'Taller',
               description:
-                'Todo lo del Básico, más el portal del cliente con la etiqueta QR y los mails de estado, los turnos y el mantenimiento con los recordatorios por WhatsApp. Hasta 8 personas.',
+                'Todo lo del Básico, más el portal del cliente con la etiqueta QR y los mails de estado, los turnos y el mantenimiento con avisos por WhatsApp con un toque. Hasta 8 personas.',
             },
             {
               term: 'Pro',
               description:
                 'Todo lo del Taller, más las reparaciones por etapas y sus plantillas. Hasta 20 personas.',
             },
+            {
+              term: 'Enterprise',
+              description:
+                'Todo lo del Pro, sin tope de personas. Se contrata aparte, para empresas con mucho volumen.',
+            },
           ],
         },
         {
           kind: 'paragraph',
-          text: 'Si entrás a una sección que tu plan no incluye, CarStatus te dice con qué plan viene. Lo que ya cargaste no se borra: vuelve a aparecer al cambiar de plan. El plan lo cambia el administrador de tu organización desde Corehub.',
+          text: 'Si entrás a una sección que tu plan no incluye, CarStatus te dice con qué plan viene. Lo que ya cargaste no se borra: vuelve a aparecer al cambiar de plan. El tope de personas cuenta a quienes ya entraron a CarStatus: si se llena, alguien nuevo no puede entrar, pero nadie que ya trabaja pierde el lugar. El plan lo cambia el administrador de tu organización desde Corehub.',
         },
       ],
     },

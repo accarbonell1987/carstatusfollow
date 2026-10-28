@@ -69,6 +69,14 @@ export class ModuleNotInPlanError extends AppError {
   }
 }
 
+// The plan caps how many people use CarStatus and this one would go past it. Whoever already
+// works there keeps working; the owner moves up a plan or frees a seat in Corehub.
+export class PlanUserLimitError extends AppError {
+  constructor(limit: number) {
+    super(403, 'PLAN_USER_LIMIT', `The CarStatus plan allows ${String(limit)} people`, { limit });
+  }
+}
+
 // ─── Team (the organization's people, kept in the IAM) ──
 
 // The IAM only lets the organization's admin see and change product roles.

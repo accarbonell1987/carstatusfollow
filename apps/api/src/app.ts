@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 
 import type { EntitlementChecker } from './lib/entitlements.js';
+import type { PlanLimitsReader } from './lib/plan-limits.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { createAppointmentRoutes } from './routes/appointments/appointments.routes.js';
 import { createAssistantRoutes } from './routes/assistant/assistant.routes.js';
@@ -115,6 +116,7 @@ export interface AppDependencies {
   teamService: TeamService;
   /** The IAM entitlement cache; the IAM purges it through /api/internal. Omitted in tests. */
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
+  planLimits?: Pick<PlanLimitsReader, 'purge'> | undefined;
   /** Usage metrics, read by Corehub through /api/internal. Omitted in tests. */
   usageService?: Pick<UsageService, 'getSummary'> | undefined;
   /** Empties a pilot shop on Corehub's request; only wired where SHOP_RESET_ENABLED is set. */
@@ -165,6 +167,7 @@ export function createApp({
   dictationService,
   teamService,
   entitlements,
+  planLimits,
   usageService,
   shopResetService,
   corsOrigin,
@@ -263,6 +266,7 @@ export function createApp({
     '/api/internal',
     createInternalRoutes({
       entitlements,
+      planLimits,
       usage: usageService,
       feedback: feedbackService,
       shopReset: shopResetService,

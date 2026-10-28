@@ -93,7 +93,10 @@ export function createTeamRoutes(
   routes.use('*', requireAuth(authService), requireRole('owner'));
 
   routes.openapi(listTeam, async (c) => {
-    const members = await teamService.list(readBearerToken(c.req.header('Authorization')));
+    const members = await teamService.list(
+      readBearerToken(c.req.header('Authorization')),
+      c.get('auth').shopId
+    );
     return c.json({ success: true as const, data: members }, 200);
   });
 

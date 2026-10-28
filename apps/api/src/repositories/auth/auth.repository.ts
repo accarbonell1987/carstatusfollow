@@ -17,6 +17,13 @@ export interface AuthRepository {
   setRole(userId: string, shopId: string, role: MembershipRole): Promise<void>;
   setShopName(shopId: string, name: string): Promise<void>;
   getProfile(userId: string, shopId: string): Promise<StoredProfile | null>;
+  /** How many people have signed in to the tenant's shop; 0 before it exists. */
+  countMembers(tenantId: string): Promise<number>;
+  /**
+   * Drops the memberships of people the IAM no longer lists in the shop's organization, so
+   * someone who left stops holding a seat of the plan. Their records keep their name.
+   */
+  removeMembersExcept(shopId: string, iamUserIds: readonly string[]): Promise<void>;
   /** The shop's owners, for the news only they get. */
   listOwners(shopId: string): Promise<StaffContact[]>;
 }

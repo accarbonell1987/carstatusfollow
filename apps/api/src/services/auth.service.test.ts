@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IamIdentity } from '../domain/auth.js';
 import { getRoleFromClaims } from '../domain/auth.js';
 import type { PlanModule } from '../domain/plan.js';
-import { EntitlementRequiredError } from '../errors.js';
+import { EntitlementRequiredError, PlanUserLimitError } from '../errors.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
 import { createTestIam } from '../test-support/test-iam.js';
 
@@ -300,6 +300,55 @@ describe('AuthService — CarStatus entitlement', () => {
       shopId: 'shop-1',
       modules: ['workshop', 'portal'],
     });
+  });
+});
+
+describe('AuthService plan user cap', () => {
+  let repository: AuthInMemoryRepository;
+  let iam: Awaited<ReturnType<typeof createTestIam>>;
+  let service: AuthService;
+
+  beforeEach(async () => {
+    repository = new AuthInMemoryRepository();
+    iam = await createTestIam();
+    service = new AuthService(repository, {
+      verifyAccessToken: iam.verifyAccessToken,
+      getIdentity: () => Promise.resolve(IDENTITY),
+      getUserLimit: () => Promise.resolve(2),
+    });
+  });
+
+  const signIn = async (sub: string, role = 'User') =>
+    service.authenticate(
+      await iam.signAccessToken({ sub, tenantUuid: 'tenant-1', tenantSlug: 'centro', role })
+    );
+
+  it('turns away a new person past the cap and keeps the ones already in', async () => {
+    await signIn('iam-ana');
+    await signIn('iam-beto');
+
+    await expect(signIn('iam-carla')).rejects.toBeInstanceOf(PlanUserLimitError);
+    expect(repository.memberships).toHaveLength(2);
+    expect(await signIn('iam-beto')).toMatchObject({ userId: 'user-2' });
+  });
+
+  it('always lets the organization admin in', async () => {
+    await signIn('iam-ana');
+    await signIn('iam-beto');
+
+    expect(await signIn('iam-duena', 'TenantAdmin')).toMatchObject({ role: 'owner' });
+  });
+
+  it('caps nothing when the plan has no limit', async () => {
+    service = new AuthService(repository, {
+      verifyAccessToken: iam.verifyAccessToken,
+      getIdentity: () => Promise.resolve(IDENTITY),
+      getUserLimit: () => Promise.resolve(undefined),
+    });
+    await signIn('iam-ana');
+    await signIn('iam-beto');
+
+    expect(await signIn('iam-carla')).toMatchObject({ userId: 'user-3' });
   });
 });
 

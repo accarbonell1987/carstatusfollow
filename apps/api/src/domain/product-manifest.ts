@@ -5,10 +5,11 @@
  * file each time, and a module left out is deactivated; plans are only created when they
  * do not exist yet, so prices edited in Corehub's backoffice stay.
  *
- * The module ids are the IAM side of `PLAN_MODULES` (domain/plan.ts).
+ * The module ids are the IAM side of `PLAN_MODULES` (domain/plan.ts), and the resources the
+ * IAM side of `PLAN_RESOURCES`: a plan caps one with a quota, and no quota means no cap.
  */
 import { CARSTATUS_PRODUCT_ID } from './auth.js';
-import { PLAN_MODULES } from './plan.js';
+import { PLAN_MODULES, PLAN_RESOURCES } from './plan.js';
 
 const ALL_MODULES = PLAN_MODULES.map((module) => `carstatus-${module}`);
 
@@ -39,7 +40,7 @@ export const CARSTATUS_MANIFEST = {
     {
       id: 'carstatus-maintenance',
       name: 'Mantenimiento',
-      description: 'Planes de mantenimiento, llamar hoy y recordatorios por WhatsApp',
+      description: 'Planes de mantenimiento, llamar hoy y avisos por WhatsApp',
       icon: 'wrench',
       color: 'teal',
     },
@@ -49,6 +50,14 @@ export const CARSTATUS_MANIFEST = {
       description: 'Reparaciones largas por etapas y sus plantillas',
       icon: 'hammer',
       color: 'teal',
+    },
+  ],
+  resources: [
+    {
+      key: PLAN_RESOURCES.users,
+      label: 'Personas',
+      description:
+        'Cuántas personas usan CarStatus en el taller; quien ya entró nunca pierde el lugar',
     },
   ],
   // The roles CarStatus reads from the token's product_roles. Each opens every module: what
@@ -75,6 +84,7 @@ export const CARSTATUS_MANIFEST = {
       active: true,
       order: 0,
       modules: ['carstatus-workshop'],
+      quotas: [{ resource: PLAN_RESOURCES.users, limit: 3, period: 'unlimited' }],
     },
     {
       id: 'carstatus-shop',
@@ -88,7 +98,7 @@ export const CARSTATUS_MANIFEST = {
         'Todo lo del plan Básico',
         'Portal del cliente, QR y mails de estado',
         'Turnos online',
-        'Mantenimiento y recordatorios por WhatsApp',
+        'Mantenimiento y avisos por WhatsApp con un toque',
         'Soporte por WhatsApp',
       ],
       popular: true,
@@ -96,6 +106,7 @@ export const CARSTATUS_MANIFEST = {
       isDefault: true,
       order: 1,
       modules: ['carstatus-workshop', 'carstatus-portal', 'carstatus-maintenance'],
+      quotas: [{ resource: PLAN_RESOURCES.users, limit: 8, period: 'unlimited' }],
     },
     {
       id: 'carstatus-pro',
@@ -113,6 +124,7 @@ export const CARSTATUS_MANIFEST = {
       active: true,
       order: 2,
       modules: ALL_MODULES,
+      quotas: [{ resource: PLAN_RESOURCES.users, limit: 20, period: 'unlimited' }],
     },
     {
       id: 'carstatus-pilot',
@@ -125,6 +137,26 @@ export const CARSTATUS_MANIFEST = {
       // Given by hand to pilot shops, never offered in the onboarding.
       active: false,
       order: 3,
+      modules: ALL_MODULES,
+      quotas: [{ resource: PLAN_RESOURCES.users, limit: 20, period: 'unlimited' }],
+    },
+    {
+      id: 'carstatus-enterprise',
+      name: 'Enterprise',
+      description: 'Para empresas con mucho volumen: sin topes, con la IA facturada a fin de mes.',
+      price: 990000,
+      currency: 'PYG',
+      // The IAM wants a number; with no quota on people, CarStatus caps nobody.
+      maxUsers: 1000,
+      features: [
+        'Todo lo del plan Pro',
+        'Sin tope de personas',
+        'Asistente con IA sin tope, facturado a fin de mes',
+        'Soporte prioritario con un contacto asignado',
+      ],
+      // Sold by contract and given by hand, like the pilot.
+      active: false,
+      order: 4,
       modules: ALL_MODULES,
     },
   ],

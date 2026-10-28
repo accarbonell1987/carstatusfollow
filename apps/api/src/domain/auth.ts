@@ -75,6 +75,11 @@ export interface Profile extends StoredProfile {
   modules: PlanModule[];
 }
 
+/** Organization admins run every product of the tenant from Corehub's hub. */
+export function isOrganizationAdmin(tenantRole: string): boolean {
+  return tenantRole === 'TenantAdmin' || tenantRole === 'SuperAdmin';
+}
+
 /**
  * The shop role a token grants. Tenant admins run the shop; everyone else is a service
  * advisor (`front_desk`), the only other role. A role CarStatus no longer has, like the
@@ -83,7 +88,7 @@ export interface Profile extends StoredProfile {
 export function getRoleFromClaims(
   claims: Pick<IamClaims, 'tenantRole' | 'productRoles'>
 ): MembershipRole {
-  if (claims.tenantRole === 'TenantAdmin' || claims.tenantRole === 'SuperAdmin') {
+  if (isOrganizationAdmin(claims.tenantRole)) {
     return 'owner';
   }
   return MEMBERSHIP_ROLES.find((role) => claims.productRoles.includes(role)) ?? 'front_desk';
