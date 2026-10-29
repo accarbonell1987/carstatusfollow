@@ -39,6 +39,7 @@ import { MaintenanceRulePrismaRepository } from './repositories/maintenance-rule
 import { MaintenanceSettingsPrismaRepository } from './repositories/maintenance-settings/index.js';
 import { NomenclatorPrismaRepository } from './repositories/nomenclators/index.js';
 import { PartPrismaRepository } from './repositories/parts/index.js';
+import { PlatformAiModelPrismaRepository } from './repositories/platform-ai-models/index.js';
 import { PortalPrismaRepository } from './repositories/portal/index.js';
 import { RepairJobPrismaRepository } from './repositories/repair-jobs/index.js';
 import { RepairTemplatePrismaRepository } from './repositories/repair-templates/index.js';
@@ -72,6 +73,7 @@ import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { NomenclatorService } from './services/nomenclator.service.js';
 import { PartService } from './services/part.service.js';
 import { PlanUsageService } from './services/plan-usage.service.js';
+import { PlatformAiModelService } from './services/platform-ai-models.service.js';
 import { PortalAccessService } from './services/portal-access.service.js';
 import { PortalService } from './services/portal.service.js';
 import { RepairJobService } from './services/repair-job.service.js';
@@ -297,9 +299,14 @@ const vehicleHistoryService = new VehicleHistoryService({
 
 const platformAi = createPlatformAi(config);
 console.log(`Assistant: ${describePlatformAi(platformAi)}`);
+const platformAiModelService = new PlatformAiModelService(
+  new PlatformAiModelPrismaRepository(prisma),
+  platformAi
+);
 const assistantSettingsService = new AssistantSettingsService(
   new AssistantSettingsPrismaRepository(prisma),
-  platformAi
+  platformAi,
+  platformAiModelService
 );
 const assistantRunRepository = new AssistantRunPrismaRepository(prisma);
 const dictationRunRepository = new DictationRunPrismaRepository(prisma);
@@ -461,6 +468,7 @@ const app = createApp({
   intakeLearningService,
   dictationService,
   planUsageService,
+  platformAiModelService,
   aiCreditReportService: new AiCreditReportService({
     credits: aiCreditRepository,
     limits: (tenantId) => planLimits.getLimits(tenantId),

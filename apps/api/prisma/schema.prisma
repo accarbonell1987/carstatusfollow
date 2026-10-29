@@ -577,6 +577,17 @@ model AssistantRun {
   @@map("assistant_runs")
 }
 
+// Which model does each text task for every shop, as Corehub's backoffice picks it. One row
+// (id "platform"); a null model uses the server's AI_RECEPTION_MODEL / AI_SUMMARY_MODEL.
+model PlatformAiModels {
+  id             String   @id
+  receptionModel String?  @map("reception_model")
+  summaryModel   String?  @map("summary_model")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("platform_ai_models")
+}
+
 // AI credits bought on top of the plan's (domain/ai-credits.ts), loaded from Corehub's
 // backoffice. They count for the month they were loaded in, in the shop's timezone.
 model AiCreditPack {

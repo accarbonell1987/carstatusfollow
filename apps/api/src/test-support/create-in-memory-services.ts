@@ -22,6 +22,7 @@ import { MaintenanceRuleInMemoryRepository } from '../repositories/maintenance-r
 import { MaintenanceSettingsInMemoryRepository } from '../repositories/maintenance-settings/index.js';
 import { NomenclatorInMemoryRepository } from '../repositories/nomenclators/index.js';
 import { PartInMemoryRepository } from '../repositories/parts/index.js';
+import { PlatformAiModelInMemoryRepository } from '../repositories/platform-ai-models/index.js';
 import { PortalInMemoryRepository } from '../repositories/portal/index.js';
 import { RepairJobInMemoryRepository } from '../repositories/repair-jobs/index.js';
 import { RepairTemplateInMemoryRepository } from '../repositories/repair-templates/index.js';
@@ -53,6 +54,7 @@ import { MaintenanceRuleService } from '../services/maintenance-rule.service.js'
 import { NomenclatorService } from '../services/nomenclator.service.js';
 import { PartService } from '../services/part.service.js';
 import { PlanUsageService } from '../services/plan-usage.service.js';
+import { PlatformAiModelService } from '../services/platform-ai-models.service.js';
 import { PortalAccessService } from '../services/portal-access.service.js';
 import { PortalService } from '../services/portal.service.js';
 import { RepairJobService } from '../services/repair-job.service.js';
@@ -374,9 +376,12 @@ export function createInMemoryServices({
   });
 
   const assistantSettingsRepository = new AssistantSettingsInMemoryRepository();
+  const platformAiModelRepository = new PlatformAiModelInMemoryRepository();
+  const platformAiModelService = new PlatformAiModelService(platformAiModelRepository, platformAi);
   const assistantSettingsService = new AssistantSettingsService(
     assistantSettingsRepository,
-    platformAi
+    platformAi,
+    platformAiModelService
   );
   const intakeModel = new FakeStructuredModel();
   const transcriber = new FakeTranscriber();
@@ -553,6 +558,7 @@ export function createInMemoryServices({
     teamService: new TeamService(teamDirectory, staff),
     planUsageService,
     aiCreditReportService,
+    platformAiModelService,
     repositories: {
       aiCreditRepository,
       assistantSettingsRepository,

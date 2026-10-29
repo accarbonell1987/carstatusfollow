@@ -63,6 +63,7 @@ import type { MaintenanceRuleService } from './services/maintenance-rule.service
 import type { NomenclatorService } from './services/nomenclator.service.js';
 import type { PartService } from './services/part.service.js';
 import type { PlanUsageService } from './services/plan-usage.service.js';
+import type { PlatformAiModelService } from './services/platform-ai-models.service.js';
 import type { PortalAccessService } from './services/portal-access.service.js';
 import type { PortalService } from './services/portal.service.js';
 import type { RepairJobService } from './services/repair-job.service.js';
@@ -128,6 +129,8 @@ export interface AppDependencies {
   usageService?: Pick<UsageService, 'getSummary'> | undefined;
   /** Every shop's AI credits and the packs Corehub sells, through /api/internal. */
   aiCreditReportService?: Pick<AiCreditReportService, 'report' | 'addPack'> | undefined;
+  /** Which model does each text task, as Corehub picks it through /api/internal. */
+  platformAiModelService?: Pick<PlatformAiModelService, 'overview' | 'choose'> | undefined;
   /** Empties a pilot shop on Corehub's request; only wired where SHOP_RESET_ENABLED is set. */
   shopResetService?: Pick<ShopResetService, 'reset'> | undefined;
   corsOrigin: string | string[];
@@ -181,6 +184,7 @@ export function createApp({
   planLimits,
   usageService,
   aiCreditReportService,
+  platformAiModelService,
   shopResetService,
   corsOrigin,
   appVersion = 'dev',
@@ -285,6 +289,7 @@ export function createApp({
       planLimits,
       usage: usageService,
       aiCredits: aiCreditReportService,
+      aiModels: platformAiModelService,
       feedback: feedbackService,
       shopReset: shopResetService,
     })

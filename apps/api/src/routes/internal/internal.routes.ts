@@ -15,6 +15,7 @@ import { requireInternalToken } from '../../lib/internal-token.js';
 import type { PlanLimitsReader } from '../../lib/plan-limits.js';
 import type { AiCreditReportService } from '../../services/ai-credit-report.service.js';
 import type { FeedbackService } from '../../services/feedback.service.js';
+import type { PlatformAiModelService } from '../../services/platform-ai-models.service.js';
 import type { ShopResetService } from '../../services/shop-reset.service.js';
 import type { UsageService } from '../../services/usage.service.js';
 import { toFeedbackDto } from '../feedback/feedback.schemas.js';
@@ -24,6 +25,7 @@ export interface InternalRoutesDependencies {
   planLimits?: Pick<PlanLimitsReader, 'purge'> | undefined;
   usage?: Pick<UsageService, 'getSummary'> | undefined;
   aiCredits?: Pick<AiCreditReportService, 'report' | 'addPack'> | undefined;
+  aiModels?: Pick<PlatformAiModelService, 'overview' | 'choose'> | undefined;
   feedback?: Pick<FeedbackService, 'list' | 'setStatus'> | undefined;
   /** Only where resetting is allowed (SHOP_RESET_ENABLED): without it the route does not exist. */
   shopReset?: Pick<ShopResetService, 'reset'> | undefined;
@@ -48,6 +50,11 @@ const AiCreditPackBodySchema = z.object({
     .transform((value) => (value === '' ? null : (value ?? null))),
 });
 
+const AiModelChoiceSchema = z.object({
+  reception: z.string().min(1).nullable(),
+  summary: z.string().min(1).nullable(),
+});
+
 const ShopResetBodySchema = z.object({ confirmName: z.string().min(1) });
 
 /** These routes sit outside the OpenAPI router, so they validate by hand with the same error. */
@@ -64,6 +71,7 @@ export function createInternalRoutes({
   planLimits,
   usage,
   aiCredits,
+  aiModels,
   feedback,
   shopReset,
 }: InternalRoutesDependencies): Hono {
@@ -110,6 +118,18 @@ export function createInternalRoutes({
         return c.json({ success: true as const, data: result }, 201);
       }
     );
+  }
+
+  // Which model does each text task for every shop; null goes back to the server's default.
+  if (aiModels) {
+    routes.get('/ai-models', requireInternalToken({ isRequired: true }), async (c) =>
+      c.json({ success: true as const, data: await aiModels.overview() }, 200)
+    );
+
+    routes.put('/ai-models', requireInternalToken({ isRequired: true }), async (c) => {
+      const choice = parse(AiModelChoiceSchema, await c.req.json().catch(() => ({})));
+      return c.json({ success: true as const, data: await aiModels.choose(choice) }, 200);
+    });
   }
 
   if (feedback) {
