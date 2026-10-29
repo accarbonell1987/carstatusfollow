@@ -65,6 +65,12 @@ export const CARSTATUS_MANIFEST = {
       description:
         'Órdenes que el taller abre en el mes, canceladas incluidas; vuelve a cero el día 1',
     },
+    {
+      key: PLAN_RESOURCES.aiCredits,
+      label: 'Créditos de IA por mes',
+      description:
+        'Lo que gasta el asistente: una recepción 3, un dictado o una respuesta del chat 1; vuelve a cero el día 1',
+    },
   ],
   // The roles CarStatus reads from the token's product_roles. Each opens every module: what
   // a role may do inside them is CarStatus's own check, and a role with no modules would
@@ -84,6 +90,7 @@ export const CARSTATUS_MANIFEST = {
       features: [
         'Hasta 3 usuarios',
         'Hasta 100 órdenes por mes',
+        'Asistente con IA: 150 créditos por mes',
         'Clientes y vehículos con fotos',
         'Órdenes, tablero e historial en PDF',
         'Soporte por mail',
@@ -94,6 +101,7 @@ export const CARSTATUS_MANIFEST = {
       quotas: [
         { resource: PLAN_RESOURCES.users, limit: 3, period: 'unlimited' },
         { resource: PLAN_RESOURCES.orders, limit: 100, period: 'month' },
+        { resource: PLAN_RESOURCES.aiCredits, limit: 150, period: 'month' },
       ],
     },
     {
@@ -106,6 +114,7 @@ export const CARSTATUS_MANIFEST = {
       features: [
         'Hasta 8 usuarios',
         'Hasta 300 órdenes por mes',
+        'Asistente con IA: 400 créditos por mes',
         'Todo lo del plan Básico',
         'Portal del cliente, QR y mails de estado',
         'Turnos online',
@@ -120,6 +129,7 @@ export const CARSTATUS_MANIFEST = {
       quotas: [
         { resource: PLAN_RESOURCES.users, limit: 8, period: 'unlimited' },
         { resource: PLAN_RESOURCES.orders, limit: 300, period: 'month' },
+        { resource: PLAN_RESOURCES.aiCredits, limit: 400, period: 'month' },
       ],
     },
     {
@@ -132,6 +142,7 @@ export const CARSTATUS_MANIFEST = {
       features: [
         'Hasta 20 usuarios',
         'Hasta 800 órdenes por mes',
+        'Asistente con IA: 1.000 créditos por mes',
         'Todo lo del plan Taller',
         'Reparaciones por etapas y plantillas',
         'Soporte prioritario',
@@ -142,6 +153,7 @@ export const CARSTATUS_MANIFEST = {
       quotas: [
         { resource: PLAN_RESOURCES.users, limit: 20, period: 'unlimited' },
         { resource: PLAN_RESOURCES.orders, limit: 800, period: 'month' },
+        { resource: PLAN_RESOURCES.aiCredits, limit: 1000, period: 'month' },
       ],
     },
     {
@@ -151,7 +163,11 @@ export const CARSTATUS_MANIFEST = {
       price: 0,
       currency: 'PYG',
       maxUsers: 20,
-      features: ['Todo lo del plan Pro', 'Sin costo mientras dure el piloto'],
+      features: [
+        'Todo lo del plan Pro',
+        'Asistente con IA: 400 créditos por mes',
+        'Sin costo mientras dure el piloto',
+      ],
       // Given by hand to pilot shops, never offered in the onboarding.
       active: false,
       order: 3,
@@ -159,6 +175,7 @@ export const CARSTATUS_MANIFEST = {
       quotas: [
         { resource: PLAN_RESOURCES.users, limit: 20, period: 'unlimited' },
         { resource: PLAN_RESOURCES.orders, limit: 800, period: 'month' },
+        { resource: PLAN_RESOURCES.aiCredits, limit: 400, period: 'month' },
       ],
     },
     {
@@ -172,7 +189,7 @@ export const CARSTATUS_MANIFEST = {
       features: [
         'Todo lo del plan Pro',
         'Sin tope de personas ni de órdenes',
-        'Asistente con IA sin tope, facturado a fin de mes',
+        'Asistente con IA: 2.000 créditos incluidos, el resto facturado a fin de mes',
         'Soporte prioritario con un contacto asignado',
       ],
       // Sold by contract and given by hand, like the pilot.

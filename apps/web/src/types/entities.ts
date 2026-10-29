@@ -91,8 +91,17 @@ export interface PlanAllowance {
   resetsOn: string;
 }
 
+/** The month's AI credits: what the plan includes, the packs on top and what spent them. */
+export interface AiCreditAllowance extends PlanAllowance {
+  /** Null when the plan caps nothing (Enterprise). */
+  included: number | null;
+  packs: number;
+  calls: { reception: number; diagnosis: number; chat: number };
+}
+
 export interface PlanUsage {
   orders: PlanAllowance;
+  aiCredits: AiCreditAllowance;
 }
 
 /**

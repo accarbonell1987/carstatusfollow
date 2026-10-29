@@ -52,7 +52,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
   const feedbackDialog = useFeedbackDialog(feedback.send);
   const globalSearch = useGlobalSearch(isSearchOpen);
   const pendingAppointments = usePendingAppointments();
-  const orderAllowance = usePlanUsage();
+  const planUsage = usePlanUsage();
   const changePlanHref = profile.role === 'owner' ? `${HUB_ORIGIN}/settings/billing` : undefined;
   const groups = getVisibleGroups(navigationGroups, {
     badges: { [routes.appointments]: pendingAppointments.count },
@@ -120,9 +120,7 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
           feedbackDialog.openDialog();
         }}
       />
-      {orderAllowance ? (
-        <PlanUsageBanner orders={orderAllowance} changePlanHref={changePlanHref} />
-      ) : null}
+      {planUsage ? <PlanUsageBanner usage={planUsage} changePlanHref={changePlanHref} /> : null}
       {canWriteRecords ? (
         <AssistantChatPanel open={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
       ) : null}

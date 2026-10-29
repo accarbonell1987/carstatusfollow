@@ -26,6 +26,8 @@ export const PLAN_RESOURCES = {
   users: 'carstatus_users',
   /** Orders opened in a calendar month of the shop's timezone. */
   orders: 'carstatus_orders',
+  /** AI credits spent in a calendar month of the shop's timezone (domain/ai-credits.ts). */
+  aiCredits: 'carstatus_ai_credits',
 } as const;
 
 export type PlanResource = keyof typeof PLAN_RESOURCES;

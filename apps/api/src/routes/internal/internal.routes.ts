@@ -2,7 +2,8 @@
  * Routes the core-platform IAM calls, not people. Kept out of the OpenAPI docs and guarded
  * by the shared internal token. The IAM posts here whenever it changes what a tenant may
  * use or what its plan caps, so a new plan, a revoked trial or a new quota applies on the
- * next request, not after the cache, and reads every shop's usage and every comment about CarStatus for Corehub's backoffice.
+ * next request, not after the cache. Corehub's backoffice reads every shop's usage, AI credits
+ * and comments about CarStatus here, and loads the AI credit packs it sells.
  */
 import { z } from '@hono/zod-openapi';
 import { Hono } from 'hono';
@@ -12,7 +13,9 @@ import { ValidationError } from '../../errors.js';
 import type { EntitlementChecker } from '../../lib/entitlements.js';
 import { requireInternalToken } from '../../lib/internal-token.js';
 import type { PlanLimitsReader } from '../../lib/plan-limits.js';
+import type { AiCreditReportService } from '../../services/ai-credit-report.service.js';
 import type { FeedbackService } from '../../services/feedback.service.js';
+import type { PlatformAiModelService } from '../../services/platform-ai-models.service.js';
 import type { ShopResetService } from '../../services/shop-reset.service.js';
 import type { UsageService } from '../../services/usage.service.js';
 import { toFeedbackDto } from '../feedback/feedback.schemas.js';
@@ -21,6 +24,8 @@ export interface InternalRoutesDependencies {
   entitlements?: Pick<EntitlementChecker, 'purge'> | undefined;
   planLimits?: Pick<PlanLimitsReader, 'purge'> | undefined;
   usage?: Pick<UsageService, 'getSummary'> | undefined;
+  aiCredits?: Pick<AiCreditReportService, 'report' | 'addPack'> | undefined;
+  aiModels?: Pick<PlatformAiModelService, 'overview' | 'choose'> | undefined;
   feedback?: Pick<FeedbackService, 'list' | 'setStatus'> | undefined;
   /** Only where resetting is allowed (SHOP_RESET_ENABLED): without it the route does not exist. */
   shopReset?: Pick<ShopResetService, 'reset'> | undefined;
@@ -32,6 +37,23 @@ const FeedbackQuerySchema = z.object({
 });
 
 const FeedbackStatusBodySchema = z.object({ status: z.enum(FEEDBACK_STATUSES) });
+
+const AiUsageQuerySchema = z.object({ month: z.string() });
+
+const AiCreditPackBodySchema = z.object({
+  credits: z.number().int(),
+  note: z
+    .string()
+    .trim()
+    .max(500)
+    .nullish()
+    .transform((value) => (value === '' ? null : (value ?? null))),
+});
+
+const AiModelChoiceSchema = z.object({
+  reception: z.string().min(1).nullable(),
+  summary: z.string().min(1).nullable(),
+});
 
 const ShopResetBodySchema = z.object({ confirmName: z.string().min(1) });
 
@@ -48,6 +70,8 @@ export function createInternalRoutes({
   entitlements,
   planLimits,
   usage,
+  aiCredits,
+  aiModels,
   feedback,
   shopReset,
 }: InternalRoutesDependencies): Hono {
@@ -73,6 +97,39 @@ export function createInternalRoutes({
     routes.get('/usage', requireInternalToken({ isRequired: true }), async (c) =>
       c.json({ success: true as const, data: await usage.getSummary() }, 200)
     );
+  }
+
+  // Corehub's backoffice: every shop's AI credits for a month, and the packs it sells.
+  if (aiCredits) {
+    routes.get('/ai-usage', requireInternalToken({ isRequired: true }), async (c) => {
+      const { month } = parse(AiUsageQuerySchema, c.req.query());
+      return c.json({ success: true as const, data: await aiCredits.report(month) }, 200);
+    });
+
+    routes.post(
+      '/shops/:tenantId/ai-credit-packs',
+      requireInternalToken({ isRequired: true }),
+      async (c) => {
+        const { credits, note } = parse(
+          AiCreditPackBodySchema,
+          await c.req.json().catch(() => ({}))
+        );
+        const result = await aiCredits.addPack(c.req.param('tenantId'), { credits, note });
+        return c.json({ success: true as const, data: result }, 201);
+      }
+    );
+  }
+
+  // Which model does each text task for every shop; null goes back to the server's default.
+  if (aiModels) {
+    routes.get('/ai-models', requireInternalToken({ isRequired: true }), async (c) =>
+      c.json({ success: true as const, data: await aiModels.overview() }, 200)
+    );
+
+    routes.put('/ai-models', requireInternalToken({ isRequired: true }), async (c) => {
+      const choice = parse(AiModelChoiceSchema, await c.req.json().catch(() => ({})));
+      return c.json({ success: true as const, data: await aiModels.choose(choice) }, 200);
+    });
   }
 
   if (feedback) {

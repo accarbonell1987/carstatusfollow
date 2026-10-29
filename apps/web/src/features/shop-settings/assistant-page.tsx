@@ -22,6 +22,7 @@ import {
 import { useAssistantSettings, useAssistantUsage } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
+import { usePlanUsage } from '@/hooks/use-plan-usage';
 import { useStaffSession } from '@/hooks/use-staff-session';
 
 interface PanelView {
@@ -45,6 +46,7 @@ export function AssistantSettingsPage() {
   const { saved, formData } = assistant;
   const isOn = saved !== null && isAssistantOn(saved);
   const usage = useAssistantUsage(canConfigureShop && isOn);
+  const planUsage = usePlanUsage();
 
   if (!saved || !formData) {
     return null;
@@ -97,6 +99,7 @@ export function AssistantSettingsPage() {
         isOn={isOn}
         usage={canConfigureShop ? usage.usage : null}
         days={usage.days}
+        credits={planUsage?.aiCredits ?? null}
       />
       <AssistantTasksCard rows={assistantTaskRows(saved)} />
       {canConfigureShop ? (

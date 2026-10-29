@@ -25,6 +25,7 @@ import type { VehicleRepository } from '../repositories/vehicles/index.js';
 
 import type { AssistantSettingsService } from './assistant-settings.service.js';
 import { searchPartsForModel } from './assistant-tools.js';
+import type { PlanUsageService } from './plan-usage.service.js';
 import type { VehicleHistoryService } from './vehicle-history.service.js';
 
 /** Enough for any shop's list of services; the prompt stays a few thousand tokens. */
@@ -47,6 +48,8 @@ interface DictationDependencies {
   serviceTypes: Pick<ServiceTypeRepository, 'list' | 'findById'>;
   parts: Pick<PartRepository, 'list' | 'findById'>;
   history: Pick<VehicleHistoryService, 'timeline'>;
+  /** The month's AI credits; a call that does not fit is refused before it is made. */
+  credits?: Pick<PlanUsageService, 'assertCanSpendAiCredits'> | undefined;
 }
 
 /**
@@ -74,6 +77,7 @@ export class DictationService {
     }
     // The model's key first: without it, nothing else is worth reading.
     const access = await settings.forReception(shopId);
+    await this.dependencies.credits?.assertCanSpendAiCredits(shopId, 'diagnosis');
     const order = await orders.findById(shopId, request.orderId);
     if (!order) {
       throw new NotFoundError('ServiceOrder', request.orderId);

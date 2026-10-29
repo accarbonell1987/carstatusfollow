@@ -13,6 +13,8 @@ const messagesByCode: Record<string, string> = {
     'El plan del taller ya tiene todos sus lugares ocupados. Pedile al dueño que pase a un plan más grande, o que saque a alguien de la organización en Corehub y abra Equipo en CarStatus.',
   PLAN_ORDER_LIMIT:
     'El taller ya abrió todas las órdenes de este mes que incluye su plan. Las órdenes abiertas siguen igual; para abrir más, el dueño puede pasar a un plan más grande en Corehub.',
+  PLAN_AI_CREDITS_LIMIT:
+    'El taller ya usó los créditos de IA de este mes. Mientras tanto, completalo a mano. Para seguir usando el asistente, el dueño puede sumar un pack de créditos o pasar a un plan más grande en Corehub.',
   FORBIDDEN: 'Tu rol no permite hacer esto. Pedíselo al dueño del taller.',
   TEAM_ADMIN_ONLY:
     'Solo el administrador de la organización en Corehub puede ver y cambiar los roles del equipo.',

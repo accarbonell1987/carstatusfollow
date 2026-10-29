@@ -26,6 +26,7 @@ import type { ShopRepository } from '../repositories/shops/index.js';
 import { ActionNotPendingError, AiChatFailedError } from './assistant-chat-errors.js';
 import { createChatTools, type ChatToolServices } from './assistant-chat-tools.js';
 import type { AssistantSettingsService } from './assistant-settings.service.js';
+import type { PlanUsageService } from './plan-usage.service.js';
 
 interface AssistantChatDependencies {
   settings: Pick<AssistantSettingsService, 'forSummary'>;
@@ -34,6 +35,8 @@ interface AssistantChatDependencies {
   tools: ChatToolServices;
   /** Each answer's cost, for the owner's usage panel. */
   runs?: Pick<AssistantRunRepository, 'create'> | undefined;
+  /** The month's AI credits; a call that does not fit is refused before it is made. */
+  credits?: Pick<PlanUsageService, 'assertCanSpendAiCredits'> | undefined;
   now?: (() => Date) | undefined;
 }
 
@@ -138,6 +141,7 @@ export class AssistantChatService {
   private async reply(auth: AuthContext, stored: readonly ConversationMessage[], message: string) {
     const { settings, models, shops, tools: services, now } = this.dependencies;
     const access = await settings.forSummary(auth.shopId);
+    await this.dependencies.credits?.assertCanSpendAiCredits(auth.shopId, 'chat');
     const shop = await shops.findProfile(auth.shopId);
     if (!shop) {
       throw new NotFoundError('Shop', auth.shopId);

@@ -22,6 +22,7 @@ import { createPlatformAi, describePlatformAi } from './lib/platform-ai.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { registerProduct } from './lib/product-registration.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
+import { AiCreditPrismaRepository } from './repositories/ai-credits/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
 import { AssistantConversationPrismaRepository } from './repositories/assistant-conversations/index.js';
 import { AssistantRunPrismaRepository } from './repositories/assistant-runs/index.js';
@@ -38,6 +39,7 @@ import { MaintenanceRulePrismaRepository } from './repositories/maintenance-rule
 import { MaintenanceSettingsPrismaRepository } from './repositories/maintenance-settings/index.js';
 import { NomenclatorPrismaRepository } from './repositories/nomenclators/index.js';
 import { PartPrismaRepository } from './repositories/parts/index.js';
+import { PlatformAiModelPrismaRepository } from './repositories/platform-ai-models/index.js';
 import { PortalPrismaRepository } from './repositories/portal/index.js';
 import { RepairJobPrismaRepository } from './repositories/repair-jobs/index.js';
 import { RepairTemplatePrismaRepository } from './repositories/repair-templates/index.js';
@@ -54,6 +56,7 @@ import { VehicleCatalogPrismaRepository } from './repositories/vehicle-catalog/i
 import { VehiclePhotoPrismaRepository } from './repositories/vehicle-photos/index.js';
 import { VehicleSummaryPrismaRepository } from './repositories/vehicle-summaries/index.js';
 import { VehiclePrismaRepository } from './repositories/vehicles/index.js';
+import { AiCreditReportService } from './services/ai-credit-report.service.js';
 import { AppointmentService } from './services/appointment.service.js';
 import { AssistantChatService } from './services/assistant-chat.service.js';
 import { AssistantSettingsService } from './services/assistant-settings.service.js';
@@ -70,6 +73,7 @@ import { MaintenanceRuleService } from './services/maintenance-rule.service.js';
 import { NomenclatorService } from './services/nomenclator.service.js';
 import { PartService } from './services/part.service.js';
 import { PlanUsageService } from './services/plan-usage.service.js';
+import { PlatformAiModelService } from './services/platform-ai-models.service.js';
 import { PortalAccessService } from './services/portal-access.service.js';
 import { PortalService } from './services/portal.service.js';
 import { RepairJobService } from './services/repair-job.service.js';
@@ -142,12 +146,14 @@ const serviceOrderIntakeService = new ServiceOrderIntakeService(
   { voiceNotes: intakeDraftRepository, storage: photoStorage }
 );
 const shopRepository = new ShopPrismaRepository(prisma, logoUrl);
+const aiCreditRepository = new AiCreditPrismaRepository(prisma);
 const planUsageService = new PlanUsageService({
   limits: async (shopId) => {
     const tenantId = await shopRepository.findTenantId(shopId);
     return tenantId ? planLimits.getLimits(tenantId) : {};
   },
   orders: serviceOrderRepository,
+  credits: aiCreditRepository,
   shops: shopRepository,
 });
 
@@ -293,9 +299,14 @@ const vehicleHistoryService = new VehicleHistoryService({
 
 const platformAi = createPlatformAi(config);
 console.log(`Assistant: ${describePlatformAi(platformAi)}`);
+const platformAiModelService = new PlatformAiModelService(
+  new PlatformAiModelPrismaRepository(prisma),
+  platformAi
+);
 const assistantSettingsService = new AssistantSettingsService(
   new AssistantSettingsPrismaRepository(prisma),
-  platformAi
+  platformAi,
+  platformAiModelService
 );
 const assistantRunRepository = new AssistantRunPrismaRepository(prisma);
 const dictationRunRepository = new DictationRunPrismaRepository(prisma);
@@ -318,6 +329,7 @@ const intakeDraftService = new IntakeDraftService(intakeDraftRepository, {
   templates: repairTemplateRepository,
   history: vehicleHistoryService,
   learning: intakeLearningService,
+  credits: planUsageService,
 });
 const dictationService = new DictationService(dictationRunRepository, {
   settings: assistantSettingsService,
@@ -329,6 +341,7 @@ const dictationService = new DictationService(dictationRunRepository, {
   serviceTypes: serviceTypeRepository,
   parts: partRepository,
   history: vehicleHistoryService,
+  credits: planUsageService,
 });
 
 const vehicleSummaryService = new VehicleSummaryService(
@@ -372,6 +385,7 @@ const appointmentService = new AppointmentService(new AppointmentPrismaRepositor
 const assistantChatService = new AssistantChatService(
   new AssistantConversationPrismaRepository(prisma),
   {
+    credits: planUsageService,
     settings: assistantSettingsService,
     models: createChatModels(),
     shops: shopRepository,
@@ -454,6 +468,11 @@ const app = createApp({
   intakeLearningService,
   dictationService,
   planUsageService,
+  platformAiModelService,
+  aiCreditReportService: new AiCreditReportService({
+    credits: aiCreditRepository,
+    limits: (tenantId) => planLimits.getLimits(tenantId),
+  }),
   teamService: new TeamService(createIamTeamDirectory(config.IAM_URL), authRepository),
   shopResetService: config.SHOP_RESET_ENABLED
     ? new ShopResetService(new ShopResetPrismaRepository(prisma), photoStorage)

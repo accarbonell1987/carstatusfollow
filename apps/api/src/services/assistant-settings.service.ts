@@ -23,6 +23,8 @@ import {
 import { blankToNull } from '../lib/text.js';
 import type { AssistantSettingsRepository } from '../repositories/assistant-settings/index.js';
 
+import type { PlatformTextModels } from './platform-ai-models.service.js';
+
 /** Which model does a text task, with the key in clear, only inside the API. */
 export interface LanguageAccess {
   provider: LanguageProvider;
@@ -61,11 +63,15 @@ export interface SpeechAccess {
 export class AssistantSettingsService {
   constructor(
     private readonly repository: AssistantSettingsRepository,
-    private readonly platform: PlatformAi
+    private readonly platform: PlatformAi,
+    /** Which model does each text task; without it, the server's environment decides. */
+    private readonly models: { current: () => Promise<PlatformTextModels> } = {
+      current: () => Promise.resolve({ reception: platform.reception, summary: platform.summary }),
+    }
   ) {}
 
   async get(shopId: string): Promise<AssistantSettings> {
-    return this.toSettings(await this.repository.find(shopId));
+    return this.toSettings(await this.repository.find(shopId), await this.models.current());
   }
 
   async update(shopId: string, changes: AssistantSettingsChanges): Promise<AssistantSettings> {
@@ -80,22 +86,25 @@ export class AssistantSettingsService {
           ? (current?.vocabulary ?? null)
           : blankToNull(changes.vocabulary),
     });
-    return this.toSettings(saved);
+    return this.toSettings(saved, await this.models.current());
   }
 
   /** The reception and the dictations, with what the owner tells whichever model answers. */
   async forReception(shopId: string): Promise<ReceptionSettings> {
-    const stored = await this.repository.find(shopId);
+    const [stored, models] = await Promise.all([
+      this.repository.find(shopId),
+      this.models.current(),
+    ]);
     return {
-      ...this.languageAccess(this.platform.reception),
+      ...this.languageAccess(models.reception),
       instructions: stored?.instructions ?? null,
       vocabulary: stored?.vocabulary ?? null,
     };
   }
 
   /** History summaries and questions. */
-  forSummary(_shopId: string): Promise<LanguageAccess> {
-    return Promise.resolve(this.languageAccess(this.platform.summary));
+  async forSummary(_shopId: string): Promise<LanguageAccess> {
+    return this.languageAccess((await this.models.current()).summary);
   }
 
   /** Throws TRANSCRIPTION_NOT_CONFIGURED while every microphone uses the phone's dictation. */
@@ -142,7 +151,10 @@ export class AssistantSettingsService {
     };
   }
 
-  private toSettings(stored: StoredAssistantSettings | null): AssistantSettings {
+  private toSettings(
+    stored: StoredAssistantSettings | null,
+    models: PlatformTextModels
+  ): AssistantSettings {
     const transcription = this.platform.transcription;
     const hearing =
       transcription && this.platform.keys[transcription.provider] ? transcription.provider : null;
@@ -150,8 +162,8 @@ export class AssistantSettingsService {
     return {
       instructions: stored?.instructions ?? null,
       vocabulary: stored?.vocabulary ?? null,
-      reception: this.languageSettings(this.platform.reception),
-      summary: this.languageSettings(this.platform.summary),
+      reception: this.languageSettings(models.reception),
+      summary: this.languageSettings(models.summary),
       transcription: { provider: hearing ?? 'browser', isConfigured: hearing !== null },
       speech: { provider: speaks ? 'openai' : 'browser', isConfigured: speaks },
       updatedAt: stored?.updatedAt ?? null,

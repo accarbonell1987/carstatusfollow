@@ -14,6 +14,16 @@ const PlanAllowanceSchema = z
   })
   .openapi('PlanAllowance');
 
+const AiCreditAllowanceSchema = PlanAllowanceSchema.extend({
+  included: z.number().int().nullable(),
+  packs: z.number().int(),
+  calls: z.object({
+    reception: z.number().int(),
+    diagnosis: z.number().int(),
+    chat: z.number().int(),
+  }),
+}).openapi('AiCreditAllowance');
+
 const getUsage = createRoute({
   method: 'get',
   path: '/usage',
@@ -26,7 +36,7 @@ const getUsage = createRoute({
         'application/json': {
           schema: z.object({
             success: z.literal(true),
-            data: z.object({ orders: PlanAllowanceSchema }),
+            data: z.object({ orders: PlanAllowanceSchema, aiCredits: AiCreditAllowanceSchema }),
           }),
         },
       },
@@ -36,7 +46,7 @@ const getUsage = createRoute({
   },
 });
 
-/** Every role reads it: whoever opens orders is the one who runs into the cap. */
+/** Every role reads it: whoever opens orders or uses the assistant is the one who runs into a cap. */
 export function createPlanRoutes(
   planUsageService: PlanUsageService,
   authService: AuthService
@@ -45,8 +55,12 @@ export function createPlanRoutes(
   routes.use('*', requireAuth(authService));
 
   routes.openapi(getUsage, async (c) => {
-    const orders = await planUsageService.orders(c.get('auth').shopId);
-    return c.json({ success: true as const, data: { orders } }, 200);
+    const { shopId } = c.get('auth');
+    const [orders, aiCredits] = await Promise.all([
+      planUsageService.orders(shopId),
+      planUsageService.aiCredits(shopId),
+    ]);
+    return c.json({ success: true as const, data: { orders, aiCredits } }, 200);
   });
 
   return routes;

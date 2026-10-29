@@ -17,6 +17,7 @@ describe('createPlanLimitsReader', () => {
         : answer({
             quotas: [
               { resourceType: 'carstatus_users', limit: 3 },
+              { resourceType: 'carstatus_ai_credits', limit: 150 },
               { resourceType: 'llm_tokens', limit: 1000 },
             ],
           })
@@ -32,7 +33,7 @@ describe('createPlanLimitsReader', () => {
     createPlanLimitsReader({ iamUrl: 'http://iam:8080', productId: 'carstatus', now: () => now });
 
   it("reads the tenant's plan and keeps the quotas CarStatus knows", async () => {
-    expect(await makeReader().getLimits('tenant-1')).toEqual({ users: 3 });
+    expect(await makeReader().getLimits('tenant-1')).toEqual({ users: 3, aiCredits: 150 });
     expect(fetchMock).toHaveBeenNthCalledWith(
       1,
       new URL('http://iam:8080/internal/tenants/tenant-1?productId=carstatus'),
@@ -52,6 +53,14 @@ describe('createPlanLimitsReader', () => {
         : answer({ quotas: [] })
     );
     expect(await makeReader().getLimits('tenant-1')).toEqual({});
+  });
+
+  it('gives a tenant on its trial only the trial AI credits', async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) })
+    );
+    expect(await makeReader().getLimits('tenant-1')).toEqual({ aiCredits: 100 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('fails open when the IAM does not answer', async () => {

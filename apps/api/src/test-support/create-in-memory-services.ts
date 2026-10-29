@@ -5,6 +5,7 @@ import { roundMoney } from '../domain/service-order.js';
 import { createShopLogoLinker } from '../domain/shop.js';
 import { createPlatformAi } from '../lib/platform-ai.js';
 import { InMemoryMailer } from '../mail/index.js';
+import { AiCreditInMemoryRepository } from '../repositories/ai-credits/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
 import { AssistantConversationInMemoryRepository } from '../repositories/assistant-conversations/index.js';
 import { AssistantRunInMemoryRepository } from '../repositories/assistant-runs/index.js';
@@ -21,6 +22,7 @@ import { MaintenanceRuleInMemoryRepository } from '../repositories/maintenance-r
 import { MaintenanceSettingsInMemoryRepository } from '../repositories/maintenance-settings/index.js';
 import { NomenclatorInMemoryRepository } from '../repositories/nomenclators/index.js';
 import { PartInMemoryRepository } from '../repositories/parts/index.js';
+import { PlatformAiModelInMemoryRepository } from '../repositories/platform-ai-models/index.js';
 import { PortalInMemoryRepository } from '../repositories/portal/index.js';
 import { RepairJobInMemoryRepository } from '../repositories/repair-jobs/index.js';
 import { RepairTemplateInMemoryRepository } from '../repositories/repair-templates/index.js';
@@ -36,6 +38,7 @@ import { VehicleCatalogInMemoryRepository } from '../repositories/vehicle-catalo
 import { VehiclePhotoInMemoryRepository } from '../repositories/vehicle-photos/index.js';
 import { VehicleSummaryInMemoryRepository } from '../repositories/vehicle-summaries/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
+import { AiCreditReportService } from '../services/ai-credit-report.service.js';
 import { AppointmentService } from '../services/appointment.service.js';
 import { AssistantChatService } from '../services/assistant-chat.service.js';
 import { AssistantSettingsService } from '../services/assistant-settings.service.js';
@@ -51,6 +54,7 @@ import { MaintenanceRuleService } from '../services/maintenance-rule.service.js'
 import { NomenclatorService } from '../services/nomenclator.service.js';
 import { PartService } from '../services/part.service.js';
 import { PlanUsageService } from '../services/plan-usage.service.js';
+import { PlatformAiModelService } from '../services/platform-ai-models.service.js';
 import { PortalAccessService } from '../services/portal-access.service.js';
 import { PortalService } from '../services/portal.service.js';
 import { RepairJobService } from '../services/repair-job.service.js';
@@ -324,10 +328,23 @@ export function createInMemoryServices({
     { voiceNotes: intakeDraftRepository, storage: photoStorage }
   );
 
+  const assistantRunRepository = new AssistantRunInMemoryRepository();
+  const dictationRunRepository = new DictationRunInMemoryRepository();
+  const aiCreditRepository = new AiCreditInMemoryRepository({
+    drafts: intakeDraftRepository,
+    dictationRuns: dictationRunRepository,
+    assistantRuns: assistantRunRepository,
+  });
   const planUsageService = new PlanUsageService({
     limits: () => Promise.resolve(planLimits),
     orders: serviceOrderRepository,
+    credits: aiCreditRepository,
     shops: shopRepository,
+    now,
+  });
+  const aiCreditReportService = new AiCreditReportService({
+    credits: aiCreditRepository,
+    limits: () => Promise.resolve(planLimits),
     now,
   });
 
@@ -359,14 +376,15 @@ export function createInMemoryServices({
   });
 
   const assistantSettingsRepository = new AssistantSettingsInMemoryRepository();
+  const platformAiModelRepository = new PlatformAiModelInMemoryRepository();
+  const platformAiModelService = new PlatformAiModelService(platformAiModelRepository, platformAi);
   const assistantSettingsService = new AssistantSettingsService(
     assistantSettingsRepository,
-    platformAi
+    platformAi,
+    platformAiModelService
   );
   const intakeModel = new FakeStructuredModel();
   const transcriber = new FakeTranscriber();
-  const assistantRunRepository = new AssistantRunInMemoryRepository();
-  const dictationRunRepository = new DictationRunInMemoryRepository();
   const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
     orders: serviceOrderRepository,
     intakes: serviceOrderIntakeRepository,
@@ -387,6 +405,7 @@ export function createInMemoryServices({
     templates: repairTemplateRepository,
     history: vehicleHistoryService,
     learning: intakeLearningService,
+    credits: planUsageService,
   });
 
   const dictationModel = new FakeStructuredModel();
@@ -400,6 +419,7 @@ export function createInMemoryServices({
     serviceTypes: serviceTypeRepository,
     parts: partRepository,
     history: vehicleHistoryService,
+    credits: planUsageService,
   });
 
   const teamDirectory = new InMemoryTeamDirectory();
@@ -449,6 +469,7 @@ export function createInMemoryServices({
   const chatModel = new FakeChatModel();
   const assistantChatService = new AssistantChatService(assistantConversationRepository, {
     settings: assistantSettingsService,
+    credits: planUsageService,
     // One fake for every provider: which one answers is the settings' business.
     models: { claude: chatModel, openai: chatModel, deepseek: chatModel },
     shops: shopRepository,
@@ -536,7 +557,10 @@ export function createInMemoryServices({
     usageService,
     teamService: new TeamService(teamDirectory, staff),
     planUsageService,
+    aiCreditReportService,
+    platformAiModelService,
     repositories: {
+      aiCreditRepository,
       assistantSettingsRepository,
       intakeDraftRepository,
       dictationRunRepository,
