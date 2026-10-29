@@ -47,7 +47,7 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   que no traen token del personal, preguntan con `ShopPlanService`. Un portal fuera del plan
   rechaza la sesión sin borrarla. En la web, `usePlan` y el `module` de cada sección del menú
   esconden lo que no entra y `PlanUpgradeNotice` ocupa la pantalla. Los **topes** son
-  recursos del manifiesto (`PLAN_RESOURCES` en `domain/plan.ts`: `carstatus_users` y `carstatus_orders`) con una
+  recursos del manifiesto (`PLAN_RESOURCES` en `domain/plan.ts`: `carstatus_users`, `carstatus_orders` y `carstatus_ai_credits`) con una
   cuota por plan en el IAM; un plan sin cuota no tiene tope (Enterprise). `lib/plan-limits.ts`
   los lee (`/internal/tenants/{id}?productId=` y `/plans/{planId}/quotas`, caché de 60 s,
   purga en `POST /api/internal/quotas/purge`) y **falla abierto**: sin IAM no se frena a nadie.
@@ -58,7 +58,17 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   **Órdenes por mes** (100/300/800; Piloto 800): `PlanUsageService` cuenta las creadas desde el 1 del
   mes en la zona del taller, canceladas incluidas; `ServiceOrderService.open` responde 403 `PLAN_ORDER_LIMIT`
   pasado el tope (también las de una etapa) y `GET /api/plan/usage` da `{ orders: { used, limit, resetsOn } }`.
-  En la web, `usePlanUsage` y `PlanUsageBanner` avisan arriba de cada pantalla desde el 80 % (`allowanceStateOf`).
+  **Créditos de IA por mes** (150/400/1.000; Piloto 400; trial 100, que `lib/plan-limits.ts` da cuando el IAM no tiene
+  suscripción del tenant; Enterprise sin cuota, con 2.000 incluidos y el resto facturado a mano): `domain/ai-credits.ts`
+  (`AI_CREDIT_COSTS`: recepción 3, dictado de una vista 1, respuesta del chat 1; resúmenes, preguntas, micrófonos y voz no
+  gastan). Se cuentan de las tablas que ya guardan cada llamada (`intake_drafts`, `dictation_runs`, `assistant_runs` con
+  `task = chat`) desde el 1 del mes en la zona del taller, más los packs del mes (`ai_credit_packs`, que Corehub carga con
+  `POST /api/internal/shops/{tenantId}/ai-credit-packs` `{ credits, note }`). `PlanUsageService.assertCanSpendAiCredits`
+  frena la llamada antes de hacerla con 403 `PLAN_AI_CREDITS_LIMIT` (`IntakeDraftService`, `DictationService`,
+  `AssistantChatService`) y `GET /api/plan/usage` suma `aiCredits` (`used`, `limit`, `included`, `packs`, `calls`).
+  Corehub lee el mes de cada taller, con tokens por modelo, en `GET /api/internal/ai-usage?month=YYYY-MM`
+  (`AiCreditReportService`, cerrada sin `INTERNAL_API_TOKEN`); de ahí sale la factura de Enterprise.
+  En la web, `usePlanUsage` y `PlanUsageBanner` avisan arriba de cada pantalla desde el 80 % de órdenes o créditos (`allowanceStateOf`), y Configuración → Asistente muestra los créditos del mes.
   `maxUsers` del IAM queda solo como texto. Los planes ya creados en Corehub no reciben cuotas
   nuevas del manifiesto: se cargan en el backoffice. **Enterprise** (`carstatus-enterprise`) va
   inactivo y a mano, como Piloto. Un trial de producto abre todos los módulos.

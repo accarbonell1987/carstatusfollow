@@ -67,6 +67,27 @@ export function totalsByModel(calls: readonly ModelCall[]): ModelTotals[] {
   return [...totals.values()];
 }
 
+/** Totals of the same model from several tables, as one per model. */
+export function mergeModelTotals(totals: readonly ModelTotals[]): ModelTotals[] {
+  const merged = new Map<string, ModelTotals>();
+  for (const total of totals) {
+    const current = merged.get(total.model);
+    merged.set(
+      total.model,
+      current
+        ? {
+            model: total.model,
+            runs: current.runs + total.runs,
+            inputTokens: current.inputTokens + total.inputTokens,
+            outputTokens: current.outputTokens + total.outputTokens,
+            cacheReadTokens: current.cacheReadTokens + total.cacheReadTokens,
+          }
+        : total
+    );
+  }
+  return [...merged.values()];
+}
+
 /** A task's totals as the panel shows them, the most used model first. */
 export function taskUsage(task: AssistantTask, totals: readonly ModelTotals[]): TaskModelUsage[] {
   return totals

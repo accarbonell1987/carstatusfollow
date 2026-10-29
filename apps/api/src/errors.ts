@@ -88,6 +88,17 @@ export class PlanOrderLimitError extends AppError {
   }
 }
 
+export class PlanAiCreditsLimitError extends AppError {
+  constructor(limit: number, used: number, resetsOn: string) {
+    super(
+      403,
+      'PLAN_AI_CREDITS_LIMIT',
+      `The month's ${String(limit)} AI credits are spent (${String(used)} used)`,
+      { limit, used, resetsOn }
+    );
+  }
+}
+
 // ─── Team (the organization's people, kept in the IAM) ──
 
 // The IAM only lets the organization's admin see and change product roles.

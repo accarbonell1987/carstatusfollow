@@ -48,6 +48,7 @@ import type { Transcribers } from '../transcription/index.js';
 import type { AssistantSettingsService, ReceptionSettings } from './assistant-settings.service.js';
 import { searchPartsForModel } from './assistant-tools.js';
 import type { IntakeLearningService } from './intake-learning.service.js';
+import type { PlanUsageService } from './plan-usage.service.js';
 import type { VehicleHistoryService } from './vehicle-history.service.js';
 
 /** Enough for any shop's list of services; the prompt stays a few thousand tokens. */
@@ -89,6 +90,8 @@ interface IntakeDraftDependencies {
   templates: Pick<RepairTemplateRepository, 'list'>;
   history: Pick<VehicleHistoryService, 'timeline'>;
   learning: Pick<IntakeLearningService, 'examples'>;
+  /** The month's AI credits; a call that does not fit is refused before it is made. */
+  credits?: Pick<PlanUsageService, 'assertCanSpendAiCredits'> | undefined;
 }
 
 const PlateInput = z.object({ plate: z.string() });
@@ -115,6 +118,7 @@ export class IntakeDraftService {
     }
     // The model's key first: without it, transcribing would be paid for nothing.
     const reception = await this.dependencies.settings.forReception(auth.shopId);
+    await this.dependencies.credits?.assertCanSpendAiCredits(auth.shopId, 'reception');
     const transcript = request.audio
       ? blankToNull(await this.transcribe(auth.shopId, request.audio, 'intake'))
       : null;

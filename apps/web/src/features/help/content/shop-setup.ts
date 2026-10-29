@@ -95,7 +95,7 @@ export const shopSetupTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo, resume el historial de cada vehículo y lo lee en voz alta. Viene incluido en el plan: no hay claves que cargar ni cuentas que pagar aparte. **Configuración** → **Asistente** es una sola pantalla: arriba ves si está **Prendido**, después **Qué hace cada tarea**, **Cómo trabaja el taller** y **Uso del asistente**.',
+          text: 'El asistente arma las órdenes a partir de lo que el asesor escribe o dicta y las fotos del vehículo, resume el historial de cada vehículo y lo lee en voz alta. Viene incluido en el plan: no hay claves que cargar ni cuentas que pagar aparte. Cada plan trae créditos de IA por mes (150 en Básico, 400 en Taller, 1.000 en Pro): una recepción gasta 3, un diagnóstico o una respuesta del chat 1, y los resúmenes y las preguntas al historial no gastan. Arriba de la pantalla ves cuántos van este mes; si se acaban, se suma un pack de créditos o se pasa a un plan más grande en Corehub. **Configuración** → **Asistente** es una sola pantalla: arriba ves si está **Prendido**, después **Qué hace cada tarea**, **Cómo trabaja el taller** y **Uso del asistente**.',
         },
         {
           kind: 'paragraph',

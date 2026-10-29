@@ -5,6 +5,7 @@ import { roundMoney } from '../domain/service-order.js';
 import { createShopLogoLinker } from '../domain/shop.js';
 import { createPlatformAi } from '../lib/platform-ai.js';
 import { InMemoryMailer } from '../mail/index.js';
+import { AiCreditInMemoryRepository } from '../repositories/ai-credits/index.js';
 import { AppointmentInMemoryRepository } from '../repositories/appointments/index.js';
 import { AssistantConversationInMemoryRepository } from '../repositories/assistant-conversations/index.js';
 import { AssistantRunInMemoryRepository } from '../repositories/assistant-runs/index.js';
@@ -36,6 +37,7 @@ import { VehicleCatalogInMemoryRepository } from '../repositories/vehicle-catalo
 import { VehiclePhotoInMemoryRepository } from '../repositories/vehicle-photos/index.js';
 import { VehicleSummaryInMemoryRepository } from '../repositories/vehicle-summaries/index.js';
 import { VehicleInMemoryRepository } from '../repositories/vehicles/index.js';
+import { AiCreditReportService } from '../services/ai-credit-report.service.js';
 import { AppointmentService } from '../services/appointment.service.js';
 import { AssistantChatService } from '../services/assistant-chat.service.js';
 import { AssistantSettingsService } from '../services/assistant-settings.service.js';
@@ -324,10 +326,23 @@ export function createInMemoryServices({
     { voiceNotes: intakeDraftRepository, storage: photoStorage }
   );
 
+  const assistantRunRepository = new AssistantRunInMemoryRepository();
+  const dictationRunRepository = new DictationRunInMemoryRepository();
+  const aiCreditRepository = new AiCreditInMemoryRepository({
+    drafts: intakeDraftRepository,
+    dictationRuns: dictationRunRepository,
+    assistantRuns: assistantRunRepository,
+  });
   const planUsageService = new PlanUsageService({
     limits: () => Promise.resolve(planLimits),
     orders: serviceOrderRepository,
+    credits: aiCreditRepository,
     shops: shopRepository,
+    now,
+  });
+  const aiCreditReportService = new AiCreditReportService({
+    credits: aiCreditRepository,
+    limits: () => Promise.resolve(planLimits),
     now,
   });
 
@@ -365,8 +380,6 @@ export function createInMemoryServices({
   );
   const intakeModel = new FakeStructuredModel();
   const transcriber = new FakeTranscriber();
-  const assistantRunRepository = new AssistantRunInMemoryRepository();
-  const dictationRunRepository = new DictationRunInMemoryRepository();
   const intakeLearningService = new IntakeLearningService(intakeDraftRepository, {
     orders: serviceOrderRepository,
     intakes: serviceOrderIntakeRepository,
@@ -387,6 +400,7 @@ export function createInMemoryServices({
     templates: repairTemplateRepository,
     history: vehicleHistoryService,
     learning: intakeLearningService,
+    credits: planUsageService,
   });
 
   const dictationModel = new FakeStructuredModel();
@@ -400,6 +414,7 @@ export function createInMemoryServices({
     serviceTypes: serviceTypeRepository,
     parts: partRepository,
     history: vehicleHistoryService,
+    credits: planUsageService,
   });
 
   const teamDirectory = new InMemoryTeamDirectory();
@@ -449,6 +464,7 @@ export function createInMemoryServices({
   const chatModel = new FakeChatModel();
   const assistantChatService = new AssistantChatService(assistantConversationRepository, {
     settings: assistantSettingsService,
+    credits: planUsageService,
     // One fake for every provider: which one answers is the settings' business.
     models: { claude: chatModel, openai: chatModel, deepseek: chatModel },
     shops: shopRepository,
@@ -536,7 +552,9 @@ export function createInMemoryServices({
     usageService,
     teamService: new TeamService(teamDirectory, staff),
     planUsageService,
+    aiCreditReportService,
     repositories: {
+      aiCreditRepository,
       assistantSettingsRepository,
       intakeDraftRepository,
       dictationRunRepository,

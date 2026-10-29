@@ -80,6 +80,7 @@ model Shop {
   dictationRuns            DictationRun[]
   assistantRuns            AssistantRun[]
   assistantConversations   AssistantConversation[]
+  aiCreditPacks            AiCreditPack[]
   vehicleSummaries         VehicleSummary[]
 
   @@map("shops")
@@ -574,6 +575,22 @@ model AssistantRun {
 
   @@index([shopId, createdAt])
   @@map("assistant_runs")
+}
+
+// AI credits bought on top of the plan's (domain/ai-credits.ts), loaded from Corehub's
+// backoffice. They count for the month they were loaded in, in the shop's timezone.
+model AiCreditPack {
+  id        String   @id @default(cuid())
+  shopId    String   @map("shop_id")
+  // YYYY-MM.
+  month     String
+  credits   Int
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, month])
+  @@map("ai_credit_packs")
 }
 
 /// A chat the staff keeps with the shop assistant. It belongs to the person who started it:

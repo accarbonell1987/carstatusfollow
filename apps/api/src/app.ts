@@ -46,6 +46,7 @@ import {
 } from './routes/vehicle-photos/vehicle-photos.routes.js';
 import { createVehicleSummaryRoutes } from './routes/vehicle-summaries/vehicle-summaries.routes.js';
 import { createVehicleRoutes } from './routes/vehicles/vehicles.routes.js';
+import type { AiCreditReportService } from './services/ai-credit-report.service.js';
 import type { AppointmentService } from './services/appointment.service.js';
 import type { AssistantChatService } from './services/assistant-chat.service.js';
 import type { AssistantSettingsService } from './services/assistant-settings.service.js';
@@ -125,6 +126,8 @@ export interface AppDependencies {
   planLimits?: Pick<PlanLimitsReader, 'purge'> | undefined;
   /** Usage metrics, read by Corehub through /api/internal. Omitted in tests. */
   usageService?: Pick<UsageService, 'getSummary'> | undefined;
+  /** Every shop's AI credits and the packs Corehub sells, through /api/internal. */
+  aiCreditReportService?: Pick<AiCreditReportService, 'report' | 'addPack'> | undefined;
   /** Empties a pilot shop on Corehub's request; only wired where SHOP_RESET_ENABLED is set. */
   shopResetService?: Pick<ShopResetService, 'reset'> | undefined;
   corsOrigin: string | string[];
@@ -177,6 +180,7 @@ export function createApp({
   entitlements,
   planLimits,
   usageService,
+  aiCreditReportService,
   shopResetService,
   corsOrigin,
   appVersion = 'dev',
@@ -280,6 +284,7 @@ export function createApp({
       entitlements,
       planLimits,
       usage: usageService,
+      aiCredits: aiCreditReportService,
       feedback: feedbackService,
       shopReset: shopResetService,
     })

@@ -81,28 +81,28 @@ export const faqTopic: HelpTopic = {
             {
               term: 'Básico',
               description:
-                'Clientes, vehículos con fotos, órdenes, tablero, historial en PDF y el resumen del inicio. Hasta 3 personas y 100 órdenes por mes.',
+                'Clientes, vehículos con fotos, órdenes, tablero, historial en PDF y el resumen del inicio. Hasta 3 personas, 100 órdenes y 150 créditos de IA por mes.',
             },
             {
               term: 'Taller',
               description:
-                'Todo lo del Básico, más el portal del cliente con la etiqueta QR y los mails de estado, los turnos y el mantenimiento con avisos por WhatsApp con un toque. Hasta 8 personas y 300 órdenes por mes.',
+                'Todo lo del Básico, más el portal del cliente con la etiqueta QR y los mails de estado, los turnos y el mantenimiento con avisos por WhatsApp con un toque. Hasta 8 personas, 300 órdenes y 400 créditos de IA por mes.',
             },
             {
               term: 'Pro',
               description:
-                'Todo lo del Taller, más las reparaciones por etapas y sus plantillas. Hasta 20 personas y 800 órdenes por mes.',
+                'Todo lo del Taller, más las reparaciones por etapas y sus plantillas. Hasta 20 personas, 800 órdenes y 1.000 créditos de IA por mes.',
             },
             {
               term: 'Enterprise',
               description:
-                'Todo lo del Pro, sin tope de personas ni de órdenes. Se contrata aparte, para empresas con mucho volumen.',
+                'Todo lo del Pro, sin tope de personas ni de órdenes, con 2.000 créditos de IA incluidos y el resto facturado a fin de mes. Se contrata aparte, para empresas con mucho volumen.',
             },
           ],
         },
         {
           kind: 'paragraph',
-          text: 'Si entrás a una sección que tu plan no incluye, CarStatus te dice con qué plan viene. Lo que ya cargaste no se borra: vuelve a aparecer al cambiar de plan. El tope de personas cuenta a quienes ya entraron a CarStatus: si se llena, alguien nuevo no puede entrar, pero nadie que ya trabaja pierde el lugar. Las órdenes se cuentan por mes, canceladas incluidas: al llegar al 80 % aparece un aviso arriba de cada pantalla y, al llegar al tope, no se pueden abrir órdenes nuevas hasta el día 1 (las abiertas siguen igual). El plan lo cambia el administrador de tu organización desde Corehub.',
+          text: 'Si entrás a una sección que tu plan no incluye, CarStatus te dice con qué plan viene. Lo que ya cargaste no se borra: vuelve a aparecer al cambiar de plan. El tope de personas cuenta a quienes ya entraron a CarStatus: si se llena, alguien nuevo no puede entrar, pero nadie que ya trabaja pierde el lugar. Las órdenes se cuentan por mes, canceladas incluidas: al llegar al 80 % aparece un aviso arriba de cada pantalla y, al llegar al tope, no se pueden abrir órdenes nuevas hasta el día 1 (las abiertas siguen igual). Los créditos de IA también se cuentan por mes: una recepción con IA gasta 3, un diagnóstico o una respuesta del chat 1, y los resúmenes y las preguntas al historial no gastan. Avisan desde el 80 % y, sin créditos, el asistente no completa nada hasta el día 1 (todo se sigue a mano), salvo que sumes un pack de créditos. En la prueba gratis hay 100 créditos. El plan lo cambia el administrador de tu organización desde Corehub.',
         },
       ],
     },
