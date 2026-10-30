@@ -1,13 +1,62 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 
+import { ShopLayout } from '../shop-layout';
+
+import { AssistantChatLauncher } from './assistant-chat-launcher';
 import { ShopHeader } from './shop-header';
 
-import { button, click, renderComponent } from '@/test-utils/render-component';
+import { button, click, field, renderComponent } from '@/test-utils/render-component';
 
 vi.mock('./mobile-navigation', () => ({ MobileNavigation: () => null }));
 vi.mock('./desktop-navigation', () => ({ DesktopNavigation: () => null }));
-vi.mock('@/shared/components', () => ({ ShopBrand: () => null }));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ push: vi.fn() }),
+}));
+vi.mock('@/providers/staff-session-provider', () => ({
+  StaffSessionProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+vi.mock('@/providers/pending-appointments-provider', () => ({
+  PendingAppointmentsProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+vi.mock('@/providers/hub-theme-sync', () => ({ HubThemeSync: () => null }));
+vi.mock('@/hooks/use-staff-session', () => ({
+  useStaffSession: () => ({
+    profile: {
+      role: 'owner',
+      modules: [],
+      shop: { name: 'Taller', logoUrl: null },
+      user: { name: 'Ana' },
+    },
+  }),
+}));
+vi.mock('@/hooks/use-permissions', () => ({ usePermissions: () => ({ canWriteRecords: true }) }));
+const { services } = vi.hoisted(() => ({
+  services: {
+    feedback: { send: vi.fn() },
+    assistant: { listConversations: () => Promise.resolve([]) },
+    serviceOrders: {},
+    appointments: {},
+    vehicles: {},
+    customers: {},
+  },
+}));
+vi.mock('@/hooks/use-domain-services', () => ({ useDomainServices: () => services }));
+vi.mock('@/hooks/use-pending-appointments', () => ({
+  usePendingAppointments: () => ({ count: 0 }),
+}));
+vi.mock('@/hooks/use-plan-usage', () => ({ usePlanUsage: () => null }));
+vi.mock('@/hooks/use-dictation', () => ({
+  useDictation: () => ({
+    isSupported: false,
+    isListening: false,
+    isTranscribing: false,
+    interim: '',
+    start: vi.fn(),
+    stop: vi.fn(),
+  }),
+}));
 
 let mounted: Awaited<ReturnType<typeof renderComponent>> | null = null;
 afterEach(async () => {
@@ -15,7 +64,7 @@ afterEach(async () => {
   mounted = null;
 });
 
-const render = async (onAssistantClick: (() => void) | null) => {
+it('does not offer assistant access in the header', async () => {
   mounted = await renderComponent(
     <ShopHeader
       shopName="Taller"
@@ -28,25 +77,26 @@ const render = async (onAssistantClick: (() => void) | null) => {
       activeHref={null}
       newReceptionHref={null}
       onSearchClick={vi.fn()}
-      onAssistantClick={onAssistantClick}
       onFeedbackClick={vi.fn()}
     />
   );
-};
 
-describe('ShopHeader: Asistente', () => {
-  it('opens the assistant from its button', async () => {
-    const onAssistantClick = vi.fn();
-    await render(onAssistantClick);
+  expect(button('Asistente')).toBeNull();
+});
 
-    await click(button('Asistente'));
+it('opens the existing chat panel from the shop launcher', async () => {
+  mounted = await renderComponent(<ShopLayout>Contenido</ShopLayout>);
 
-    expect(onAssistantClick).toHaveBeenCalledOnce();
-  });
+  await click(button('Abrir asistente'));
 
-  it('has no assistant button for a role that cannot use it', async () => {
-    await render(null);
+  expect(field('Escribí tu pregunta')).not.toBeNull();
+});
 
-    expect(button('Asistente')).toBeNull();
-  });
+it('opens the assistant from the launcher', async () => {
+  const onOpen = vi.fn();
+  mounted = await renderComponent(<AssistantChatLauncher onOpen={onOpen} />);
+
+  await click(button('Abrir asistente'));
+
+  expect(onOpen).toHaveBeenCalledOnce();
 });
