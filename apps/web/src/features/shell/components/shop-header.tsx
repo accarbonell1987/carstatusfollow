@@ -1,11 +1,5 @@
 import { Button, cn, Kbd } from '@core/ui';
-import {
-  BotMessageSquareIcon,
-  CircleHelpIcon,
-  MessageSquareIcon,
-  SearchIcon,
-  SparklesIcon,
-} from 'lucide-react';
+import { CircleHelpIcon, MessageSquareIcon, SearchIcon, SparklesIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import type { NavigationGroup } from '../shell.types';
@@ -30,8 +24,6 @@ interface ShopHeaderProps {
   /** Where "Nueva recepción" goes; null for a role that cannot open orders. */
   newReceptionHref: string | null;
   onSearchClick: () => void;
-  /** Opens the shop assistant's chat; null for a role that cannot use it. */
-  onAssistantClick: (() => void) | null;
   /** Opens the comment form for the people who build CarStatus. */
   onFeedbackClick: () => void;
 }
@@ -47,7 +39,6 @@ export function ShopHeader({
   activeHref,
   newReceptionHref,
   onSearchClick,
-  onAssistantClick,
   onFeedbackClick,
 }: ShopHeaderProps) {
   return (
@@ -103,28 +94,6 @@ export function ShopHeader({
             Buscar
             <Kbd className="hidden xl:inline-flex">Ctrl K</Kbd>
           </Button>
-          {onAssistantClick ? (
-            <>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                className="sm:hidden"
-                aria-label="Asistente"
-                onClick={onAssistantClick}
-              >
-                <BotMessageSquareIcon />
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="hidden sm:inline-flex"
-                onClick={onAssistantClick}
-              >
-                <BotMessageSquareIcon />
-                Asistente
-              </Button>
-            </>
-          ) : null}
           <Link
             href={helpHref}
             aria-current={isHelpActive ? 'page' : undefined}
