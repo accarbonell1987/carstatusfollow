@@ -89,7 +89,7 @@ export const gettingStartedTopic: HelpTopic = {
       blocks: [
         {
           kind: 'paragraph',
-          text: 'Es un chat para preguntarle al sistema por el taller. Tocá el ícono flotante de conversación **Abrir asistente** abajo a la derecha, escribí tu pregunta o dictala con el micrófono, y apretá **Enviar** (o Enter; con Shift+Enter hacés un renglón nuevo).',
+          text: 'Es un chat para preguntarle al sistema por el taller. Tocá **Asistente** arriba a la derecha (en el celular es el ícono del robot), escribí tu pregunta o dictala con el micrófono, y apretá **Enviar** (o Enter; con Shift+Enter hacés un renglón nuevo).',
         },
         {
           kind: 'list',

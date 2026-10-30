@@ -4,7 +4,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import {
-  AssistantChatLauncher,
   ConfigurationFrame,
   GlobalSearchDialog,
   PlanUpgradeNotice,
@@ -110,20 +109,20 @@ function ShopFrame({ children }: { children: React.ReactNode }) {
         onSearchClick={() => {
           setIsSearchOpen(true);
         }}
+        onAssistantClick={
+          canWriteRecords
+            ? () => {
+                setIsAssistantOpen(true);
+              }
+            : null
+        }
         onFeedbackClick={() => {
           feedbackDialog.openDialog();
         }}
       />
       {planUsage ? <PlanUsageBanner usage={planUsage} changePlanHref={changePlanHref} /> : null}
       {canWriteRecords ? (
-        <>
-          <AssistantChatLauncher
-            onOpen={() => {
-              setIsAssistantOpen(true);
-            }}
-          />
-          <AssistantChatPanel open={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
-        </>
+        <AssistantChatPanel open={isAssistantOpen} onOpenChange={setIsAssistantOpen} />
       ) : null}
       <FeedbackDialog {...feedbackDialog.dialogProps} />
       <GlobalSearchDialog

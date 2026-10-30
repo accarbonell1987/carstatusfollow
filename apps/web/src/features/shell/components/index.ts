@@ -1,4 +1,3 @@
-export { AssistantChatLauncher } from './assistant-chat-launcher';
 export { ConfigurationFrame } from './configuration-frame';
 export { GlobalSearchDialog } from './global-search-dialog';
 export { ShopHeader } from './shop-header';
