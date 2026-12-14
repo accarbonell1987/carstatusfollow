@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IamIdentity } from '../domain/auth.js';
 import { getRoleFromClaims } from '../domain/auth.js';
 import type { PlanModule } from '../domain/plan.js';
-import { EntitlementRequiredError, PlanUserLimitError } from '../errors.js';
+import { EntitlementRequiredError, PlanUserLimitError, UserNotFoundError } from '../errors.js';
 import { AuthInMemoryRepository } from '../repositories/auth/index.js';
 import { createTestIam } from '../test-support/test-iam.js';
 
@@ -230,7 +230,7 @@ describe('AuthService — shop name from the organization', () => {
       throw new Error('expected a signed-in context');
     }
 
-    await service.syncShopName(context, token);
+    await service.syncIdentity(context, token);
 
     expect(repository.shops[0]?.name).toBe('Taller Centro Norte');
   });
@@ -256,9 +256,111 @@ describe('AuthService — shop name from the organization', () => {
       throw new Error('expected a signed-in context');
     }
 
-    await service.syncShopName(context, token);
+    await service.syncIdentity(context, token);
 
     expect(repository.shops[0]?.name).toBe('Taller Centro');
+  });
+});
+
+describe('AuthService — email and name follow the IAM', () => {
+  let repository: AuthInMemoryRepository;
+  let iam: Awaited<ReturnType<typeof createTestIam>>;
+  let getIdentity: ReturnType<typeof vi.fn<(token: string) => Promise<IamIdentity | null>>>;
+  let service: AuthService;
+
+  beforeEach(async () => {
+    repository = new AuthInMemoryRepository();
+    iam = await createTestIam();
+    getIdentity = vi
+      .fn<(token: string) => Promise<IamIdentity | null>>()
+      .mockResolvedValue(IDENTITY);
+    service = new AuthService(repository, {
+      verifyAccessToken: iam.verifyAccessToken,
+      getIdentity,
+    });
+  });
+
+  const tokenFor = (email?: string) =>
+    iam.signAccessToken({ sub: 'iam-ana', tenantUuid: 'tenant-1', tenantSlug: 'centro', email });
+
+  const signIn = async (email?: string) => {
+    const context = await service.authenticate(await tokenFor(email));
+    if (!context) {
+      throw new Error('expected a signed-in context');
+    }
+    return context;
+  };
+
+  it('copies the email and name /auth/me reports now when the app opens', async () => {
+    const context = await signIn();
+    getIdentity.mockResolvedValue({
+      email: '  Ana.Nueva@Taller.com ',
+      name: 'Ana María',
+      tenantName: 'Taller Centro',
+    });
+    const updateUserIdentity = vi.spyOn(repository, 'updateUserIdentity');
+
+    await service.syncIdentity(context, await tokenFor());
+
+    expect(updateUserIdentity).toHaveBeenCalledWith('user-1', {
+      email: 'ana.nueva@taller.com',
+      name: 'Ana María',
+    });
+    expect(repository.users[0]).toMatchObject({ email: 'ana.nueva@taller.com', name: 'Ana María' });
+  });
+
+  it('writes nothing when /auth/me reports what is already kept', async () => {
+    const context = await signIn();
+    const updateUserIdentity = vi.spyOn(repository, 'updateUserIdentity');
+
+    await service.syncIdentity(context, await tokenFor());
+
+    expect(updateUserIdentity).not.toHaveBeenCalled();
+  });
+
+  it('takes the email claim of the token when it differs from the one kept', async () => {
+    await signIn();
+    const updateUserIdentity = vi.spyOn(repository, 'updateUserIdentity');
+
+    await signIn('ANA@nuevo.com');
+
+    expect(updateUserIdentity).toHaveBeenCalledWith('user-1', { email: 'ana@nuevo.com' });
+    expect(repository.users[0]?.email).toBe('ana@nuevo.com');
+  });
+
+  it('does not write when the email claim matches, whatever its case', async () => {
+    await signIn();
+    const updateUserIdentity = vi.spyOn(repository, 'updateUserIdentity');
+
+    await signIn('Ana@Taller.com');
+    await signIn();
+
+    expect(updateUserIdentity).not.toHaveBeenCalled();
+  });
+
+  it('lets the person in when the new email cannot be written', async () => {
+    await signIn();
+    vi.spyOn(repository, 'updateUserIdentity').mockRejectedValue(new Error('database down'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    expect(await signIn('ana@nuevo.com')).toMatchObject({ userId: 'user-1' });
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it('updates a person by their IAM id on the IAM call', async () => {
+    await signIn();
+
+    const user = await service.updateIdentity('iam-ana', { email: 'Ana@Otro.com', name: 'Ana P.' });
+
+    expect(user).toEqual({ id: 'user-1', email: 'ana@otro.com', name: 'Ana P.' });
+    expect(repository.users[0]).toMatchObject({ email: 'ana@otro.com', name: 'Ana P.' });
+  });
+
+  it('refuses the IAM call for a person who never opened CarStatus', async () => {
+    await expect(
+      service.updateIdentity('iam-nadie', { email: 'x@y.com', name: 'X' })
+    ).rejects.toBeInstanceOf(UserNotFoundError);
   });
 });
 

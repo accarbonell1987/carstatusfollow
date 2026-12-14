@@ -20,6 +20,8 @@ export interface IamClaims {
   tenantSlug: string;
   tenantRole: string;
   productRoles: string[];
+  /** The `email` claim; null when the token has none. */
+  email: string | null;
 }
 
 /** What the IAM says about a user and their tenant the first time CarStatus sees them. */
@@ -27,6 +29,25 @@ export interface IamIdentity {
   email: string;
   name: string;
   tenantName: string;
+}
+
+/**
+ * A person's email and name as CarStatus keeps them. The IAM owns both: CarStatus copies
+ * them on the first sign-in and keeps the copy in step (see AuthService.syncIdentity).
+ */
+export interface UserIdentity {
+  email: string;
+  name: string;
+}
+
+/** A local account and the IAM user it belongs to. */
+export interface StoredUser extends UserIdentity {
+  id: string;
+}
+
+/** Emails are stored trimmed and lowercased, so one address is always the same string. */
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
 }
 
 /** Who to write to on the staff. */
@@ -41,6 +62,11 @@ export interface MemberRecord {
   userId: string;
   shopId: string;
   role: MembershipRole;
+}
+
+/** A member as findMember returns it: with the email kept, to compare with the token's. */
+export interface StoredMember extends MemberRecord {
+  email: string;
 }
 
 export interface NewMember {

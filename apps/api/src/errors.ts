@@ -108,6 +108,13 @@ export class TeamAdminOnlyError extends AppError {
   }
 }
 
+// The IAM names a user CarStatus has never seen: they have not opened CarStatus yet.
+export class UserNotFoundError extends AppError {
+  constructor(iamUserId: string) {
+    super(404, 'USER_NOT_FOUND', `No CarStatus user for IAM user '${iamUserId}'`);
+  }
+}
+
 export class TeamMemberNotFoundError extends AppError {
   constructor() {
     super(404, 'TEAM_MEMBER_NOT_FOUND', 'No such member in this organization');

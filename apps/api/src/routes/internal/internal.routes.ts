@@ -3,7 +3,8 @@
  * by the shared internal token. The IAM posts here whenever it changes what a tenant may
  * use or what its plan caps, so a new plan, a revoked trial or a new quota applies on the
  * next request, not after the cache. Corehub's backoffice reads every shop's usage, AI credits
- * and comments about CarStatus here, and loads the AI credit packs it sells.
+ * and comments about CarStatus here, and loads the AI credit packs it sells. It also posts a
+ * person's new email or name here, so the local copy follows the IAM.
  */
 import { z } from '@hono/zod-openapi';
 import { Hono } from 'hono';
@@ -14,6 +15,7 @@ import type { EntitlementChecker } from '../../lib/entitlements.js';
 import { requireInternalToken } from '../../lib/internal-token.js';
 import type { PlanLimitsReader } from '../../lib/plan-limits.js';
 import type { AiCreditReportService } from '../../services/ai-credit-report.service.js';
+import type { AuthService } from '../../services/auth.service.js';
 import type { FeedbackService } from '../../services/feedback.service.js';
 import type { PlatformAiModelService } from '../../services/platform-ai-models.service.js';
 import type { ShopResetService } from '../../services/shop-reset.service.js';
@@ -27,6 +29,7 @@ export interface InternalRoutesDependencies {
   aiCredits?: Pick<AiCreditReportService, 'report' | 'addPack'> | undefined;
   aiModels?: Pick<PlatformAiModelService, 'overview' | 'choose'> | undefined;
   feedback?: Pick<FeedbackService, 'list' | 'setStatus'> | undefined;
+  identity?: Pick<AuthService, 'updateIdentity'> | undefined;
   /** Only where resetting is allowed (SHOP_RESET_ENABLED): without it the route does not exist. */
   shopReset?: Pick<ShopResetService, 'reset'> | undefined;
 }
@@ -57,6 +60,11 @@ const AiModelChoiceSchema = z.object({
 
 const ShopResetBodySchema = z.object({ confirmName: z.string().min(1) });
 
+const UserIdentityBodySchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(254),
+  fullName: z.string().trim().min(1).max(255),
+});
+
 /** These routes sit outside the OpenAPI router, so they validate by hand with the same error. */
 function parse<S extends z.ZodTypeAny>(schema: S, value: unknown): z.infer<S> {
   const result = schema.safeParse(value);
@@ -73,6 +81,7 @@ export function createInternalRoutes({
   aiCredits,
   aiModels,
   feedback,
+  identity,
   shopReset,
 }: InternalRoutesDependencies): Hono {
   const routes = new Hono();
@@ -144,6 +153,26 @@ export function createInternalRoutes({
       const updated = await feedback.setStatus(c.req.param('id'), status);
       return c.json({ success: true as const, data: toFeedbackDto(updated) }, 200);
     });
+  }
+
+  // The IAM's user id is the link, never the email: an email can repeat across tenants.
+  if (identity) {
+    routes.post(
+      '/users/:iamUserId/identity',
+      requireInternalToken({ isRequired: true }),
+      async (c) => {
+        const { email, fullName } = parse(
+          UserIdentityBodySchema,
+          await c.req.json().catch(() => ({}))
+        );
+        const iamUserId = c.req.param('iamUserId');
+        const user = await identity.updateIdentity(iamUserId, { email, name: fullName });
+        return c.json(
+          { success: true as const, data: { iamUserId, email: user.email, name: user.name } },
+          200
+        );
+      }
+    );
   }
 
   if (shopReset) {

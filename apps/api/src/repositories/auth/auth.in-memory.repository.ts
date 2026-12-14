@@ -3,8 +3,12 @@ import type {
   MembershipRole,
   NewMember,
   StaffContact,
+  StoredMember,
   StoredProfile,
+  StoredUser as StoredUserRecord,
+  UserIdentity,
 } from '../../domain/auth.js';
+import { normalizeEmail } from '../../domain/auth.js';
 
 import type { AuthRepository } from './auth.repository.js';
 
@@ -32,13 +36,35 @@ export class AuthInMemoryRepository implements AuthRepository {
   memberships: MemberRecord[] = [];
   profiles: StoredProfile[] = [];
 
-  findMember(iamUserId: string, tenantId: string): Promise<MemberRecord | null> {
+  findMember(iamUserId: string, tenantId: string): Promise<StoredMember | null> {
     const user = this.users.find((candidate) => candidate.iamUserId === iamUserId);
     const shop = this.shops.find((candidate) => candidate.tenantId === tenantId);
     const membership = this.memberships.find(
       (candidate) => candidate.userId === user?.id && candidate.shopId === shop?.id
     );
-    return Promise.resolve(membership ? { ...membership } : null);
+    return Promise.resolve(membership && user ? { ...membership, email: user.email } : null);
+  }
+
+  findUser(userId: string): Promise<StoredUserRecord | null> {
+    return Promise.resolve(this.toStoredUser(this.users.find((user) => user.id === userId)));
+  }
+
+  findUserByIamUserId(iamUserId: string): Promise<StoredUserRecord | null> {
+    return Promise.resolve(
+      this.toStoredUser(this.users.find((user) => user.iamUserId === iamUserId))
+    );
+  }
+
+  updateUserIdentity(userId: string, changes: Partial<UserIdentity>): Promise<void> {
+    const user = this.users.find((candidate) => candidate.id === userId);
+    if (user) {
+      Object.assign(user, changes);
+    }
+    return Promise.resolve();
+  }
+
+  private toStoredUser(user: StoredUser | undefined): StoredUserRecord | null {
+    return user ? { id: user.id, email: user.email, name: user.name } : null;
   }
 
   provisionMember(member: NewMember): Promise<MemberRecord & { isNewShop: boolean }> {
@@ -58,7 +84,7 @@ export class AuthInMemoryRepository implements AuthRepository {
       user = {
         id: `user-${String(this.users.length + 1)}`,
         iamUserId: member.iamUserId,
-        email: member.email,
+        email: normalizeEmail(member.email),
         name: member.name,
       };
       this.users.push(user);

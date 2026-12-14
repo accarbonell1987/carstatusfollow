@@ -3,12 +3,19 @@ import type {
   MembershipRole,
   NewMember,
   StaffContact,
+  StoredMember,
   StoredProfile,
+  StoredUser,
+  UserIdentity,
 } from '../../domain/auth.js';
 
 /** The local side of an IAM identity: which shop a tenant is, and who works there. */
 export interface AuthRepository {
-  findMember(iamUserId: string, tenantId: string): Promise<MemberRecord | null>;
+  findMember(iamUserId: string, tenantId: string): Promise<StoredMember | null>;
+  findUser(userId: string): Promise<StoredUser | null>;
+  findUserByIamUserId(iamUserId: string): Promise<StoredUser | null>;
+  /** Writes only the fields given; the callers skip the call when nothing changed. */
+  updateUserIdentity(userId: string, changes: Partial<UserIdentity>): Promise<void>;
   /**
    * Links or creates the tenant's shop, the user and their membership. Idempotent.
    * `isNewShop` is true only when this call created the shop.
