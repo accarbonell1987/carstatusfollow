@@ -223,6 +223,31 @@ sola vez.
 `./dev.sh up` va primero. Pasos, puertos y problemas conocidos en `AGENTS.md` y, para el
 entorno completo, en `docs/LOCAL-SETUP.md` de core-platform.
 
+## Lecciones de deploy (vienen del template)
+
+Tres lecciones que costaron caro en core-platform y que el template trae desde
+`core-template#8`. Ninguna rompe el arranque: rompen después, cuando ya nadie
+sospecha de la configuración.
+
+- **Los defaults de desarrollo sobreviven a producción.** Una URL `localhost` en
+  un deploy no falla al arrancar: falla en el primer click, en el navegador del
+  usuario. Ya hay dos guardas: `createCoreServices` tira `API_URL_UNREACHABLE` si
+  la `baseUrl` es localhost y la página no, y la config de la API se niega a
+  arrancar con `CORS_ORIGIN` en localhost y `NODE_ENV=production`. Esa segunda
+  guarda está en `internal/api-example` y en el template de API, **no** en
+  `apps/api`: su config todavía tiene defaults `localhost` en `CORS_ORIGIN`,
+  `PORTAL_URL` y `PUBLIC_API_URL`. Cada URL nueva que vea un navegador (redirects
+  de OAuth, links en mails) debería ir a una guarda así, no a otro default silencioso.
+- **`tsc` solo compila TypeScript.** Un `.sql`, un `.js` o cualquier asset en
+  `src/` no llega a `dist/` si el build no lo copia: anda con `tsx` y se cae con
+  `node dist/index.js`. Lo mismo con los packages de `packages/`, que exportan
+  `.ts` fuente: una API que importa un **valor** (no un tipo) de uno de ellos y
+  corre compilada falla con `ERR_MODULE_NOT_FOUND`. Ese package necesita su
+  propio build a `dist/` antes.
+- **El build no baja nada de internet.** `next/font/google` descarga las fuentes
+  al compilar y un build de Docker en CI sin salida a Google falla entero. Las
+  fuentes van empaquetadas con `next/font/local` (`src/app/fonts/`).
+
 ## Reglas de desarrollo
 
 - Antes de modificar un módulo existente, leer su `CLAUDE.md` local si existe

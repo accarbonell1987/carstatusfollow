@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import type { AuthStrategy, TokenResponse } from '../auth/types';
+import { ServiceError } from '../errors/ServiceError';
 
 import { createCoreServices, type CoreServicesConfig } from './createCoreServices';
 import { CrudService } from './CrudService';
@@ -494,5 +495,43 @@ describe('createCoreServices', () => {
       expect(mockDelete).toHaveBeenCalledWith('/users/1');
       expect(mockDelete).toHaveBeenCalledWith('/users/2');
     });
+  });
+
+  describe('base URL reachability', () => {
+    const withBaseUrl = (baseUrl: string): CoreServicesConfig => ({
+      ...createOAuthConfig(),
+      baseUrl,
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it.each(['http://localhost:3005/api', 'http://127.0.0.1:3005/api', 'http://[::1]/api'])(
+      'refuses %s when the page is served from another host',
+      (baseUrl) => {
+        vi.stubGlobal('location', { hostname: 'app.example.com' });
+
+        expect(() => createCoreServices(withBaseUrl(baseUrl))).toThrow(ServiceError);
+        expect(() => createCoreServices(withBaseUrl(baseUrl))).toThrow(
+          expect.objectContaining({ code: 'API_URL_UNREACHABLE', endpoint: baseUrl }) as Error
+        );
+      }
+    );
+
+    it('accepts a loopback URL when the page is also on localhost', () => {
+      expect(window.location.hostname).toBe('localhost');
+
+      expect(() => createCoreServices(withBaseUrl('http://localhost:3005/api'))).not.toThrow();
+    });
+
+    it.each(['https://api.example.com/v1', '/api', 'http://localhost.example.com/api'])(
+      'accepts %s from a deployed page',
+      (baseUrl) => {
+        vi.stubGlobal('location', { hostname: 'app.example.com' });
+
+        expect(() => createCoreServices(withBaseUrl(baseUrl))).not.toThrow();
+      }
+    );
   });
 });
