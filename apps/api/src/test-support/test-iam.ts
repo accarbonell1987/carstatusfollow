@@ -14,6 +14,7 @@ export interface TestTokenClaims {
   tenantSlug: string;
   role?: string | undefined;
   productRoles?: Record<string, string[]> | undefined;
+  email?: string | undefined;
   /** `null` signs a token with no `exp` at all. */
   expiresIn?: string | null | undefined;
   issuer?: string | undefined;
@@ -32,6 +33,7 @@ export async function createTestIam() {
       tenant_id: claims.tenantSlug,
       role: claims.role ?? 'User',
       ...(claims.productRoles === undefined ? {} : { product_roles: claims.productRoles }),
+      ...(claims.email === undefined ? {} : { email: claims.email }),
     })
       .setProtectedHeader({ alg: 'RS256', kid: 'test-key' })
       .setSubject(claims.sub)

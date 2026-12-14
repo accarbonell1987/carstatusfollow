@@ -291,6 +291,7 @@ export function createApp({
       aiCredits: aiCreditReportService,
       aiModels: platformAiModelService,
       feedback: feedbackService,
+      identity: authService,
       shopReset: shopResetService,
     })
   );

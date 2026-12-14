@@ -3,8 +3,12 @@ import type {
   MembershipRole,
   NewMember,
   StaffContact,
+  StoredMember,
   StoredProfile,
+  StoredUser,
+  UserIdentity,
 } from '../../domain/auth.js';
+import { normalizeEmail } from '../../domain/auth.js';
 import type { ShopLogoLinker } from '../../domain/shop.js';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 
@@ -18,12 +22,34 @@ export class AuthPrismaRepository implements AuthRepository {
     private readonly logoUrl: ShopLogoLinker
   ) {}
 
-  async findMember(iamUserId: string, tenantId: string): Promise<MemberRecord | null> {
+  async findMember(iamUserId: string, tenantId: string): Promise<StoredMember | null> {
     const membership = await this.database.membership.findFirst({
       where: { user: { iamUserId }, shop: { tenantId } },
-      select: { userId: true, shopId: true, role: true },
+      select: { userId: true, shopId: true, role: true, user: { select: { email: true } } },
     });
-    return membership;
+    if (!membership) {
+      return null;
+    }
+    const { user, ...member } = membership;
+    return { ...member, email: user.email };
+  }
+
+  findUser(userId: string): Promise<StoredUser | null> {
+    return this.database.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, name: true },
+    });
+  }
+
+  findUserByIamUserId(iamUserId: string): Promise<StoredUser | null> {
+    return this.database.user.findUnique({
+      where: { iamUserId },
+      select: { id: true, email: true, name: true },
+    });
+  }
+
+  async updateUserIdentity(userId: string, changes: Partial<UserIdentity>): Promise<void> {
+    await this.database.user.update({ where: { id: userId }, data: changes });
   }
 
   /**
@@ -123,7 +149,7 @@ export class AuthPrismaRepository implements AuthRepository {
    * address in another tenant is another person and gets its own account.
    */
   private async findOrCreateUser(transaction: Transaction, member: NewMember) {
-    const email = member.email.toLowerCase();
+    const email = normalizeEmail(member.email);
     const byIamUser = await transaction.user.findUnique({ where: { iamUserId: member.iamUserId } });
     if (byIamUser) {
       return byIamUser;

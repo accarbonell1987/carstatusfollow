@@ -13,6 +13,7 @@ interface AccessTokenPayload extends JWTPayload {
   tenant_id?: unknown;
   role?: unknown;
   product_roles?: unknown;
+  email?: unknown;
 }
 
 export function createRemoteKeySet(iamUrl: string): JWTVerifyGetKey {
@@ -58,6 +59,7 @@ export function createAccessTokenVerifier({
       tenantSlug: payload.tenant_id,
       tenantRole: payload.role,
       productRoles: Array.isArray(carStatusRoles) ? carStatusRoles.filter(isString) : [],
+      email: isString(payload.email) ? payload.email : null,
     };
   };
 }

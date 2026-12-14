@@ -27,7 +27,7 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
   Un taller existente se vincula a su tenant **solo** con `db:seed` y `SEED_TENANT_ID`,
   nunca por slug: el IAM deja elegir el slug al que se registra primero. El primer login
   de cada persona crea su `User` (`iam_user_id`, uno por usuario del IAM; el email no es
-  único porque el IAM lo repite entre tenants) y su `Membership`.
+  único porque el IAM lo repite entre tenants) y su `Membership`. Email y nombre son del IAM y la copia lo sigue por `iam_user_id`, nunca por email: `GET /api/auth/me` los relee de `/auth/me`, cada request toma el claim `email` del token si cambió (sin frenar el login si falla) y Corehub los manda en `POST /api/internal/users/{iamUserId}/identity` `{ email, fullName }` (`INTERNAL_API_TOKEN`, 404 `USER_NOT_FOUND`); los comentarios ya enviados conservan su copia.
   El rol sale del token en cada request: `TenantAdmin` → `owner`; si no, el primer rol de
   producto `carstatus` entre `owner`/`front_desk`; sin rol (o con el viejo `mechanic`), `front_desk`.
   Cada request exige que el tenant tenga CarStatus (plan, trial o grant) según el IAM

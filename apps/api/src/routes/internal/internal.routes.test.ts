@@ -1,4 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { errorHandler } from '../../middleware/error-handler.js';
+import { AuthInMemoryRepository } from '../../repositories/auth/index.js';
+import { AuthService } from '../../services/auth.service.js';
 
 import { createInternalRoutes } from './internal.routes.js';
 
@@ -214,5 +218,83 @@ describe('POST /shops/:tenantId/reset', () => {
 
     expect(response.status).toBe(401);
     expect(reset).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /users/:iamUserId/identity', () => {
+  let repository: AuthInMemoryRepository;
+
+  beforeEach(() => {
+    process.env['INTERNAL_API_TOKEN'] = 'secret-1';
+    repository = new AuthInMemoryRepository();
+    repository.users.push({
+      id: 'user-1',
+      iamUserId: 'iam-ana',
+      email: 'ana@taller.com',
+      name: 'Ana',
+    });
+  });
+
+  afterEach(() => {
+    delete process.env['INTERNAL_API_TOKEN'];
+  });
+
+  const identityRoutes = () => {
+    const identity = new AuthService(repository, {
+      verifyAccessToken: () => Promise.resolve(null),
+      getIdentity: () => Promise.resolve(null),
+    });
+    const routes = createInternalRoutes({ identity });
+    routes.onError(errorHandler);
+    return routes;
+  };
+
+  const post = (
+    iamUserId: string,
+    body: unknown,
+    headers: Record<string, string> = { 'x-internal-token': 'secret-1' }
+  ) =>
+    identityRoutes().request(`/users/${iamUserId}/identity`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  it('updates the email and name of the user the IAM names', async () => {
+    const response = await post('iam-ana', { email: ' Ana@Nuevo.com ', fullName: 'Ana María' });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      success: true,
+      data: { iamUserId: 'iam-ana', email: 'ana@nuevo.com', name: 'Ana María' },
+    });
+    expect(repository.users[0]).toMatchObject({ email: 'ana@nuevo.com', name: 'Ana María' });
+  });
+
+  it('rejects a call without the internal token', async () => {
+    const response = await post('iam-ana', { email: 'ana@nuevo.com', fullName: 'Ana' }, {});
+
+    expect(response.status).toBe(401);
+    expect(repository.users[0]?.email).toBe('ana@taller.com');
+  });
+
+  it('answers USER_NOT_FOUND for an IAM user CarStatus has never seen', async () => {
+    const response = await post('iam-nadie', { email: 'x@y.com', fullName: 'X' });
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toMatchObject({ error: { code: 'USER_NOT_FOUND' } });
+  });
+
+  it.each([
+    ['an invalid email', { email: 'not-an-email', fullName: 'Ana' }],
+    ['an email over 254 characters', { email: `${'a'.repeat(250)}@x.com`, fullName: 'Ana' }],
+    ['a blank name', { email: 'ana@nuevo.com', fullName: '   ' }],
+    ['a missing name', { email: 'ana@nuevo.com' }],
+  ])('refuses %s without touching the user', async (_label, body) => {
+    const response = await post('iam-ana', body);
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: 'VALIDATION_ERROR' } });
+    expect(repository.users[0]).toMatchObject({ email: 'ana@taller.com', name: 'Ana' });
   });
 });
