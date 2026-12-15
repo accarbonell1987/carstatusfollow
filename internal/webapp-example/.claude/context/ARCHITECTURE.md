@@ -115,7 +115,7 @@ internal/webapp-example/
 ### Flujo 3: Renderizado SSR → Client hydration
 
 1. Next.js 15 renderiza `RootLayout` (Server Component) en servidor.
-2. Layout aplica fuentes Google (Inter + Sora) via `next/font/google` — sin requests en runtime.
+2. Layout aplica Inter + Sora empaquetadas en `src/app/fonts/` via `next/font/local` — sin requests ni en build ni en runtime.
 3. Providers marcados con `'use client'` se hidratan en cliente: `ThemeProvider`, `TooltipProvider`, `ServicesProvider`.
 4. Páginas Server Component (`/`, `/colors`, `/components`) se renderizan en servidor — no usan hooks.
 5. Páginas Client Component (`/users`) tienen `'use client'` y acceden a hooks React en cliente.
@@ -165,7 +165,7 @@ Orden crítico de imports:
 
 | Integración      | Propósito                 | Cómo se usa                                              |
 | ---------------- | ------------------------- | -------------------------------------------------------- |
-| Google Fonts     | Tipografía (Inter + Sora) | `next/font/google` en layout — carga en build time       |
+| Fuentes locales  | Tipografía (Inter + Sora) | `next/font/local` en layout, archivos en `src/app/fonts/` |
 | Radix UI         | Primitivos UI accesibles  | Via `@repo/ui` — ~20 primitivos                          |
 | Mock API interna | Simular backend REST      | `createMockAdapter` intercepta Axios a nivel de adapter  |
 | localStorage     | Persistir color-theme     | `@repo/shared` ThemeProvider lee/escribe `'color-theme'` |

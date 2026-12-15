@@ -34,7 +34,7 @@ Every webapp under `apps/**` (and `internal/webapp-example/`) MUST have:
 
 - MUST call `createCoreServices(...)` from `@core/core/services` exactly once.
 - MUST export `coreServices` and the trio `{ store, useServices, useServicesStore }` returned by `createServicesStore()` from `@core/core/react`.
-- MUST source `baseUrl` from `process.env['NEXT_PUBLIC_API_URL']` with a sensible localhost fallback.
+- MUST source `baseUrl` from `process.env['NEXT_PUBLIC_API_URL']` with a sensible localhost fallback. The fallback is for development only: `createCoreServices` throws `API_URL_UNREACHABLE` when a page served from a real host still points at localhost, so a deployed build must set the variable.
 - MUST NOT call `axios.create(...)` directly. The Axios instance lives inside `coreServices.httpClient`.
 
 ### 1.2 `src/services/domain-services.ts`

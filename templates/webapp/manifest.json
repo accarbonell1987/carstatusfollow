@@ -39,6 +39,26 @@
       "process": true
     },
     {
+      "source": "src/app/fonts/inter-variable.ttf",
+      "destination": "src/app/fonts/inter-variable.ttf",
+      "process": false
+    },
+    {
+      "source": "src/app/fonts/inter-license.txt",
+      "destination": "src/app/fonts/inter-license.txt",
+      "process": false
+    },
+    {
+      "source": "src/app/fonts/sora-variable.ttf",
+      "destination": "src/app/fonts/sora-variable.ttf",
+      "process": false
+    },
+    {
+      "source": "src/app/fonts/sora-license.txt",
+      "destination": "src/app/fonts/sora-license.txt",
+      "process": false
+    },
+    {
       "source": "src/app/page.tsx.template",
       "destination": "src/app/page.tsx",
       "process": true
