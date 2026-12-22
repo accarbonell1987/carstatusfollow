@@ -10,10 +10,37 @@ import type {
   OAuthConfig,
   ApiAuthConfig,
 } from '../auth/types';
+import { ServiceError } from '../errors/ServiceError';
 import { createHttpClient } from '../http/createHttpClient';
 
 import { CrudService } from './CrudService';
 import type { HttpHelpers, ServiceExtender } from './types';
+
+// ─── Reachable base URL ─────────────────────────────────
+
+const LOOPBACK_URL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?=[:/]|$)/i;
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * Refuses a loopback API URL in a page that is not itself served from loopback.
+ *
+ * A development fallback such as `http://localhost:3005/api` that survives into a
+ * deployed build does not break the build or the first render: it breaks the first
+ * request, in the user's browser, which points at the user's own machine. Failing at
+ * startup puts the cause in front of whoever deploys instead. Relative URLs, the server
+ * side and a page opened on localhost are left alone.
+ */
+function assertReachableBaseUrl(baseUrl: string): void {
+  if (typeof window === 'undefined' || !LOOPBACK_URL.test(baseUrl)) return;
+  if (LOOPBACK_HOSTS.has(globalThis.location.hostname)) return;
+
+  throw new ServiceError(
+    `The API base URL ${baseUrl} points at localhost, but this page is served from ${globalThis.location.hostname}: the browser cannot reach it. Set NEXT_PUBLIC_API_URL at build time.`,
+    null,
+    'API_URL_UNREACHABLE',
+    baseUrl
+  );
+}
 
 // ─── Configuración de auth por tipo ─────────────────────
 
@@ -129,6 +156,8 @@ export interface CoreServices {
  * ```
  */
 export function createCoreServices(config: CoreServicesConfig): CoreServices {
+  assertReachableBaseUrl(config.baseUrl);
+
   const strategy = buildAuthStrategy(config.auth);
 
   const tokenProvider = new Token(strategy, config.storage, config.storagePrefix);
