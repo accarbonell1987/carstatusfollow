@@ -56,6 +56,7 @@ import type { CustomerService } from './services/customer.service.js';
 import type { DashboardService } from './services/dashboard.service.js';
 import type { DictationService } from './services/dictation.service.js';
 import type { FeedbackService } from './services/feedback.service.js';
+import type { HomeSummaryService } from './services/home-summary.service.js';
 import type { IntakeDraftService } from './services/intake-draft.service.js';
 import type { IntakeLearningService } from './services/intake-learning.service.js';
 import type { MaintenanceDueService } from './services/maintenance-due.service.js';
@@ -127,6 +128,8 @@ export interface AppDependencies {
   planLimits?: Pick<PlanLimitsReader, 'purge'> | undefined;
   /** Usage metrics, read by Corehub through /api/internal. Omitted in tests. */
   usageService?: Pick<UsageService, 'getSummary'> | undefined;
+  /** What the hub's home shows of the shop, read by the IAM. Omitted in tests. */
+  homeSummaryService?: Pick<HomeSummaryService, 'getSummary'> | undefined;
   /** Every shop's AI credits and the packs Corehub sells, through /api/internal. */
   aiCreditReportService?: Pick<AiCreditReportService, 'report' | 'addPack'> | undefined;
   /** Which model does each text task, as Corehub picks it through /api/internal. */
@@ -183,6 +186,7 @@ export function createApp({
   entitlements,
   planLimits,
   usageService,
+  homeSummaryService,
   aiCreditReportService,
   platformAiModelService,
   shopResetService,
@@ -288,6 +292,7 @@ export function createApp({
       entitlements,
       planLimits,
       usage: usageService,
+      homeSummary: homeSummaryService,
       aiCredits: aiCreditReportService,
       aiModels: platformAiModelService,
       feedback: feedbackService,

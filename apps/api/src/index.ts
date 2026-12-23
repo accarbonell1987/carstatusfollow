@@ -66,6 +66,7 @@ import { CustomerService } from './services/customer.service.js';
 import { DashboardService } from './services/dashboard.service.js';
 import { DictationService } from './services/dictation.service.js';
 import { FeedbackService } from './services/feedback.service.js';
+import { HomeSummaryService } from './services/home-summary.service.js';
 import { IntakeDraftService } from './services/intake-draft.service.js';
 import { IntakeLearningService } from './services/intake-learning.service.js';
 import { MaintenanceDueService } from './services/maintenance-due.service.js';
@@ -469,6 +470,11 @@ const app = createApp({
   dictationService,
   planUsageService,
   platformAiModelService,
+  homeSummaryService: new HomeSummaryService({
+    dashboard: dashboardService,
+    shops: shopRepository,
+    tenants: aiCreditRepository,
+  }),
   aiCreditReportService: new AiCreditReportService({
     credits: aiCreditRepository,
     limits: (tenantId) => planLimits.getLimits(tenantId),
