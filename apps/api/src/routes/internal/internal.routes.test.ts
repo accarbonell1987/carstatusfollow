@@ -298,3 +298,39 @@ describe('POST /users/:iamUserId/identity', () => {
     expect(repository.users[0]).toMatchObject({ email: 'ana@taller.com', name: 'Ana' });
   });
 });
+
+describe('GET /home-summary', () => {
+  afterEach(() => {
+    delete process.env['INTERNAL_API_TOKEN'];
+  });
+
+  const summary = { metrics: [], items: [], shortcuts: [] };
+  const path =
+    '/home-summary?tenantId=tenant-1&userId=user-1&role=User&productRoles=front_desk&modules=carstatus-workshop,carstatus-portal';
+
+  it('reads who is asking and answers their summary', async () => {
+    process.env['INTERNAL_API_TOKEN'] = 'secret-1';
+    const getSummary = vi.fn().mockResolvedValue(summary);
+
+    const response = await createInternalRoutes({ homeSummary: { getSummary } }).request(path, {
+      headers: { 'x-internal-token': 'secret-1' },
+    });
+
+    expect(await response.json()).toEqual({ success: true, data: summary });
+    expect(getSummary).toHaveBeenCalledWith({
+      tenantId: 'tenant-1',
+      tenantRole: 'User',
+      productRoles: ['front_desk'],
+      moduleIds: ['carstatus-workshop', 'carstatus-portal'],
+    });
+  });
+
+  it('stays closed when the deploy has no internal token', async () => {
+    const getSummary = vi.fn();
+    const routes = createInternalRoutes({ homeSummary: { getSummary } });
+    routes.onError(errorHandler);
+
+    expect((await routes.request(path)).status).toBe(401);
+    expect(getSummary).not.toHaveBeenCalled();
+  });
+});
