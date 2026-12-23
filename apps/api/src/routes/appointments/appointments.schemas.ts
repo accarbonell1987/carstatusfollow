@@ -2,7 +2,12 @@ import { z } from '@hono/zod-openapi';
 
 import type { Appointment } from '../../domain/appointment.js';
 import { BOOKING_HORIZON_DAYS } from '../../domain/appointment.js';
-import { CalendarDateSchema, optionalText, pageSchema } from '../../lib/shared-schemas.js';
+import {
+  CalendarDateSchema,
+  optionalText,
+  PageQuerySchema,
+  pageSchema,
+} from '../../lib/shared-schemas.js';
 import type { CustomerAppointments } from '../../services/appointment.service.js';
 
 const AppointmentStatusSchema = z.enum(['requested', 'confirmed', 'declined', 'cancelled']);
@@ -12,13 +17,11 @@ const ShopMessageSchema = optionalText(500).openapi({
   description: 'Shown to the customer and sent in the email',
 });
 
-export const AppointmentQuerySchema = z.object({
+export const AppointmentQuerySchema = PageQuerySchema.extend({
   view: z.enum(['pending', 'upcoming', 'past']).default('pending').openapi({
     description:
       'pending: waiting for an answer. upcoming: confirmed for today or later. past: the rest.',
   }),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });
 
 export const AppointmentSchema = z

@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useDebouncedValue } from '@core/core/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { APPOINTMENTS_PAGE_SIZE } from '../appointments.constants';
@@ -10,12 +11,17 @@ import { useDomainServices } from '@/hooks/use-domain-services';
 import { usePendingAppointments } from '@/hooks/use-pending-appointments';
 import { getErrorMessage } from '@/shared';
 
-/** One tab of appointments at a time; every answer reloads it so the tabs stay in step. */
+/**
+ * One tab of appointments at a time, searched within; every answer reloads it so the tabs
+ * stay in step.
+ */
 export function useAppointments() {
   const { appointments } = useDomainServices();
   const pending = usePendingAppointments();
   const [view, setView] = useState<AppointmentView>('pending');
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const appliedSearch = useDebouncedValue(search.trim());
   const [items, setItems] = useState<Appointment[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -23,23 +29,34 @@ export function useAppointments() {
   const [isAnswering, setIsAnswering] = useState(false);
   const [answerError, setAnswerError] = useState<string | null>(null);
 
+  // Answers can come back out of order while the person types: only the last one asked counts.
+  const lastRequest = useRef(0);
+
   const load = useCallback(async () => {
+    const request = ++lastRequest.current;
     setIsLoading(true);
     setLoadError(null);
     try {
       const result = await appointments.listByView({
         view,
+        ...(appliedSearch === '' ? {} : { search: appliedSearch }),
         page,
         pageSize: APPOINTMENTS_PAGE_SIZE,
       });
-      setItems(result.data);
-      setTotal(result.total);
+      if (request === lastRequest.current) {
+        setItems(result.data);
+        setTotal(result.total);
+      }
     } catch (error) {
-      setLoadError(getErrorMessage(error));
+      if (request === lastRequest.current) {
+        setLoadError(getErrorMessage(error));
+      }
     } finally {
-      setIsLoading(false);
+      if (request === lastRequest.current) {
+        setIsLoading(false);
+      }
     }
-  }, [appointments, view, page]);
+  }, [appointments, view, appliedSearch, page]);
 
   useEffect(() => {
     void load();
@@ -83,6 +100,9 @@ export function useAppointments() {
 
   return {
     view,
+    search,
+    /** What the list on screen was searched by; the box can be ahead while typing. */
+    appliedSearch,
     items,
     total,
     page,
@@ -96,6 +116,10 @@ export function useAppointments() {
     },
     changeView: (next: AppointmentView) => {
       setView(next);
+      setPage(1);
+    },
+    changeSearch: (next: string) => {
+      setSearch(next);
       setPage(1);
     },
     nextPage: () => {

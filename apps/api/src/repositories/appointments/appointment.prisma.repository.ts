@@ -4,7 +4,9 @@ import type {
   AppointmentStatus,
   NewAppointment,
 } from '../../domain/appointment.js';
+import { phoneSearchDigits } from '../../domain/customer.js';
 import type { Page } from '../../domain/pagination.js';
+import { normalizePlate } from '../../domain/vehicle.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 
 import type { AppointmentListQuery, AppointmentRepository } from './appointment.repository.js';
@@ -22,7 +24,7 @@ export class AppointmentPrismaRepository implements AppointmentRepository {
 
   async list(
     shopId: string,
-    { view, startOfToday, page, pageSize }: AppointmentListQuery
+    { view, startOfToday, search, page, pageSize }: AppointmentListQuery
   ): Promise<Page<Appointment>> {
     const views: Record<
       AppointmentListQuery['view'],
@@ -50,7 +52,11 @@ export class AppointmentPrismaRepository implements AppointmentRepository {
       },
     };
     const { where, orderBy } = views[view];
-    const scoped = { ...where, shopId };
+    const scoped = {
+      ...where,
+      shopId,
+      ...(search ? { AND: { OR: await this.searchConditions(shopId, search) } } : {}),
+    };
     const [rows, total] = await Promise.all([
       this.database.appointment.findMany({
         where: scoped,
@@ -116,6 +122,29 @@ export class AppointmentPrismaRepository implements AppointmentRepository {
       },
     });
     return count > 0 ? this.findById(shopId, id) : null;
+  }
+
+  private async searchConditions(
+    shopId: string,
+    search: string
+  ): Promise<Prisma.AppointmentWhereInput[]> {
+    const conditions: Prisma.AppointmentWhereInput[] = [
+      { customer: { name: { contains: search, mode: 'insensitive' } } },
+    ];
+    const plate = normalizePlate(search);
+    if (plate !== '') {
+      conditions.push({ vehicle: { plate: { contains: plate } } });
+    }
+    const digits = phoneSearchDigits(search);
+    if (digits !== null) {
+      // Prisma cannot compare only the digits of a column.
+      const customers = await this.database.$queryRaw<{ id: string }[]>`
+        SELECT id FROM customers
+        WHERE shop_id = ${shopId}
+          AND regexp_replace(phone, '[^0-9]', '', 'g') LIKE ${`%${digits}%`}`;
+      conditions.push({ customerId: { in: customers.map((customer) => customer.id) } });
+    }
+    return conditions;
   }
 }
 

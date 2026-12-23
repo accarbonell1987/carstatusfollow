@@ -4,7 +4,9 @@ import type {
   AppointmentStatus,
   NewAppointment,
 } from '../../domain/appointment.js';
+import { phoneSearchDigits } from '../../domain/customer.js';
 import type { Page } from '../../domain/pagination.js';
+import { normalizePlate } from '../../domain/vehicle.js';
 
 import type { AppointmentListQuery, AppointmentRepository } from './appointment.repository.js';
 
@@ -29,7 +31,7 @@ export class AppointmentInMemoryRepository implements AppointmentRepository {
 
   list(
     shopId: string,
-    { view, startOfToday, page, pageSize }: AppointmentListQuery
+    { view, startOfToday, search, page, pageSize }: AppointmentListQuery
   ): Promise<Page<Appointment>> {
     const isUpcoming = (stored: StoredAppointment) =>
       stored.status === 'confirmed' &&
@@ -51,9 +53,11 @@ export class AppointmentInMemoryRepository implements AppointmentRepository {
     };
     const matches = this.appointments
       .filter((stored) => stored.shopId === shopId && byView[view](stored))
-      .sort(order[view]);
+      .sort(order[view])
+      .map(this.withParties)
+      .filter((appointment) => !search || matchesSearch(appointment, search));
     return Promise.resolve({
-      data: matches.slice((page - 1) * pageSize, page * pageSize).map(this.withParties),
+      data: matches.slice((page - 1) * pageSize, page * pageSize),
       total: matches.length,
       page,
       pageSize,
@@ -148,4 +152,14 @@ export class AppointmentInMemoryRepository implements AppointmentRepository {
       updatedAt: stored.updatedAt,
     };
   };
+}
+
+function matchesSearch({ customer, vehicle }: Appointment, search: string): boolean {
+  const plate = normalizePlate(search);
+  const digits = phoneSearchDigits(search);
+  return (
+    customer.name.toLowerCase().includes(search.toLowerCase()) ||
+    (plate !== '' && (vehicle.plate?.includes(plate) ?? false)) ||
+    (digits !== null && (customer.phone?.replace(/\D/g, '').includes(digits) ?? false))
+  );
 }

@@ -80,3 +80,20 @@ export interface CustomerInput {
   notifyOptIn: boolean;
   marketingOptIn: boolean;
 }
+
+/**
+ * The digits to look for in stored phones, which keep the format people typed: "0981 123 456",
+ * "+595981123456" and "(0981) 123-456" are one number, so the country code and the leading 0
+ * are left out. null when the text is not a phone: a plate also carries digits.
+ */
+export function phoneSearchDigits(search: string): string | null {
+  if (!/^[\d\s()+.-]+$/.test(search)) {
+    return null;
+  }
+  const digits = search
+    .replace(/\D/g, '')
+    // Only in front of a whole number: "595" may also be the middle of one.
+    .replace(/^(?:00)?595(?=\d{8})/, '')
+    .replace(/^0/, '');
+  return digits === '' ? null : digits;
+}

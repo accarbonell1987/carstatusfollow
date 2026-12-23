@@ -1,5 +1,5 @@
 import { Button } from '@core/ui';
-import { CalendarCheckIcon, CalendarXIcon, PhoneIcon } from 'lucide-react';
+import { CalendarCheckIcon, CalendarXIcon, PhoneIcon, XIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import {
@@ -21,6 +21,11 @@ interface AppointmentsTableProps {
   shopName: string;
   isLoading: boolean;
   emptyMessage: string;
+  /** The tab on screen, named when a search finds nothing in it. */
+  viewLabel: string;
+  /** What the list was searched by; empty without a search. */
+  search: string;
+  onClearSearch: () => void;
   canAnswer: boolean;
   onConfirm: (appointment: Appointment) => void;
   onDecline: (appointment: Appointment) => void;
@@ -31,6 +36,9 @@ export function AppointmentsTable({
   shopName,
   isLoading,
   emptyMessage,
+  viewLabel,
+  search,
+  onClearSearch,
   canAnswer,
   onConfirm,
   onDecline,
@@ -165,7 +173,23 @@ export function AppointmentsTable({
       columns={columns}
       getRowKey={(appointment) => appointment.id}
       loading={isLoading}
-      empty={<EmptyState illustration="calendar" title={emptyMessage} />}
+      empty={
+        search === '' ? (
+          <EmptyState illustration="calendar" title={emptyMessage} />
+        ) : (
+          <EmptyState
+            illustration="search"
+            title={`No hay turnos para “${search}” en ${viewLabel}`}
+            description="Probá con otro dato o mirá en las otras pestañas."
+            action={
+              <Button variant="outline" onClick={onClearSearch}>
+                <XIcon />
+                Limpiar búsqueda
+              </Button>
+            }
+          />
+        )
+      }
     />
   );
 }

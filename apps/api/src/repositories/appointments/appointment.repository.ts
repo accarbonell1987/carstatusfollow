@@ -11,6 +11,8 @@ export interface AppointmentListQuery {
   view: AppointmentView;
   /** When today starts in the shop: confirmed visits before it are past. */
   startOfToday: Date;
+  /** Part of the customer's name or phone, or of the vehicle's plate. */
+  search?: string | undefined;
   page: number;
   pageSize: number;
 }

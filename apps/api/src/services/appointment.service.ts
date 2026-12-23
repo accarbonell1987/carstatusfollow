@@ -29,6 +29,7 @@ const CUSTOMER_LIST_LIMIT = 20;
 
 export interface AppointmentQuery {
   view: AppointmentView;
+  search?: string | undefined;
   page: number;
   pageSize: number;
 }
@@ -67,9 +68,9 @@ export class AppointmentService {
     private readonly dependencies: AppointmentDependencies
   ) {}
 
-  async list(shopId: string, { view, page, pageSize }: AppointmentQuery) {
+  async list(shopId: string, { view, search, page, pageSize }: AppointmentQuery) {
     const { startOfToday } = await this.calendar(shopId);
-    return this.repository.list(shopId, { view, startOfToday, page, pageSize });
+    return this.repository.list(shopId, { view, startOfToday, search, page, pageSize });
   }
 
   /** Confirms a request, or moves a confirmed visit to another time. */
