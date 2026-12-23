@@ -1,8 +1,12 @@
 import type { Part, PartInput } from '../../domain/catalog.js';
 import type { Page, PageQuery } from '../../domain/pagination.js';
+import type { PartPriceChange } from '../../domain/part-price-change.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 
 import type { PartRepository } from './part.repository.js';
+
+// The id breaks ties, so the preview's examples keep their order.
+const byName: Prisma.PartOrderByWithRelationInput[] = [{ name: 'asc' }, { id: 'asc' }];
 
 type PartRow = Prisma.PartGetPayload<object>;
 
@@ -54,6 +58,31 @@ export class PartPrismaRepository implements PartRepository {
       data: input,
     });
     return count === 0 ? null : this.findById(shopId, id);
+  }
+
+  async listAll(shopId: string): Promise<Part[]> {
+    const rows = await this.database.part.findMany({ where: { shopId }, orderBy: byName });
+    return rows.map(toPart);
+  }
+
+  async changePrices(
+    shopId: string,
+    plan: (parts: Part[]) => readonly Pick<PartPriceChange, 'id' | 'after'>[]
+  ): Promise<void> {
+    await this.database.$transaction(async (transaction) => {
+      // Locked until the write: a second click waits here, then reads the new prices.
+      await transaction.$queryRaw`
+        SELECT id FROM parts WHERE shop_id = ${shopId} ORDER BY id FOR UPDATE`;
+      const rows = await transaction.part.findMany({ where: { shopId }, orderBy: byName });
+      const changes = plan(rows.map(toPart));
+      const ids = changes.map(({ id }) => id);
+      const prices = changes.map(({ after }) => String(after));
+      await transaction.$executeRaw`
+        UPDATE parts
+        SET unit_price = change.price::numeric, updated_at = ${new Date()}
+        FROM unnest(${ids}::text[], ${prices}::text[]) AS change(id, price)
+        WHERE parts.id = change.id AND parts.shop_id = ${shopId}`;
+    });
   }
 
   async delete(shopId: string, id: string): Promise<boolean> {

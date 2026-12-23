@@ -34,6 +34,54 @@ export const UpdatePartSchema = z
   .partial()
   .openapi('UpdatePart');
 
+export const PreviewPartPriceChangeSchema = z
+  .object({
+    percent: z
+      .number()
+      .openapi({ example: 7.5, description: 'Positive raises, negative lowers; up to 2 decimals' }),
+    brand: z
+      .string()
+      .trim()
+      .min(1)
+      .max(100)
+      .nullable()
+      .openapi({ description: 'Only the parts of this brand; null is every part' }),
+  })
+  .openapi('PreviewPartPriceChange');
+
+export const ApplyPartPriceChangeSchema = PreviewPartPriceChangeSchema.extend({
+  previewToken: z.string().min(1).max(100),
+}).openapi('ApplyPartPriceChange');
+
+export const PartPriceChangePreviewResponseSchema = z
+  .object({
+    success: z.literal(true),
+    data: z.object({
+      total: z.number().int(),
+      changed: z.number().int(),
+      unpriced: z.number().int(),
+      examples: z.array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          brand: z.string().nullable(),
+          before: z.number(),
+          after: z.number(),
+        })
+      ),
+      previewToken: z.string(),
+    }),
+  })
+  .openapi('PartPriceChangePreviewResponse');
+
+export const PartPriceChangeResponseSchema = z
+  .object({ success: z.literal(true), data: z.object({ changed: z.number().int() }) })
+  .openapi('PartPriceChangeResponse');
+
+export const PartBrandsResponseSchema = z
+  .object({ success: z.literal(true), data: z.array(z.string()) })
+  .openapi('PartBrandsResponse');
+
 export const PartResponseSchema = z
   .object({ success: z.literal(true), data: PartSchema })
   .openapi('PartResponse');

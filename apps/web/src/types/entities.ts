@@ -284,6 +284,23 @@ export interface PartCreate {
 
 export type PartUpdate = Partial<PartCreate>;
 
+/** Body of `POST /parts/price-changes/preview`. */
+export interface PartPriceChangeRequest {
+  /** Positive raises, negative lowers. */
+  percent: number;
+  /** Null is every part. */
+  brand: string | null;
+}
+
+/** What the change would do; `previewToken` goes back to apply exactly that. */
+export interface PartPriceChangePreview {
+  total: number;
+  changed: number;
+  unpriced: number;
+  examples: { id: string; name: string; brand: string | null; before: number; after: number }[];
+  previewToken: string;
+}
+
 /** The resource behind `/catalog`. Like Shop, it has no CRUD; every call is an extension. */
 export interface CatalogResource {
   id: string;
