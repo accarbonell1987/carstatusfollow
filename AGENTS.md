@@ -5,6 +5,9 @@ Instrucciones para asistentes de IA. El contrato completo del proyecto está en
 
 ## Levantar el entorno local
 
+Para probar un cambio como agente: `scripts/evaluar.sh` (sin IAM, con datos de ejemplo y
+sesiones de prueba; `--detener` lo borra). Lo que sigue es el entorno completo con el IAM.
+
 CarStatus no tiene login propio: usa el `api-iam` de
 [core-platform](https://github.com/accarbonell1987/core-platform), que tiene que estar
 corriendo antes. La guía completa del entorno (los dos repos, puertos, usuarios,

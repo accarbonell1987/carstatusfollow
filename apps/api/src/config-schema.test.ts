@@ -66,4 +66,16 @@ describe('ConfigSchema', () => {
 
     expect(failingPaths(env)).toEqual([]);
   });
+
+  it('refuses test sessions in production, even with loopback URLs allowed', () => {
+    expect(
+      failingPaths(productionEnv({ TEST_SESSIONS_ENABLED: 'true', ALLOW_LOOPBACK_URLS: 'true' }))
+    ).toEqual(['TEST_SESSIONS_ENABLED']);
+  });
+
+  it('allows test sessions outside production', () => {
+    expect(
+      failingPaths(productionEnv({ NODE_ENV: 'development', TEST_SESSIONS_ENABLED: 'true' }))
+    ).toEqual([]);
+  });
 });

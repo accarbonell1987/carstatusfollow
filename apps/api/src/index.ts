@@ -8,6 +8,7 @@ import {
 } from './assistant/index.js';
 import { config } from './config.js';
 import { CARSTATUS_PRODUCT_ID } from './domain/auth.js';
+import { PLAN_MODULES, type PlanLimits } from './domain/plan.js';
 import { CARSTATUS_MANIFEST } from './domain/product-manifest.js';
 import { createShopLogoLinker } from './domain/shop.js';
 import { createEntitlementChecker } from './lib/entitlements.js';
@@ -21,6 +22,7 @@ import { createPlanLimitsReader } from './lib/plan-limits.js';
 import { createPlatformAi, describePlatformAi } from './lib/platform-ai.js';
 import { createPrismaClient } from './lib/prisma.js';
 import { registerProduct } from './lib/product-registration.js';
+import { getTestIdentity, verifyTestSession } from './lib/test-sessions.js';
 import { ConsoleMailer, SmtpMailer, type Mailer } from './mail/index.js';
 import { AiCreditPrismaRepository } from './repositories/ai-credits/index.js';
 import { AppointmentPrismaRepository } from './repositories/appointments/index.js';
@@ -108,21 +110,26 @@ const prisma = createPrismaClient(config.CARSTATUS_DATABASE_URL);
 const logoUrl = createShopLogoLinker(config.PUBLIC_API_URL);
 const usageService = new UsageService(new UsagePrismaRepository(prisma));
 const starterCatalogService = new StarterCatalogService(new StarterCatalogPrismaRepository(prisma));
-const entitlements = createEntitlementChecker({
-  iamUrl: config.IAM_URL,
-  productId: CARSTATUS_PRODUCT_ID,
-});
-const planLimits = createPlanLimitsReader({
-  iamUrl: config.IAM_URL,
-  productId: CARSTATUS_PRODUCT_ID,
-});
+// Test sessions (scripts/evaluar.sh) stand in for the IAM: every module, no caps.
+const { TEST_SESSIONS_ENABLED: isTestSession } = config;
+if (isTestSession) {
+  console.warn('TEST SESSIONS ON: sign-in skips the IAM. Never in production.');
+}
+const entitlements = isTestSession
+  ? { getModules: () => Promise.resolve([...PLAN_MODULES]), purge: () => undefined }
+  : createEntitlementChecker({ iamUrl: config.IAM_URL, productId: CARSTATUS_PRODUCT_ID });
+const planLimits = isTestSession
+  ? { getLimits: () => Promise.resolve<PlanLimits>({}), purge: () => undefined }
+  : createPlanLimitsReader({ iamUrl: config.IAM_URL, productId: CARSTATUS_PRODUCT_ID });
 const authRepository = new AuthPrismaRepository(prisma, logoUrl);
 const authService = new AuthService(authRepository, {
-  verifyAccessToken: createAccessTokenVerifier({
-    keySet: createRemoteKeySet(config.IAM_URL),
-    issuer: config.IAM_JWT_ISSUER,
-  }),
-  getIdentity: createIdentityFetcher(config.IAM_URL),
+  verifyAccessToken: isTestSession
+    ? verifyTestSession
+    : createAccessTokenVerifier({
+        keySet: createRemoteKeySet(config.IAM_URL),
+        issuer: config.IAM_JWT_ISSUER,
+      }),
+  getIdentity: isTestSession ? getTestIdentity : createIdentityFetcher(config.IAM_URL),
   // A shop created on its tenant's first sign-in starts with the suggested catalog, as a
   // seeded one does.
   onShopCreated: (shopId) => starterCatalogService.apply(shopId),
@@ -505,11 +512,13 @@ purgeExpiredVoiceNotes();
 setInterval(purgeExpiredVoiceNotes, DAY_MS).unref();
 
 // Tell the IAM what CarStatus is (modules, roles, starting plans), in the background.
-void registerProduct({
-  iamUrl: config.IAM_URL,
-  manifest: CARSTATUS_MANIFEST,
-  webUrl: config.PORTAL_URL,
-});
+if (!isTestSession) {
+  void registerProduct({
+    iamUrl: config.IAM_URL,
+    manifest: CARSTATUS_MANIFEST,
+    webUrl: config.PORTAL_URL,
+  });
+}
 
 serve({ fetch: app.fetch, port: config.PORT });
 console.log(`Server running on port ${String(config.PORT)}`);
