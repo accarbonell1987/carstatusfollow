@@ -13,6 +13,7 @@ export PAYMENTS_DATABASE_URL=$DATABASE_URL CARSTATUS_DATABASE_URL=$DATABASE_URL
 CI=true pnpm install --frozen-lockfile
 pnpm db:generate
 pnpm exec turbo type-check lint
+pnpm check:architecture
 # One package at a time: Vitest already uses every core, and an overloaded computer makes tests
 # time out.
 pnpm exec turbo test --concurrency=1

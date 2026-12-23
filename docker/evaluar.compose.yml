@@ -1,0 +1,131 @@
+# Evaluation environment for agents: run it with scripts/evaluar.sh, not directly.
+#
+# Each working copy gets its own compose project (scripts/evaluar.sh names it after the copy's
+# path), so every container, volume, network and image here is that copy's alone. No
+# container_name and no fixed host port: two copies and dev.sh run side by side. The database
+# is not published at all. Sign-in uses test sessions instead of the IAM
+# (apps/api/src/lib/test-sessions.ts), through a stand-in hub page (docker/evaluar-hub).
+#
+# Host ports, consecutive from EVAL_PORT: hub, web, API, photo storage.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: carstatus
+      POSTGRES_PASSWORD: carstatus_eval
+      POSTGRES_DB: carstatus_app
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U carstatus -d carstatus_app']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  storage:
+    image: rustfs/rustfs:1.0.1
+    environment:
+      RUSTFS_ACCESS_KEY: carstatus
+      RUSTFS_SECRET_KEY: carstatus_eval
+    ports:
+      - '127.0.0.1:${EVAL_STORAGE_PORT:?}:9000'
+    volumes:
+      - storage_data:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-sf', 'http://127.0.0.1:9000/health']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  storage-init:
+    image: amazon/aws-cli:2.38.1
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: carstatus
+      AWS_SECRET_ACCESS_KEY: carstatus_eval
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        aws --endpoint-url http://storage:9000 s3api head-bucket --bucket carstatus-photos ||
+        aws --endpoint-url http://storage:9000 s3api create-bucket --bucket carstatus-photos
+
+  # Source mounted from this copy, like dev.sh's api-dev, with its own image.
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile.dev
+    image: ${COMPOSE_PROJECT_NAME:?}-dev:local
+    working_dir: /app/apps/api
+    # Shop A gets the starter catalog and the demo data; shop B is created empty on its
+    # owner's first sign-in. Both seeds are idempotent.
+    command:
+      - sh
+      - -c
+      - >-
+        pnpm db:generate && pnpm db:deploy &&
+        SEED_SHOP_NAME='Taller A' SEED_TENANT_ID=00000000-0000-4000-8000-00000000000a pnpm db:seed &&
+        DEMO_SHOP_SLUG=taller-a pnpm db:seed:demo &&
+        pnpm dev
+    environment:
+      NODE_ENV: development
+      TEST_SESSIONS_ENABLED: 'true'
+      CARSTATUS_DATABASE_URL: postgresql://carstatus:carstatus_eval@postgres:5432/carstatus_app
+      # Required by the config, never called with test sessions on (team screens fail).
+      IAM_URL: http://iam.invalid
+      IAM_JWT_ISSUER: test-sessions
+      CORS_ORIGIN: http://localhost:${EVAL_WEB_PORT:?}
+      PORTAL_URL: http://localhost:${EVAL_WEB_PORT:?}
+      PUBLIC_API_URL: http://localhost:${EVAL_API_PORT:?}/api
+      STORAGE_ENDPOINT: http://storage:9000
+      STORAGE_PUBLIC_ENDPOINT: http://localhost:${EVAL_STORAGE_PORT:?}
+      STORAGE_BUCKET: carstatus-photos
+      STORAGE_ACCESS_KEY_ID: carstatus
+      STORAGE_SECRET_ACCESS_KEY: carstatus_eval
+      # No SMTP: mails are written to the API's log. No AI keys: the assistant is off.
+    volumes: &dev-volumes
+      - ..:/app
+      # Linux node_modules from the image, not the host's.
+      - /app/node_modules
+      - /app/apps/api/node_modules
+      - /app/apps/web/node_modules
+      - /app/packages/config/node_modules
+      - /app/packages/core/node_modules
+      - /app/packages/shared/node_modules
+      - /app/packages/ui/node_modules
+    ports:
+      - '127.0.0.1:${EVAL_API_PORT:?}:3011'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+
+  web:
+    image: ${COMPOSE_PROJECT_NAME:?}-dev:local
+    pull_policy: never
+    working_dir: /app/apps/web
+    command: ['sh', '-c', 'pnpm --filter @core/config tokens:build && pnpm dev']
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:${EVAL_API_PORT:?}/api
+      NEXT_PUBLIC_HUB_ORIGIN: http://localhost:${EVAL_HUB_PORT:?}
+    volumes: *dev-volumes
+    ports:
+      - '127.0.0.1:${EVAL_WEB_PORT:?}:3021'
+    depends_on:
+      - api
+
+  hub:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./evaluar-hub:/usr/share/nginx/html:ro
+    ports:
+      - '127.0.0.1:${EVAL_HUB_PORT:?}:80'
+
+volumes:
+  pg_data:
+  storage_data:

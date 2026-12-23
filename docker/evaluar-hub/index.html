@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+  Stand-in for the core-platform hub in the evaluation environment (scripts/evaluar.sh). It
+  frames the web, which runs on the next port, and answers its token requests with a test
+  session (apps/api/src/lib/test-sessions.ts) for the person in ?como=. Same messages as the
+  real hub (apps/web/src/lib/api/hub-session.ts).
+-->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>CarStatus · entorno de evaluación</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+      nav { display: flex; gap: 1rem; align-items: center; padding: 0.5rem 1rem; background: #222; color: #eee; font-size: 14px; }
+      nav a { color: #9cf; }
+      nav a[aria-current] { color: #fff; font-weight: bold; text-decoration: none; }
+      iframe { flex: 1; border: 0; width: 100%; }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <span>Entorno de evaluación · sesión de:</span>
+      <a href="?como=owner-a">owner-a (Dueña, Taller A)</a>
+      <a href="?como=front-desk-a">front-desk-a (Asesor, Taller A)</a>
+      <a href="?como=owner-b">owner-b (Dueño, Taller B)</a>
+    </nav>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const person = params.get('como') || 'owner-a';
+      const path = params.get('ruta') || '/';
+      const webOrigin = `${location.protocol}//${location.hostname}:${Number(location.port) + 1}`;
+      const encode = (value) =>
+        btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const token = [encode({ alg: 'none' }), encode({ sub: person, exp: 4102444800 }), 'test-session'].join('.');
+
+      document.querySelector(`a[href="?como=${person}"]`)?.setAttribute('aria-current', 'page');
+      const frame = document.createElement('iframe');
+      frame.src = webOrigin + path;
+      document.body.append(frame);
+
+      window.addEventListener('message', (event) => {
+        if (event.origin === webOrigin && event.data?.type === 'corehub.module.v1.requestToken') {
+          frame.contentWindow.postMessage({ type: 'corehub.hub.v1.token', token }, webOrigin);
+        }
+      });
+    </script>
+  </body>
+</html>

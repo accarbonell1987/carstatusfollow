@@ -109,6 +109,22 @@ export const ConfigSchema = z
       .enum(['true', 'false'])
       .default('false')
       .transform((value) => value === 'true'),
+    // Sign-in without the IAM, for the evaluation environment (scripts/evaluar.sh).
+    TEST_SESSIONS_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
+  })
+  // Anyone who reaches the API can sign in as a test person (lib/test-sessions.ts), so
+  // production refuses to start with them, whatever else it allows.
+  .superRefine((cfg, ctx) => {
+    if (cfg.NODE_ENV === 'production' && cfg.TEST_SESSIONS_ENABLED) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['TEST_SESSIONS_ENABLED'],
+        message: 'test sessions are for scripts/evaluar.sh only, never in production',
+      });
+    }
   })
   // A development default that survives into production does not break startup: it breaks the
   // first click, in a customer's browser or inbox. So production refuses to start while a URL
