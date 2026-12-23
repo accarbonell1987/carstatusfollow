@@ -15,10 +15,10 @@ Las fases siguientes están en el documento de diseño.
 
 ## Apps
 
-| App | Qué es | Puerto |
-| --- | --- | --- |
-| `apps/api` (`@app/api`) | API Hono + zod-openapi, Prisma 7, base propia `carstatus_app` | 3011 |
-| `apps/web` (`@app/web`) | Web Next.js 15 para el personal del taller | 3021 |
+| App                     | Qué es                                                        | Puerto |
+| ----------------------- | ------------------------------------------------------------- | ------ |
+| `apps/api` (`@app/api`) | API Hono + zod-openapi, Prisma 7, base propia `carstatus_app` | 3011   |
+| `apps/web` (`@app/web`) | Web Next.js 15 para el personal del taller                    | 3021   |
 
 Docs de la API en http://localhost:3011/docs.
 
@@ -72,15 +72,15 @@ Las imágenes de producción (`apps/*/Dockerfile`, las que usa el deploy) se pru
 
 ## Scripts
 
-| Comando | Qué hace |
-| --- | --- |
-| `pnpm dev` | Todo en paralelo vía Turborepo |
-| `pnpm build` / `test` / `lint` / `type-check` | Pipeline completo |
-| `pnpm check:architecture` | Gate de arquitectura de webapps |
-| `pnpm infra:up` / `infra:down` / `infra:reset` | Postgres, Adminer, MailDev |
-| `pnpm --filter @app/api db:migrate` | Nueva migración de la base de la app |
-| `pnpm --filter @app/api db:deploy` / `db:status` | Aplicar / revisar migraciones |
-| `pnpm --filter @app/api db:seed` | Crear el primer taller y su dueño |
+| Comando                                          | Qué hace                             |
+| ------------------------------------------------ | ------------------------------------ |
+| `pnpm dev`                                       | Todo en paralelo vía Turborepo       |
+| `pnpm build` / `test` / `lint` / `type-check`    | Pipeline completo                    |
+| `pnpm check:architecture`                        | Gate de arquitectura de webapps      |
+| `pnpm infra:up` / `infra:down` / `infra:reset`   | Postgres, Adminer, MailDev           |
+| `pnpm --filter @app/api db:migrate`              | Nueva migración de la base de la app |
+| `pnpm --filter @app/api db:deploy` / `db:status` | Aplicar / revisar migraciones        |
+| `pnpm --filter @app/api db:seed`                 | Crear el primer taller y su dueño    |
 
 ## Base del monorepo
 
@@ -92,8 +92,12 @@ ahí y **no se modifica acá**. Las mejoras se hacen en el template y se bajan:
 git remote add template git@github.com:accarbonell1987/core-template.git
 ```
 
+Los dos repos no comparten historia, así que no se mergea: se aplica el diff del
+template como parche (pasos en `CLAUDE.md`, "`packages/` viene del template").
+
 ```bash
-git fetch template && git merge template/main --allow-unrelated-histories
+git fetch template
+git diff <sha-base> <sha-nuevo> -- packages/ templates/ internal/ .atl/ | git apply --3way
 ```
 
 ## Licencia
