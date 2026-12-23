@@ -6,7 +6,7 @@
 #   scripts/evaluar.sh --detener  remove everything it created: containers, volumes, network, image
 #
 # Names and ports belong to this copy (a compose project named after its path), so two copies
-# and dev.sh run at the same time. Needs Docker; nothing from the IAM or a .env.
+# and dev.sh run at the same time. Needs Docker and nothing from the IAM; the compose file pins every setting a .env could bring in.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -19,7 +19,8 @@ set_ports() {
   export EVAL_HUB_PORT=$1 EVAL_WEB_PORT=$(($1 + 1)) EVAL_API_PORT=$(($1 + 2)) \
     EVAL_STORAGE_PORT=$(($1 + 3))
 }
-is_port_taken() { nc -z 127.0.0.1 "$1" >/dev/null 2>&1; }
+# Bash itself, so no netcat is needed: the connection opens only if something listens.
+is_port_taken() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 
 print_access() {
   local hub="http://localhost:$EVAL_HUB_PORT"
@@ -50,8 +51,11 @@ EOF
 case "${1:-}" in
   --detener)
     set_ports 0 # only for interpolation; down does not publish anything
+    # rm --volumes takes the containers' anonymous node_modules volumes, as dev.sh does.
+    compose rm --stop --force --volumes
     compose down --volumes --remove-orphans
     docker image rm "$IMAGE" >/dev/null 2>&1 || true
+    docker image prune -f --filter "label=com.carstatus.eval=$COMPOSE_PROJECT_NAME" >/dev/null
     echo "Removed $COMPOSE_PROJECT_NAME."
     exit 0
     ;;
@@ -69,26 +73,32 @@ case "${1:-}" in
     ;;
 esac
 
-# Already running: reuse its ports.
+# Already running (even half, after a failed start): keep its ports and bring it up again.
 if running=$(set_ports 0 && compose port hub 80 2>/dev/null) && [ -n "$running" ]; then
   set_ports "${running##*:}"
-  print_access
-  exit 0
+else
+  # A block of four free ports, starting where this copy's name points so copies rarely meet.
+  base=$((20000 + $(printf '%s' "$ROOT" | cksum | cut -d' ' -f1) % 1000 * 10))
+  found=
+  for _ in $(seq 1 100); do
+    set_ports "$base"
+    if ! is_port_taken "$EVAL_HUB_PORT" && ! is_port_taken "$EVAL_WEB_PORT" &&
+      ! is_port_taken "$EVAL_API_PORT" && ! is_port_taken "$EVAL_STORAGE_PORT"; then
+      found=1
+      break
+    fi
+    base=$((base + 10 > 29990 ? 20000 : base + 10))
+  done
+  [ -n "$found" ] || { echo "No four free ports in a row between 20000 and 29999." >&2; exit 1; }
 fi
 
-# A block of four free ports, starting where this copy's name points so copies rarely meet.
-base=$((20000 + $(printf '%s' "$ROOT" | cksum | cut -d' ' -f1) % 1000 * 10))
-for _ in $(seq 1 100); do
-  set_ports "$base"
-  if ! is_port_taken "$EVAL_HUB_PORT" && ! is_port_taken "$EVAL_WEB_PORT" &&
-    ! is_port_taken "$EVAL_API_PORT" && ! is_port_taken "$EVAL_STORAGE_PORT"; then
-    break
-  fi
-  base=$((base + 10 > 29990 ? 20000 : base + 10))
-done
-
 echo "Starting $COMPOSE_PROJECT_NAME (the first build takes a few minutes)..."
+# Recreating api and web would orphan their anonymous node_modules volumes (and keep stale ones
+# after a dependency change): remove them with their containers first.
+compose rm --stop --force --volumes api web
 compose up -d --build
+# --build re-tags the image when the code changed and leaves the previous one dangling.
+docker image prune -f --filter "label=com.carstatus.eval=$COMPOSE_PROJECT_NAME" >/dev/null
 
 wait_for() {
   local name=$1 url=$2

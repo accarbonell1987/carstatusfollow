@@ -59,6 +59,8 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile.dev
+      labels:
+        com.carstatus.eval: ${COMPOSE_PROJECT_NAME:?}
     image: ${COMPOSE_PROJECT_NAME:?}-dev:local
     working_dir: /app/apps/api
     # Shop A gets the starter catalog and the demo data; shop B is created empty on its
@@ -86,7 +88,23 @@ services:
       STORAGE_BUCKET: carstatus-photos
       STORAGE_ACCESS_KEY_ID: carstatus
       STORAGE_SECRET_ACCESS_KEY: carstatus_eval
-      # No SMTP: mails are written to the API's log. No AI keys: the assistant is off.
+      # The copy is mounted, so a developer's apps/api/.env would fill in whatever is not set
+      # here (dotenv never overrides). Pinned empty: no SMTP (mails go to the API's log), no
+      # AI keys (the assistant is off, no real accounts spent), no internal routes.
+      PORT: 3011
+      MAIL_SMTP_URL: ''
+      FEEDBACK_EMAIL: ''
+      ANTHROPIC_API_KEY: ''
+      OPENAI_API_KEY: ''
+      DEEPSEEK_API_KEY: ''
+      DEEPGRAM_API_KEY: ''
+      AI_RECEPTION_MODEL: ''
+      AI_SUMMARY_MODEL: ''
+      AI_TRANSCRIPTION_PROVIDER: ''
+      AI_TRANSCRIPTION_MODEL: ''
+      INTERNAL_API_TOKEN: ''
+      SHOP_RESET_ENABLED: 'false'
+      ALLOW_LOOPBACK_URLS: 'false'
     volumes: &dev-volumes
       - ..:/app
       # Linux node_modules from the image, not the host's.
@@ -113,6 +131,8 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:${EVAL_API_PORT:?}/api
       NEXT_PUBLIC_HUB_ORIGIN: http://localhost:${EVAL_HUB_PORT:?}
+      # Over apps/web/.env, if there is one: no product analytics from test runs.
+      NEXT_PUBLIC_POSTHOG_KEY: ''
     volumes: *dev-volumes
     ports:
       - '127.0.0.1:${EVAL_WEB_PORT:?}:3021'
