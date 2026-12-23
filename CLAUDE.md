@@ -111,8 +111,20 @@ un taller, después muchos. Diseño y fases: documento de diseño del proyecto.
 ## `packages/` viene del template
 
 `packages/` es una copia de `core-template` y **no se modifica en este repo**. Un fix
-en `@core/ui` o `@core/core` se hace en el template y se baja con
-`git fetch template && git merge template/main`.
+en `@core/ui` o `@core/core` se hace en el template y se baja **como parche**: este repo
+y el template no comparten historia, así que `git merge template/main` se niega
+(unrelated histories) y con `--allow-unrelated-histories` choca en todos los archivos.
+
+```bash
+git remote add template https://github.com/accarbonell1987/core-template.git  # una vez
+git fetch template
+# El diff del PR del template (o entre dos commits suyos), solo lo que se comparte:
+git diff <sha-base> <sha-nuevo> -- packages/ templates/ internal/ .atl/ | git apply --3way
+```
+
+El commit dice de qué PR o commit del template viene (`bring core-template#8 into
+packages/`), así el próximo sabe desde dónde diffear. Lo que el parche toque fuera de
+esas carpetas (CLAUDE.md, docs) se adapta a mano.
 
 ## Tipo de proyecto
 
@@ -233,11 +245,13 @@ sospecha de la configuración.
   un deploy no falla al arrancar: falla en el primer click, en el navegador del
   usuario. Ya hay dos guardas: `createCoreServices` tira `API_URL_UNREACHABLE` si
   la `baseUrl` es localhost y la página no, y la config de la API se niega a
-  arrancar con `CORS_ORIGIN` en localhost y `NODE_ENV=production`. Esa segunda
-  guarda está en `internal/api-example` y en el template de API, **no** en
-  `apps/api`: su config todavía tiene defaults `localhost` en `CORS_ORIGIN`,
-  `PORTAL_URL` y `PUBLIC_API_URL`. Cada URL nueva que vea un navegador (redirects
-  de OAuth, links en mails) debería ir a una guarda así, no a otro default silencioso.
+  arrancar con `CORS_ORIGIN` en localhost y `NODE_ENV=production`. En `apps/api`
+  esa guarda (`src/config-schema.ts`) cubre `CORS_ORIGIN`, `PORTAL_URL`,
+  `PUBLIC_API_URL` y `STORAGE_PUBLIC_ENDPOINT`: con `NODE_ENV=production` y
+  cualquiera en localhost, la API no arranca. El Docker local corre la imagen de
+  producción en localhost a propósito y se exime con `ALLOW_LOOPBACK_URLS=true`
+  (solo en `docker-compose.yml`). Cada URL nueva que vea un navegador (redirects de
+  OAuth, links en mails) va a `BROWSER_FACING` en ese archivo, no a otro default silencioso.
 - **`tsc` solo compila TypeScript.** Un `.sql`, un `.js` o cualquier asset en
   `src/` no llega a `dist/` si el build no lo copia: anda con `tsx` y se cae con
   `node dist/index.js`. Lo mismo con los packages de `packages/`, que exportan

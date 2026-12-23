@@ -148,6 +148,9 @@ services:
     command: ['sh', '-c', './node_modules/.bin/prisma migrate deploy && node dist/index.js']
     environment:
       PORT: 3011
+      # The image runs with NODE_ENV=production, which refuses localhost URLs at startup. Here
+      # localhost is the point, so this compose opts out; no deploy should set it.
+      ALLOW_LOOPBACK_URLS: 'true'
       # Both ways in: localhost on this computer and the LAN address from a phone.
       CORS_ORIGIN: http://localhost:3021,http://${CARSTATUS_HOST:-localhost}:3021
       CARSTATUS_DATABASE_URL: postgresql://carstatus:carstatus_dev_password@postgres:5432/carstatus_app
@@ -231,8 +234,7 @@ services:
     image: carstatus-dev:local
     container_name: carstatus-api-dev
     working_dir: /app/apps/api
-    command:
-      ['sh', '-c', 'pnpm db:generate && pnpm db:deploy && pnpm dev']
+    command: ['sh', '-c', 'pnpm db:generate && pnpm db:deploy && pnpm dev']
     environment:
       CARSTATUS_DATABASE_URL: postgresql://carstatus:carstatus_dev_password@postgres:5432/carstatus_app
       STORAGE_ENDPOINT: http://storage:9000
