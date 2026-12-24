@@ -1,3 +1,4 @@
+import { renderAppointmentCalendar } from '../domain/appointment-calendar.js';
 import {
   bookingWindow,
   MAX_OPEN_APPOINTMENTS,
@@ -9,10 +10,12 @@ import {
 } from '../domain/appointment.js';
 import { calendarDateIn, type CalendarDate } from '../domain/maintenance.js';
 import type { PortalContext } from '../domain/portal.js';
+import type { ShopProfile } from '../domain/shop.js';
 import {
   AppointmentClosedError,
   AppointmentDateOutOfRangeError,
   AppointmentLimitReachedError,
+  AppointmentNotUpcomingError,
   AppointmentTimePassedError,
   NotFoundError,
 } from '../errors.js';
@@ -131,11 +134,9 @@ export class AppointmentService {
   }
 
   /** While it is still ahead: a confirmed visit whose time passed can no longer be cancelled. */
-  async cancel({ shopId, customerId }: PortalContext, id: string): Promise<Appointment> {
-    const appointment = await this.repository.findById(shopId, id);
-    if (appointment?.customer.id !== customerId) {
-      throw new NotFoundError('Appointment', id);
-    }
+  async cancel(portal: PortalContext, id: string): Promise<Appointment> {
+    const { shopId } = portal;
+    const appointment = await this.findOwn(portal, id);
     if (appointment.scheduledAt && appointment.scheduledAt <= this.now()) {
       throw new AppointmentClosedError();
     }
@@ -146,6 +147,26 @@ export class AppointmentService {
       throw new AppointmentClosedError();
     }
     return cancelled;
+  }
+
+  /** The confirmed visit as a calendar file, with the time it has now. */
+  async renderCalendar(portal: PortalContext, id: string): Promise<string> {
+    const appointment = await this.findOwn(portal, id);
+    const { status, scheduledAt } = appointment;
+    const now = this.now();
+    if (status !== 'confirmed' || !scheduledAt || scheduledAt <= now) {
+      throw new AppointmentNotUpcomingError();
+    }
+    const shop = await this.findShop(portal.shopId);
+    return renderAppointmentCalendar({ ...appointment, scheduledAt }, shop, now);
+  }
+
+  private async findOwn({ shopId, customerId }: PortalContext, id: string): Promise<Appointment> {
+    const appointment = await this.repository.findById(shopId, id);
+    if (appointment?.customer.id !== customerId) {
+      throw new NotFoundError('Appointment', id);
+    }
+    return appointment;
   }
 
   private async answer(
@@ -170,12 +191,17 @@ export class AppointmentService {
   }
 
   private async calendar(shopId: string): Promise<{ today: CalendarDate; startOfToday: Date }> {
+    const { timezone } = await this.findShop(shopId);
+    const today = calendarDateIn(this.now(), timezone);
+    return { today, startOfToday: startOfDayIn(today, timezone) };
+  }
+
+  private async findShop(shopId: string): Promise<ShopProfile> {
     const shop = await this.dependencies.shops.findProfile(shopId);
     if (!shop) {
       throw new NotFoundError('Shop', shopId);
     }
-    const today = calendarDateIn(this.now(), shop.timezone);
-    return { today, startOfToday: startOfDayIn(today, shop.timezone) };
+    return shop;
   }
 
   private now(): Date {

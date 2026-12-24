@@ -106,6 +106,8 @@ const messagesByCode: Record<string, string> = {
   APPOINTMENT_LIMIT_REACHED:
     'Ya tenés 3 turnos pedidos o confirmados. Esperá la respuesta del taller o cancelá alguno.',
   APPOINTMENT_CLOSED: 'Ese turno ya fue rechazado, cancelado o ya pasó.',
+  APPOINTMENT_NOT_UPCOMING:
+    'Ese turno ya no está confirmado o ya pasó. Actualizá la página para ver cómo está.',
   APPOINTMENT_TIME_PASSED: 'Ese horario ya pasó. Elegí uno más adelante.',
   REPAIR_JOB_CLOSED: 'La reparación está cancelada. Reabrila para cambiarla.',
   REPAIR_JOB_HAS_ORDERS:

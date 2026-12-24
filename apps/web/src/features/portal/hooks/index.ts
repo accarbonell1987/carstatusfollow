@@ -1,3 +1,4 @@
+export { useAppointmentCalendar } from './use-appointment-calendar';
 export { useOpenPortalSession } from './use-open-portal-session';
 export { usePortalAppointments } from './use-portal-appointments';
 export { usePortalOrderPhotos } from './use-portal-order-photos';

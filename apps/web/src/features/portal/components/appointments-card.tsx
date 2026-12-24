@@ -1,4 +1,5 @@
 import { Button, Card, CardContent, CardHeader, CardTitle, Spinner } from '@core/ui';
+import { CalendarPlusIcon } from 'lucide-react';
 
 import { appointmentScenes } from '../portal.constants';
 import { describeAppointmentTime, isStillAhead, type PortalAppointment } from '../portal.types';
@@ -16,6 +17,8 @@ interface AppointmentsCardProps {
   showVehicle: boolean;
   cancellingId: string | null;
   onCancel: (appointment: PortalAppointment) => void;
+  downloadingId: string | null;
+  onAddToCalendar: (appointment: PortalAppointment) => void;
 }
 
 /** The customer's appointments: when, what for, and the shop's answer. */
@@ -26,6 +29,8 @@ export function AppointmentsCard({
   showVehicle,
   cancellingId,
   onCancel,
+  downloadingId,
+  onAddToCalendar,
 }: AppointmentsCardProps) {
   return (
     <Card>
@@ -63,17 +68,31 @@ export function AppointmentsCard({
                   </p>
                 ) : null}
                 {isStillAhead(appointment, now) ? (
-                  <Button
-                    variant="ghost"
-                    className="text-muted-foreground self-start"
-                    disabled={cancellingId === appointment.id}
-                    onClick={() => {
-                      onCancel(appointment);
-                    }}
-                  >
-                    {cancellingId === appointment.id ? <Spinner /> : null}
-                    Cancelar turno
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="ghost"
+                      className="text-muted-foreground"
+                      disabled={cancellingId === appointment.id}
+                      onClick={() => {
+                        onCancel(appointment);
+                      }}
+                    >
+                      {cancellingId === appointment.id ? <Spinner /> : null}
+                      Cancelar turno
+                    </Button>
+                    {appointment.status === 'confirmed' ? (
+                      <Button
+                        variant="outline"
+                        disabled={downloadingId === appointment.id}
+                        onClick={() => {
+                          onAddToCalendar(appointment);
+                        }}
+                      >
+                        {downloadingId === appointment.id ? <Spinner /> : <CalendarPlusIcon />}
+                        Agregar al calendario
+                      </Button>
+                    ) : null}
+                  </div>
                 ) : null}
               </li>
             );
