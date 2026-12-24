@@ -41,6 +41,8 @@ export type PortalExtensions = {
   listAppointments: () => Promise<PortalAppointments>;
   requestAppointment: (request: AppointmentRequest) => Promise<PortalAppointment>;
   cancelAppointment: (id: string) => Promise<PortalAppointment>;
+  /** A confirmed visit as an .ics file, with the time the shop has now. */
+  downloadAppointmentCalendar: (id: string) => Promise<Blob>;
   /** A comment about CarStatus itself, for the people who build it, not for the shop. */
   sendFeedback: (input: FeedbackInput) => Promise<FeedbackReceipt>;
 };
@@ -71,6 +73,11 @@ export function createPortalExtensions(client: PortalClient) {
       client.post<PortalAppointment>(`${basePath}/appointments`, request),
     cancelAppointment: (id) =>
       client.post<PortalAppointment>(`${basePath}/appointments/${id}/cancel`),
+    // Asked for as text, not as a blob: a blob would hide the code of the API's error.
+    downloadAppointmentCalendar: async (id) =>
+      new Blob([await client.get<string>(`${basePath}/appointments/${id}/calendar.ics`)], {
+        type: 'text/calendar;charset=utf-8',
+      }),
     sendFeedback: (input) =>
       client.postForm<FeedbackReceipt>(`${basePath}/feedback`, toFeedbackForm(input)),
   });

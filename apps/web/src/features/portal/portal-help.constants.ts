@@ -110,6 +110,7 @@ export const portalHelpSections: HelpSection[] = [
         kind: 'list',
         items: [
           'Podés tener hasta 3 turnos pedidos o confirmados a la vez.',
+          'Cuando el taller lo confirma, tocá **Agregar al calendario** y abrí el archivo para guardarlo en tu teléfono. Si el taller cambia la hora, tocalo otra vez.',
           'Si no podés ir, tocá **Cancelar turno** antes de la fecha.',
           'Si el taller no puede ese día, el turno aparece como **No disponible** y podés pedir otro.',
         ],

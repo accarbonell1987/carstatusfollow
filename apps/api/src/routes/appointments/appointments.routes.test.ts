@@ -204,6 +204,57 @@ describe('appointment routes', () => {
     expect(await listView('upcoming')).toHaveLength(0);
   });
 
+  describe('calendar file', () => {
+    const getCalendar = async (id: string, as = token) => {
+      const response = await testApp.app.request(`/api/portal/appointments/${id}/calendar.ics`, {
+        headers: { 'X-Portal-Token': as },
+      });
+      return { response, text: await response.text() };
+    };
+    const confirm = (id: string, scheduledAt: string) =>
+      owner('POST', `/api/appointments/${id}/confirm`, { scheduledAt });
+
+    it('keeps the event when the shop moves the visit, with the new time', async () => {
+      const id = idOf((await requestVisit()).body);
+      await confirm(id, '2026-10-20T09:30:00-03:00');
+      const first = await getCalendar(id);
+      await confirm(id, '2026-10-21T15:00:00-03:00');
+      const second = await getCalendar(id);
+
+      expect(first.response.status).toBe(200);
+      expect(first.response.headers.get('Content-Type')).toBe('text/calendar; charset=utf-8');
+      expect(first.text).toContain('DTSTART:20261020T123000Z');
+      expect(second.text).toContain('DTSTART:20261021T180000Z');
+      expect(first.text).toContain(`UID:${id}@carstatus`);
+      expect(second.text).toContain(`UID:${id}@carstatus`);
+      expect(second.text).toContain('Vehículo: Fiat Cronos (AB123CD)');
+    });
+
+    it('exists only for a confirmed visit', async () => {
+      const id = idOf((await requestVisit()).body);
+      const requested = await getCalendar(id);
+      await confirm(id, '2026-10-20T09:30:00-03:00');
+      await portal('POST', `/${id}/cancel`);
+      const cancelled = await getCalendar(id);
+
+      expect(requested.response.status).toBe(409);
+      expect(requested.text).toContain('APPOINTMENT_NOT_UPCOMING');
+      expect(cancelled.response.status).toBe(409);
+    });
+
+    it('is only for the customer of the visit', async () => {
+      const id = idOf((await requestVisit()).body);
+      await confirm(id, '2026-10-20T09:30:00-03:00');
+      const other = await owner('POST', '/api/customers', { name: 'Beto' });
+
+      const asOther = await getCalendar(id, await signInCustomer(idOf(other.body)));
+      const signedOut = await getCalendar(id, 'nope');
+
+      expect(asOther.response.status).toBe(404);
+      expect(signedOut.response.status).toBe(401);
+    });
+  });
+
   it('only confirms times still ahead, and lets the advisor confirm', async () => {
     const id = idOf((await requestVisit()).body);
     const desk = await testApp.signInAs('desk@shop-1.test');

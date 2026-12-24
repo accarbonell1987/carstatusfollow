@@ -94,6 +94,10 @@ export const appointmentsTopic: HelpTopic = {
             'Elegí el nuevo día y hora y tocá **Guardar hora**. Si tiene email, al cliente le llega la nueva hora.',
           ],
         },
+        {
+          kind: 'tip',
+          text: 'Si el cliente ya guardó el turno en su calendario desde el portal, esa copia no cambia sola: tiene que tocar **Agregar al calendario** otra vez.',
+        },
       ],
     },
     {

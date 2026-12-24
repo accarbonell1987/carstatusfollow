@@ -1,4 +1,4 @@
-import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
+import { createRoute, z, type OpenAPIHono } from '@hono/zod-openapi';
 
 import { createApiRouter } from '../../lib/create-api-router.js';
 import { errorResponse, IdParamSchema } from '../../lib/shared-schemas.js';
@@ -73,6 +73,24 @@ const cancelAppointment = createRoute({
   },
 });
 
+const getCalendar = createRoute({
+  method: 'get',
+  path: '/{id}/calendar.ics',
+  tags,
+  security,
+  summary: 'A confirmed visit still ahead, as a file for the calendar of the phone',
+  request: { params: IdParamSchema },
+  responses: {
+    200: {
+      content: { 'text/calendar': { schema: z.string() } },
+      description: 'The iCalendar file',
+    },
+    401: errorResponse('Not signed in'),
+    404: errorResponse('Not one of their appointments'),
+    409: errorResponse('Not confirmed, or already held'),
+  },
+});
+
 /** Appointments from the customer's side, signed in with a portal session. */
 export function createPortalAppointmentRoutes(
   portalAccess: PortalAccessService,
@@ -102,6 +120,17 @@ export function createPortalAppointmentRoutes(
   routes.openapi(cancelAppointment, async (c) => {
     const appointment = await appointmentService.cancel(c.get('portal'), c.req.valid('param').id);
     return c.json({ success: true as const, data: toPortalAppointmentDto(appointment) }, 200);
+  });
+
+  routes.openapi(getCalendar, async (c) => {
+    const calendar = await appointmentService.renderCalendar(
+      c.get('portal'),
+      c.req.valid('param').id
+    );
+    return c.body(calendar, 200, {
+      'Content-Type': 'text/calendar; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="turno.ics"',
+    });
   });
 
   return routes;

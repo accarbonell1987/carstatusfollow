@@ -366,6 +366,16 @@ export class AppointmentClosedError extends AppError {
   }
 }
 
+export class AppointmentNotUpcomingError extends AppError {
+  constructor() {
+    super(
+      409,
+      'APPOINTMENT_NOT_UPCOMING',
+      'Only a confirmed visit still ahead has a calendar file'
+    );
+  }
+}
+
 export class AppointmentTimePassedError extends AppError {
   constructor() {
     super(400, 'APPOINTMENT_TIME_PASSED', 'Pick a time that has not passed yet');

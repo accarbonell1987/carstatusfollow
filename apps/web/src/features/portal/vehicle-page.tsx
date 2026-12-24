@@ -22,6 +22,7 @@ import {
   type AppointmentFormData,
 } from './components';
 import {
+  useAppointmentCalendar,
   usePortalAppointments,
   usePortalOrderPhotos,
   usePortalVehicle,
@@ -63,6 +64,7 @@ export function PortalVehiclePage() {
   const [isShowingAllPhotos, setIsShowingAllPhotos] = useState(false);
   const [openVisit, setOpenVisit] = useState<PortalVisit | null>(null);
   const appointments = usePortalAppointments();
+  const calendar = useAppointmentCalendar();
   // One "now" per visit, so every row agrees on what can still be cancelled.
   const [now] = useState(() => new Date());
   // Which service the visit is for; undefined while the dialog is closed.
@@ -213,6 +215,10 @@ export function PortalVehiclePage() {
               cancellingId={appointments.cancellingId}
               onCancel={(appointment) => {
                 void appointments.cancel(appointment.id);
+              }}
+              downloadingId={calendar.downloadingId}
+              onAddToCalendar={(appointment) => {
+                void calendar.download(appointment);
               }}
             />
           ) : null}

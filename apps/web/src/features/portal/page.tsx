@@ -4,7 +4,7 @@ import { CarIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import { AppointmentsCard, PortalMessage, ShopContactCard, VehicleCard } from './components';
-import { usePortalAppointments } from './hooks';
+import { useAppointmentCalendar, usePortalAppointments } from './hooks';
 import { APPOINTMENTS_SHOWN } from './portal.constants';
 import type { PortalVehicle } from './portal.types';
 
@@ -18,6 +18,7 @@ export function PortalHomePage() {
   const { overview } = usePortalSession();
   const firstName = overview.customer.name.split(' ')[0] ?? overview.customer.name;
   const appointments = usePortalAppointments();
+  const calendar = useAppointmentCalendar();
   // One "now" per visit, so every row agrees on what can still be cancelled.
   const [now] = useState(() => new Date());
   const shown = appointments.appointments.slice(0, APPOINTMENTS_SHOWN);
@@ -59,6 +60,10 @@ export function PortalHomePage() {
           cancellingId={appointments.cancellingId}
           onCancel={(appointment) => {
             void appointments.cancel(appointment.id);
+          }}
+          downloadingId={calendar.downloadingId}
+          onAddToCalendar={(appointment) => {
+            void calendar.download(appointment);
           }}
         />
       ) : null}
