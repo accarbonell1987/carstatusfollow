@@ -1,5 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
+import { MAX_PRICE } from '../domain/part-price-change.js';
+
 export const ErrorResponseSchema = z
   .object({
     success: z.literal(false),
@@ -49,7 +51,7 @@ export function errorResponse(description: string) {
 export const PriceSchema = z
   .number()
   .min(0)
-  .max(9_999_999_999)
+  .max(MAX_PRICE)
   .transform((value) => Math.round(value * 100) / 100)
   .openapi({ example: 45000 });
 

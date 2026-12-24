@@ -13,6 +13,7 @@ import type {
   CustomerNoticeExtensions,
   DashboardExtensions,
   FeedbackExtensions,
+  PartExtensions,
   PlanExtensions,
   TeamExtensions,
   MaintenanceExtensions,
@@ -89,7 +90,7 @@ export interface DomainServices {
   /** The states' short texts, from the nomenclator table. */
   nomenclators: CrudService<NomenclatorResource, never, never> & NomenclatorExtensions;
   serviceTypes: CrudService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>;
-  parts: CrudService<Part, PartCreate, PartUpdate>;
+  parts: CrudService<Part, PartCreate, PartUpdate> & PartExtensions;
   /** The suggested starter catalog; only owners may call it. */
   catalog: CrudService<CatalogResource, never, never> & CatalogExtensions;
   serviceOrders: CrudService<ServiceOrderSummary, ServiceOrderCreate, ServiceOrderUpdate> &

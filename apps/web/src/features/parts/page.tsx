@@ -2,8 +2,8 @@
 
 import { PackageIcon } from 'lucide-react';
 
-import { PartFormDialog, PartsTable } from './components';
-import { useParts } from './hooks';
+import { PartFormDialog, PartsTable, PriceChangeButton } from './components';
+import { useParts, usePriceChange } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
@@ -21,6 +21,7 @@ export function PartsPage() {
   const { canEditCatalog } = usePermissions();
   const { profile } = useStaffSession();
   const starterCatalog = useStarterCatalog({ onLoaded: actions.refresh });
+  const priceChange = usePriceChange({ onSettled: actions.refresh });
 
   const handleSave = () => {
     void save();
@@ -40,7 +41,14 @@ export function PartsPage() {
         countLabel={state.total === 1 ? 'repuesto' : 'repuestos'}
         createLabel="Nuevo repuesto"
         onCreateClick={canEditCatalog ? actions.openCreate : undefined}
-        headerActions={canEditCatalog ? <StarterCatalogButton {...starterCatalog} /> : null}
+        headerActions={
+          canEditCatalog ? (
+            <>
+              <StarterCatalogButton {...starterCatalog} />
+              <PriceChangeButton currency={profile.shop.currency} {...priceChange} />
+            </>
+          ) : null
+        }
         error={loadError}
         onClearError={actions.clearError}
         searchInput={

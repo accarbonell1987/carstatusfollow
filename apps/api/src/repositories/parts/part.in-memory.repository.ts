@@ -1,5 +1,6 @@
 import type { Part, PartInput } from '../../domain/catalog.js';
 import type { Page, PageQuery } from '../../domain/pagination.js';
+import type { PartPriceChange } from '../../domain/part-price-change.js';
 
 import type { PartRepository } from './part.repository.js';
 
@@ -57,6 +58,24 @@ export class PartInMemoryRepository implements PartRepository {
     }
     Object.assign(found, input, { updatedAt: new Date() });
     return Promise.resolve(toPart(found));
+  }
+
+  listAll(shopId: string): Promise<Part[]> {
+    return Promise.resolve(
+      this.parts
+        .filter((part) => part.shopId === shopId)
+        .sort((first, second) => first.name.localeCompare(second.name))
+        .map(toPart)
+    );
+  }
+
+  async changePrices(
+    shopId: string,
+    plan: (parts: Part[]) => readonly Pick<PartPriceChange, 'id' | 'after'>[]
+  ): Promise<void> {
+    for (const { id, after } of plan(await this.listAll(shopId))) {
+      Object.assign(this.find(shopId, id) ?? {}, { unitPrice: after, updatedAt: new Date() });
+    }
   }
 
   delete(shopId: string, id: string): Promise<boolean> {
