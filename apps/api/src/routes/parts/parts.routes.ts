@@ -12,9 +12,14 @@ import type { AuthService } from '../../services/auth.service.js';
 import type { PartService } from '../../services/part.service.js';
 
 import {
+  ApplyPartPriceChangeSchema,
   CreatePartSchema,
+  PartBrandsResponseSchema,
   PartPageResponseSchema,
+  PartPriceChangePreviewResponseSchema,
+  PartPriceChangeResponseSchema,
   PartResponseSchema,
+  PreviewPartPriceChangeSchema,
   toPartChanges,
   toPartDto,
   toPartInput,
@@ -50,6 +55,69 @@ const listParts = createRoute({
 
 // `/filter` is the path @core/core's CrudService.filter() calls.
 const filterParts = createRoute({ ...listParts, path: '/filter' });
+
+// Registered before `/{id}`, which would take "brands" for a part.
+const listPartBrands = createRoute({
+  method: 'get',
+  path: '/brands',
+  tags,
+  security,
+  summary: 'The brands the parts have, once each',
+  responses: {
+    200: {
+      content: { 'application/json': { schema: PartBrandsResponseSchema } },
+      description: 'The brands, by name',
+    },
+    401: errorResponse('Not signed in'),
+  },
+});
+
+const previewPriceChange = createRoute({
+  method: 'post',
+  path: '/price-changes/preview',
+  tags,
+  security,
+  middleware: [canWrite] as const,
+  summary: 'What raising or lowering prices by a percentage would do; writes nothing',
+  request: {
+    body: {
+      content: { 'application/json': { schema: PreviewPartPriceChangeSchema } },
+      required: true,
+    },
+  },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: PartPriceChangePreviewResponseSchema } },
+      description: 'How many prices change, with examples',
+    },
+    400: errorResponse('Invalid percentage, or a price past the limit'),
+    403: errorResponse('Role not allowed'),
+  },
+});
+
+const applyPriceChange = createRoute({
+  method: 'post',
+  path: '/price-changes',
+  tags,
+  security,
+  middleware: [canWrite] as const,
+  summary: 'Apply a previewed price change, to every part in it or to none',
+  request: {
+    body: {
+      content: { 'application/json': { schema: ApplyPartPriceChangeSchema } },
+      required: true,
+    },
+  },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: PartPriceChangeResponseSchema } },
+      description: 'Applied',
+    },
+    400: errorResponse('Invalid percentage, or a price past the limit'),
+    403: errorResponse('Role not allowed'),
+    409: errorResponse('Prices changed since the preview, or it was already applied'),
+  },
+});
 
 const getPart = createRoute({
   method: 'get',
@@ -145,6 +213,22 @@ export function createPartRoutes(
   };
   routes.openapi(listParts, list);
   routes.openapi(filterParts, list);
+
+  routes.openapi(listPartBrands, async (c) => {
+    const brands = await partService.listBrands(c.get('auth').shopId);
+    return c.json({ success: true as const, data: brands }, 200);
+  });
+
+  routes.openapi(previewPriceChange, async (c) => {
+    const preview = await partService.previewPriceChange(c.get('auth').shopId, c.req.valid('json'));
+    return c.json({ success: true as const, data: preview }, 200);
+  });
+
+  routes.openapi(applyPriceChange, async (c) => {
+    const { previewToken, ...request } = c.req.valid('json');
+    const result = await partService.applyPriceChange(c.get('auth').shopId, request, previewToken);
+    return c.json({ success: true as const, data: result }, 200);
+  });
 
   routes.openapi(getPart, async (c) => {
     const part = await partService.get(c.get('auth').shopId, c.req.valid('param').id);

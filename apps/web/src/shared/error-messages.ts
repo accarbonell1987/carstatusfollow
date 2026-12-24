@@ -33,6 +33,12 @@ const messagesByCode: Record<string, string> = {
   VIN_TAKEN: 'Ya hay otro vehículo con ese VIN.',
   SERVICE_TYPE_NAME_TAKEN: 'Ya hay un servicio con ese nombre.',
   PART_SKU_TAKEN: 'Ya hay otro repuesto con ese código.',
+  INVALID_PRICE_PERCENT:
+    'Ese porcentaje no sirve. Para subir va de 0,01 a 1.000; para bajar, de 0,01 a 99,99.',
+  PART_PRICE_TOO_HIGH:
+    'Con ese porcentaje algún precio pasa el máximo permitido. No se cambió ninguno; probá con uno menor.',
+  PRICE_PREVIEW_OUTDATED:
+    'Los precios cambiaron desde que los viste, o el cambio ya se había aplicado. Ahora no se cambió nada: mirá la lista y volvé a tocar Ver cambios si hace falta.',
   INVALID_STATUS_CHANGE: 'La orden no puede pasar a ese estado desde el actual.',
   CUSTOMER_EMAIL_MISSING: 'El cliente no tiene email. Cargáselo en su ficha para poder avisarle.',
   CUSTOMER_NOTICES_DECLINED:

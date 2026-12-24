@@ -186,6 +186,52 @@ export const shopSetupTopic: HelpTopic = {
       ],
     },
     {
+      id: 'change-part-prices',
+      title: 'Subir o bajar los precios de los repuestos',
+      audience: 'Solo el dueño',
+      blocks: [
+        {
+          kind: 'paragraph',
+          text: 'Cuando aumenta un proveedor no hace falta editar los repuestos uno por uno: podés cambiar todos los precios, o solo los de una marca, con un porcentaje.',
+        },
+        {
+          kind: 'steps',
+          items: [
+            'En **Repuestos** tocá **Cambiar precios**.',
+            'Elegí **Subir** o **Bajar** y escribí el porcentaje, por ejemplo 7,5.',
+            'En **Repuestos** dejá **Todos los repuestos** o elegí una marca.',
+            'Tocá **Ver cambios**: dice cuántos repuestos cambian y muestra algunos con el precio de antes y el de después. Todavía no se guardó nada.',
+            'Si está bien, tocá **Aplicar**. Si no, tocá **Cancelar**.',
+          ],
+        },
+        {
+          kind: 'terms',
+          items: [
+            {
+              term: 'Redondeo',
+              description:
+                'En guaraníes el precio nuevo va a la centena más cercana: 47.350 más 7 % queda en 50.700. En otras monedas se redondea al centavo, o a la unidad si la moneda no usa centavos. Si el redondeo iría al revés de lo que pediste, ese precio queda como estaba.',
+            },
+            {
+              term: 'Lo que no cambia',
+              description:
+                'Los repuestos **Sin precio** siguen en 0, y las órdenes ya cargadas guardan el precio que tenían.',
+            },
+            {
+              term: 'Todos o ninguno',
+              description:
+                'Si alguien cambió un precio después de **Ver cambios**, no se aplica nada y te pide verlos de nuevo. Tocar dos veces **Aplicar** no aumenta dos veces.',
+            },
+          ],
+        },
+        {
+          kind: 'tip',
+          text: 'No hay un botón para deshacer, y bajar el mismo porcentaje no vuelve al precio de antes: 100.000 más 10 % es 110.000, y 110.000 menos 10 % es 99.000. Mirá bien los ejemplos antes de aplicar.',
+        },
+      ],
+      links: [{ href: routes.parts, label: 'Ir a Repuestos' }],
+    },
+    {
       id: 'starter-catalog',
       title: 'Cargar el catálogo sugerido',
       audience: 'Solo el dueño',

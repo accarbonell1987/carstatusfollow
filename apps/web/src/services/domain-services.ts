@@ -21,6 +21,7 @@ import {
   createRepairJobExtensions,
   createServiceOrderExtensions,
   createSessionExtensions,
+  createPartExtensions,
   createPlanExtensions,
   createTeamExtensions,
   createNomenclatorExtensions,
@@ -39,6 +40,7 @@ import {
   type RepairJobExtensions,
   type ServiceOrderExtensions,
   type SessionExtensions,
+  type PartExtensions,
   type PlanExtensions,
   type TeamExtensions,
   type NomenclatorExtensions,
@@ -146,7 +148,10 @@ export function getDomainServices(): DomainServices {
       serviceTypes: createService<ServiceType, ServiceTypeCreate, ServiceTypeUpdate>(
         '/service-types'
       ),
-      parts: createService<Part, PartCreate, PartUpdate>('/parts'),
+      parts: createService<Part, PartCreate, PartUpdate, PartExtensions>(
+        '/parts',
+        createPartExtensions
+      ),
       catalog: createService<CatalogResource, never, never, CatalogExtensions>(
         '/catalog',
         createCatalogExtensions

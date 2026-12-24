@@ -495,7 +495,7 @@ export function createInMemoryServices({
     vehicleCatalogService: new VehicleCatalogService(vehicleCatalogRepository, vehicleRepository),
     nomenclatorService: new NomenclatorService(nomenclatorRepository),
     serviceTypeService: new ServiceTypeService(serviceTypeRepository),
-    partService: new PartService(partRepository),
+    partService: new PartService(partRepository, shopRepository),
     starterCatalogService: new StarterCatalogService(
       new StarterCatalogInMemoryRepository({
         serviceTypes: serviceTypeRepository,

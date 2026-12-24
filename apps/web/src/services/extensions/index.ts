@@ -89,3 +89,4 @@ export {
 } from './feedback.extensions';
 export { createPlanExtensions, type PlanExtensions } from './plan.extensions';
 export { createTeamExtensions, type TeamExtensions } from './team.extensions';
+export { createPartExtensions, type PartExtensions } from './part.extensions';

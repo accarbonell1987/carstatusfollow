@@ -175,6 +175,30 @@ export class PartSkuTakenError extends AppError {
   }
 }
 
+export class InvalidPricePercentError extends AppError {
+  constructor() {
+    super(
+      400,
+      'INVALID_PRICE_PERCENT',
+      'The percentage must be above -100, up to 1000, not 0 and with at most two decimals'
+    );
+  }
+}
+
+// One price past the limit stops the whole change: it applies to every part or to none.
+export class PartPriceTooHighError extends AppError {
+  constructor() {
+    super(400, 'PART_PRICE_TOO_HIGH', 'The percentage takes at least one price past the limit');
+  }
+}
+
+// Prices moved since the preview: someone edited one, or this same change was already applied.
+export class PricePreviewOutdatedError extends AppError {
+  constructor() {
+    super(409, 'PRICE_PREVIEW_OUTDATED', 'Prices changed since the preview; nothing was written');
+  }
+}
+
 // ─── Service orders ────────────────────────────────────
 
 export class InvalidStatusChangeError extends AppError {

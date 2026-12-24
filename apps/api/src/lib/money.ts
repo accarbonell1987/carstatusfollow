@@ -29,6 +29,11 @@ function getFormatter(currency: string): Intl.NumberFormat {
   return formatter;
 }
 
+/** Digits after the comma in the currency: 0 for guaraníes, 2 for pesos. */
+export function getCurrencyDecimals(currency: string): number {
+  return getFormatter(currency).resolvedOptions().maximumFractionDigits ?? 0;
+}
+
 export function formatMoney(amount: number, currency: string): string {
   return `${getFormatter(currency).format(amount)} ${currencySymbols[currency] ?? currency}`;
 }

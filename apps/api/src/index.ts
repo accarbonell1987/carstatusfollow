@@ -419,7 +419,7 @@ const app = createApp({
   vehicleCatalogService,
   nomenclatorService,
   serviceTypeService: new ServiceTypeService(serviceTypeRepository),
-  partService: new PartService(partRepository),
+  partService: new PartService(partRepository, shopRepository),
   starterCatalogService,
   entitlements,
   planLimits,
