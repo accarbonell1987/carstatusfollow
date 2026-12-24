@@ -326,6 +326,33 @@ describe('appointment routes', () => {
       }
     );
 
+    it.each(['+595 98', '+595', '00595 981 12'])('finds a half-typed phone "%s"', async (text) => {
+      expect((await search(text)).names).toContain('Beto Ruiz');
+    });
+
+    it.each(['maria nunez', 'MARÍA', 'Núñez', 'NUNEZ AGU', 'agüero', 'maría'.normalize('NFD')])(
+      'ignores accents, ñ and diaeresis in "%s"',
+      async (text) => {
+        const maria = idOf(
+          (await owner('POST', '/api/customers', { name: 'María Núñez Agüero' })).body
+        );
+        const vehicle = await testApp.registerVehicleAs('owner@shop-1.test', {
+          customerId: maria,
+          make: 'Fiat',
+          model: 'Uno',
+          plate: 'QWE 111',
+        });
+        await portal(
+          'POST',
+          '',
+          { vehicleId: idOf(vehicle.body), preferredDate: '2026-10-23', preferredSlot: 'morning' },
+          await signInCustomer(maria)
+        );
+
+        expect(await search(text)).toEqual({ names: ['María Núñez Agüero'], total: 1 });
+      }
+    );
+
     it('does not read the digits of a plate as a phone', async () => {
       expect(await search('AB123CD')).toEqual({ names: ['Ana Pérez'], total: 1 });
     });

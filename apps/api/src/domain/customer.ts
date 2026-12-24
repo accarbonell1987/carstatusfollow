@@ -84,16 +84,28 @@ export interface CustomerInput {
 /**
  * The digits to look for in stored phones, which keep the format people typed: "0981 123 456",
  * "+595981123456" and "(0981) 123-456" are one number, so the country code and the leading 0
- * are left out. null when the text is not a phone: a plate also carries digits.
+ * are left out. null when the text is not a phone: a plate also carries digits. Empty when only
+ * the country code has been typed, so every number is still a candidate.
  */
 export function phoneSearchDigits(search: string): string | null {
   if (!/^[\d\s()+.-]+$/.test(search)) {
     return null;
   }
-  const digits = search
-    .replace(/\D/g, '')
-    // Only in front of a whole number: "595" may also be the middle of one.
-    .replace(/^(?:00)?595(?=\d{8})/, '')
+  const compact = search.replace(/[\s().-]/g, '');
+  const isInternational = /^(?:\+|00)/.test(compact);
+  const number = compact.replace(/^(?:\+|00)/, '').replace(/\+/g, '');
+  if (isInternational && number !== '' && '595'.startsWith(number)) {
+    return '';
+  }
+  const digits = number
+    // Behind "+" or "00" it is the country code however little follows; bare, only in front
+    // of a whole number: "595" may also be the middle of one.
+    .replace(isInternational ? /^595/ : /^595(?=\d{8})/, '')
     .replace(/^0/, '');
   return digits === '' ? null : digits;
+}
+
+/** A name as searches compare it: no accents, tildes or diaereses, in lower case. */
+export function foldAccents(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }

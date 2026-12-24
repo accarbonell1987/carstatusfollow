@@ -10,6 +10,18 @@ describe('phoneSearchDigits', () => {
     }
   );
 
+  it.each([
+    ['+595 98', '98'],
+    ['00595 981 1', '9811'],
+    ['(+595) 0981', '981'],
+  ])('leaves the country code out of the half-typed %s', (search, digits) => {
+    expect(phoneSearchDigits(search)).toBe(digits);
+  });
+
+  it.each(['+5', '+595', '00595'])('keeps every number while only "%s" is typed', (search) => {
+    expect(phoneSearchDigits(search)).toBe('');
+  });
+
   it('takes part of a number, even one that looks like the country code', () => {
     expect(phoneSearchDigits('123 4')).toBe('1234');
     expect(phoneSearchDigits('595123')).toBe('595123');

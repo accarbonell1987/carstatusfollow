@@ -4,7 +4,7 @@ import type {
   AppointmentStatus,
   NewAppointment,
 } from '../../domain/appointment.js';
-import { phoneSearchDigits } from '../../domain/customer.js';
+import { foldAccents, phoneSearchDigits } from '../../domain/customer.js';
 import type { Page } from '../../domain/pagination.js';
 import { normalizePlate } from '../../domain/vehicle.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
@@ -128,21 +128,27 @@ export class AppointmentPrismaRepository implements AppointmentRepository {
     shopId: string,
     search: string
   ): Promise<Prisma.AppointmentWhereInput[]> {
+    const digits = phoneSearchDigits(search);
+    // Prisma can neither ignore accents nor compare only the digits of a column. The name is
+    // folded as foldAccents does it, and LIKE NULL matches nothing. Only customers with an
+    // appointment: the ids travel as query parameters, which Postgres caps near 32,000.
+    const customers = await this.database.$queryRaw<{ id: string }[]>`
+      SELECT id FROM customers
+      WHERE shop_id = ${shopId}
+        AND EXISTS (SELECT 1 FROM appointments WHERE customer_id = customers.id)
+        AND (
+          strpos(
+            lower(regexp_replace(normalize(name, NFD), '[\u0300-\u036f]', '', 'g')),
+            ${foldAccents(search)}
+          ) > 0
+          OR regexp_replace(phone, '[^0-9]', '', 'g') LIKE ${digits === null ? null : `%${digits}%`}
+        )`;
     const conditions: Prisma.AppointmentWhereInput[] = [
-      { customer: { name: { contains: search, mode: 'insensitive' } } },
+      { customerId: { in: customers.map((customer) => customer.id) } },
     ];
     const plate = normalizePlate(search);
     if (plate !== '') {
       conditions.push({ vehicle: { plate: { contains: plate } } });
-    }
-    const digits = phoneSearchDigits(search);
-    if (digits !== null) {
-      // Prisma cannot compare only the digits of a column.
-      const customers = await this.database.$queryRaw<{ id: string }[]>`
-        SELECT id FROM customers
-        WHERE shop_id = ${shopId}
-          AND regexp_replace(phone, '[^0-9]', '', 'g') LIKE ${`%${digits}%`}`;
-      conditions.push({ customerId: { in: customers.map((customer) => customer.id) } });
     }
     return conditions;
   }

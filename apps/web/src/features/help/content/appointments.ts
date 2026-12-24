@@ -53,7 +53,7 @@ export const appointmentsTopic: HelpTopic = {
         },
         {
           kind: 'paragraph',
-          text: 'Para encontrar el turno de una persona, escribí en el buscador parte de su nombre, su teléfono o la patente. Busca en la pestaña elegida; si no aparece, probá en las otras o tocá **Limpiar búsqueda**.',
+          text: 'Para encontrar el turno de una persona, escribí en el buscador parte de su nombre, su teléfono o la patente. No hace falta poner las tildes, y el teléfono vale con +595, con 0 o sin ninguno. Busca en la pestaña elegida; si no aparece, probá en las otras o tocá **Limpiar búsqueda**.',
         },
       ],
       links: [{ href: routes.appointments, label: 'Ir a Turnos' }],
