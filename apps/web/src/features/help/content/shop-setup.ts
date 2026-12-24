@@ -198,9 +198,9 @@ export const shopSetupTopic: HelpTopic = {
           kind: 'steps',
           items: [
             'En **Repuestos** tocá **Cambiar precios**.',
-            'Elegí **Subir** o **Bajar** y escribí el porcentaje, por ejemplo 7,5.',
+            'Elegí **Subir** o **Bajar** y escribí el porcentaje, por ejemplo 7,5 (con punto, 7.5, es lo mismo).',
             'En **Repuestos** dejá **Todos los repuestos** o elegí una marca.',
-            'Tocá **Ver cambios**: dice cuántos repuestos cambian y muestra algunos con el precio de antes y el de después. Todavía no se guardó nada.',
+            'Tocá **Ver cambios**: dice el porcentaje que se va a usar y cuántos repuestos cambian y muestra algunos con el precio de antes y el de después. Todavía no se guardó nada.',
             'Si está bien, tocá **Aplicar**. Si no, tocá **Cancelar**.',
           ],
         },
@@ -221,6 +221,11 @@ export const shopSetupTopic: HelpTopic = {
               term: 'Todos o ninguno',
               description:
                 'Si alguien cambió un precio después de **Ver cambios**, no se aplica nada y te pide verlos de nuevo. Tocar dos veces **Aplicar** no aumenta dos veces.',
+            },
+            {
+              term: 'Si se corta la conexión al aplicar',
+              description:
+                'CarStatus no sabe si el cambio se guardó y te pide tocar **Comprobar**, también si cerraste la pantalla. Si ya estaba guardado te lo dice y no lo aplica de nuevo; si no, podés tocar **Aplicar**.',
             },
           ],
         },

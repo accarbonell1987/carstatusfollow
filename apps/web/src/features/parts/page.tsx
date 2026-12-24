@@ -21,7 +21,10 @@ export function PartsPage() {
   const { canEditCatalog } = usePermissions();
   const { profile } = useStaffSession();
   const starterCatalog = useStarterCatalog({ onLoaded: actions.refresh });
-  const priceChange = usePriceChange({ onSettled: actions.refresh });
+  const priceChange = usePriceChange({
+    shopId: profile.shop.id,
+    onSettled: actions.refresh,
+  });
 
   const handleSave = () => {
     void save();

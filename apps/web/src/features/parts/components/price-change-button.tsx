@@ -13,19 +13,36 @@ import {
   Field,
   FieldGroup,
   FieldLabel,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@core/ui';
-import { ArrowRightIcon, CheckIcon, EyeIcon, PercentIcon, XIcon } from 'lucide-react';
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  EyeIcon,
+  PercentIcon,
+  RefreshCwIcon,
+  XIcon,
+} from 'lucide-react';
 
-import { describePriceChange, type PriceChangeForm, type PriceDirection } from '../price-change';
+import {
+  describePriceChange,
+  describePriceChangeRequest,
+  type PriceChangeForm,
+  type PriceChangeOutcome,
+  type PriceDirection,
+} from '../price-change';
 
 import { formatMoney } from '@/shared';
-import { NumberInput, SegmentedControl, type SegmentedOption } from '@/shared/components';
-import type { PartPriceChangePreview } from '@/types/entities';
+import { SegmentedControl, type SegmentedOption } from '@/shared/components';
+import type { PartPriceChangePreview, PartPriceChangeRequest } from '@/types/entities';
 
 const directionOptions: SegmentedOption<PriceDirection>[] = [
   { value: 'raise', label: 'Subir' },
@@ -36,42 +53,58 @@ const directionOptions: SegmentedOption<PriceDirection>[] = [
 const ALL_PARTS = 'all';
 const BRAND_PREFIX = 'brand:';
 
+const outcomeMessages: Record<PriceChangeOutcome, string> = {
+  unknown:
+    'No llegó la respuesta y no sabemos si este cambio se guardó. Tocá Comprobar antes de seguir: no cambia ningún precio.',
+  notSaved: 'El cambio no se había guardado. Si todavía lo querés, tocá Aplicar.',
+};
+
 interface PriceChangeButtonProps {
   currency: string;
   isOpen: boolean;
   form: PriceChangeForm;
   brands: string[];
+  request: PartPriceChangeRequest | null;
   preview: PartPriceChangePreview | null;
+  outcome: PriceChangeOutcome | null;
   errorMessage: string | null;
   isPreviewing: boolean;
   isApplying: boolean;
+  isChecking: boolean;
   onOpen: () => void;
   onClose: () => void;
   onFormChange: (form: PriceChangeForm) => void;
   onPreview: () => void;
   onApply: () => void;
+  onCheck: () => void;
 }
 
 /**
  * "Cambiar precios" and its dialog. "Aplicar" stays off until the preview says how many prices
- * change; touching the form drops the preview.
+ * change; touching the form drops the preview. While it is unknown whether a change was saved,
+ * the only way on is "Comprobar".
  */
 export function PriceChangeButton({
   currency,
   isOpen,
   form,
   brands,
+  request,
   preview,
+  outcome,
   errorMessage,
   isPreviewing,
   isApplying,
+  isChecking,
   onOpen,
   onClose,
   onFormChange,
   onPreview,
   onApply,
+  onCheck,
 }: PriceChangeButtonProps) {
-  const isBusy = isPreviewing || isApplying;
+  const isBusy = isPreviewing || isApplying || isChecking;
+  const isLocked = isBusy || outcome === 'unknown';
 
   return (
     <>
@@ -102,7 +135,7 @@ export function PriceChangeButton({
               onPreview();
             }}
           >
-            <fieldset disabled={isBusy}>
+            <fieldset disabled={isLocked}>
               <FieldGroup>
                 <Field>
                   <FieldLabel htmlFor="price-change-percent" required>
@@ -117,18 +150,23 @@ export function PriceChangeButton({
                         onFormChange({ ...form, direction });
                       }}
                     />
-                    <NumberInput
-                      id="price-change-percent"
-                      className="flex-1"
-                      value={form.percent}
-                      onChange={(percent) => {
-                        onFormChange({ ...form, percent });
-                      }}
-                      maxDecimals={2}
-                      suffix="%"
-                      placeholder="10"
-                      autoFocus
-                    />
+                    {/* Not NumberInput: it drops the dot, and "7.5" would become 75. */}
+                    <InputGroup className="flex-1">
+                      <InputGroupInput
+                        id="price-change-percent"
+                        value={form.percent}
+                        onChange={(event) => {
+                          onFormChange({ ...form, percent: event.target.value });
+                        }}
+                        inputMode="decimal"
+                        autoComplete="off"
+                        placeholder="7,5"
+                        autoFocus
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <InputGroupText>%</InputGroupText>
+                      </InputGroupAddon>
+                    </InputGroup>
                   </div>
                 </Field>
                 <Field>
@@ -141,7 +179,7 @@ export function PriceChangeButton({
                         brand: value === ALL_PARTS ? null : value.slice(BRAND_PREFIX.length),
                       });
                     }}
-                    disabled={isBusy}
+                    disabled={isLocked}
                   >
                     <SelectTrigger id="price-change-brand">
                       <SelectValue />
@@ -168,18 +206,32 @@ export function PriceChangeButton({
               <AlertDescription>{errorMessage}</AlertDescription>
             </Alert>
           ) : null}
+          {outcome ? (
+            <Alert>
+              <AlertDescription>{outcomeMessages[outcome]}</AlertDescription>
+            </Alert>
+          ) : null}
           <div aria-live="polite">
-            {preview ? <PriceChangeSummary preview={preview} currency={currency} /> : null}
+            {request && preview ? (
+              <PriceChangeSummary request={request} preview={preview} currency={currency} />
+            ) : null}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={onClose} disabled={isApplying}>
+            <Button variant="outline" onClick={onClose} disabled={isApplying || isChecking}>
               <XIcon />
-              Cancelar
+              {outcome === 'unknown' ? 'Cerrar' : 'Cancelar'}
             </Button>
-            <Button onClick={onApply} disabled={!preview || preview.changed === 0 || isBusy}>
-              <CheckIcon />
-              {isApplying ? 'Aplicando…' : 'Aplicar'}
-            </Button>
+            {outcome === 'unknown' ? (
+              <Button onClick={onCheck} disabled={isBusy}>
+                <RefreshCwIcon />
+                {isChecking ? 'Comprobando…' : 'Comprobar'}
+              </Button>
+            ) : (
+              <Button onClick={onApply} disabled={!preview || preview.changed === 0 || isBusy}>
+                <CheckIcon />
+                {isApplying ? 'Aplicando…' : 'Aplicar'}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -188,15 +240,20 @@ export function PriceChangeButton({
 }
 
 function PriceChangeSummary({
+  request,
   preview,
   currency,
 }: {
+  request: PartPriceChangeRequest;
   preview: PartPriceChangePreview;
   currency: string;
 }) {
   return (
     <div className="flex flex-col gap-3 text-sm">
-      <p className="font-medium">{describePriceChange(preview)}</p>
+      <div>
+        <p className="text-base font-semibold">{describePriceChangeRequest(request)}</p>
+        <p>{describePriceChange(preview)}</p>
+      </div>
       {preview.examples.length > 0 ? (
         <ul className="divide-y rounded-lg border">
           {preview.examples.map((example) => (

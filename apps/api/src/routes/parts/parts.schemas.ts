@@ -49,9 +49,13 @@ export const PreviewPartPriceChangeSchema = z
   })
   .openapi('PreviewPartPriceChange');
 
+const PreviewTokenSchema = z.string().min(1).max(128);
+
 export const ApplyPartPriceChangeSchema = PreviewPartPriceChangeSchema.extend({
-  previewToken: z.string().min(1).max(100),
+  previewToken: PreviewTokenSchema,
 }).openapi('ApplyPartPriceChange');
+
+export const PriceChangeParamSchema = z.object({ previewToken: PreviewTokenSchema });
 
 export const PartPriceChangePreviewResponseSchema = z
   .object({
@@ -75,8 +79,29 @@ export const PartPriceChangePreviewResponseSchema = z
   .openapi('PartPriceChangePreviewResponse');
 
 export const PartPriceChangeResponseSchema = z
-  .object({ success: z.literal(true), data: z.object({ changed: z.number().int() }) })
+  .object({
+    success: z.literal(true),
+    data: z.object({
+      changed: z.number().int(),
+      isRepeat: z
+        .boolean()
+        .openapi({ description: 'It was already applied; nothing was written this time' }),
+    }),
+  })
   .openapi('PartPriceChangeResponse');
+
+export const PartPriceChangeStatusResponseSchema = z
+  .object({
+    success: z.literal(true),
+    data: z.object({
+      changed: z
+        .number()
+        .int()
+        .nullable()
+        .openapi({ description: 'How many prices it changed; null if it was not applied' }),
+    }),
+  })
+  .openapi('PartPriceChangeStatusResponse');
 
 export const PartBrandsResponseSchema = z
   .object({ success: z.literal(true), data: z.array(z.string()) })

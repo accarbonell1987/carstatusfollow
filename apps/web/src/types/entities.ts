@@ -301,6 +301,12 @@ export interface PartPriceChangePreview {
   previewToken: string;
 }
 
+/** The answer to applying; `isRepeat` means it had been saved before and nothing changed now. */
+export interface PartPriceChangeResult {
+  changed: number;
+  isRepeat: boolean;
+}
+
 /** The resource behind `/catalog`. Like Shop, it has no CRUD; every call is an extension. */
 export interface CatalogResource {
   id: string;

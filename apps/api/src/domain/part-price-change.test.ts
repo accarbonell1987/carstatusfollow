@@ -84,14 +84,14 @@ describe('planPriceChange', () => {
     expect(preview.examples).toHaveLength(5);
   });
 
-  it('gives another token once the prices moved', () => {
+  it('gives another fingerprint once the prices moved', () => {
     const request = { percent: 10, brand: null };
-    const before = planPriceChange(parts, request, 'PYG').preview.previewToken;
-    const reordered = planPriceChange([...parts].reverse(), request, 'PYG').preview.previewToken;
+    const before = planPriceChange(parts, request, 'PYG').fingerprint;
+    const reordered = planPriceChange([...parts].reverse(), request, 'PYG').fingerprint;
     const after = planPriceChange([part('a', 11_000), ...parts.slice(1)], request, 'PYG');
 
     expect(reordered).toBe(before);
-    expect(after.preview.previewToken).not.toBe(before);
+    expect(after.fingerprint).not.toBe(before);
   });
 });
 

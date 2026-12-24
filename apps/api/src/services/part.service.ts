@@ -1,12 +1,15 @@
 import type { Part, PartInput } from '../domain/catalog.js';
 import type { Page, PageQuery } from '../domain/pagination.js';
 import {
+  createPreviewToken,
+  isPreviewOf,
   isValidPercent,
   listBrands,
   MAX_PRICE,
   planPriceChange,
   type PartPriceChangePreview,
   type PartPriceChangeRequest,
+  type PartPriceChangeResult,
 } from '../domain/part-price-change.js';
 import {
   InvalidPricePercentError,
@@ -70,26 +73,36 @@ export class PartService {
     request: PartPriceChangeRequest
   ): Promise<PartPriceChangePreview> {
     const currency = await this.getCurrency(shopId);
-    return planChecked(await this.repository.listAll(shopId), request, currency).preview;
+    const { preview, fingerprint } = planChecked(
+      await this.repository.listAll(shopId),
+      request,
+      currency
+    );
+    return { ...preview, previewToken: createPreviewToken(fingerprint) };
   }
 
-  /** Applies a previewed change to every part in it or, if any price moved since, to none. */
+  /**
+   * Applies a previewed change to every part in it or, if any price moved since, to none. Asked
+   * again for the same preview, it answers what was saved and writes nothing.
+   */
   async applyPriceChange(
     shopId: string,
     request: PartPriceChangeRequest,
     previewToken: string
-  ): Promise<{ changed: number }> {
+  ): Promise<PartPriceChangeResult> {
     const currency = await this.getCurrency(shopId);
-    let changed = 0;
-    await this.repository.changePrices(shopId, (parts) => {
-      const { preview, changes } = planChecked(parts, request, currency);
-      if (preview.previewToken !== previewToken) {
+    return this.repository.changePrices(shopId, previewToken, (parts) => {
+      const { changes, fingerprint } = planChecked(parts, request, currency);
+      if (!isPreviewOf(previewToken, fingerprint)) {
         throw new PricePreviewOutdatedError();
       }
-      changed = changes.length;
       return changes;
     });
-    return { changed };
+  }
+
+  /** How many prices a previewed change moved; null if it was not applied. */
+  async findPriceChange(shopId: string, previewToken: string): Promise<{ changed: number | null }> {
+    return { changed: await this.repository.findPriceChange(shopId, previewToken) };
   }
 
   private async getCurrency(shopId: string): Promise<string> {

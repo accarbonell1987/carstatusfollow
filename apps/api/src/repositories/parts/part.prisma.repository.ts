@@ -1,6 +1,6 @@
 import type { Part, PartInput } from '../../domain/catalog.js';
 import type { Page, PageQuery } from '../../domain/pagination.js';
-import type { PartPriceChange } from '../../domain/part-price-change.js';
+import type { PartPriceChange, PartPriceChangeResult } from '../../domain/part-price-change.js';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 
 import type { PartRepository } from './part.repository.js';
@@ -67,12 +67,16 @@ export class PartPrismaRepository implements PartRepository {
 
   async changePrices(
     shopId: string,
+    previewToken: string,
     plan: (parts: Part[]) => readonly Pick<PartPriceChange, 'id' | 'after'>[]
-  ): Promise<void> {
-    await this.database.$transaction(async (transaction) => {
-      // Locked until the write: a second click waits here, then reads the new prices.
-      await transaction.$queryRaw`
-        SELECT id FROM parts WHERE shop_id = ${shopId} ORDER BY id FOR UPDATE`;
+  ): Promise<PartPriceChangeResult> {
+    return this.database.$transaction(async (transaction) => {
+      // Locked until the write: a repeated request waits here, then finds the first one saved.
+      await lockParts(transaction, shopId);
+      const applied = await findApplied(transaction, shopId, previewToken);
+      if (applied !== null) {
+        return { changed: applied, isRepeat: true };
+      }
       const rows = await transaction.part.findMany({ where: { shopId }, orderBy: byName });
       const changes = plan(rows.map(toPart));
       const ids = changes.map(({ id }) => id);
@@ -82,6 +86,17 @@ export class PartPrismaRepository implements PartRepository {
         SET unit_price = change.price::numeric, updated_at = ${new Date()}
         FROM unnest(${ids}::text[], ${prices}::text[]) AS change(id, price)
         WHERE parts.id = change.id AND parts.shop_id = ${shopId}`;
+      await transaction.partPriceChange.create({
+        data: { shopId, previewToken, changed: changes.length },
+      });
+      return { changed: changes.length, isRepeat: false };
+    });
+  }
+
+  findPriceChange(shopId: string, previewToken: string): Promise<number | null> {
+    return this.database.$transaction(async (transaction) => {
+      await lockParts(transaction, shopId);
+      return findApplied(transaction, shopId, previewToken);
     });
   }
 
@@ -89,6 +104,22 @@ export class PartPrismaRepository implements PartRepository {
     const { count } = await this.database.part.deleteMany({ where: { id, shopId } });
     return count > 0;
   }
+}
+
+async function lockParts(transaction: Prisma.TransactionClient, shopId: string): Promise<void> {
+  await transaction.$queryRaw`
+    SELECT id FROM parts WHERE shop_id = ${shopId} ORDER BY id FOR UPDATE`;
+}
+
+async function findApplied(
+  transaction: Prisma.TransactionClient,
+  shopId: string,
+  previewToken: string
+): Promise<number | null> {
+  const row = await transaction.partPriceChange.findUnique({
+    where: { shopId_previewToken: { shopId, previewToken } },
+  });
+  return row?.changed ?? null;
 }
 
 function toPart({ shopId: _shopId, unitPrice, ...row }: PartRow): Part {
