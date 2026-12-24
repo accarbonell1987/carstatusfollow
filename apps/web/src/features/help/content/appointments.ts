@@ -51,6 +51,10 @@ export const appointmentsTopic: HelpTopic = {
             { term: 'Anteriores', description: 'Los que ya pasaron, rechazados o cancelados.' },
           ],
         },
+        {
+          kind: 'paragraph',
+          text: 'Para encontrar el turno de una persona, escribí en el buscador parte de su nombre, su teléfono o la patente. Busca en la pestaña elegida; si no aparece, probá en las otras o tocá **Limpiar búsqueda**.',
+        },
       ],
       links: [{ href: routes.appointments, label: 'Ir a Turnos' }],
     },

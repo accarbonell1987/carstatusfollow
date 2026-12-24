@@ -232,6 +232,81 @@ describe('appointment routes', () => {
     expect(await listView('upcoming')).toHaveLength(1);
   });
 
+  describe('search', () => {
+    const search = async (text: string, params = 'view=pending', caller = owner) => {
+      const result = await caller(
+        'GET',
+        `/api/appointments?${params}&search=${encodeURIComponent(text)}`
+      );
+      expect(result.status).toBe(200);
+      const page = result.body.data as {
+        data: { customer: { name: string } }[];
+        total: number;
+      };
+      return { names: page.data.map(({ customer }) => customer.name), total: page.total };
+    };
+
+    beforeEach(async () => {
+      await requestVisit();
+      const beto = idOf(
+        (await owner('POST', '/api/customers', { name: 'Beto Ruiz', phone: '0981 123 456' })).body
+      );
+      const vehicle = await testApp.registerVehicleAs('owner@shop-1.test', {
+        customerId: beto,
+        make: 'Kia',
+        model: 'Rio',
+        plate: 'XYZ 987',
+      });
+      const betoToken = await signInCustomer(beto);
+      for (const preferredDate of ['2026-10-21', '2026-10-22']) {
+        await portal(
+          'POST',
+          '',
+          { vehicleId: idOf(vehicle.body), preferredDate, preferredSlot: 'morning' },
+          betoToken
+        );
+      }
+    });
+
+    it.each(['beto', 'RUIZ', '0981123456', '+595 981 123456', '123-456', 'xyz987', 'yz 98'])(
+      'finds the customer by "%s"',
+      async (text) => {
+        expect(await search(text)).toEqual({ names: ['Beto Ruiz', 'Beto Ruiz'], total: 2 });
+      }
+    );
+
+    it('does not read the digits of a plate as a phone', async () => {
+      expect(await search('AB123CD')).toEqual({ names: ['Ana Pérez'], total: 1 });
+    });
+
+    it('finds nothing for a text nobody matches, and everything without one', async () => {
+      expect((await search('nadie')).total).toBe(0);
+      expect((await search('-')).total).toBe(0);
+      expect((await search('  ')).total).toBe(3);
+    });
+
+    it('counts and pages only what it found', async () => {
+      const secondPage = await search('beto', 'view=pending&pageSize=1&page=2');
+      expect(secondPage).toEqual({ names: ['Beto Ruiz'], total: 2 });
+    });
+
+    it('stays within the view', async () => {
+      const [first] = await listView('pending');
+      await owner('POST', `/api/appointments/${first?.id ?? ''}/decline`, {});
+
+      expect((await search('ana')).total).toBe(0);
+      expect((await search('ana', 'view=upcoming')).total).toBe(0);
+      expect((await search('ana', 'view=past')).names).toEqual(['Ana Pérez']);
+    });
+
+    it("never finds another shop's appointments", async () => {
+      const otherShop = await testApp.signInAs('owner@shop-2.test');
+      for (const text of ['beto', '0981123456', 'XYZ987']) {
+        expect((await search(text, 'view=pending', otherShop)).total).toBe(0);
+      }
+    });
+  });
+
   it('keeps each shop to its own appointments', async () => {
     const id = idOf((await requestVisit()).body);
     const otherShop = await testApp.signInAs('owner@shop-2.test');

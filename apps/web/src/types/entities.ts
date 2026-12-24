@@ -938,6 +938,8 @@ export interface Appointment {
 
 export interface AppointmentQuery {
   view: AppointmentView;
+  /** Part of the customer's name or phone, or of the vehicle's plate. */
+  search?: string | undefined;
   page: number;
   pageSize: number;
 }

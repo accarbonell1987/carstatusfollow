@@ -16,7 +16,7 @@ import { useAppointments } from './hooks';
 
 import { usePermissions } from '@/hooks/use-permissions';
 import { useStaffSession } from '@/hooks/use-staff-session';
-import { Pagination } from '@/shared/components';
+import { Pagination, SearchInput } from '@/shared/components';
 
 /** Visits customers asked for from the portal: answer them, and see what is coming. */
 export function AppointmentsPage() {
@@ -112,6 +112,13 @@ export function AppointmentsPage() {
             ))}
           </TabsList>
         </Tabs>
+        <SearchInput
+          className="basis-full sm:basis-auto"
+          value={appointments.search}
+          onChange={appointments.changeSearch}
+          placeholder="Cliente, teléfono o patente"
+          label="Buscar turnos"
+        />
         <Badge variant="secondary">
           {appointments.total} {appointments.total === 1 ? 'turno' : 'turnos'}
         </Badge>
@@ -123,6 +130,11 @@ export function AppointmentsPage() {
           shopName={profile.shop.name}
           isLoading={appointments.isLoading}
           emptyMessage={activeView?.emptyMessage ?? ''}
+          viewLabel={activeView?.label ?? ''}
+          search={appointments.appliedSearch}
+          onClearSearch={() => {
+            appointments.changeSearch('');
+          }}
           canAnswer={canWriteRecords}
           onConfirm={openConfirm}
           onDecline={openDecline}
