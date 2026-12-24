@@ -4,7 +4,7 @@ import type {
   AppointmentStatus,
   NewAppointment,
 } from '../../domain/appointment.js';
-import { phoneSearchDigits } from '../../domain/customer.js';
+import { foldAccents, phoneSearchDigits } from '../../domain/customer.js';
 import type { Page } from '../../domain/pagination.js';
 import { normalizePlate } from '../../domain/vehicle.js';
 
@@ -158,7 +158,7 @@ function matchesSearch({ customer, vehicle }: Appointment, search: string): bool
   const plate = normalizePlate(search);
   const digits = phoneSearchDigits(search);
   return (
-    customer.name.toLowerCase().includes(search.toLowerCase()) ||
+    foldAccents(customer.name).includes(foldAccents(search)) ||
     (plate !== '' && (vehicle.plate?.includes(plate) ?? false)) ||
     (digits !== null && (customer.phone?.replace(/\D/g, '').includes(digits) ?? false))
   );
