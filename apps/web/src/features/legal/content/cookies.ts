@@ -52,6 +52,11 @@ export const cookiesDocument: LegalDocument = {
               description: 'El tema claro u oscuro y el color elegidos.',
             },
             {
+              term: 'Cambio de precios sin confirmar',
+              description:
+                'El último cambio de precios de repuestos que se mandó y quedó sin respuesta, para no aplicarlo dos veces. Se borra al saber si se guardó.',
+            },
+            {
               term: 'Analítica de uso',
               description:
                 'Un número al azar que guarda **PostHog** para contar visitas y saber qué pantallas se usan. No lleva tu nombre ni tu email y no se usa en otros sitios.',

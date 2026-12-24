@@ -192,7 +192,7 @@ export class PartPriceTooHighError extends AppError {
   }
 }
 
-// Prices moved since the preview: someone edited one, or this same change was already applied.
+// Prices moved since the preview: someone edited one, or another change was applied.
 export class PricePreviewOutdatedError extends AppError {
   constructor() {
     super(409, 'PRICE_PREVIEW_OUTDATED', 'Prices changed since the preview; nothing was written');

@@ -125,7 +125,7 @@ describe('part routes', () => {
         previewToken: preview.previewToken,
       });
 
-      expect(applied.body.data).toEqual({ changed: 2 });
+      expect(applied.body.data).toEqual({ changed: 2, isRepeat: false });
       expect(await pricesOf(owner)).toEqual({ Filtro: 50700, Bujía: 21400, Tornillo: 0 });
     });
 
@@ -139,15 +139,49 @@ describe('part routes', () => {
       expect(await pricesOf(owner)).toEqual({ Filtro: 42600, Bujía: 20000, Tornillo: 0 });
     });
 
-    it('does not apply twice, nor over a price edited after the preview', async () => {
+    it('answers a repeated request with what was saved, without applying it twice', async () => {
       const request = { percent: 10, brand: null };
-      const first = await previewAs(owner, request);
-      const body = { ...request, previewToken: first.preview.previewToken };
+      const { preview } = await previewAs(owner, request);
+      const body = { ...request, previewToken: preview.previewToken };
+      const status = `${APPLY}/${preview.previewToken}`;
+      expect((await owner('GET', status)).body.data).toEqual({ changed: null });
+
+      // The answer to the first one is lost; a double click sends two at once.
       const results = await Promise.all([owner('POST', APPLY, body), owner('POST', APPLY, body)]);
+      const later = await owner('POST', APPLY, body);
 
-      expect(results.map(({ status }) => status).sort()).toEqual([200, 409]);
+      expect(results.map(({ body: { data } }) => data)).toEqual([
+        { changed: 2, isRepeat: false },
+        { changed: 2, isRepeat: true },
+      ]);
+      expect(later.body.data).toEqual({ changed: 2, isRepeat: true });
+      expect((await owner('GET', status)).body.data).toEqual({ changed: 2 });
       expect(await pricesOf(owner)).toMatchObject({ Filtro: 52100, Bujía: 22000 });
+    });
 
+    it('applies a new change with the same percentage, even from the same prices', async () => {
+      const request = { percent: 10, brand: 'NGK' };
+      const parts = (await owner('GET', '/api/parts?search=buj')).body.data as { data: PartBody[] };
+      const applyNew = async () => {
+        const { preview } = await previewAs(owner, request);
+        const applied = await owner('POST', APPLY, {
+          ...request,
+          previewToken: preview.previewToken,
+        });
+        expect(applied.body.data).toEqual({ changed: 1, isRepeat: false });
+      };
+
+      await applyNew();
+      await applyNew();
+      expect(await pricesOf(owner)).toMatchObject({ Bujía: 24200 });
+
+      await owner('PUT', `/api/parts/${parts.data[0]?.id ?? ''}`, { unitPrice: 20000 });
+      await applyNew();
+      expect(await pricesOf(owner)).toMatchObject({ Bujía: 22000 });
+    });
+
+    it('does not apply over prices that moved after the preview', async () => {
+      const request = { percent: 10, brand: null };
       const second = await previewAs(owner, request);
       await owner('POST', '/api/parts', { name: 'Correa', unitPrice: 1000 });
       const outdated = await owner('POST', APPLY, {
@@ -157,7 +191,7 @@ describe('part routes', () => {
 
       expect(outdated.status).toBe(409);
       expect(outdated.body.error?.code).toBe('PRICE_PREVIEW_OUTDATED');
-      expect(await pricesOf(owner)).toMatchObject({ Filtro: 52100, Correa: 1000 });
+      expect(await pricesOf(owner)).toMatchObject({ Filtro: 47350, Correa: 1000 });
     });
 
     it('is only for the owner', async () => {
@@ -171,6 +205,7 @@ describe('part routes', () => {
         previewToken: preview.previewToken,
       });
       expect(applied.status).toBe(403);
+      expect((await desk('GET', `${APPLY}/${preview.previewToken}`)).status).toBe(403);
       expect(await pricesOf(owner)).toMatchObject({ Filtro: 47350, Bujía: 20000 });
     });
 
@@ -182,6 +217,8 @@ describe('part routes', () => {
       await owner('POST', APPLY, { ...request, previewToken: preview.previewToken });
 
       expect(preview.changed).toBe(2);
+      const status = await otherShop('GET', `${APPLY}/${preview.previewToken}`);
+      expect(status.body.data).toEqual({ changed: null });
       expect(await pricesOf(otherShop)).toEqual({ Ajeno: 5000 });
       expect((await owner('GET', '/api/parts/brands')).body.data).not.toContain('Bosch');
     });

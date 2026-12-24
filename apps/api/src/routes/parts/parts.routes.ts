@@ -18,8 +18,10 @@ import {
   PartPageResponseSchema,
   PartPriceChangePreviewResponseSchema,
   PartPriceChangeResponseSchema,
+  PartPriceChangeStatusResponseSchema,
   PartResponseSchema,
   PreviewPartPriceChangeSchema,
+  PriceChangeParamSchema,
   toPartChanges,
   toPartDto,
   toPartInput,
@@ -111,11 +113,28 @@ const applyPriceChange = createRoute({
   responses: {
     200: {
       content: { 'application/json': { schema: PartPriceChangeResponseSchema } },
-      description: 'Applied',
+      description: 'Applied, now or by an earlier request with the same token',
     },
     400: errorResponse('Invalid percentage, or a price past the limit'),
     403: errorResponse('Role not allowed'),
-    409: errorResponse('Prices changed since the preview, or it was already applied'),
+    409: errorResponse('Prices changed since the preview'),
+  },
+});
+
+const getPriceChange = createRoute({
+  method: 'get',
+  path: '/price-changes/{previewToken}',
+  tags,
+  security,
+  middleware: [canWrite] as const,
+  summary: 'Whether a previewed price change was applied, for when its answer was lost',
+  request: { params: PriceChangeParamSchema },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: PartPriceChangeStatusResponseSchema } },
+      description: 'How many prices it changed, or null',
+    },
+    403: errorResponse('Role not allowed'),
   },
 });
 
@@ -228,6 +247,12 @@ export function createPartRoutes(
     const { previewToken, ...request } = c.req.valid('json');
     const result = await partService.applyPriceChange(c.get('auth').shopId, request, previewToken);
     return c.json({ success: true as const, data: result }, 200);
+  });
+
+  routes.openapi(getPriceChange, async (c) => {
+    const { previewToken } = c.req.valid('param');
+    const status = await partService.findPriceChange(c.get('auth').shopId, previewToken);
+    return c.json({ success: true as const, data: status }, 200);
   });
 
   routes.openapi(getPart, async (c) => {

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 import { getCurrencyDecimals } from '../lib/money.js';
 
@@ -34,10 +34,17 @@ export interface PartPriceChangePreview {
   unpriced: number;
   examples: PartPriceChange[];
   /**
-   * Stands for these exact changes. Applying asks for it back, so what is written is what was
-   * shown, and a repeated request finds other prices and writes nothing.
+   * Stands for this preview and its exact changes. Applying asks for it back: what is written
+   * is what was shown, and a repeated request is told apart from a new change.
    */
   previewToken: string;
+}
+
+export interface PartPriceChangeResult {
+  /** How many prices changed. */
+  changed: number;
+  /** It had already been applied: nothing was written this time. */
+  isRepeat: boolean;
 }
 
 /** -100 % would leave every part at 0, which means "no price". */
@@ -74,7 +81,12 @@ export function planPriceChange(
   parts: readonly Part[],
   { percent, brand }: PartPriceChangeRequest,
   currency: string
-): { preview: PartPriceChangePreview; changes: PartPriceChange[] } {
+): {
+  preview: Omit<PartPriceChangePreview, 'previewToken'>;
+  changes: PartPriceChange[];
+  /** The same for the same changes, whenever they are planned. */
+  fingerprint: string;
+} {
   const inScope = brand === null ? parts : parts.filter((part) => isSameBrand(part.brand, brand));
   const changes = inScope
     .map(({ id, name, brand: partBrand, unitPrice }) => ({
@@ -92,11 +104,23 @@ export function planPriceChange(
       changed: changes.length,
       unpriced: inScope.filter((part) => part.unitPrice === 0).length,
       examples: changes.slice(0, EXAMPLE_COUNT),
-      previewToken: createHash('sha256')
-        .update(JSON.stringify(changes.map(({ id, before, after }) => [id, before, after]).sort()))
-        .digest('hex'),
     },
+    fingerprint: createHash('sha256')
+      .update(JSON.stringify(changes.map(({ id, before, after }) => [id, before, after]).sort()))
+      .digest('hex'),
   };
+}
+
+/**
+ * Unique per preview: the fingerprint alone would take a change made again on purpose, from the
+ * same prices, for a repeat of the first.
+ */
+export function createPreviewToken(fingerprint: string): string {
+  return `${randomUUID()}.${fingerprint}`;
+}
+
+export function isPreviewOf(previewToken: string, fingerprint: string): boolean {
+  return previewToken.split('.')[1] === fingerprint;
 }
 
 /** The brands in use, once each: "Mann" and "MANN" are the same one. */

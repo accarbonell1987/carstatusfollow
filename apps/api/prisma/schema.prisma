@@ -58,6 +58,7 @@ model Shop {
   vehicles                 Vehicle[]
   serviceTypes             ServiceType[]
   parts                    Part[]
+  partPriceChanges         PartPriceChange[]
   serviceOrders            ServiceOrder[]
   photos                   ServiceOrderPhoto[]
   orderNotices             ServiceOrderNotice[]
@@ -270,6 +271,20 @@ model Part {
   @@unique([shopId, sku])
   @@index([shopId, name])
   @@map("parts")
+}
+
+/// A percentage change already applied to the parts' prices, by the preview it came from, so
+/// a request repeated after a lost answer is recognized instead of applied again.
+model PartPriceChange {
+  shopId       String   @map("shop_id")
+  previewToken String   @map("preview_token")
+  // How many prices it changed.
+  changed      Int
+  createdAt    DateTime @default(now()) @map("created_at")
+  shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@id([shopId, previewToken])
+  @@map("part_price_changes")
 }
 
 enum ServiceOrderStatus {

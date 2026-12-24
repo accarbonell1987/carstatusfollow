@@ -1,6 +1,6 @@
 import type { Part, PartInput } from '../../domain/catalog.js';
 import type { Page, PageQuery } from '../../domain/pagination.js';
-import type { PartPriceChange } from '../../domain/part-price-change.js';
+import type { PartPriceChange, PartPriceChangeResult } from '../../domain/part-price-change.js';
 
 import type { PartRepository } from './part.repository.js';
 
@@ -11,6 +11,7 @@ interface StoredPart extends Part {
 /** In-memory implementation for tests. */
 export class PartInMemoryRepository implements PartRepository {
   private parts: StoredPart[] = [];
+  private readonly appliedPriceChanges = new Map<string, number>();
   private nextId = 1;
 
   list(shopId: string, { page, pageSize, search }: PageQuery): Promise<Page<Part>> {
@@ -71,11 +72,24 @@ export class PartInMemoryRepository implements PartRepository {
 
   async changePrices(
     shopId: string,
+    previewToken: string,
     plan: (parts: Part[]) => readonly Pick<PartPriceChange, 'id' | 'after'>[]
-  ): Promise<void> {
-    for (const { id, after } of plan(await this.listAll(shopId))) {
+  ): Promise<PartPriceChangeResult> {
+    const parts = await this.listAll(shopId);
+    const applied = this.appliedPriceChanges.get(`${shopId}:${previewToken}`);
+    if (applied !== undefined) {
+      return { changed: applied, isRepeat: true };
+    }
+    const changes = plan(parts);
+    for (const { id, after } of changes) {
       Object.assign(this.find(shopId, id) ?? {}, { unitPrice: after, updatedAt: new Date() });
     }
+    this.appliedPriceChanges.set(`${shopId}:${previewToken}`, changes.length);
+    return { changed: changes.length, isRepeat: false };
+  }
+
+  findPriceChange(shopId: string, previewToken: string): Promise<number | null> {
+    return Promise.resolve(this.appliedPriceChanges.get(`${shopId}:${previewToken}`) ?? null);
   }
 
   delete(shopId: string, id: string): Promise<boolean> {
